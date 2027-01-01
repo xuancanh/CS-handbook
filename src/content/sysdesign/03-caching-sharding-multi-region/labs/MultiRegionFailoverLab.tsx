@@ -40,15 +40,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '1. Unprotected Stampede',
     title: 'Hot-Key Expiry Without Singleflight or Memcache Leases',
     family: 'stampede',
-    subtitle: 'Key home_feed expires at 10,000 Requests Per Second (RPS) across 50 app pods; database handles 2,000 QPS max',
+    subtitle: 'Key home_feed expires at 10,000 Requests Per Second (RPS) across 50 app pods; database handles 2,000 Queries Per Second (QPS) max',
     predictPrompt:
       'Hot key home_feed expires at 10,000 RPS with NO Singleflight or Memcache lease. What happens to PostgreSQL?',
     truth: 'cascading-collapse',
     stepSummaries: [
-      'Steady state: 99% cache hit rate shields PostgreSQL at 100 QPS (5% CPU). Commit your prediction above before triggering expiry at t = 0.',
+      'Steady state: 99% cache hit rate shields PostgreSQL at 100 Queries Per Second (QPS) (5% CPU). Commit your prediction above before triggering expiry at t = 0.',
       't = 0 ms Expiry: All 10,000 RPS miss simultaneously. With no Singleflight or Memcache lease, every pod fires SELECT * FROM feed_items at PostgreSQL.',
-      't = 40 ms Pool Exhaustion: 10,000 concurrent queries overwhelm the 2,000-QPS DB capacity (utilization ρ > 5.0). Connection pool queues block; late slow reads overwrite newer writes.',
-      'Cascading Collapse: Retries multiply load further, pushing P99 latency past 30 s and dropping health checks across the entire application tier.',
+      't = 40 ms Pool Exhaustion: 10,000 concurrent queries overwhelm the 2,000-QPS DB capacity (CPU utilization ρ > 5.0). Connection pool queues block; late slow reads overwrite newer writes.',
+      'Cascading Collapse: Retries multiply load further, pushing 99th Percentile Latency (P99) past 30 s and dropping health checks across the entire application tier.',
     ],
     verdictDetail:
       'Without coalescing or leases, one hot-key TTL expiration converts 10,000 RPS of O(1) RAM reads into an instant 5× DB overload.',
@@ -66,7 +66,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Steady state: 99% hit rate; Singleflight + Memcache 64-bit leases guard hot keys (optionally toggle XFetch early refresh above). Lock in your prediction first.',
       't = 0 ms Coalescing: Each of 50 pods collapses 200 concurrent threads into 1 Singleflight leader (50 misses total). Memcache grants lease L1 to Pod 1 and returns retry-hold-off to others.',
       't = 12 ms Safe Commit & Stale Guard: Pod 1 queries DB once (101 total DB QPS, 6% CPU). If a writer calls DELETE(home_feed) mid-flight, Memcache invalidates L1 and rejects stale SET.',
-      'SLO Preserved: Followers share the coalesced result or retry after a 10 ms backoff; DB stays flat at 6% CPU and P99 stays under 25 ms.',
+      'SLO (Service Level Objective) Preserved: Followers share the coalesced result or retry after a 10 ms backoff; DB stays flat at 6% CPU and 99th Percentile Latency (P99) stays under 25 ms.',
     ],
     verdictDetail:
       'Singleflight collapses intra-pod concurrency (200:1) while Memcache leases serialize cross-pod recomputation and block stale overwrites.',
@@ -101,8 +101,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Steady state: Both regions run at 40% CPU (ρ = 0.40) and replicate hot-key metadata asynchronously so standby caches stay warm. Lock in your prediction above.',
       't = 0 s Controlled Evacuation: Anycast shifts US-East traffic to US-West. Compute utilization rises cleanly from 40% to 80% (ρ = 0.80, safely below the 1.0 saturation cliff).',
-      't = 8 s Warm Cache + Priority Shedding: Pre-warmed cache holds hit rate at 94% (only 6× DB QPS instead of 65×). Gateway sheds low-priority batch/analytics calls to guard checkout P99.',
-      'Graceful Bounded Degradation: Core user traffic stays green within SLO; EU GDPR-pinned shards remain isolated in eu-central-1 without violating data residency.',
+      't = 8 s Warm Cache + Priority Shedding: Pre-warmed cache holds hit rate at 94% (only 6× DB QPS instead of 65×). Gateway sheds low-priority batch/analytics calls to guard checkout 99th Percentile Latency (P99).',
+      'Graceful Bounded Degradation: Core user traffic stays green within Service Level Objective (SLO); EU General Data Protection Regulation (GDPR)-pinned shards remain isolated in eu-central-1 without violating data residency.',
     ],
     verdictDetail:
       'Keeping steady-state ρ ≤ 0.40 per region (for 2-region N+1), pre-warming hot keys, and shedding non-critical tiers prevents cascading global collapse.',
@@ -117,7 +117,7 @@ const STEP_LABELS = [
 ] as const;
 
 const PREDICTION_OPTIONS: Array<{ id: PredictionChoice; label: string }> = [
-  { id: 'stable-slo-met', label: 'SLO Met (< 25 ms)' },
+  { id: 'stable-slo-met', label: 'SLO Met (P99 < 25 ms)' },
   { id: 'bounded-degradation', label: 'Degraded but Stable' },
   { id: 'cascading-collapse', label: 'Cascading Collapse' },
 ];
@@ -705,6 +705,26 @@ export function MultiRegionFailoverLab() {
           </div>
 
           {preset.family === 'stampede' ? renderStampedeSvg() : renderFailoverSvg()}
+        </div>
+
+        {/* Plain-English Lab Telemetry Legend */}
+        <div
+          className="panel-box"
+          style={{
+            padding: '0.45rem 0.7rem',
+            fontSize: '0.75rem',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.5,
+            background: 'var(--bg-subtle)',
+          }}
+        >
+          <strong style={{ color: 'var(--text)' }}>Lab Metrics &amp; Terms:</strong>{' '}
+          <strong>QPS</strong> = Queries Per Second (database load) ·{' '}
+          <strong>P99</strong> = 99th Percentile Latency (tail ceiling) ·{' '}
+          <strong>&rho; (rho)</strong> = CPU utilization (arrival rate &divide; capacity; &rho; &ge; 1.0 collapses) ·{' '}
+          <strong>SLO</strong> = Service Level Objective (latency target, e.g. P99 &lt; 25 ms) ·{' '}
+          <strong>GDPR</strong> = General Data Protection Regulation (EU data residency) ·{' '}
+          <strong>BGP</strong> = Border Gateway Protocol (Anycast routing protocol withdrawing dead regions in 1–5 s)
         </div>
 
         {/* POE Step Summary & Verdict */}

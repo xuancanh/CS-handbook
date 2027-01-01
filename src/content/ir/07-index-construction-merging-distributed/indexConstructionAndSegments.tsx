@@ -313,17 +313,17 @@ export const indexConstructionAndSegmentsTopic: Topic = {
                   {
                     label: '1. BSBI (Sort-Based) Cost',
                     tex: 'T_{\\text{BSBI}} = \\Theta(T \\log B) + \\Theta\\bigl(T \\log_M(T/B)\\bigr), \\quad \\text{RAM}_{\\text{global}} = \\Omega(V)',
-                    note: 'BSBI sorts (termID, docID) tuples in every block of size B, AND must keep a shared global term->termID hash table in RAM across all blocks.',
+                    note: 'Where T = total postings, B = postings per RAM block, M = merge fan-in, and V = global vocabulary size. BSBI sorts (termID, docID) tuples per block AND pins a shared global term->termID table in RAM.',
                   },
                   {
                     label: '2. SPIMI Per-Block Hash',
                     tex: '\\text{Build block hash: } O(B) \\text{ expected}, \\quad \\text{Sort block keys: } O(V_b \\log V_b) \\ll O(B \\log B)',
-                    note: 'SPIMI avoids termIDs completely! It appends docIDs into dynamic doubling arrays (capacity 1, 2, 4, 8...) in O(1) amortized time and sorts only distinct block terms V_b.',
+                    note: 'Where V_b = distinct terms in block b. SPIMI drops termIDs, appends docIDs into dynamic doubling arrays (capacity 1,2,4,8...) in O(1) amortized time, and sorts only V_b strings.',
                   },
                   {
                     label: '3. SPIMI k-Way Linear Merge',
                     tex: 'T_{\\text{merge}} = \\Theta(T \\log k) \\text{ comparisons over } k \\text{ term heads } \\approx O(T)',
-                    note: 'Because blocks are already ordered by term and docIDs arrive monotonically per block, merging k blocks scans and concatenates posting lists in linear posting time O(T)!',
+                    note: 'Where k = number of flushed blocks. Because blocks are sorted by term and docIDs arrive monotonically per block, merging k blocks streams posting lists in linear time O(T)!',
                   },
                 ]}
               />
@@ -429,11 +429,28 @@ export const indexConstructionAndSegmentsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Apache Lucene&apos;s <code>DocumentsWriterPerThread</code> (DWPT), each indexing thread essentially
-              runs an in-memory SPIMI variant using parallel byte-slice pools (<code>ByteBlockPool</code> /{' '}
-              <code>IntBlockPool</code>) to avoid per-posting Java object heap allocation overhead!
-            </p>
+            <>
+              <p>
+                Walk through the 4 highlighted stages of <code>spimi_invert</code> in the code above to see why
+                Single-Pass In-Memory Indexing replaced Blocked Sort-Based Indexing in production engines:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1–2 (Block-Local Dictionary + Doubling Arrays):</strong> Each block starts with an empty
+                  hash table <code>dictionary</code> (freed completely on flush, so unique UUIDs never leak across
+                  blocks). Every new term starts with a tiny array that doubles capacity on overflow, giving{' '}
+                  <MathFormula tex="O(1)" /> amortized appends without knowing <code>df(t)</code> in advance.
+                </li>
+                <li>
+                  <strong>Stage 3–4 (Monotonic <code>docID</code>s + Linear Merge):</strong> Because documents arrive
+                  sequentially, <code>doc_id</code> is always <MathFormula tex="\ge" /> the previous posting, so sorting
+                  never happens on postings—only on the <MathFormula tex="V_{\text{block}}" /> distinct term strings!
+                  Apache Lucene&apos;s <code>DocumentsWriterPerThread</code> (DWPT) runs this exact pattern using
+                  flat byte/int slices (<code>ByteBlockPool</code> / <code>IntBlockPool</code>) to avoid Java object
+                  allocation overhead.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -543,11 +560,27 @@ export const indexConstructionAndSegmentsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the exact analogy to Log-Structured Merge-trees (O&apos;Neil et al., 1996) in RocksDB/Cassandra:
-              writes never mutate SSTables/segments in place. Every flush creates a new immutable mini-index, and queries
-              merge results across all active segments + filter by each segment&apos;s <code>.liv</code> bitset.
-            </p>
+            <>
+              <p>
+                Trace the diagram left-to-right to see how live search engines handle updates and deletions without
+                rewriting compressed <code>PFOR-DELTA</code> posting blocks in place:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (Old Segments <code>_0</code> and <code>_1</code>):</strong> Both segments are immutable on
+                  disk. When <code>d1</code> is deleted (or updated via delete + insert), Lucene simply clears bit{' '}
+                  <code>1</code> to <code>0</code> inside each segment&apos;s small mutable <code>.liv</code>{' '}
+                  (live-docs) bitmap—zero changes to <code>.tim</code> or <code>.doc</code>!
+                </li>
+                <li>
+                  <strong>Middle → Right (Background Merge &amp; Atomic Swap):</strong> Periodically, a background
+                  thread streams the sorted FST terms from <code>_0</code> and <code>_1</code>, drops every posting
+                  marked <code>0</code> in <code>.liv</code>, renumbers surviving <code>docID</code>s contiguously, and
+                  writes clean compacted <code>Segment _2</code>. Just like Log-Structured Merge-trees (O&apos;Neil et
+                  al., 1996), old segments are only unlinked once active search readers close.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -711,14 +744,16 @@ export const indexConstructionAndSegmentsTopic: Topic = {
               <ul>
                 <li>
                   <strong><code>refresh</code> (1s default):</strong> Converts the in-memory indexing buffer into a new
-                  immutable segment inside the kernel&apos;s <strong>OS Page Cache</strong> and opens a new{' '}
-                  <code>DirectoryReader</code>. Because it performs <em>no</em> <code>fsync()</code>, it completes in
-                  ~1–5 ms and provides <strong>Near-Real-Time (NRT)</strong> search visibility.
+                  immutable segment inside the Linux kernel&apos;s <strong>OS Page Cache</strong> (the kernel&apos;s
+                  volatile RAM buffer for file I/O) and opens a new <code>DirectoryReader</code>. Because it performs{' '}
+                  <em>no</em> <code>fsync()</code> (which forces dirty kernel buffers all the way down to durable SSD
+                  flash), it finishes in ~1–5 ms and gives <strong>Near-Real-Time (NRT)</strong> search visibility.
                 </li>
                 <li>
                   <strong><code>translog</code> (Write-Ahead Log):</strong> Protects acknowledged writes sitting in
                   volatile OS Page Cache between disk flushes. Under default <code>index.translog.durability: request</code>,
-                  every primary + replica shard <code>fsync</code>s the translog before returning <code>200 OK</code>.
+                  every primary + replica shard <code>fsync</code>s the translog to durable disk before returning{' '}
+                  <code>200 OK</code>.
                 </li>
                 <li>
                   <strong><code>flush</code> (Lucene commit):</strong> Calls <code>fsync()</code> on all unpersisted page-cache

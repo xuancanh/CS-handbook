@@ -347,6 +347,29 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <LandingZoneTopologySvg />
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
+                  Plain-English On-Ramp: Seven Terms Defined Before We Scale
+                </div>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>API (Application Programming Interface):</strong> every cloud action (starting a VM, reading
+                  data, deleting logs) is a rate-limited HTTP API call. <strong>IAM (Identity and Access Management):</strong>{' '}
+                  the permission rules deciding which users or roles may call which APIs. <strong>Blast Radius:</strong>{' '}
+                  the maximum damage one leaked key, bug, or quota exhaustion can cause. <strong>CloudTrail:</strong>{' '}
+                  AWS’s tamper-evident audit log recording every control-plane API call. <strong>Landing Zone:</strong>{' '}
+                  a pre-configured multi-account foundation separating workloads with central guardrails.{' '}
+                  <strong>OU (Organizational Unit):</strong> a folder-like group of accounts inheriting shared rules.{' '}
+                  <strong>SCP (Service Control Policy):</strong> an organization-wide permission ceiling enforced above
+                  every account’s local IAM policies.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
@@ -380,9 +403,21 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of a Cloud Account (AWS) or Project (GCP) as the cloud’s equivalent of a hardware process address
-                space: VPCs and IAM policies provide sub-boundaries, but <strong>accounts</strong> are the hard boundary
-                for API rate quotas, blast radius, and forensic audit separation.
+                Walk through the two sides of the diagram above from left to right. On the left (<strong>A. Single-Account
+                Anti-Pattern</strong>), production, staging, backups, and CI pipelines all share one AWS Account or GCP
+                Project. Think of a cloud Account/Project as the cloud’s equivalent of a hardware process address space:
+                VPCs and IAM policies create sub-boundaries inside it, but the <em>account itself</em> is the hard
+                boundary for regional API rate quotas, IAM blast radius, billing attribution, and forensic audit
+                isolation.
+              </p>
+              <p>
+                That is why Panel 1 lists four failures that cannot be patched away inside a single account: a staging
+                load test can starve production’s regional API bucket, a wildcard IAM policy can touch production S3
+                data, and an attacker who steals one admin role can erase CloudTrail logs to cover their tracks. On the
+                right (<strong>B. Account-Per-Workload Landing Zone</strong>), an <strong>Org Root</strong> groups
+                dedicated accounts into <strong>Organizational Units (OUs)</strong>—Security &amp; Log, Infrastructure,
+                and Workloads—so a compromise inside <code>Payments-Dev</code> hits a 1-account wall and can never
+                alter write-once logs in <code>Log Archive</code>.
               </p>
               <Callout kind="invariant" title="Zero Workloads in Management & Log Archive Accounts">
                 Never deploy application compute inside the Organization Management Account (which is exempt from SCPs)
@@ -442,9 +477,39 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why all four signals are distinct rather than redundant: trying to use <strong>Logs</strong> for
-                fleet alerting wastes 100× storage vs. pre-aggregated <strong>Metrics</strong>; trying to add a span
-                around every inner loop destroys performance vs. statistical <strong>eBPF Continuous Profiling</strong>.
+                Walk across the four columns of the matrix above to see how each telemetry signal answers a distinct
+                debugging question during one production outage:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Metrics (WHAT spiked):</strong> Aggregated numeric counters and latency histograms kept with
+                  low-cardinality labels only, giving <code>O(1)</code> query speed over weeks for Service Level
+                  Objective (SLO) burn-rate paging. Trying to alert off raw logs instead wastes 100× storage.
+                </li>
+                <li>
+                  <strong>2. Logs (WHY one request failed):</strong> Structured JSON event records carrying discrete
+                  error payloads and a <code>trace_id</code> link—powerful for single-request forensics, but expensive to
+                  ingest and index fleet-wide.
+                </li>
+                <li>
+                  <strong>3. Traces (WHERE time went):</strong> Distributed span waterfalls linked via W3C{' '}
+                  <code>traceparent</code> headers and tail-sampled at the collector gateway to show which microservice
+                  hop consumed latency.
+                </li>
+                <li>
+                  <strong>4. Continuous Profiles (WHICH function burned CPU/heap):</strong> Statistical{' '}
+                  <code>eBPF</code> / <code>pprof</code> stack samples captured at ~1% CPU overhead with zero manual
+                  code instrumentation—seeing inside uninstrumented loops where spans and logs are blind.
+                </li>
+              </ul>
+              <p>
+                Follow the <strong>10:02–10:03:30 timeline</strong> in Panels 1 and 2: at <strong>10:02:00</strong>,
+                Metrics page on-call for <code>checkout_p99 = 900 ms</code> (up from 20 ms). At <strong>10:02:30</strong>,
+                clicking a Prometheus Exemplar opens a Trace showing 870 ms spent inside <code>pricing-svc</code> with
+                zero database wait. At <strong>10:03:00</strong>, Logs show zero 5xx errors—only normal{' '}
+                <code>200 OK</code> lines. Finally, at <strong>10:03:30</strong>, the Continuous CPU Profile for that
+                exact 60-second window reveals 78% of CPU samples trapped inside <code>regexp.MustCompile()</code> in a
+                hot loop from commit <code>a91c</code>.
               </p>
             </>
           ),
@@ -489,10 +554,38 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 9.1.2 next formalizes the mathematical bounds governing Organizational SCP policy intersections and
-              OpenTelemetry tail-sampling routers.
-            </p>
+            <>
+              <p>
+                Trace both failure gaps in the scenario before checking each option: (1) Staging integration tests are
+                exhausting the regional <code>EC2 DescribeInstances</code> control-plane API bucket shared with
+                production, and (2) an uninstrumented JSON parser library is burning CPU inside a single 800 ms span
+                while emitting zero log errors.
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Correct:</strong> Separate AWS Accounts under an Organizations Landing Zone give Staging
+                  and Prod independent API rate-limit buckets and IAM blast radii, while Continuous Profiling
+                  (<code>eBPF</code>/<code>pprof</code>) samples stack frames directly inside uninstrumented libraries.
+                </li>
+                <li>
+                  <strong>(b) Fails:</strong> IAM Groups organize principals inside the <em>same</em> account—they never
+                  split account-level regional API quotas—and turning logs to <code>DEBUG</code> still misses CPU loops
+                  that never emit log statements.
+                </li>
+                <li>
+                  <strong>(c) Fails:</strong> The Organization Management Account is exempt from SCPs and must run zero
+                  workloads; replacing <code>O(1)</code> Metrics with raw JSON logs destroys fast SLO alerting economics.
+                </li>
+                <li>
+                  <strong>(d) Fails:</strong> Multiple VPCs in one account still share one control-plane API quota, and
+                  adding unbounded <code>customer_id</code> labels to Prometheus histograms causes a TSDB memory crash.
+                </li>
+              </ul>
+              <p>
+                Section 9.1.2 next formalizes the mathematical bounds governing Organizational SCP policy intersections
+                and OpenTelemetry tail-sampling routers.
+              </p>
+            </>
           ),
         },
       ],
@@ -529,22 +622,22 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
                 {
                   label: 'Effective Permission Set Across Ancestor OUs',
                   tex: 'E(u, a) = \\left( \\bigcap_{k \\in \\text{Anc}(u)} S_k^{\\text{allow}} \\cap P_{\\text{id}}(a) \\cap P_{\\text{bound}}(a) \\right) \\setminus D_{\\text{all}}',
-                  note: 'Every OU along the path from Org Root to the target account (Anc(u)) intersects its SCP Allow list with the IAM Identity/Boundary policy; any Explicit Deny in D_all overrides everything.',
+                  note: 'Variables: E(u, a) is the effective allowed permission for API action a inside target account u; Anc(u) is the set of ancestor nodes from Org Root down to account u; S_k^allow is the Allow set of the SCP at ancestor k; P_id(a) is the account IAM identity/resource Allow policy; P_bound(a) is the IAM permission boundary ceiling; and D_all is the union of all Explicit Denies across SCPs and IAM.',
                 },
                 {
                   label: 'Monotonicity Invariant (Zero-Grant Property)',
                   tex: 'S_k = \\text{Allow}(*:*) \\;\\text{without}\\; P_{\\text{id}} \\implies E(u, a) = \\emptyset',
-                  note: 'Unlike IAM Role policies, attaching FullAWSAccess (*:*) at the OU level grants ZERO permissions—it merely leaves the ceiling open so account-level IAM policies can function.',
+                  note: 'Variables: Allow(*:*) is the FullAWSAccess wildcard ceiling (* actions on * resources), and ∅ is the empty permission set. Attaching FullAWSAccess at an OU grants ZERO permissions by itself—it merely leaves the ceiling open so account-level IAM policies P_id can grant access.',
                 },
                 {
                   label: 'Allow-List vs. Deny-List SCP Pattern',
                   tex: '\\text{Deny}(\\{\\text{LeaveOrg},\\; \\text{DeleteTrail},\\; \\text{Region} \\notin R_{\\text{ok}}\\}) \\subseteq D_{\\text{all}}',
-                  note: 'Production landing zones attach FullAWSAccess plus targeted Explicit Deny SCPs (e.g., region lock, root-user block, WORM log protection) so new AWS services work without editing allowlists weekly.',
+                  note: 'Variables: R_ok is the set of approved cloud regions (e.g., us-east-1, eu-west-1). Production landing zones attach FullAWSAccess plus targeted Explicit Deny rules inside D_all (blocking org exit, CloudTrail deletion, or unapproved regions) so new services work without weekly allowlist edits.',
                 },
                 {
                   label: 'Critical Exemption Edge Case',
                   tex: '\\text{Account} = \\text{OrgManagement} \\implies \\text{SCPs Do NOT Apply!}',
-                  note: 'SCPs never restrict principals inside the Management Account or AWS service-linked roles in certain control paths—which is why zero workloads may run in the Management Account.',
+                  note: 'Variables: OrgManagement is the Organization root billing/management account. SCPs never restrict principals inside OrgManagement or specific AWS service-linked control paths—which is why zero application workloads may ever run in the Management Account.',
                 },
               ]}
             />
@@ -552,8 +645,19 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast the two equivalent cloud hierarchies: in <strong>AWS Organizations</strong>, SCPs attach to
-                Root, OUs, and Accounts; in <strong>Google Cloud</strong>, Organization Policies (constraints like{' '}
+                Walk through the four derivation steps above as a nested set-intersection pipeline. In{' '}
+                <strong>Step 1</strong>, every OU along the path <code>Anc(u)</code> from Org Root down to account{' '}
+                <code>u</code> narrows the candidate actions via set intersection (<code>∩</code>) with local IAM
+                policies (<code>P_id</code>) and permission boundaries (<code>P_bound</code>), and any Explicit Deny in{' '}
+                <code>D_all</code> subtracts permissions unconditionally.
+              </p>
+              <p>
+                <strong>Step 2</strong> proves why SCPs are strictly monotonic ceilings: even <code>Allow(*:*)</code>{' '}
+                produces the empty set <code>∅</code> if <code>P_id</code> is empty. <strong>Step 3</strong> shows the
+                standard production pattern—combining <code>FullAWSAccess</code> with Explicit Deny guardrails on{' '}
+                <code>LeaveOrg</code>, <code>DeleteTrail</code>, and unapproved regions <code>R_ok</code>.{' '}
+                <strong>Step 4</strong> highlights the fatal trap: principals in <code>OrgManagement</code> bypass every
+                SCP! Contrast this with <strong>Google Cloud</strong>, where Organization Policies (such as{' '}
                 <code>constraints/compute.restrictLoadBalancerCreationForTypes</code> or{' '}
                 <code>iam.allowedPolicyMemberDomains</code>) inherit down <em>Organization → Folders → Projects</em>{' '}
                 with the exact same monotonic intersection semantics.
@@ -586,17 +690,17 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
                 {
                   label: 'Head-Based Bernoulli Sampling Miss Probability',
                   tex: 'P(\\text{miss } k \\text{ faults}) = (1 - s)^k, \\quad \\text{Var}(\\hat{p}_{\\text{err}}) = \\frac{p_{\\text{err}}(1 - p_{\\text{err}})}{s \\cdot N}',
-                  note: 'At s = 0.01 (1% head sample), 99% of rare P0 faults (e.g., 5 checkout failures/min) are dropped at ingress before the request even finishes!',
+                  note: 'Variables: s is the head-sampling probability (0 < s ≤ 1, e.g., 0.01 = 1%), k is the count of rare faults, p_err is the true fault probability, p̂_err is the sampled estimate, and N is total requests. At s = 0.01, each fault has a 99% chance of being dropped at ingress before the request even finishes!',
                 },
                 {
                   label: 'Tail-Based Deterministic Fault Capture',
                   tex: 'P(\\text{capture} \\mid \\text{status}=\\text{ERROR} \\lor d > \\tau_{\\text{SLO}}) = 1.0',
-                  note: 'Because the Gateway buffers all spans of a trace_id until the trace completes, error capture is deterministic (zero sampling variance on faults) while healthy 200 OKs downsample to s_ok = 1%.',
+                  note: 'Variables: status=ERROR indicates any span with an error, d is end-to-end trace duration, and τ_SLO is the slow-trace latency threshold (e.g., 500 ms). Because the OpenTelemetry (OTel) Gateway buffers all spans of a trace_id until completion, error capture is 100% deterministic while healthy 200 OKs downsample to s_ok = 1%.',
                 },
                 {
                   label: 'Stateful Tail-Router Memory Bound (Little’s Law)',
                   tex: 'M_{\\text{buf}} = \\lambda_{\\text{spans}} \\cdot \\bar{s}_{\\text{span}} \\cdot W_{\\text{decision}} \\cdot \\alpha_{\\text{ovh}}',
-                  note: 'Example: at 100k spans/s, 1.5 KiB/span, W_decision = 20 s, and 2x Go/index overhead: M_buf = 100,000 * 1.5 KiB * 20 * 2 ≈ 6 GiB total across the Gateway tier (shard across N collectors!).',
+                  note: 'Variables: M_buf is total collector buffer RAM (bytes), λ_spans is span arrival rate (spans/s), s̄_span is mean bytes/span, W_decision is the decision_wait buffer window (seconds), and α_ovh is runtime/index overhead (e.g., 2×). Example: 100,000 spans/s × 1.5 KiB × 20 s × 2 ≈ 6 GiB across N sharded Gateway collectors.',
                 },
               ]}
             />
@@ -604,10 +708,32 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off revealed by that third equation: <strong>increasing W_decision</strong> (say from 15s
-                to 120s for slow batch jobs) linearly multiplies collector RAM! If <code>M_buf</code> exceeds pod memory
-                limits, the OTel Collector’s <code>memory_limiter</code> processor sheds spans or the pod OOM-kills.
+                Walk through the three steps of the sampling derivation to see why OpenTelemetry (<strong>OTel</strong>)
+                production fleets use two-tier tail sampling despite its extra RAM cost:
               </p>
+              <ol>
+                <li>
+                  <strong>Head Sampling Variance (Step 1):</strong> Choosing whether to trace at the edge using a coin flip{' '}
+                  <code>s = 0.01</code> (1%) misses all <code>k</code> rare faults with probability{' '}
+                  <code>(1 − s)^k</code> (for <code>k = 5</code> rare checkout failures, there is a{' '}
+                  <code>0.99^5 ≈ 95.1%</code> chance every single one is dropped, and variance on{' '}
+                  <code>p̂_err</code> inflates by <code>1/s = 100×</code>).
+                </li>
+                <li>
+                  <strong>Deterministic Tail Capture (Step 2):</strong> By buffering spans in a stateful Gateway until the
+                  trace ends, any trace with <code>status = ERROR</code> or duration <code>d &gt; τ_SLO</code> is
+                  captured with probability <code>1.0</code>, while normal traffic downsamples to <code>s_ok = 1%</code>.
+                </li>
+                <li>
+                  <strong>Collector RAM Bound (Step 3):</strong> By Little’s Law, total buffer memory{' '}
+                  <code>M_buf = λ_spans · s̄_span · W_decision · α_ovh</code> scales linearly with arrival rate{' '}
+                  <code>λ_spans</code> and wait window <code>W_decision</code>. At <code>100k spans/s × 1.5 KiB × 20 s × 2</code>,
+                  the tier needs <code>~6 GiB</code> of active buffer RAM (plus Go GC headroom, sharded across{' '}
+                  <code>N</code> pods). Increasing <code>W_decision</code> from 15s to 120s for slow batch jobs
+                  multiplies RAM 8×—so if <code>M_buf</code> exceeds pod limits, the OTel Collector’s{' '}
+                  <code>memory_limiter</code> processor sheds spans or the pod OOM-kills.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Head vs. Tail Sampling Variance', 'Decision Window Buffer Bound'],
@@ -651,10 +777,38 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 9.1.3 moves from formal bounds into the concrete wire-level mechanisms of the cloud perimeter: WAF,
-              Gateway Load Balancer (GWLB) GENEVE encapsulation, VPC Flow Logs, CloudTrail, and bastionless SSM.
-            </p>
+            <>
+              <p>
+                Check both halves of the scenario carefully. First, for the SCP rule: the legacy billing service runs
+                inside the Organization Management Account. Second, compute the tail-sampling buffer RAM using{' '}
+                <code>M_buf = λ_spans · s̄_span · W_decision · α_ovh = 80,000 × 1 KB × 30 s × 2 = 4,800,000 KB ≈ 4.8 GB</code>{' '}
+                (with <code>2.4 GB</code> of raw span payloads alone).
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Fails:</strong> An SCP <code>Allow *:*</code> ceiling grants zero permissions without a
+                  matching IAM identity policy, and <code>80 MiB</code> forgets to multiply by the 30-second wait window
+                  and <code>2×</code> overhead.
+                </li>
+                <li>
+                  <strong>(b) Fails:</strong> Prod OU SCPs never apply to the Management Account, and{' '}
+                  <code>2.4 GiB</code> accounts only for <code>1×</code> raw span payloads without the{' '}
+                  <code>2×</code> struct/index overhead.
+                </li>
+                <li>
+                  <strong>(c) Fails:</strong> IAM Permission Boundaries intersect alongside SCPs rather than disabling
+                  them, and tail samplers must hold spans in RAM for the full <code>decision_wait</code> window.
+                </li>
+                <li>
+                  <strong>(d) Correct:</strong> Identifies both the Management Account SCP exemption and the{' '}
+                  <code>~4.8 GB</code> minimum stateful gateway buffer requirement.
+                </li>
+              </ul>
+              <p>
+                Section 9.1.3 moves from formal bounds into the concrete wire-level mechanisms of the cloud perimeter:
+                WAF, Gateway Load Balancer (GWLB) GENEVE encapsulation, VPC Flow Logs, CloudTrail, and bastionless SSM.
+              </p>
+            </>
           ),
         },
       ],
@@ -689,6 +843,24 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <GwlbInspectionSvg />
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Perimeter Terms On-Canvas:</strong> <strong>WAF (Web Application Firewall)</strong> inspects
+                  HTTP/HTTPS Layer-7 payloads for attacks like SQL injection (SQLi) or cross-site scripting (XSS) at the{' '}
+                  <strong>IGW (Internet Gateway)</strong> or edge. <strong>GWLB (Gateway Load Balancer)</strong> steers
+                  raw Layer-3 packets to autoscaled <strong>NGFW (Next-Generation Firewall)</strong> appliances wrapped in{' '}
+                  <strong>GENEVE (Generic Network Virtualization Encapsulation, UDP port 6081)</strong>—avoiding{' '}
+                  <strong>SNAT (Source Network Address Translation)</strong> so the app sees the original client{' '}
+                  <strong>5-tuple</strong> (source IP, destination IP, source port, destination port, protocol).
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
@@ -696,9 +868,10 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
                       1. Why NLB / ALB Breaks Inline NGFWs
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      An L7 Application Load Balancer terminates TCP and opens a fresh backend socket—hiding raw L3/L4
-                      exploits and forcing SNAT unless X-Forwarded-For is parsed. Worse, placing two active firewalls
-                      behind raw VPC route tables causes asymmetric return paths that drop stateful TCP handshakes.
+                      An L7 Application Load Balancer (ALB) terminates TCP and opens a fresh backend socket—hiding raw
+                      L3/L4 exploits and forcing SNAT unless <code>X-Forwarded-For</code> is parsed. Worse, placing two
+                      active firewalls behind raw VPC route tables causes asymmetric return paths that drop stateful TCP
+                      handshakes.
                     </p>
                   </div>
                 </Fragment>
@@ -709,9 +882,10 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       With VPC Ingress Routing, packets detour to a <strong>GWLB Endpoint (GWLBe)</strong>, which
-                      encapsulates the untouched L3 packet inside <strong>GENEVE (UDP port 6081)</strong> using an
-                      8-byte Type-Length-Value (TLV) flow cookie. The firewall inspects the inner 5-tuple and sends the
-                      packet back with the exact cookie so GWLB forwards it straight to the destination EC2/ALB.
+                      encapsulates the untouched L3 packet inside <strong>GENEVE (UDP port 6081)</strong> carrying a
+                      24-byte AWS Type-Length-Value (TLV) metadata header (including an 8-byte flow cookie). The firewall
+                      inspects the inner 5-tuple and returns the packet with the exact cookie so GWLB forwards it
+                      straight to the destination EC2/ALB.
                     </p>
                   </div>
                 </Fragment>
@@ -721,10 +895,19 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean division of labor at the perimeter: <strong>Cloud WAF</strong> (at CloudFront / ALB)
-                handles L7 HTTP parsing (OWASP Top 10, bot mitigation, TLS rate limits) before traffic even enters the
-                VPC, while <strong>GWLB + NGFW</strong> handles L3/L4/TLS-SNI deep packet inspection and centralized
-                egress domain filtering across spoke VPCs.
+                Follow the packet path left-to-right across the perimeter diagram above. First, an{' '}
+                <strong>Edge WAF</strong> (at CloudFront or an ALB) filters L7 HTTP attacks (SQLi, XSS, bot floods)
+                before traffic enters the private subnet. Next, VPC Ingress Routing detours the raw packet through a{' '}
+                <strong>GWLB Endpoint (GWLBe)</strong> to the <strong>Gateway Load Balancer</strong>, which wraps the
+                untouched inner packet in a <strong>GENEVE (UDP 6081)</strong> tunnel header stamped with a flow cookie.
+              </p>
+              <p>
+                Panel 1 explains why traditional L4/L7 proxies fail here: terminating TCP or performing{' '}
+                <strong>SNAT</strong> hides the original client IP, and splitting traffic across multiple active NGFWs
+                with plain VPC routes causes asymmetric return paths that break stateful TCP tracking. Panel 2 shows how
+                GENEVE solves both: the inline Suricata/NGFW fleet inspects the untouched 5-tuple and echoes the exact
+                flow cookie back to GWLB, guaranteeing symmetric routing and delivering the original client IP straight
+                to the private workload (which keeps SSH port 22 closed via <strong>SSM</strong>).
               </p>
             </>
           ),
@@ -748,11 +931,29 @@ export const landingZonesScpsAndCloudPerimeterTopic: Topic = {
           takeaway:
             'Pair Organization CloudTrail (S3 Object Lock) with VPC Flow Logs for full control-plane + network forensics, and replace SSH bastion hosts with IAM-gated AWS SSM Session Manager over outbound HTTPS.',
           visual: (
-            <CodeWalkthrough
-              title="Auditing Perimeter Trails & Opening a Bastionless SSM Session"
-              filename="perimeter-audit-ssm.sh"
-              language="bash"
-              code={`# 1. Verify Organization-wide CloudTrail writes to central Log Archive with log-file validation
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Audit &amp; Zero-Trust Terms:</strong> <strong>CloudTrail</strong> records every control-plane
+                  API call; <strong>S3 Object Lock WORM (Write-Once-Read-Many)</strong> makes those log files immutable
+                  even to account admins; <strong>VPC Flow Logs</strong> capture sampled 5-tuple network metadata at
+                  the Nitro virtual network interface (ENI); and <strong>SSM (AWS Systems Manager Session Manager)</strong>{' '}
+                  provides an IAM/MFA-authenticated interactive shell over outbound HTTPS port 443—completely eliminating
+                  inbound SSH port 22 and bastion hosts.
+                </p>
+              </div>
+              <CodeWalkthrough
+                title="Auditing Perimeter Trails & Opening a Bastionless SSM Session"
+                filename="perimeter-audit-ssm.sh"
+                language="bash"
+                code={`# 1. Verify Organization-wide CloudTrail writes to central Log Archive with log-file validation
 aws cloudtrail describe-trails --include-shadow-trails \\
   --query 'trailList[0].{IsOrg:IsOrganizationTrail,MultiRegion:IsMultiRegionTrail,Validation:LogFileValidationEnabled,S3:S3BucketName}'
 
@@ -765,46 +966,69 @@ aws s3api get-object-lock-configuration --bucket org-central-cloudtrail-worm
 # 4. Bastionless access via AWS Systems Manager (SSM): zero inbound SG ports, zero SSH keys!
 aws ssm start-session --target i-08f92c4a11b2d7e01 \\
   --document-name AWS-StartInteractiveCommand --parameters command="uptime"`}
-              steps={[
-                {
-                  title: 'Verify Organization Multi-Region CloudTrail integrity',
-                  lines: [1, 2, 3],
-                  tag: 'CONTROL AUDIT',
-                  explanation:
-                    'IsOrganizationTrail=true ensures every newly vended member account automatically streams all IAM, KMS, S3, and STS API calls into the central Log Archive bucket with SHA-256 digest file validation enabled.',
-                },
-                {
-                  title: 'Enforce S3 Object Lock WORM immutability',
-                  lines: [5, 6],
-                  tag: 'TAMPER PROOF',
-                  explanation:
-                    'S3 Object Lock prevents even root users in the Log Archive account from deleting or overwriting CloudTrail files during the retention period.',
-                },
-                {
-                  title: 'Read VPC Flow Log network metadata',
-                  lines: [8, 9],
-                  tag: 'NETWORK TELEMETRY',
-                  explanation:
-                    'VPC Flow Logs capture sampled 5-tuple summaries directly at the Nitro ENI layer (bypassing guest OS firewalls): spotting port-22 sweeps (REJECT) or unexpected east-west egress spikes without packet-capture overhead.',
-                },
-                {
-                  title: 'Connect via bastionless SSM Session Manager',
-                  lines: [11, 12, 13],
-                  tag: 'ZERO PORT 22',
-                  explanation:
-                    'The EC2 SSM Agent initiates an outbound TLS 443 connection to SSM PrivateLink endpoints. Operators authenticate via IAM + MFA, never open inbound port 22, never manage SSH keys, and every command streams to S3/CloudWatch.',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: 'Verify Organization Multi-Region CloudTrail integrity',
+                    lines: [1, 2, 3],
+                    tag: 'CONTROL AUDIT',
+                    explanation:
+                      'IsOrganizationTrail=true ensures every newly vended member account automatically streams all IAM, KMS, S3, and STS API calls into the central Log Archive bucket with SHA-256 digest file validation enabled.',
+                  },
+                  {
+                    title: 'Enforce S3 Object Lock WORM immutability',
+                    lines: [5, 6],
+                    tag: 'TAMPER PROOF',
+                    explanation:
+                      'S3 Object Lock prevents even root users in the Log Archive account from deleting or overwriting CloudTrail files during the retention period.',
+                  },
+                  {
+                    title: 'Read VPC Flow Log network metadata',
+                    lines: [8, 9],
+                    tag: 'NETWORK TELEMETRY',
+                    explanation:
+                      'VPC Flow Logs capture sampled 5-tuple summaries directly at the Nitro ENI layer (bypassing guest OS firewalls): spotting port-22 sweeps (REJECT) or unexpected east-west egress spikes without packet-capture overhead.',
+                  },
+                  {
+                    title: 'Connect via bastionless SSM Session Manager',
+                    lines: [11, 12, 13],
+                    tag: 'ZERO PORT 22',
+                    explanation:
+                      'The EC2 SSM Agent initiates an outbound TLS 443 connection to SSM PrivateLink endpoints. Operators authenticate via IAM + MFA, never open inbound port 22, never manage SSH keys, and every command streams to S3/CloudWatch.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Note one critical distinction: <strong>VPC Flow Logs</strong> record L3/L4 5-tuple metadata (IPs, ports,
-                bytes, ACCEPT/REJECT), <em>not</em> packet payloads or DNS names. When you need HTTP paths or TLS SNI,
-                you pair Flow Logs with <strong>Route 53 Resolver Query Logs</strong>, <strong>ALB Access Logs</strong>,
-                or <strong>GWLB inline inspection</strong>.
+                Walk through the four defense layers in <code>perimeter-audit-ssm.sh</code> from control plane down to
+                host access:
               </p>
+              <ol>
+                <li>
+                  <strong>Organization CloudTrail (Lines 1–3):</strong> Setting <code>IsOrganizationTrail=true</code>{' '}
+                  and <code>IsMultiRegionTrail=true</code> ensures every newly vended account automatically streams all
+                  IAM, KMS, S3, and STS API calls to the central Log Archive bucket, while{' '}
+                  <code>LogFileValidationEnabled=true</code> signs SHA-256 digest files to prove zero tampering.
+                </li>
+                <li>
+                  <strong>S3 Object Lock WORM (Lines 5–6):</strong> Even if an attacker compromises an admin role inside
+                  the Log Archive account, Object Lock retention blocks log deletion or overwriting.
+                </li>
+                <li>
+                  <strong>VPC Flow Logs (Lines 8–9):</strong> Captured outside the guest OS at the Nitro ENI, Flow Logs
+                  expose L3/L4 5-tuple summaries (such as the <code>REJECT</code> sweep against port 22). Note that
+                  Flow Logs do <em>not</em> capture packet payloads or DNS names—pair them with{' '}
+                  <strong>Route 53 Resolver Query Logs</strong>, <strong>ALB Access Logs</strong>, or{' '}
+                  <strong>GWLB inline inspection</strong> for L7 visibility.
+                </li>
+                <li>
+                  <strong>Bastionless SSM Session Manager (Lines 11–13):</strong> Instead of opening port 22 or
+                  managing SSH bastion hosts and PEM keys, the EC2 SSM Agent dials out over TLS 443 to SSM PrivateLink
+                  endpoints, gating every shell session on IAM + MFA and streaming session transcripts to S3/CloudWatch.
+                </li>
+              </ol>
             </>
           ),
           terms: ['VPC Flow Logs & CloudTrail', 'Bastionless SSM Session Manager'],
@@ -848,11 +1072,36 @@ aws ssm start-session --target i-08f92c4a11b2d7e01 \\
             />
           ),
           notes: (
-            <p>
-              With multi-account landing zones and perimeter inspection locked in, Topic 9.2 explores expanded fleet
-              observability pipelines (OTel Tail Routers &amp; TSDB cardinality), PrivateLink/HYOK governance, 2024–2026
-              SOTA, and incident postmortems.
-            </p>
+            <>
+              <p>
+                Evaluate both perimeter defects in the scenario: (1) existing proxies SNAT packets so the inline IDS/NGFW
+                loses original client source IPs, and (2) 40 accounts expose public SSH bastion hosts on port 22.
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Fails:</strong> VPC Flow Logs are passive telemetry, not an inline blocking firewall, and
+                  disabling Security Groups removes stateful port filtering at the instance boundary.
+                </li>
+                <li>
+                  <strong>(b) Correct:</strong> VPC Ingress Routing + Gateway Load Balancer wraps packets in{' '}
+                  <code>GENEVE (UDP 6081)</code> with a flow cookie so NGFWs inspect untouched 5-tuples without SNAT,
+                  and AWS SSM Session Manager over PrivateLink eliminates port 22 and static SSH keys completely.
+                </li>
+                <li>
+                  <strong>(c) Fails:</strong> An ALB terminates TCP and rewrites source IPs unless headers are parsed, and
+                  moving SSH from port 22 to port 2222 with shared PEM keys is still exposed static-key SSH.
+                </li>
+                <li>
+                  <strong>(d) Fails:</strong> CloudTrail records AWS control-plane API calls rather than TCP packet
+                  payloads, and disabling <code>LogFileValidation</code> destroys SHA-256 tamper detection.
+                </li>
+              </ul>
+              <p>
+                With multi-account landing zones and perimeter inspection locked in, Topic 9.2 explores expanded fleet
+                observability pipelines (OTel Tail Routers &amp; TSDB cardinality), PrivateLink/HYOK governance,
+                2024–2026 SOTA, and incident postmortems.
+              </p>
+            </>
           ),
         },
       ],

@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   SequenceDiagram,
   StateTrace,
 } from '@/primitives';
@@ -37,6 +38,121 @@ export const usageMeteringBillingAndLabTopic: Topic = {
         'Idempotency Key',
       ],
       slides: [
+        {
+          id: 'credit-ledger-motivating-primer',
+          title: 'Why Mutable Balances Break Billing: $10 Grant Trace & Vocabulary',
+          subtitle:
+            'Concrete $10.00 (10,000,000 micro-dollars) prepaid grant burn trace plus plain-English ledger and streaming pipeline definitions',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Mutable balance -= cost counters lose auditability, break expiring promotional grants, and double-charge on retries; integer micro-dollar double-entry postings plus idempotency keys eliminate every cent of drift.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Concrete $10.00 (10,000,000 Micro-Dollars) Prepaid Grant Burn Trace
+                </div>
+                <p style={{ margin: '0 0 0.4rem 0', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Suppose a tenant holds two active grants: Promo Grant <code>G1</code> = <strong>2,000,000 micros</strong>{' '}
+                  ($2.00, expires Day 7) and Paid Grant <code>G2</code> = <strong>8,000,000 micros</strong> ($8.00,
+                  expires Day 365), so total <MathFormula tex="B_{\text{avail}}(t) = 10{,}000{,}000" /> micros:
+                </p>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <li>
+                    <strong>Call 1 (key = req_101, cost = 250,000 micros / $0.25):</strong> Burns earliest-expiring{' '}
+                    <code>G1</code> down to <code>rem(G1) = 1,750,000</code> and writes balanced postings:{' '}
+                    <code>DEBIT Tenant_Prepaid_Liability 250,000</code> /{' '}
+                    <code>CREDIT Platform_Recognized_Revenue 250,000</code>.
+                  </li>
+                  <li>
+                    <strong>Call 2 (key = req_102, cost = 2,000,000 micros / $2.00):</strong> Drains the remaining{' '}
+                    <code>1,750,000</code> from <code>G1</code> (<code>rem(G1) = 0</code>) plus <code>250,000</code>{' '}
+                    from <code>G2</code> (<code>rem(G2) = 7,750,000</code>). New balance = <strong>$7.75</strong>.
+                  </li>
+                  <li>
+                    <strong>Retry of req_102:</strong> Hits <code>UNIQUE(tenant_id, idempotency_key)</code> &rarr;{' '}
+                    <MathFormula tex="f(f(x)) = f(x)" /> returns the already-committed ledger transaction with{' '}
+                    <strong>zero duplicate charge</strong>.
+                  </li>
+                </ul>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Ledger Symbols (Used on Next Slide)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <MathFormula tex="\mathcal{L}" />: Append-only double-entry ledger of immutable financial postings.
+                    </li>
+                    <li>
+                      <code>amount_micros</code> <MathFormula tex="\in \mathbb{Z}_{>0}" />: Strictly positive integer
+                      micro-dollars (<MathFormula tex="\$1 = 10^6" /> micros) so floating-point rounding never occurs.
+                    </li>
+                    <li>
+                      <MathFormula tex="B_{\text{avail}}(t)" />: Spendable prepaid credit balance at timestamp{' '}
+                      <MathFormula tex="t" />.
+                    </li>
+                    <li>
+                      <MathFormula tex="\text{eff},\; \text{exp}_g,\; \text{rem}(g)" />: Grant <MathFormula tex="g" />{' '}
+                      effective start time, expiration timestamp, and remaining unused balance.
+                    </li>
+                    <li>
+                      <MathFormula tex="f(f(x)) = f(x)" />: Idempotency law—applying the same keyed usage event twice
+                      produces the exact same ledger state as applying it once.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    Streaming Rollup Terms (Slide 3)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Kafka:</strong> Durable, partitioned commit log decoupling high-RPS API gateways from SQL
+                      billing databases.
+                    </li>
+                    <li>
+                      <strong>ReplacingMergeTree:</strong> ClickHouse table engine that deduplicates rows sharing the
+                      same sort key during background merges.
+                    </li>
+                    <li>
+                      <strong>Flink:</strong> Stateful distributed stream processor computing sliding/tumbling 1-minute
+                      and 1-hour usage windows.
+                    </li>
+                    <li>
+                      <strong>HyperLogLog:</strong> Compact probabilistic sketch estimating unique active users/seats in
+                      constant memory.
+                    </li>
+                    <li>
+                      <strong>Iceberg:</strong> Open table format over S3/Parquet storing raw immutable events for
+                      replay and invoice re-rating.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through why a naive mutable <code>balance -= cost</code> column fails in real SaaS billing: it
+                cannot explain why $42 vanished, cannot enforce different expiration dates across promotional vs. paid
+                grants, and silently double-charges whenever a gateway or Kafka worker retries after a timeout. Storing
+                every dollar in strictly positive integer <strong>micro-dollars</strong> (<code>$1 = 1,000,000 micros</code>,
+                or nano-dollars <code>10^-9</code> for tiny sub-cent LLM calls) avoids IEEE-754 floating-point drift.
+              </p>
+              <p>
+                In the $10.00 trace, Grant <code>G1</code> ($2.00 expiring Day 7) burns before Grant <code>G2</code>{' '}
+                ($8.00 expiring Day 365). After Call 1 (250,000 micros) and Call 2 (2,000,000 micros), <code>G1</code>{' '}
+                hits zero and <code>G2</code> drops to 7,750,000 micros—while every movement is recorded as a balanced
+                DEBIT/CREDIT pair inside <MathFormula tex="\mathcal{L}" />. If <code>req_102</code> replays, the unique
+                idempotency constraint enforces <MathFormula tex="f(f(x)) = f(x)" /> with zero extra deduction.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'double-entry-prepaid-credit-ledger',
           title: 'Prepaid Credit Ledger Invariants vs. Mutable Balance Columns',
@@ -82,10 +198,23 @@ export const usageMeteringBillingAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why integer <strong>micro-dollars</strong> (or 1/1000th of a cent, <code>1 USD = 1,000,000 micros</code>)
-                are essential in AI and SaaS metering: a single LLM API call of 150 tokens at $0.15 per 1M tokens costs{' '}
-                <code>$0.0000225 = 22.5 micros</code> (or bill in nano-dollars <code>10^-9</code>). Never store
-                usage money in IEEE-754 floats!
+                Walk all three <code>Derivation</code> invariants from top to bottom.{' '}
+                <strong>Invariant 1 (Double-Entry Conservation):</strong> Across the entire ledger{' '}
+                <code>L</code>, total debits always equal total credits, and every line stores a strictly positive
+                integer <code>amount_micros</code>. That precision matters in AI/SaaS metering: a 150-token LLM call at
+                $0.15 per 1M tokens costs <code>$0.0000225 = 22.5 micros</code> (using nano-dollars <code>10^-9</code>{' '}
+                or micro-dollar batches avoids IEEE-754 float rounding forever).{' '}
+                <strong>Invariant 2 (Ordered Grant Burn):</strong> Spendable balance <code>B_avail(t)</code> sums{' '}
+                <code>rem(g)</code> strictly over grants active at time <code>t</code> (<code>eff &lt;= t &lt; exp_g</code>),
+                burning promotional or earliest-expiring grants first and never dropping below zero.
+              </p>
+              <p>
+                <strong>Invariant 3 (Idempotent Consumption Key):</strong> Enforcing{' '}
+                <code>UNIQUE(tenant_id, idempotency_key)</code> guarantees <code>f(f(x)) = f(x)</code>—so retries from
+                L7 Gateways, Kafka consumers, or webhook replays return the committed transaction instead of charging twice.
+                As the pitfall callout underscores, a single mutable <code>UPDATE accounts SET balance = balance - 5</code>{' '}
+                loses audit history, breaks expiring promos, corrupts balances on retries, and creates hot-row lock
+                contention on every API request.
               </p>
             </>
           ),
@@ -157,10 +286,23 @@ export const usageMeteringBillingAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the partition key choice in Step 1: partitioning Kafka by <code>tenant_id</code> preserves per-tenant
-                event order, unless one whale tenant generates 50% of all events—in which case append a sub-shard salt{' '}
-                <code>(tenant_id, hash(event_id) % 16)</code> because commutative <code>SUM</code> rollups merge cleanly
-                across partitions!
+                Walk through all 4 steps of the streaming loop. <strong>Step 1 (Async Emit):</strong> The L7 Gateway
+                buffers compressed JSON/Protobuf usage batches keyed by deterministic <code>idempotency_key</code> in a
+                non-blocking ring buffer, adding 0 ms to the API request path. Partitioning Kafka by{' '}
+                <code>tenant_id</code> preserves per-tenant order—unless a whale generates 50% of all events, in which
+                case salt the key as <code>(tenant_id, hash(event_id) % 16)</code> because commutative <code>SUM</code>{' '}
+                rollups merge cleanly across shards. <strong>Step 2 (Deduplicate &amp; Rollup):</strong> ClickHouse{' '}
+                <code>ReplacingMergeTree</code> or Flink deduplicates replays and computes <code>SUM</code>,{' '}
+                <code>MAX</code>, or <code>HyperLogLog UNIQUE_COUNT</code> across 1-minute and 1-hour windows (1–3 s
+                freshness).
+              </p>
+              <p>
+                <strong>Step 3 (Entitlement Sync):</strong> The rollup engine pushes updated remaining quotas and
+                threshold triggers (80% warning webhook, 100% hard block) into Edge Entitlement Redis (&lt; 5 s propagation).{' '}
+                <strong>Step 4 (Grant Burn &amp; Invoice):</strong> Hourly or monthly, pricing matrices convert rolled-up
+                usage into double-entry ledger postings and Stripe invoice lines. Crucially, per the Orb/Lago callout,
+                keeping immutable raw events in S3/Iceberg decouples raw capture from pricing plans so mid-month upgrades
+                or metric bug fixes can deterministically re-rate history.
               </p>
             </>
           ),
@@ -169,14 +311,14 @@ export const usageMeteringBillingAndLabTopic: Topic = {
           id: 'metering-dedup-sql-walkthrough',
           title: 'Internals: Idempotent Rollup & Atomic Credit Grant Burn (SQL)',
           subtitle:
-            'Schema and transactional SQL for duplicate-proof usage ingestion and earliest-expiry grant consumption',
+            'Schema and transactional SQL for duplicate-proof usage ingestion and earliest-expiry FEFO grant consumption',
           tag: 'Internals · SQL & Schema',
           fragments: 0,
           takeaway:
-            'Enforce uniqueness on (tenant_id, idempotency_key) in the event ledger and consume prepaid grants inside a short serialized transaction ordered by priority and expires_at.',
+            'Enforce uniqueness on (tenant_id, idempotency_key) in the event ledger and consume prepaid grants inside a short serialized transaction ordered by priority and expires_at (FEFO).',
           visual: (
             <CodeWalkthrough
-              title="Idempotent Usage Ingestion & FIFO Grant Burn"
+              title="Idempotent Usage Ingestion & FEFO Grant Burn"
               filename="metering_ledger.sql"
               language="sql"
               code={`-- 1. Idempotent event sink (dedup at write)
@@ -185,7 +327,7 @@ VALUES ($1, $2, $3, $4, $5)
 ON CONFLICT (tenant_id, idempotency_key) DO NOTHING
 RETURNING event_id;
 
--- 2. Select active prepaid grants (promo first, earliest expiry)
+-- 2. Select active prepaid grants (promo first, earliest expiry = FEFO)
 SELECT grant_id, remaining_micros
 FROM credit_grants
 WHERE tenant_id = $1 AND remaining_micros > 0
@@ -206,11 +348,11 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
                     'ON CONFLICT DO NOTHING with RETURNING event_id tells the worker atomically whether this event is brand new or a Kafka replay—skipping downstream billing on duplicates.',
                 },
                 {
-                  title: '2. Deterministic Grant Burn Order',
+                  title: '2. Deterministic FEFO Grant Burn Order',
                   lines: [8, 9, 10, 11, 12, 13],
-                  tag: 'FIFO',
+                  tag: 'FEFO',
                   explanation:
-                    'Locks only the tenant’s active grants in deterministic (priority, expires_at) order so promotional credits burn before paid top-ups and concurrent sweepers never deadlock.',
+                    'ORDER BY priority ASC, expires_at ASC implements Earliest-Expiry-First-Out (FEFO—not creation-time FIFO), locking only the tenant’s active grants so expiring promos burn before paid top-ups without deadlocks.',
                 },
                 {
                   title: '3. Balanced Double-Entry Postings',
@@ -225,10 +367,22 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                In high-throughput systems (50,000+ API calls/sec), you do <strong>not</strong> run the SQL grant burn per
-                individual HTTP request! Instead, the streaming rollup aggregates usage into 1-minute or 5-minute
-                micro-batches per tenant (or settles a Redis reservation hold), turning 50,000/s calls into ~1–20 ledger
-                settlements/sec.
+                Walk all three SQL statements line by line. <strong>Query 1 (Lines 2–5):</strong>{' '}
+                <code>INSERT INTO usage_events ... ON CONFLICT (tenant_id, idempotency_key) DO NOTHING RETURNING event_id</code>{' '}
+                performs write-time deduplication atomically—if <code>event_id</code> returns <code>NULL</code>, the
+                worker knows it hit a Kafka replay and exits immediately without charging twice.{' '}
+                <strong>Query 2 (Lines 8–13):</strong> <code>SELECT ... ORDER BY priority ASC, expires_at ASC FOR UPDATE</code>{' '}
+                uses <strong>FEFO (First-Expired, First-Out / Earliest-Expiry-First-Out)</strong> rather than naive
+                creation-time FIFO, ensuring a short-lived promotional grant burns before a 1-year paid grant while row
+                locks acquire in deterministic order to avoid deadlocks.
+              </p>
+              <p>
+                <strong>Query 3 (Lines 16–18):</strong> <code>INSERT INTO ledger_entries</code> writes balanced{' '}
+                <code>DEBIT</code> (Tenant Prepaid Liability) and <code>CREDIT</code> (Platform Recognized Revenue) rows
+                in integer <code>amount_micros</code> for the same <code>tx_id</code>. In high-throughput systems (50,000+
+                calls/sec), you do <strong>not</strong> run this SQL transaction per HTTP request—the streaming rollup
+                aggregates usage into 1-minute or 5-minute micro-batches (or settles Redis holds), turning 50,000/s calls
+                into 1–20 ledger commits/sec.
               </p>
             </>
           ),
@@ -253,6 +407,87 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
         'Overage Drift',
       ],
       slides: [
+        {
+          id: 'stale-quota-motivating-primer',
+          title: 'Why Local Quota Caches Overspend: 3-Pod Lease Trace & Vocabulary',
+          subtitle:
+            'Comparing uncoordinated TTL caches against Bounded Micro-Leases on a 3-pod, 1,000-token race plus quota and watermark definitions',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Passive TTL balance caches let N pods each spend the entire remaining quota concurrently; Bounded Micro-Leases cap max overspend to active leased authority while keeping gateway checks sub-millisecond.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--warn-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  Small-Number Race Trace: 3 API Gateway Pods vs. 1,000 Tokens Left
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <li>
+                    <strong>Passive 5 s TTL Cache (Unbounded Drift):</strong> All 3 pods read{' '}
+                    <MathFormula tex="B_{\text{rem}} = 1{,}000" /> tokens and cache it locally. During a sudden burst, each
+                    pod approves 1,000 tokens before async sync runs &rarr; <strong>3,000 tokens spent</strong>{' '}
+                    (<strong>2,000-token overspend</strong>!).
+                  </li>
+                  <li>
+                    <strong>Bounded Micro-Lease (<MathFormula tex="L_{\text{unit}} = 500" /> tokens/pod):</strong> The 3
+                    API gateway pods each hold a 500-token local lease when only 1,000 tokens remain centrally (total
+                    in-flight authority = <MathFormula tex="3 \times 500 = 1{,}500" />) &rarr; worst-case{' '}
+                    <strong>max overspend = 500 tokens</strong>, and once central Redis hits 0, no new leases issue!
+                  </li>
+                </ul>
+              </div>
+
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.35rem' }}>
+                  Plain-English Quota, Redis &amp; Watermark Vocabulary
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.45rem 0.9rem',
+                    fontSize: '0.77rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Lease:</strong> A small, time-bounded quota slice (e.g., 500 tokens or $0.50) checked out by
+                    one gateway pod for fast local admission. <strong>TTL:</strong> Time-To-Live—how long a cached value
+                    or lease stays valid before expiring. <strong>DECRBY:</strong> Atomic Redis command subtracting an
+                    integer in one indivisible step. <strong>Lua:</strong> Embedded Redis scripting language running
+                    multi-step check-and-debit logic atomically.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Watermark:</strong> Event-time progress marker asserting no older events are expected before
+                    closing a billing window. <strong>UTC:</strong> Coordinated Universal Time—canonical timezone for
+                    all billing timestamps and cutoffs. <strong>Rerating:</strong> Replaying immutable raw usage events
+                    against updated plans or fixed metrics to recompute accurate totals.
+                  </div>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 3-pod, 1,000-token race to build intuition for Slide 2’s equations. Under a naive
+                passive cache with a 5-second TTL, every gateway pod thinks the full <code>B_rem = 1,000</code> balance is
+                still available—so 3 pods can burn 3,000 tokens (2,000 overspend), and 50 pods can burn 50,000!
+              </p>
+              <p>
+                With <strong>Bounded Micro-Leases</strong>, each pod checks out a small local slice{' '}
+                <code>L_unit = 500</code> via an atomic Redis <code>DECRBY</code> / <code>Lua</code> script. Even if 3
+                pods each hold an active 500-token lease when 1,000 tokens remain, total concurrent authority across the
+                entire fleet is <code>3 &times; 500 = 1,500</code>, capping worst-case overspend at{' '}
+                <strong>500 tokens</strong>—and any request larger than <code>L_unit</code> falls back to a synchronous
+                central Redis hold. Next slide formalizes these exact bounds in <code>N_pods</code>, <code>r_max</code>,
+                and <code>L_unit</code>.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'stale-quota-race-and-bounded-leases',
           title: 'Stale-Quota Race Windows & Bounded Micro-Lease Allocation',
@@ -286,6 +521,17 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>Symbol Key:</strong> <MathFormula tex="N_{\text{pods}}" /> = total gateway pods (
+                  <MathFormula tex="N_{\text{active}}" /> currently holding leases);{' '}
+                  <MathFormula tex="B_{\text{rem}},\; B_{\text{central}}" /> = cached vs. authoritative central balance;{' '}
+                  <MathFormula tex="r_{\text{max}}" /> = max per-pod burn rate;{' '}
+                  <MathFormula tex="\Delta t_{\text{TTL}}" /> = cache TTL window; <MathFormula tex="L_{\text{unit}}" />{' '}
+                  = per-pod micro-lease size.
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Offline / Edge Reconnect Reconciliation">
                   If a gateway pod crashes mid-lease or loses connectivity while holding an unused micro-lease, expire
@@ -299,10 +545,22 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                Notice the clean distinction between <strong>enforcement</strong> (preventing abuse/overspend in real
-                time using leases or Redis Lua) and <strong>accounting</strong> (computing the exact customer bill from
-                deduplicated usage events). Enforcement tolerates tiny bounded slack ($0.50/pod) in exchange for 0.1 ms
-                local checks; accounting must have <strong>zero</strong> double-charges.
+                Walk all three <code>Derivation</code> bounds step-by-step. <strong>Bound 1 (Passive TTL Cache):</strong>{' '}
+                If <code>N_pods</code> cache <code>B_rem</code> for <code>Δt_TTL</code>, every pod can simultaneously
+                spend up to <code>B_rem</code> (or <code>r_max · Δt_TTL</code>), yielding up to{' '}
+                <code>(N_pods - 1) · B_rem</code> unbacked overshoot ($3,900+ on 50 pods caching $100).{' '}
+                <strong>Bound 2 (Bounded Micro-Lease):</strong> Each pod checks out{' '}
+                <code>Lease_k = min(L_unit, B_central)</code> via atomic Redis <code>DECRBY</code>, admits locally at
+                0 ms, and renews asynchronously at 80% exhaustion—capping total fleet overshoot at{' '}
+                <code>N_active · L_unit</code>.
+              </p>
+              <p>
+                <strong>Bound 3 (High-Cost Fallback):</strong> Whenever a single request costs more than{' '}
+                <code>L_unit</code> (e.g., a $20 GPU video render or $50 bulk SMS send), skip local leases and acquire a
+                synchronous Redis Lua reservation hold. Keep the clean separation highlighted by the reconnect callout:{' '}
+                <strong>enforcement</strong> tolerates tiny bounded slack ($0.50/pod) in exchange for sub-millisecond
+                local checks, whereas <strong>accounting</strong> always settles exact deduplicated events from the
+                durable Kafka log (never unreturned expired leases).
               </p>
             </>
           ),
@@ -371,9 +629,21 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                In financial compliance (SOC 2 / ASC 606), mutating a finalized historical invoice breaks accounting
-                reconciliation. Instead, append a transparent <strong>prior-period usage adjustment</strong> line item
-                onto the next open invoice (or emit a credit note if overbilled).
+                Walk all four stages of the billing window close. <strong>Stage 1 (Event-Time Window):</strong> Events
+                stamped <code>occurred_at = Jan 31 23:58 UTC</code> stream into January’s open partition while the 2-hour
+                grace buffer remains active until <code>Feb 01 02:00 UTC</code>. <strong>Stage 2 (Grace Period Drain):</strong>{' '}
+                Offline mobile clients flush delayed Jan 31 telemetry at <code>00:45 UTC</code>; because this sits inside
+                the grace window before watermark cutoff, those events fold cleanly into the open January invoice with
+                $0.00 adjustment needed.
+              </p>
+              <p>
+                <strong>Stage 3 (Invoice Sealed):</strong> At <code>Feb 01 02:00 UTC</code>, the closing watermark seals
+                January’s invoice as an immutable $1,420.00 PDF and triggers payment capture.{' '}
+                <strong>Stage 4 (6-Hour Late Straggler):</strong> When an edge node reconnects at{' '}
+                <code>08:00 UTC</code> carrying $3.20 of Jan 31 events, under financial compliance (SOC 2 / ASC 606) you{' '}
+                <strong>never</strong> mutate the finalized January invoice—instead, route those events into February as
+                an explicit <code>+$3.20 Prior-Period Usage Adjustment</code> line item (or issue a credit memo if an
+                earlier estimate overbilled).
               </p>
             </>
           ),
@@ -461,6 +731,22 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.35rem' }}>
+                  Plain-English Incident &amp; Observability Glossary
+                </div>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>P99:</strong> 99th-percentile latency across requests. <strong>SMB:</strong> Small and Medium
+                  Business tenants whose high aggregate request count can mask a single hot shard in global averages.{' '}
+                  <strong>max.poll.interval.ms:</strong> Kafka consumer timeout; exceeding it triggers a group rebalance
+                  and replays uncommitted offsets. <strong>OOM CrashLoop:</strong> Pod killed for Out-Of-Memory and
+                  restarted continuously by Kubernetes. <strong>topk(5, sum by (tenant_id)):</strong> PromQL query
+                  surfacing the top 5 heaviest tenants. <strong>SLO:</strong> Service Level Objective (e.g., per-tier
+                  latency target). <strong>Canary:</strong> Continuous automated check comparing raw events against
+                  billed ledger sums.
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Essential Gateway & Metering Observability Signals">
                   Never rely on fleet-wide average latency—one hot shard hides inside a 99% healthy average. Alert on{' '}
@@ -474,11 +760,23 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                One subtle telemetry trap in multi-tenant gateways: <strong>high-cardinality Prometheus labels</strong>!
-                Never attach raw <code>tenant_id</code> directly to high-cardinality Prometheus histograms across
-                100,000 tenants (it will OOM Prometheus). Instead, emit <code>plan_tier</code> + <code>shard_id</code>{' '}
-                to Prometheus metrics, and send full <code>tenant_id</code> attribution to structured logs / ClickHouse
-                / OpenTelemetry sampled spans!
+                Walk all four timeline stages of the compound outage. <strong>T+00 min (Whale Spike):</strong> Whale
+                Tenant X launches an unthrottled backfill at 40&times; quota, driving Shard 07 CPU to 99%, yet global
+                average P99 stays at 48 ms because high-volume SMB traffic masks the single saturated shard.{' '}
+                <strong>T+06 min (Pool Collapse):</strong> Shard 07 OOM CrashLoops; 3&times; gateway retries escalate
+                into a 9&times; storm (3,400 ms global P99), while the slowed metering consumer exceeds{' '}
+                <code>max.poll.interval.ms</code>, triggering a Kafka rebalance that replays uncommitted events and
+                double-bills customers lacking <code>idempotency_key</code>.
+              </p>
+              <p>
+                <strong>T+18 min (Emergency Shed):</strong> On-call runs <code>topk(5, sum by (tenant_id))</code>,
+                throttles Whale X at L7, caps retries at 10%, and pauses billing for audit.{' '}
+                <strong>Post-Incident Hardening:</strong> Roll out DRR + K=8 sub-sharding,{' '}
+                <code>UNIQUE(tenant_id, idempotency_key)</code>, and re-rate exact S3 raw logs to auto-refund customers.
+                Telemetry warning: never attach raw <code>tenant_id</code> directly to high-cardinality Prometheus
+                histograms across 100k tenants (it OOMs Prometheus); emit <code>plan_tier</code> + <code>shard_id</code>{' '}
+                to Prometheus, and send full <code>tenant_id</code> attribution to structured logs, ClickHouse, or
+                OpenTelemetry sampled spans!
               </p>
             </>
           ),
@@ -496,8 +794,19 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                Step through all 4 presets starting at Step 0 (Predict), then toggle the policy switches in Step 2 to
-                observe exact latency, overshoot, KV-cache, and billing-integrity deltas.
+                Walk through all four interactive presets using the 4-step Predict &rarr; Observe &rarr; Explain (POE)
+                loop (Step 0 Predict, Step 1 System Topology, Step 2 Observe Simulation, Step 3 Explain &amp; Guardrail):{' '}
+                <strong>1. Noisy Neighbor &amp; DRR</strong> contrasts a shared FIFO queue (where Whale Tenant A buries
+                Tenant B at 1,850 ms P99) against Deficit Round Robin + per-tenant concurrency caps (18 ms P99).{' '}
+                <strong>2. Stale-Quota Wallet Drain</strong> contrasts a 5 s local balance cache ($3,900 overshoot across
+                50 pods) against Bounded Micro-Leases (&le; $25 cap).
+              </p>
+              <p>
+                <strong>3. AI API RPM vs. TPM</strong> shows how 20 RPM &times; 104k-token prompts slip past a 60 RPM
+                limiter to exhaust GPU KV-cache (9,400 ms TTFT), and how Two-Phase TPM + Context Guard restores 350 ms
+                TTFT. <strong>4. Metering Double-Charge</strong> replays 10,000 uncommitted Kafka events to double-bill
+                $1,000 unless <code>UNIQUE(tenant_id, idempotency_key)</code> + double-entry ledger postings keep the
+                invoice exact at $500.00.
               </p>
             </>
           ),
@@ -543,8 +852,21 @@ VALUES ($tx, $tenant_liability_acct, 'DEBIT',  $cost),
           notes: (
             <>
               <p>
-                With Chapter 7 complete, you now have the full building-blocks toolkit (Chapters 1–7) before diving into
-                the 11 worked Staff/Principal Flagship Case Studies across Chapters 8–10!
+                Review why each option succeeds or fails across all four dimensions of the scenario.{' '}
+                <strong>Option A</strong> (shared FIFO, RPM-only limits, 10 s local cache, mutable{' '}
+                <code>balance -= cost</code>) breaks on every axis: slow DB queries cause HoL starvation, 100k-token
+                prompts bypass RPM to OOM GPU KV-cache, 10 s caches drain the $100 wallet across pods, and retries
+                double-bill. <strong>Option C</strong> (trusting client <code>X-Tenant-Id</code> + 20,050 Silo clusters)
+                invites header-spoofing attacks and bankrupts Pool startup margins.
+              </p>
+              <p>
+                <strong>Option D</strong> (IEEE-754 floats in ephemeral Redis without a persistent log or watermarks)
+                loses events on eviction, drifts from float rounding, and prevents invoice re-rating.{' '}
+                <strong>Option B</strong> synthesizes the full Chapter 7 architecture: cost-weighted DRR + per-tenant
+                concurrency caps for compute isolation, Two-Phase TPM + context guard for GPU safety, Bounded
+                Micro-Leases for sub-millisecond edge enforcement, and idempotent double-entry postings for exact-once
+                auditable billing—completing your Chapters 1–7 building-blocks toolkit before Chapters 8–10’s Staff/Principal
+                case studies!
               </p>
             </>
           ),

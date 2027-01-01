@@ -360,11 +360,32 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important 2023+ improvement: <strong>PgBouncer 1.21+</strong> added protocol-level tracking for
-                named prepared statements in transaction pooling (<code>max_prepared_statements</code>), eliminating one of
-                the biggest causes of JDBC/Go/Prisma pooling failures. Always check whether your ORM uses{' '}
-                <code>SET LOCAL</code> (safe: transaction-scoped) versus <code>SET</code> (unsafe: pins session).
+                Follow the flow across the diagram from left to right: <strong>5,000 TLS (Transport Layer Security)
+                client sockets</strong> from pods or Lambda workers stay open against the{' '}
+                <strong>RDS Proxy / PgBouncer tier</strong>, which multiplexes them <code>50:1</code> onto just{' '}
+                <code>100</code> pre-authenticated PostgreSQL backends (~1 GiB total backend RAM, zero{' '}
+                <code>ProcArrayLock</code> thrash).
               </p>
+              <p>
+                Walk through the two bottom panels to understand the contract and the payoff:
+              </p>
+              <ol>
+                <li>
+                  <strong>Session-Pinning Trap (Panel 1):</strong> In <em>transaction mode</em>, the proxy assigns a
+                  server backend only between <code>BEGIN</code> and <code>COMMIT</code>. If your Object-Relational
+                  Mapping (ORM) library runs session-scoped commands—<code>SET search_path</code>,{' '}
+                  <code>CREATE TEMP TABLE</code>, <code>LISTEN</code>, or legacy named <code>PREPARE</code>—the proxy
+                  must pin that backend <code>1:1</code> until the client disconnects! Prefer transaction-scoped{' '}
+                  <code>SET LOCAL</code>, and note that <strong>PgBouncer 1.21+</strong> added protocol-level tracking
+                  for named prepared statements (<code>max_prepared_statements</code>), resolving a major cause of
+                  JDBC/Go/Prisma pooling regressions.
+                </li>
+                <li>
+                  <strong>Failover Cushioning (Panel 2):</strong> During Multi-AZ failover, the proxy tracks topology
+                  directly, keeps client TCP sockets open while queueing incoming statements briefly, and re-routes to
+                  the newly promoted primary—bypassing stale client DNS caches.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Transaction Pooling & Pinning', 'RDS Proxy / PgBouncer'],
@@ -387,8 +408,8 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
                     <div className="panel-box-title">1. Aurora Serverless v2: In-Place ACU Scaling</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Traditional autoscaling migrates VMs, dropping connections. <strong>Aurora Serverless v2</strong>{' '}
-                      scales compute in <code>0.5 ACU</code> (~1 GiB RAM) steps in-place by inflating/shrinking the
-                      hypervisor memory balloon and InnoDB/PostgreSQL buffer pool dynamically while storage stays
+                      scales compute in <code>0.5 ACU</code> (Aurora Capacity Unit, ~1 GiB RAM) steps in-place by
+                      inflating/shrinking the hypervisor memory balloon and buffer pool dynamically while storage stays
                       disaggregated across 6-way 10 GiB Protection Groups.
                     </p>
                   </div>
@@ -402,7 +423,8 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
                       Open-source <strong>Neon</strong> splits PostgreSQL storage into two specialized services: a 3-node
                       Paxos <strong>Safekeeper</strong> quorum for low-latency durable WAL commits, and stateless{' '}
                       <strong>Page Servers</strong> backed by immutable S3 segments + an NVMe{' '}
-                      <strong>Local File Cache (LFC)</strong> on compute so cold instances wake in &lt; 1 second.
+                      <strong>Local File Cache (LFC)</strong> on compute so cold instances wake in &lt; 1 second and
+                      support instant <strong>Copy-on-Write (CoW)</strong> branching by Log Sequence Number (LSN).
                     </p>
                   </div>
                 </Fragment>
@@ -412,10 +434,28 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the physics gain of Aurora/Neon: in traditional PostgreSQL, full-page writes (<code>full_page_writes = on</code>)
-                after checkpoints plus dirty 8 KiB background buffer flushes saturate EBS network bandwidth. In
-                log-structured disaggregated engines, only compact redo log records traverse the network from compute to
-                storage, cutting write amplification dramatically.
+                Compare the two disaggregated architectures side by side in the diagram:
+              </p>
+              <ol>
+                <li>
+                  <strong>Side A — Amazon Aurora &amp; Serverless v2:</strong> Compute ships only compact WAL redo
+                  records (not full 8 KiB dirty pages) to a 6-copy, 3-AZ storage fleet that ACKs writes at{' '}
+                  <code>4/6</code> quorum and materializes pages asynchronously. Up to 15 read replicas share the exact
+                  same storage with zero data copy (~10 ms WAL lag), and Serverless v2 scales capacity in{' '}
+                  <code>0.5 ACU</code> steps in-place without dropping client connections.
+                </li>
+                <li>
+                  <strong>Side B — Neon Disaggregated Postgres:</strong> Compute is completely stateless (backed by an
+                  NVMe Local File Cache for hot pages) and can scale to zero in under a second. Durable commits go to a
+                  3-node Paxos <strong>Safekeeper</strong> WAL quorum, while <strong>Page Servers</strong> serve{' '}
+                  <code>GetPage@LSN</code> requests and flush immutable delta segments to S3—enabling instant
+                  Copy-on-Write (CoW) database branches by cloning an LSN metadata pointer.
+                </li>
+              </ol>
+              <p>
+                Both designs share the core physics win: traditional PostgreSQL full-page writes (
+                <code>full_page_writes = on</code>) and background dirty-page flushes saturate EBS bandwidth, whereas
+                shipping compact WAL records slashes network write amplification.
               </p>
             </>
           ),
@@ -473,10 +513,37 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 4.2.2 next dissects the three classic DBaaS failure modes in production: noisy-neighbor IOPS &amp;
-              cold buffer pools, stale DNS writer pinning, and split-brain AZ brownouts.
-            </p>
+            <>
+              <p>
+                Look at the symptom in the scenario: RDS Proxy was configured in transaction mode to multiplex 5,000
+                sockets onto 100 backends, yet 99% of connections became pinned:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (d) is correct:</strong> When an app or ORM executes session-mutating statements (such
+                  as non-<code>LOCAL</code> <code>SET timezone</code>, <code>CREATE TEMP TABLE</code>,{' '}
+                  <code>LISTEN</code>, or unsupported named <code>PREPARE</code>), RDS Proxy cannot safely hand that
+                  server backend to another client after <code>COMMIT</code> and pins it 1:1. Auditing pinning metrics
+                  and switching to <code>SET LOCAL</code> restores 50:1 multiplexing, while disaggregated engines
+                  (Aurora/Neon) scale compute independently by shipping WAL to storage quorums.
+                </li>
+                <li>
+                  <strong>Option (a) is wrong:</strong> PostgreSQL works great in transaction mode once session-pinning
+                  triggers are removed.
+                </li>
+                <li>
+                  <strong>Option (b) is wrong:</strong> Storage quorum health is independent of proxy session pinning.
+                </li>
+                <li>
+                  <strong>Option (c) is wrong:</strong> Connection proxies route SQL packets; they never cache or buffer
+                  8 KiB database pages in RAM.
+                </li>
+              </ul>
+              <p>
+                Section 4.2.2 next dissects the three classic DBaaS failure modes in production: noisy-neighbor IOPS &amp;
+                cold buffer pools, stale DNS writer pinning, and split-brain AZ brownouts.
+              </p>
+            </>
           ),
         },
       ],
@@ -513,7 +580,7 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
                 {
                   label: 'Steady State (T=0s)',
                   status: 'ok',
-                  summary: 'Primary in AZ-a serves 12k QPS with 99% shared_buffers hit rate; JVM pool caches AZ-a IP.',
+                  summary: 'Primary in AZ-a serves 12k QPS with 99% shared_buffers hit rate; JVM (Java Virtual Machine) pool caches AZ-a IP with infinite DNS Time to Live (TTL = -1).',
                   state: {
                     'Primary Host': 'db-az-a (10.0.1.14, rw)',
                     'JVM DNS Cache': '10.0.1.14 (TTL=-1 forever!)',
@@ -535,7 +602,7 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
                 {
                   label: 'Post-Failover Freeze (T=180s)',
                   status: 'fault',
-                  summary: 'AZ-a boots as read_only=ON. Unrestarted JVM pods reconnect to cached 10.0.1.14 and fail writes; AZ-b hits EBS IOPS wall.',
+                  summary: 'AZ-a boots as read_only=ON. Unrestarted JVM pods reconnect to cached 10.0.1.14 and fail writes; AZ-b hits EBS Input/Output Operations Per Second (IOPS) wall.',
                   state: {
                     'Primary Host': 'db-az-b (10.0.2.88, rw)',
                     'JVM DNS Cache': '10.0.1.14 (pinned to replica!)',
@@ -560,11 +627,17 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the dual punch on failover: (1) <strong>Stale DNS / socket pinning</strong> keeps writes hitting
-                the recovered old node (which now refuses writes with <code>cannot execute INSERT in a read-only transaction</code>{' '}
-                in Postgres or <code>--read-only</code> error 1290 in MySQL); (2) <strong>Cold buffer pool + lazy EBS hydration</strong>{' '}
-                causes a sudden 50× surge in random read IOPS on the promoted standby, triggering noisy-neighbor EBS or
-                shared-host IOPS throttling right when app queues are retrying!
+                Walk through the four steps of the <code>StateTrace</code> to see why failovers fail <em>after</em> the
+                database itself is healthy: at <code>T=0s</code>, everything works at 99.2% RAM hit ratio; at{' '}
+                <code>T=25s</code>, the control plane promotes AZ-b cleanly, but the JVM pool ignores the 5-second CNAME
+                TTL because it cached AZ-a’s IP forever; by <code>T=180s</code>, AZ-a has rebooted as a read-only
+                replica and 40% of writes still fail against it, while AZ-b’s cold 41% buffer hit rate triggers a 50×
+                random read IOPS surge on EBS.
+              </p>
+              <p>
+                In Step 4 (<strong>Remediated Architecture</strong>), bounding DNS TTL, capping pool{' '}
+                <code>maxLifetime</code>, routing through RDS Proxy, and warming the standby buffer pool bring failover
+                cutover under 2 seconds with 97.5% cache hit rate.
               </p>
               <Callout kind="production" title="Preventing Failover Freeze in JVM / Go / Node">
                 Set JVM <code>networkaddress.cache.ttl=5</code> (with SecurityManager off, Java defaults to 30s, and older
@@ -610,8 +683,9 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Before promoting Standby B, the observer quorum increments a monotonic{' '}
                       <strong>epoch / generation number</strong> (<code>41 → 42</code>) across the storage quorum (or
-                      detaches the EBS reservation / invokes Nitro STONITH power-off). Every disk write or WAL append
-                      from Primary A tagged with stale epoch <code>41</code> is synchronously rejected.
+                      detaches the EBS reservation / invokes Nitro STONITH—Shoot The Other Node In The Head—power-off).
+                      Every disk write or WAL append from Primary A tagged with stale epoch <code>41</code> is
+                      synchronously rejected.
                     </p>
                   </div>
                 </Fragment>
@@ -621,9 +695,31 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                This is the exact same principle as <strong>fencing tokens</strong> in distributed lock managers (Ch 2 /
-                Distributed Systems): never trust the client or old leader’s timer to stop writing—enforce the monotonic
-                generation check inside the stateful resource (storage servers / Safekeepers / EBS reservation) itself!
+                Trace the three boxes in the diagram from left to right to see why network partitions cannot be solved
+                by polite &ldquo;step-down&rdquo; messages:
+              </p>
+              <ol>
+                <li>
+                  <strong>Zombie Primary (Left, Epoch 41):</strong> During an asymmetric AZ-a brownout, Primary A loses
+                  heartbeats to the observer quorum in AZ-b/c, yet local AZ-a app pods still hold active TCP sockets and
+                  keep sending <code>COMMIT</code>s. If failover relied on an RPC telling Primary A to demote itself,
+                  that RPC might never arrive across the partition.
+                </li>
+                <li>
+                  <strong>Shared Storage / Fence Gate (Center, Epoch 42):</strong> Before promoting Standby B, the
+                  quorum advances the active epoch to <code>42</code> inside the storage layer (or detaches the EBS
+                  reservation / powers off the Nitro VM via STONITH).
+                </li>
+                <li>
+                  <strong>New Primary (Right, Epoch 42):</strong> Standby B now commits safely on Epoch 42 with zero risk
+                  of a divergent WAL timeline.
+                </li>
+              </ol>
+              <p>
+                This follows the <strong>fencing token</strong> invariant of distributed lock managers and consensus
+                storage: because a paused or partitioned old leader cannot be trusted to stop writing on its own timer,
+                the lock service issues a strictly increasing integer token (epoch) with every lease, and the storage
+                servers reject any I/O tagged with a lower epoch than the highest one they have already seen.
               </p>
             </>
           ),
@@ -668,10 +764,39 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 4.2.3 brings everything together with 2024–2026 SOTA DBaaS breakthroughs, real SQL connection-storm
-              &amp; failover-freeze triage commands, and our interactive DBaaS Control Plane Simulator.
-            </p>
+            <>
+              <p>
+                Match each of the three symptoms in the scenario directly to its control-plane or data-plane root
+                cause:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (b) is correct:</strong> (1) Zero split-brain divergence proves storage epoch fencing
+                  or STONITH blocked stale AZ-a writes before AZ-b promoted; (2){' '}
+                  <code>cannot execute INSERT in a read-only transaction</code> for 10 minutes proves 35% of Java pods
+                  cached AZ-a’s old IP or kept stale pool connections after AZ-a restarted as a read replica; and (3) a
+                  12× read-latency spike on healthy AZ-b proves its buffer pool started cold, forcing EBS read I/O until
+                  hot pages warmed into RAM.
+                </li>
+                <li>
+                  <strong>Option (a) is wrong:</strong> Aurora 4/6 write quorum prevents split-brain, and PostgreSQL
+                  vacuum has nothing to do with Java DNS lookups.
+                </li>
+                <li>
+                  <strong>Option (c) is wrong:</strong> Planner statistics live in PostgreSQL system catalogs, never in
+                  Route 53 DNS records.
+                </li>
+                <li>
+                  <strong>Option (d) is wrong:</strong> Multi-AZ standby promotion replays only the tiny synchronous WAL
+                  tail, never 30 days of S3 PITR archives.
+                </li>
+              </ul>
+              <p>
+                Section 4.2.3 brings everything together with 2024–2026 SOTA DBaaS breakthroughs, real SQL
+                connection-storm &amp; failover-freeze triage commands, and our interactive DBaaS Control Plane
+                Simulator.
+              </p>
+            </>
           ),
         },
       ],
@@ -715,7 +840,7 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box">
-                  <div className="panel-box-title">2. Instant CoW DB Branching</div>
+                  <div className="panel-box-title">2. Instant Copy-on-Write (CoW) DB Branching</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Because pages are keyed by LSN in immutable object layers (<strong>Neon</strong>) or shared
                     copy-on-write page tables (<strong>Aurora Fast Clone / Limitless</strong>), spawning an isolated
@@ -727,12 +852,13 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Zero-ETL OLTP → OLAP Streaming
+                    3. Zero-ETL (Zero Extract-Transform-Load) OLTP → OLAP Streaming
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     <strong>Aurora / RDS Zero-ETL</strong> (to Redshift/SageMaker) and cloud-native CDC pipelines stream
-                    committed storage/WAL changes directly into columnar Iceberg/warehouse tables in seconds—eliminating
-                    fragile Debezium + Spark/Glue ETL clusters and primary read-replica load.
+                    committed storage/WAL changes from Online Transaction Processing (OLTP) engines directly into
+                    columnar Iceberg / Online Analytical Processing (OLAP) tables in seconds—eliminating fragile
+                    Debezium + Spark/Glue batch pipelines and primary read-replica load.
                   </p>
                 </div>
               </Fragment>
@@ -741,11 +867,27 @@ export const failoverProxiesDisaggregationAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how instant <strong>Copy-on-Write DB branching</strong> solves a decades-old DevOps bottleneck:
-                previously, schema migration testing ran against empty toy databases or slow 4-hour nightly `pg_restore`
-                snapshots. With Neon branching or Aurora cloning, CI tests every migration against production-scale
-                data statistics in seconds and deletes the branch on PR merge.
+                Walk across the three 2024–2026 SOTA pillars to see how object storage transforms every layer of a
+                managed database:
               </p>
+              <ol>
+                <li>
+                  <strong>S3-Backed WAL &amp; Tiered Page Stores (Card 1):</strong> Treating object storage as the
+                  canonical cold layer gives 11-nines durability at ~$0.023/GB-month, keeping only active working-set
+                  pages in local NVMe caches and avoiding multi-TB standby storage duplication.
+                </li>
+                <li>
+                  <strong>Instant Copy-on-Write (CoW) DB Branching (Card 2):</strong> Previously, schema migration
+                  testing ran against empty toy datasets or 4-hour nightly <code>pg_restore</code> snapshots. With LSN
+                  pointer branching (Neon) or CoW cloning (Aurora), CI spawns a full 4 TiB-scale branch per PR in 1–3
+                  seconds, paying only for mutated delta pages, and deletes it on merge.
+                </li>
+                <li>
+                  <strong>Zero-ETL OLTP → OLAP Streaming (Card 3):</strong> Storage-level CDC ships committed changes
+                  directly to columnar Iceberg or warehouse tables in seconds—removing Debezium connectors, Spark
+                  clusters, and analytical query load from the production OLTP primary.
+                </li>
+              </ol>
             </>
           ),
           terms: ['S3-Backed WAL Durability', 'Copy-on-Write (CoW) DB Branching', 'Zero-ETL Replication'],
@@ -832,11 +974,37 @@ WHERE state = 'idle in transaction' AND now() - state_change > interval '2 minut
           notes: (
             <>
               <p>
+                Run these four SQL steps in order during the first 60 seconds of a database incident—before restarting
+                application pods (which wipes forensic evidence and triggers a fresh reconnect storm):
+              </p>
+              <ol>
+                <li>
+                  <strong>Detect Stale Failover Routing (Lines 1–3):</strong>{' '}
+                  <code>SELECT pg_is_in_recovery(), inet_server_addr()</code> immediately confirms whether the socket
+                  landed on the writable primary (<code>false</code>) or got pinned by stale DNS onto a demoted
+                  read-only standby (<code>true</code>).
+                </li>
+                <li>
+                  <strong>Classify the Bottleneck (Lines 5–9):</strong> Grouping <code>pg_stat_activity</code> by{' '}
+                  <code>state</code> and <code>wait_event_type</code> separates a <code>Lock</code> pileup, cold-cache
+                  storage I/O (<code>DataFileRead</code>), and <code>idle in transaction</code> leaks.
+                </li>
+                <li>
+                  <strong>Isolate the Root Blocker (Lines 11–14):</strong> <code>pg_blocking_pids(pid)</code> traces
+                  hundreds of stalled queries back to the 1–3 culprit sessions holding table or row locks.
+                </li>
+                <li>
+                  <strong>Relieve Pressure &amp; Check Proxy Queues (Lines 16–19):</strong> Terminating multi-minute{' '}
+                  <code>idle in transaction</code> sessions unblocks the queue, while PgBouncer’s{' '}
+                  <code>SHOW POOLS</code> confirms whether <code>cl_waiting &gt; 0</code> is safely absorbing the burst.
+                </li>
+              </ol>
+              <p>
                 In MySQL / Aurora MySQL, pair <code>SHOW PROCESSLIST</code> with{' '}
                 <code>SELECT * FROM performance_schema.data_lock_waits</code> and{' '}
-                <code>SHOW GLOBAL STATUS LIKE &apos;Threads_running&apos;</code>. Whenever{' '}
-                <code>Threads_connected</code> is 3,000 while <code>Threads_running</code> is 250+, you have a classic
-                unpooled connection + lock-contention storm.
+                <code>SHOW GLOBAL STATUS LIKE &apos;Threads_running&apos;</code>: 3,000{' '}
+                <code>Threads_connected</code> with 250+ <code>Threads_running</code> signals an unpooled connection
+                and lock-contention storm.
               </p>
             </>
           ),
@@ -846,7 +1014,7 @@ WHERE state = 'idle in transaction' AND now() - state_change > interval '2 minut
           id: 'managed-dbaas-interactive-lab',
           title: 'Interactive Lab: Managed DBaaS Control Plane, Failover & Proxy Simulator',
           subtitle:
-            'Predict → Observe → Explain across MaxClients connection storms, stale DNS failover pinning, split-brain epoch fencing, and Aurora/Neon disaggregated WAL branching',
+            'Predict → Observe → Explain across connection storms, stale DNS pinning, split-brain fencing, and disaggregated WAL branching',
           tag: 'Interactive Lab · DBaaS',
           fragments: 0,
           takeaway:
@@ -917,11 +1085,38 @@ WHERE state = 'idle in transaction' AND now() - state_change > interval '2 minut
             />
           ),
           notes: (
-            <p>
-              With Chapter 4 complete, you understand both raw cloud storage tiers (Chapter 3) and the managed stateful
-              control planes built on top of them. Chapter 5 next ascends to{' '}
-              <strong>Cloud Networking: L4/L7 Load Balancers, CDNs &amp; Service Mesh</strong>.
-            </p>
+            <>
+              <p>
+                Map each of the three failures in the audit directly to its architectural fix:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (c) is correct:</strong> (1) Placing RDS Proxy / PgBouncer in transaction mode caps
+                  active DB backends near ~100 while absorbing 4,000 Lambda burst sockets; (2) enforcing{' '}
+                  <code>&lt;= 5s</code> DNS TTL, proxy routing, and Aurora Cluster Cache Management (CCM) eliminates
+                  8-minute <code>read_only</code> writer pinning and cold-cache stalls after failover; and (3) instant
+                  Copy-on-Write (CoW) cloning or LSN branching replaces 3-hour nightly 2 TiB restores with sub-minute
+                  isolated CI environments.
+                </li>
+                <li>
+                  <strong>Option (a) is wrong:</strong> Raising <code>max_connections</code> to 10,000 causes RAM OOM
+                  and <code>ProcArrayLock</code> collapse, and a 3,600s DNS TTL makes stale failover pinning worse.
+                </li>
+                <li>
+                  <strong>Option (b) is wrong:</strong> Local ephemeral NVMe without Multi-AZ loses durability on host
+                  failure and reintroduces self-managed Patroni toil.
+                </li>
+                <li>
+                  <strong>Option (d) is wrong:</strong> Glacier hydration takes hours, and disabling epoch fencing
+                  reintroduces catastrophic dual-writer split-brain.
+                </li>
+              </ul>
+              <p>
+                With Chapter 4 complete, you understand both raw cloud storage tiers (Chapter 3) and the managed
+                stateful control planes built on top of them. Chapter 5 next ascends to{' '}
+                <strong>Cloud Networking: L4/L7 Load Balancers, CDNs &amp; Service Mesh</strong>.
+              </p>
+            </>
           ),
         },
       ],

@@ -22,7 +22,7 @@ function FlexboxAxesAndMinWidthSvg() {
       <text x="28" y="32" fontSize="11.3" fontWeight="700" fill="var(--accent)">
         A. Flexbox One-Dimensional (1D) Axis Model
       </text>
-      <text x="28" y="48" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="28" y="48" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         flex-direction: row → Main = Horizontal, Cross = Vertical
       </text>
 
@@ -50,13 +50,13 @@ function FlexboxAxesAndMinWidthSvg() {
       <text x="436" y="32" fontSize="11.3" fontWeight="700" fill="var(--danger)">
         B. The Classic min-width: auto Overflow Trap
       </text>
-      <text x="436" y="48" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Flex items default to min-width: auto (min-content floor!)
+      <text x="436" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        min-width: auto = min-content (narrowest unbroken word width)
       </text>
 
       <rect x="436" y="64" width="248" height="42" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="4 3" />
       <rect x="444" y="70" width="336" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="454" y="89" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="454" y="89" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
         &lt;pre&gt;long_unbroken_token_overflows_parent!&lt;/pre&gt;
       </text>
 
@@ -64,11 +64,11 @@ function FlexboxAxesAndMinWidthSvg() {
       <text x="448" y="138" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Fix: .flex-child {'{ min-width: 0; }'}
       </text>
-      <text x="448" y="153" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="448" y="153" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Allows flex-shrink &amp; text-overflow: ellipsis to shrink!
       </text>
 
-      <text x="614" y="180" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="614" y="180" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         (Same rule applies in Grid: use minmax(0, 1fr)!)
       </text>
     </svg>
@@ -88,7 +88,7 @@ function GridAndSubgridSvg() {
       <text x="28" y="32" fontSize="11.3" fontWeight="700" fill="var(--purple)">
         A. Two-Dimensional (2D) Grid: minmax() &amp; auto-fit
       </text>
-      <text x="28" y="48" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="28" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         grid-template-columns: repeat(auto-fit, minmax(110px, 1fr))
       </text>
 
@@ -104,20 +104,20 @@ function GridAndSubgridSvg() {
             stroke="var(--purple)"
             strokeWidth="1.4"
           />
-          <text x={84 + col * 120} y="92" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={84 + col * 120} y="92" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             Track {col + 1} (1fr)
           </text>
         </g>
       ))}
       <rect x="28" y="120" width="232" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-      <text x="144" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="144" y="146" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Implicit Row (grid-auto-rows)
       </text>
       <rect x="268" y="120" width="112" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="324" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="324" y="146" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         gap: 8px
       </text>
-      <text x="206" y="182" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="206" y="182" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         auto-fit collapses empty tracks; auto-fill preserves them
       </text>
 
@@ -126,8 +126,8 @@ function GridAndSubgridSvg() {
       <text x="436" y="32" fontSize="11.3" fontWeight="700" fill="var(--ok)">
         B. CSS Grid Level 2: subgrid Row Alignment
       </text>
-      <text x="436" y="48" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        .card {'{ grid-row: span 3; display: grid; grid-template-rows: subgrid; }'}
+      <text x="436" y="48" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        .card {'{ grid-row: span 3; grid-template-rows: subgrid; }'}
       </text>
 
       {/* Card 1 & Card 2 aligned across horizontal guide lines */}
@@ -148,12 +148,12 @@ function GridAndSubgridSvg() {
 
       {/* Shared Row 3: Footer */}
       <rect x="444" y="140" width="154" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="521" y="155" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">CTA Footer</text>
+      <text x="521" y="155" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">Action (CTA) Footer</text>
       <rect x="630" y="140" width="154" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="707" y="155" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">CTA Footer</text>
+      <text x="707" y="155" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">Action (CTA) Footer</text>
 
-      <text x="614" y="184" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Sibling cards share parent track sizing seamlessly!
+      <text x="614" y="184" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Sibling cards share parent row track sizing seamlessly!
       </text>
     </svg>
   );
@@ -177,10 +177,10 @@ function DomPropagationPathsSvg() {
       </defs>
 
       <rect x="10" y="8" width="800" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--text)">
         Document Object Model (DOM) 3-Phase Dispatch: Phase 1 Capture → Phase 2 Target → Phase 3 Bubble
       </text>
-      <text x="26" y="46" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="26" y="46" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         event.target = leaf clicked · event.currentTarget = element currently running listener
       </text>
 
@@ -202,10 +202,10 @@ function DomPropagationPathsSvg() {
             stroke={n.tone === 'ok' ? 'var(--ok)' : 'var(--border-strong)'}
             strokeWidth={n.tone === 'ok' ? 2 : 1.5}
           />
-          <text x={n.x + 88} y="95" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={n.x + 88} y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {n.label}
           </text>
-          <text x={n.x + 88} y="114" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <text x={n.x + 88} y="114" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {n.sub}
           </text>
 
@@ -220,18 +220,18 @@ function DomPropagationPathsSvg() {
 
       {/* Phase legends */}
       <rect x="26" y="144" width="374" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="40" y="162" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Phase 1 Capture → addEventListener(type, fn, {'{ capture: true }'})
+      <text x="38" y="162" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Phase 1 Capture → addEventListener(t, fn, {'{ capture: true }'})
       </text>
-      <text x="40" y="177" fontSize="9" fill="var(--text-secondary)">
+      <text x="38" y="177" fontSize="8.9" fill="var(--text-secondary)">
         Runs top-down; captures even non-bubbling events like focus/blur!
       </text>
 
       <rect x="420" y="144" width="374" height="42" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="434" y="162" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="434" y="162" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Phase 3 Bubble ← Default (capture: false)
       </text>
-      <text x="434" y="177" fontSize="9" fill="var(--text-secondary)">
+      <text x="434" y="177" fontSize="8.9" fill="var(--text-secondary)">
         Ascends back up if event.bubbles === true; powers O(1) delegation.
       </text>
     </svg>
@@ -270,7 +270,7 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
       title: 'Flexbox Constraint Solving, CSS Grid & 2024–2026 SOTA CSS',
       depth: 'mechanism',
       summary:
-        'Derive Flexbox flex-grow and flex-shrink distribution formulas, compare 1D Flexbox against 2D CSS Grid (minmax, auto-fit, subgrid), and leverage 2024–2026 State of the Art (SOTA) Container Queries (@container) and :has().',
+        'Derive and hand-trace Flexbox flex-grow and flex-shrink distribution formulas, compare 1D Flexbox against 2D CSS Grid (minmax, auto-fit, subgrid), and leverage 2024–2026 State of the Art (SOTA) Container Queries (@container) and :has().',
       prerequisites: ['Section 1.1.2 (Box Model Sizing)'],
       terms: [
         'Flexbox (1D Layout)',
@@ -287,53 +287,102 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           tag: 'Mechanism · Flexbox 1D',
           fragments: 0,
           takeaway:
-            'flex-grow splits positive free space proportionally by grow factor, whereas flex-shrink weights overflow by (flex-basis × flex-shrink); always set min-width: 0 on shrinking text/code flex children.',
+            'flex-grow splits positive free space proportionally by grow factor, whereas flex-shrink weights overflow by (flex-basis × flex-shrink); always set min-width: 0 on shrinking text or code flex children.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <FlexboxAxesAndMinWidthSvg />
               <Derivation
                 title="Flexbox Main-Axis Constraint Resolution Equations"
                 revealAllByDefault={false}
                 steps={[
                   {
-                    label: 'Free Space Computation',
+                    label: '1. Starting Size (flex-basis) & Free Space',
                     tex: '\\Delta_{\\text{free}} = W_{\\text{container}} - \\sum_{i=1}^{n} \\text{basis}_i',
-                    note: 'Positive Δ_free triggers flex-grow; negative Δ_free (overflow) triggers flex-shrink.',
+                    note: 'flex-basis is an item’s starting main-axis size before distributing or shrinking space. Positive Δ_free triggers flex-grow; negative Δ_free triggers flex-shrink.',
                   },
                   {
-                    label: 'Positive Free Space (flex-grow)',
+                    label: '2. Positive Free Space (flex-grow)',
                     tex: 'W_i = \\text{basis}_i + \\Delta_{\\text{free}} \\cdot \\frac{g_i}{\\sum_{k} g_k}',
-                    note: 'Note: flex: 1 sets (grow: 1, shrink: 1, basis: 0%), dividing total width evenly; flex: auto uses basis: auto, adding extra space on top of content width.',
+                    note: 'flex: 1 sets (grow: 1, shrink: 1, basis: 0%), splitting the whole container evenly; flex: auto keeps basis: auto and adds free space on top of content.',
                   },
                   {
-                    label: 'Negative Overflow (Scaled flex-shrink)',
+                    label: '3. Negative Overflow (Scaled flex-shrink)',
                     tex: 'w_i = \\text{basis}_i \\cdot s_i, \\qquad W_i = \\max\\!\\left(W_{\\min,i},\\; \\text{basis}_i - |\\Delta_{\\text{free}}| \\cdot \\frac{w_i}{\\sum_k w_k}\\right)',
-                    note: 'Shrinkage is weighted by basis × shrink so larger items absorb proportionally more compression—clamped by min-width (default: auto!).',
+                    note: 'Shrinkage is weighted by basis × shrink and clamped by min-width (default: auto = min-content, the narrowest width without overflowing an unbroken word!).',
                   },
                 ]}
               />
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Worked Trace A: flex-grow (W_container = 400px)
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      fontSize: '0.74rem',
+                      lineHeight: 1.45,
+                      whiteSpace: 'pre-wrap',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >{`Item 1: basis = 100px, grow = 1
+Item 2: basis = 100px, grow = 2
+Δ_free = 400 - (100 + 100) = +200px
+W_1 = 100 + 200 × (1 / 3) = 166.7px
+W_2 = 100 + 200 × (2 / 3) = 233.3px`}</pre>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    Worked Trace B: flex-shrink (W_container = 400px)
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      fontSize: '0.74rem',
+                      lineHeight: 1.45,
+                      whiteSpace: 'pre-wrap',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >{`Item 1: basis = 200px, shrink = 1 → w_1 = 200
+Item 2: basis = 300px, shrink = 2 → w_2 = 600
+Δ_free = 400 - (200 + 300) = -100px (sum w = 800)
+W_1 = 200 - 100 × (200 / 800) = 175px
+W_2 = 300 - 100 × (600 / 800) = 225px`}</pre>
+                </div>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why <code>flex: 1</code> and <code>flex-grow: 1</code> behave differently:
+                Walk through the diagram, the three Derivation steps, and both worked numerical traces together:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Writing <code>flex-grow: 1</code> alone leaves <code>flex-basis: auto</code> intact, so a long title
-                  card stays wider than a short badge card even when both have <code>flex-grow: 1</code>.
+                  <strong>SVG Panel A (1D Axes):</strong> In <code>flex-direction: row</code>, <code>justify-content</code>{' '}
+                  places items along the horizontal Main Axis, while <code>align-items</code> aligns them across the
+                  vertical Cross Axis.
                 </li>
                 <li>
-                  Writing shorthand <code>flex: 1</code> expands to <code>1 1 0%</code>, setting{' '}
-                  <code>flex-basis: 0%</code> so the entire container width becomes &quot;free space&quot; and splits
-                  into equal columns!
+                  <strong>SVG Panel B (<code>min-content</code> Trap):</strong> Every flex child defaults to{' '}
+                  <code>min-width: auto</code>, which acts as a <strong>min-content</strong> floor (the narrowest width
+                  needed so an unbroken word or <code>&lt;pre&gt;</code> does not overflow). Set <code>min-width: 0</code>{' '}
+                  so <code>flex-shrink</code> and <code>text-overflow: ellipsis</code> can actually compress the child.
                 </li>
-              </ul>
+                <li>
+                  <strong>Worked Trace A vs. Trace B:</strong> Notice in Trace A that <code>grow: 1</code> vs.{' '}
+                  <code>grow: 2</code> splits only the <code>+200px</code> free space (yielding <code>166.7px</code> and{' '}
+                  <code>233.3px</code>—not a 1:2 ratio of 400px!). Use <code>flex: 1</code> (which sets{' '}
+                  <code>flex-basis: 0%</code>) when you want exact total-width ratios. In Trace B,{' '}
+                  <code>flex-shrink</code> multiplies by <code>flex-basis</code> (<code>w_1 = 200</code> vs.{' '}
+                  <code>w_2 = 600</code>) so the wider 300px item absorbs 75px of the 100px cut while the 200px item
+                  loses only 25px.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Why text-overflow: ellipsis Fails Inside Flexbox">
-                Because flex items default to <code>min-width: auto</code>, a flex item containing a long URL or{' '}
-                <code>&lt;pre&gt;</code> refuses to shrink below its unbroken text width—causing horizontal overflow.
-                Adding <code>min-width: 0</code> on the flex child unlocks <code>flex-shrink</code> and ellipsis!
+                Because flex items default to <code>min-width: auto</code>, a flex item holding a long URL or{' '}
+                <code>&lt;pre&gt;</code> refuses to shrink below its unbroken token width. Adding{' '}
+                <code>min-width: 0</code> on the flex child unlocks <code>flex-shrink</code> and ellipsis!
               </Callout>
             </>
           ),
@@ -356,31 +405,49 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           takeaway:
             'Use 2D CSS Grid for simultaneous row-and-column structure; remember 1fr means minmax(auto, 1fr) (use minmax(0, 1fr) to stop blowout) and subgrid aligns nested card rows.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <GridAndSubgridSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      1. 1fr Blowout &amp; auto-fit vs. auto-fill
+                      1. 1fr, Implicit Rows &amp; auto-fit vs. auto-fill
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In CSS Grid, <code>1fr</code> actually expands to <code>minmax(auto, 1fr)</code>—meaning wide
-                      code blocks blow out column widths unless you write <code>minmax(0, 1fr)</code>! Meanwhile,{' '}
-                      <code>auto-fit</code> collapses empty tracks so cards stretch full width, whereas{' '}
-                      <code>auto-fill</code> keeps empty column slots open.
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <code>1fr</code> means <strong>one fraction of remaining free space</strong>—and defaults to{' '}
+                      <code>minmax(auto, 1fr)</code>, so wide <code>&lt;pre&gt;</code> blocks blow out columns unless
+                      you write <code>minmax(0, 1fr)</code>. An <strong>Implicit Row</strong> is an extra row track Grid
+                      creates automatically (sized by <code>grid-auto-rows</code>). <code>auto-fit</code> collapses
+                      empty columns so cards stretch; <code>auto-fill</code> keeps empty slots open.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Flexbox vs. Grid Decision Rule
+                      2. Worked HTML + CSS Grid &amp; subgrid Snippet
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Choose <strong>1D Flexbox</strong> for content-driven wrapping toolbars, button rows, and nav
-                      bars; choose <strong>2D Grid</strong> for layout-driven page skeletons, responsive card matrices,
-                      and cross-card alignment via <code>subgrid</code>.
+                    <pre
+                      style={{
+                        margin: '0 0 0.35rem 0',
+                        padding: '0.4rem 0.5rem',
+                        fontSize: '0.73rem',
+                        borderRadius: 6,
+                        background: 'var(--bg-code)',
+                        border: '1px solid var(--border)',
+                        overflowX: 'auto',
+                      }}
+                    >{`<section class="grid">
+  <article class="card"><h3>Plan</h3><p>...</p><button>Buy</button></article>
+</section>
+/* CSS */
+.grid { display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.card { display: grid; grid-row: span 3;
+  grid-template-rows: subgrid; }`}</pre>
+                    <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                      Rule of thumb: <strong>1D Flexbox</strong> for wrapping button/nav rows; <strong>2D Grid</strong>{' '}
+                      for card matrices and aligned <strong>Call-to-Action (CTA)</strong> (primary action button) footers.
                     </p>
                   </div>
                 </Fragment>
@@ -390,11 +457,25 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong><code>subgrid</code> (Baseline across Chrome/Edge/Firefox/Safari):</strong> Before{' '}
-                <code>subgrid</code>, lining up card titles and footer buttons across a 3-column grid required brittle
-                fixed heights or JavaScript height polling. Setting <code>grid-row: span 3; display: grid; grid-template-rows: subgrid;</code>{' '}
-                lets each card participate directly in its parent’s row tracks!
+                Walk through Panel A and Panel B of the diagram alongside the worked HTML + CSS snippet in Fragment 2:
               </p>
+              <ol>
+                <li>
+                  <strong>SVG Panel A (<code>minmax()</code> &amp; Implicit Rows, Fragment 1):</strong>{' '}
+                  <code>repeat(auto-fit, minmax(110px, 1fr))</code> packs as many <code>110px</code>+ columns as fit
+                  and stretches them with <code>1fr</code> (one fraction of leftover free space). Any overflow items drop
+                  into an <strong>Implicit Row</strong> controlled by <code>grid-auto-rows</code>. Use{' '}
+                  <code>minmax(0, 1fr)</code> when columns hold unbroken tokens or <code>&lt;pre&gt;</code> blocks so
+                  <code>min-content</code> never forces horizontal scroll.
+                </li>
+                <li>
+                  <strong>SVG Panel B &amp; Worked Snippet (<code>subgrid</code>, Fragment 2):</strong> Look at the two
+                  cards on the right of the SVG: Card 1 has a 1-line title and Card 2 wraps to 2 lines, yet their bodies
+                  and <strong>Call-to-Action (CTA)</strong> footers line up horizontally. Why? Each <code>.card</code>{' '}
+                  spans 3 parent rows (<code>grid-row: span 3</code>) and inherits the parent&apos;s row tracks via{' '}
+                  <code>grid-template-rows: subgrid</code>!
+                </li>
+              </ol>
             </>
           ),
           terms: ['CSS Grid (2D Layout)', 'subgrid'],
@@ -423,22 +504,24 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
                     1. Container Queries (@container)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Mark a slot with <code>container-type: inline-size;</code> (adds inline-size + layout containment)
-                    and query <code>@container (min-width: 420px)</code>. A reusable card automatically switches from
-                    stacked to horizontal inside a wide hero—yet stays stacked inside a narrow <code>280px</code>{' '}
-                    sidebar on a <code>1440px</code> monitor!
+                    Mark a slot with <code>container-type: inline-size;</code> (adds inline-size plus{' '}
+                    <strong>layout containment</strong>—isolating internal layout so child changes cannot resize the
+                    slot!) and query <code>@container (min-width: 420px)</code>. Components adapt to their slot without
+                    JavaScript <code>ResizeObserver</code> (an API firing callbacks when a box resizes) hacks!
                   </p>
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                    2. Relational :has() Selector
+                    2. Relational :has() &amp; Bloom Filters
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Style a parent based on its descendants or state:{' '}
+                    Style a parent based on descendants:{' '}
                     <code>.field:has(:invalid) {'{ border-color: red; }'}</code> or{' '}
-                    <code>html:has(dialog[open]) {'{ overflow: hidden; }'}</code>. Zero JavaScript state syncing needed!
+                    <code>html:has(dialog[open]) {'{ overflow: hidden; }'}</code>. Browser engines avoid{' '}
+                    <code>O(N^2)</code> scans using a <strong>Bloom filter</strong> (compact bitset skipping subtrees
+                    that definitely lack a matching tag or class in <code>O(1)</code> time).
                   </p>
                 </div>
               </Fragment>
@@ -449,7 +532,7 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     <code>@scope (.card) to (.nested-slot)</code> provides native &quot;donut scoping&quot; so styles
-                    don’t leak into embedded widgets. Pair with CSS Anchor Positioning &amp; native{' '}
+                    don&apos;t leak into embedded widgets. Pair with CSS Anchor Positioning &amp; native{' '}
                     <code>popover</code> / <code>100dvh</code> dynamic viewport units for 2024–2026 UI primitives.
                   </p>
                 </div>
@@ -459,14 +542,32 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did browser engines resist implementing <code>:has()</code> for 20 years—and how did modern Blink,
-                Gecko, and WebKit make it fast?
+                Walk through the three modern CSS cards from left to right:
               </p>
+              <ol>
+                <li>
+                  <strong>Card 1 (<code>@container</code>):</strong> Traditional <code>@media (min-width: 768px)</code>{' '}
+                  checks the full browser window—so a card placed inside a <code>280px</code> sidebar on a{' '}
+                  <code>1440px</code> monitor wrongly renders in wide horizontal mode. With{' '}
+                  <code>container-type: inline-size</code>, layout containment breaks the circular dependency (child
+                  size cannot alter parent width), letting <code>@container</code> replace fragile JS{' '}
+                  <code>ResizeObserver</code> listeners cleanly.
+                </li>
+                <li>
+                  <strong>Card 2 (<code>:has()</code>):</strong> Think of <code>:has()</code> as a native parent selector
+                  backed by engine fast-rejection flags (see the Research callout below).
+                </li>
+                <li>
+                  <strong>Card 3 (<code>@scope</code> &amp; Top Layer):</strong> <code>@scope (.card) to (.nested-slot)</code>{' '}
+                  styles the card shell while stopping at nested child slots—ideal for component libraries and user
+                  content embeds.
+                </li>
+              </ol>
               <Callout kind="research" title="Engine Internals: How Blink Bounds :has() Style Recalculation">
                 Naively re-evaluating <code>:has()</code> on every DOM mutation would cause <code>O(N^2)</code> style
-                invalidations. Blink attaches <strong>subject/descendant Bloom-filter invalidation flags</strong>{' '}
-                (<code>AncestorsOrSiblingsAffectedByHas</code>) on DOM nodes, skipping subtrees that never participated
-                in a <code>:has()</code> rule in <code>O(1)</code>! Still, avoid anchoring <code>:has()</code> on{' '}
+                invalidations. Blink attaches subject/descendant Bloom-filter invalidation flags (
+                <code>AncestorsOrSiblingsAffectedByHas</code>) on DOM nodes, skipping subtrees that never participated in
+                a <code>:has()</code> rule in <code>O(1)</code>! Still, avoid anchoring <code>:has()</code> on{' '}
                 <code>:root</code> with broad universal selectors like <code>:root:has(*:hover)</code>.
               </Callout>
             </>
@@ -492,6 +593,7 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           title: 'Diagnostic Check: Flexbox Shrink, Grid 1fr Blowout & Container Queries',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 1.2.1',
+          fragments: 0,
           takeaway:
             'Weighted flex-shrink uses (basis × shrink), Grid 1fr blowout is fixed via minmax(0, 1fr), and @container responds to parent slot size rather than viewport width.',
           visual: (
@@ -527,9 +629,21 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep <code>minmax(0, 1fr)</code> for Grid and <code>min-width: 0</code> for Flexbox in your mental
-                checklist whenever a layout unexpectedly overflows horizontally!
+                Separate the two independent layout failures in the scenario:
               </p>
+              <ol>
+                <li>
+                  <strong>Horizontal Grid Blowout:</strong> <code>1fr</code> expands to <code>minmax(auto, 1fr)</code>,
+                  which inherits the <code>&lt;pre&gt;</code> token&apos;s <code>min-content</code> width. Changing to{' '}
+                  <code>minmax(0, 1fr)</code> (or setting <code>min-width: 0</code> on the grid child) eliminates the
+                  overflow.
+                </li>
+                <li>
+                  <strong>Sidebar Card Breakpoint:</strong> <code>@media (min-width: 768px)</code> sees the{' '}
+                  <code>1440px</code> viewport rather than the <code>260px</code> column; switching the slot to{' '}
+                  <code>container-type: inline-size</code> + <code>@container</code> matches Option C.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -557,18 +671,19 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           tag: 'Internals · DOM Event Dispatch',
           fragments: 2,
           takeaway:
-            'Click dispatch computes the ancestor path once, runs Capture listeners top-down, invokes Target listeners, and bubbles upward—where event.target is the clicked leaf and event.currentTarget is the active listener host.',
+            'Click dispatch freezes the ancestor path once, runs Capture listeners top-down, invokes Target listeners, and bubbles upward—where event.target is the clicked leaf and event.currentTarget is the active listener host.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <DomPropagationPathsSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. target vs. currentTarget &amp; Path Freezing</div>
+                    <div className="panel-box-title">1. target vs. currentTarget &amp; Shadow DOM</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Before calling the first handler, the engine freezes the ancestor propagation path (exposed via{' '}
-                      <code>event.composedPath()</code> across Shadow DOM). Moving nodes during a handler does{' '}
-                      <strong>not</strong> alter which ancestors fire for that event!
+                      Before calling the first handler, the engine freezes the ancestor path (exposed via{' '}
+                      <code>event.composedPath()</code> across <strong>Shadow DOM</strong>—an encapsulated component DOM
+                      subtree isolated from outer selectors). Moving nodes inside a handler does <strong>not</strong>{' '}
+                      alter which ancestors fire for that event!
                     </p>
                   </div>
                 </Fragment>
@@ -591,12 +706,27 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle Phase 2 (Target) detail from the WHATWG DOM Standard: on the target element itself,
-                capture and bubble listeners run in <strong>registration order</strong> (though modern engines preserve
-                capture-before-bubble order for descendants). Also keep <code>event.target</code> vs.{' '}
-                <code>event.currentTarget</code> crystal clear: clicking an SVG icon inside a button sets{' '}
-                <code>event.target = &lt;svg&gt;</code> while <code>event.currentTarget = ul#task-list</code>.
+                Follow the two directional arrow tracks in the diagram above from left to right and back:
               </p>
+              <ol>
+                <li>
+                  <strong>Top Blue Arrows (Phase 1 Capture):</strong> Dispatch begins at <code>window / document</code>,
+                  walks down through <code>ul#task-list</code> and <code>li[data-id=&quot;42&quot;]</code>, and runs any
+                  listener registered with <code>{'{ capture: true }'}</code> before the button ever hears about the click.
+                </li>
+                <li>
+                  <strong>Rightmost Green Box (Phase 2 Target):</strong> When dispatch reaches{' '}
+                  <code>button[data-action]</code> (or an icon inside it), listeners on the target run in registration
+                  order. Keep <code>event.target</code> (clicked leaf) distinct from <code>event.currentTarget</code>{' '}
+                  (the host running the current listener, such as <code>ul#task-list</code>).
+                </li>
+                <li>
+                  <strong>Bottom Green Arrows (Phase 3 Bubble, Fragments 1 &amp; 2):</strong> If{' '}
+                  <code>event.bubbles === true</code>, the event climbs back up the frozen path (inspectable via{' '}
+                  <code>event.composedPath()</code> even across Shadow DOM boundaries). Non-bubbling events like{' '}
+                  <code>focus</code> skip Phase 3—so delegate via <code>focusin</code> or Phase 1 Capture.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Event Capture & Bubbling'],
@@ -616,62 +746,88 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           tag: 'Internals · Compositor Scroll Path',
           fragments: 3,
           takeaway:
-            'preventDefault() cancels native browser actions (scroll, submit); stopPropagation() blocks ancestor bubble listeners; { passive: true } lets the GPU Compositor scroll at 120 Hz without waiting for JS.',
+            'preventDefault() cancels native browser actions (scroll, submit); stopPropagation() blocks ancestor bubble listeners; { passive: true } lets the GPU Compositor Thread scroll without waiting for Main Thread JS.',
           visual: (
-            <div className="lab-grid-3">
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    1. preventDefault()
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. preventDefault()
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Cancels the browser&apos;s built-in default action (following <code>&lt;a href&gt;</code>,
+                      submitting <code>&lt;form&gt;</code>, scrolling on <code>wheel</code>) <em>without</em> stopping
+                      bubbling! Parent listeners still run and can inspect <code>event.defaultPrevented</code>.
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Cancels the browser’s built-in default behavior (following <code>&lt;a href&gt;</code>, submitting{' '}
-                    <code>&lt;form&gt;</code>, scrolling on <code>wheel</code>) <em>without</em> stopping bubbling!
-                    Parent listeners still run and can inspect <code>event.defaultPrevented</code>.
-                  </p>
-                </div>
-              </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                    2. stopPropagation() Hazard
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. stopPropagation() Hazard
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Halts remaining Capture/Bubble propagation (<code>stopImmediatePropagation()</code> also aborts
+                      sibling listeners on the same node). Blindly calling <code>stopPropagation()</code> breaks global
+                      analytics and click-outside dropdown closers!
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Halts remaining Capture/Bubble propagation (<code>stopImmediatePropagation()</code> also aborts
-                    sibling listeners on the same node). Blindly calling <code>stopPropagation()</code> breaks global
-                    analytics and click-outside dropdown closers!
-                  </p>
-                </div>
-              </Fragment>
-              <Fragment index={3} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    3. {'{ passive: true }'} &amp; GPU Scroll
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. {'{ passive: true }'} &amp; GPU Scroll
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      A non-passive <code>touchmove</code>/<code>wheel</code> listener forces the{' '}
+                      <strong>Compositor Thread</strong> (the GPU thread driving 60–120 Hz scrolling) to pause until
+                      the <strong>Main Thread</strong> (where HTML parsing, JS, and Layout run) finishes and confirms no{' '}
+                      <code>preventDefault()</code> was called. Passing <code>{'{ passive: true }'}</code> promises not
+                      to cancel scrolling!
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    A non-passive <code>touchmove</code>/<code>wheel</code> listener forces the Graphics Processing Unit
-                    (<code>GPU</code>) Compositor thread to pause scrolling until JavaScript finishes and confirms no{' '}
-                    <code>preventDefault()</code> was called. Passing <code>{'{ passive: true }'}</code> promises never
-                    to call <code>preventDefault()</code>, keeping scrolling off the Main Thread!
-                  </p>
-                </div>
-              </Fragment>
+                </Fragment>
+              </div>
+              <div className="panel-box" style={{ padding: '0.5rem 0.75rem' }}>
+                <div className="panel-box-title">Preview: Main Thread vs. Compositor Thread (Chapter 2)</div>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  Browsers split work across threads: the <strong>Main Thread</strong> runs JavaScript, style, and
+                  layout sequentially, while the <strong>Compositor Thread</strong> shifts already-painted GPU layers on
+                  scroll—explained in full in Chapter 2. Keeping scroll listeners <code>passive: true</code> keeps
+                  scrolling off the Main Thread!
+                </p>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Modern browsers default <code>touchstart</code>, <code>touchmove</code>, and <code>wheel</code> to{' '}
-                <code>passive: true</code> <em>only</em> when attached directly to <code>window</code>,{' '}
-                <code>document</code>, or <code>document.body</code>. Attaching an unflagged <code>wheel</code>{' '}
-                listener to a scrollable <code>&lt;div class=&quot;feed&quot;&gt;</code> STILL blocks the compositor
-                and triggers Chrome’s console warning:{' '}
-                <code>[Violation] Added non-passive event listener to a scroll-blocking &apos;wheel&apos; event</code>.
+                Compare the three cards left-to-right so you never confuse canceling an action with stopping propagation:
               </p>
+              <ol>
+                <li>
+                  <strong>Card 1 (<code>preventDefault()</code>):</strong> Cancels the browser&apos;s native reaction
+                  (like scrolling or navigating a link), while letting the event continue bubbling up the DOM tree.
+                </li>
+                <li>
+                  <strong>Card 2 (<code>stopPropagation()</code>):</strong> Cuts off remaining Capture or Bubble hops
+                  (and <code>stopImmediatePropagation()</code> cuts off sibling listeners on the same element), which
+                  frequently breaks document-level click-outside listeners and telemetry.
+                </li>
+                <li>
+                  <strong>Card 3 (<code>{'{ passive: true }'}</code> &amp; Thread Preview):</strong> Modern browsers
+                  default <code>touchstart</code>, <code>touchmove</code>, and <code>wheel</code> to{' '}
+                  <code>passive: true</code> <em>only</em> on <code>window</code>, <code>document</code>, or{' '}
+                  <code>document.body</code>. Attaching an unflagged <code>wheel</code> listener to an inner{' '}
+                  <code>&lt;div class=&quot;feed&quot;&gt;</code> forces the Compositor Thread to stall on the Main
+                  Thread and logs a Chrome scroll-blocking violation!
+                </li>
+              </ol>
               <Callout kind="production" title="CSS touch-action Alternative">
                 If you only want to disable pinch-zoom or horizontal swipe on a custom canvas without blocking vertical
-                scroll, declare <code>touch-action: pan-y;</code> in CSS so the Compositor knows upfront which gestures
-                it owns!
+                scroll, declare <code>touch-action: pan-y;</code> in CSS so the Compositor Thread knows upfront which
+                gestures it owns!
               </Callout>
             </>
           ),
@@ -742,18 +898,40 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
                     tone: 'ok',
                   },
                 ]}
-                footnote="Delegation also eliminates O(N) mount latency when rendering large virtualized or SSR-hydrated tables."
+                footnote="Delegation also eliminates O(N) mount latency during Server-Side Rendering (SSR) hydration (attaching client-side JS listeners onto server-rendered HTML)."
               />
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why <code>listEl.contains(actionBtn)</code> matters in Step 2: if <code>#task-list</code> itself
-                is nested inside a parent <code>&lt;button data-action&gt;</code> (rare, or a custom card wrapper),{' '}
-                <code>event.target.closest(&apos;button[data-action]&apos;)</code> could walk <em>past</em>{' '}
-                <code>listEl</code> unless you verify <code>listEl.contains(actionBtn)</code>!
+                Step through all four sections of <code>event-delegation.js</code> and verify the scaling payoff in the
+                chart below it:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 1–5 (Single Listener + Signal):</strong> Creating one <code>AbortController</code> and
+                  attaching a single <code>click</code> listener on <code>#task-list</code> keeps listener count{' '}
+                  <code>O(1)</code> even for 10,000 rows.
+                </li>
+                <li>
+                  <strong>Lines 6–8 (<code>closest()</code> + Boundary Guard):</strong> When a user clicks an{' '}
+                  <code>&lt;svg&gt;</code> icon inside a button, <code>event.target</code> is the <code>&lt;svg&gt;</code>.{' '}
+                  <code>closest(&apos;button[data-action]&apos;)</code> climbs to the button, while{' '}
+                  <code>listEl.contains(actionBtn)</code> stops the match from accidentally escaping above{' '}
+                  <code>#task-list</code> if the list itself sits inside a clickable card.
+                </li>
+                <li>
+                  <strong>Lines 10–17 (Dynamic Rows + Teardown):</strong> Newly appended rows work automatically, and{' '}
+                  <code>controller.abort()</code> unsubscribes on unmount without saving function references.
+                </li>
+                <li>
+                  <strong>MetricChart (Bottom):</strong> Look at the log-scale gap—20,000 per-row closures (~4.8 MB) vs.
+                  1 delegated closure (~240 B), cutting both memory and{' '}
+                  <strong>Server-Side Rendering (SSR) hydration</strong> (attaching JS listeners to server-rendered HTML)
+                  startup cost!
+                </li>
+              </ol>
             </>
           ),
           terms: ['O(1) Event Delegation'],
@@ -781,7 +959,7 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
         {
           id: 'staff-diagnostics-cascade-layout-events',
           title: 'Staff/Principal Playbook: Production Failure Modes & Command-Line Interface (CLI) / DevTools Audits',
-          subtitle: 'Real-world specificity wars, mobile 100vh clipping, scroll-blocking handlers & detached DOM leaks',
+          subtitle: 'Real-world specificity wars, mobile 100vh clipping, scroll-blocking handlers and detached DOM leaks',
           tag: 'SOTA · Staff Diagnostics',
           fragments: 2,
           takeaway:
@@ -789,16 +967,18 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           visual: (
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box">
+                <div className="panel-box" style={{ minWidth: 0 }}>
                   <div className="panel-box-title">1. Cascade &amp; Layout Failure Modes</div>
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>
                     <div>
                       <strong>Specificity Escalation:</strong> Third-party widget CSS clashes with app styles → import
-                      vendor CSS into <code>@layer vendor;</code> and roll back with <code>all: revert-layer;</code>.
+                      vendor CSS into <code>@layer vendor;</code> and roll back declarations with{' '}
+                      <code>all: revert-layer;</code>.
                     </div>
                     <div>
-                      <strong>Mobile 100vh Cutoff:</strong> Classic <code>height: 100vh</code> ignores Safari/Chrome
-                      dynamic URL bars → use <code>min-height: 100dvh</code> (dynamic viewport height, 2023–2026 baseline).
+                      <strong>Mobile 100vh Cutoff:</strong> Classic <code>height: 100vh</code> (100% of the initial
+                      viewport height) ignores dynamic mobile URL bars and clips bottom buttons → use{' '}
+                      <code>min-height: 100dvh</code> (dynamic viewport height, 2023–2026 baseline).
                     </div>
                     <div>
                       <strong>Flex/Grid Overflow:</strong> Long unbroken URLs or code blow out <code>1fr</code> / flex
@@ -808,18 +988,20 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     2. Event &amp; Memory Diagnostics
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>
                     <div>
                       <strong>DevTools Listener Audit:</strong> Run <code>getEventListeners(document)</code> in Chrome
-                      DevTools Console to spot leaked listeners after SPA route transitions.
+                      DevTools Console to spot leaked listeners keeping removed DOM nodes pinned in{' '}
+                      <strong>V8</strong> (Chromium&apos;s JavaScript engine and memory heap) after SPA route changes.
                     </div>
                     <div>
-                      <strong>Scroll Jank Violation:</strong> Inspect <code>wheel</code>/<code>touchmove</code> handlers
-                      missing <code>{'{ passive: true }'}</code>—each stalls the GPU Compositor thread on touch devices.
+                      <strong>Scroll Jank Violation:</strong> <strong>Scroll Jank</strong> is visible stutter or lag when
+                      scrolling waits on JavaScript—audit <code>wheel</code>/<code>touchmove</code> handlers missing{' '}
+                      <code>{'{ passive: true }'}</code>.
                     </div>
                     <div>
                       <strong>Broken Click-Outside Menus:</strong> Replace <code>e.stopPropagation()</code> inside
@@ -833,20 +1015,25 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff/Principal engineers prevent regressions structurally at the architecture boundary rather than
-                patching symptoms leaf-by-leaf:
+                Review the two diagnostic playbooks above as a pre-production checklist for layout and event defects:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Establish a global <code>@layer reset, tokens, vendor, components, utilities;</code> declaration in
-                  your root CSS entry so vendor upgrades can never accidentally override utility overrides.
+                  <strong>Left Panel (Cascade &amp; Layout Fixes, Fragment 1):</strong> Establish{' '}
+                  <code>@layer reset, tokens, vendor, components, utilities;</code> in your root CSS entry so vendor
+                  upgrades can never override app utilities. Replace <code>height: 100vh</code> with{' '}
+                  <code>min-height: 100dvh</code> so mobile browser toolbars never hide sticky CTAs, and enforce{' '}
+                  <code>min-width: 0</code> / <code>minmax(0, 1fr)</code> on text/code slots.
                 </li>
                 <li>
-                  Standardize UI component event cleanup on <code>AbortController</code> and delegated handlers at list
-                  boundaries, preventing detached DOM subtrees from remaining pinned in the V8 heap across route
-                  changes.
+                  <strong>Right Panel (Event &amp; Heap Fixes, Fragment 2):</strong> Run{' '}
+                  <code>getEventListeners(document)</code> in DevTools after navigating between routes—any orphaned
+                  listeners pin detached DOM trees in <strong>V8</strong> (Chromium&apos;s JS engine heap). Standardize
+                  teardown on <code>AbortController</code>, flag non-canceling scroll handlers{' '}
+                  <code>{'{ passive: true }'}</code> to eliminate Scroll Jank, and replace{' '}
+                  <code>stopPropagation()</code> with <code>closest()</code> checks.
                 </li>
-              </ul>
+              </ol>
             </>
           ),
           terms: [
@@ -867,26 +1054,28 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets from <strong>Step 0 (Inspect &amp; Predict)</strong> to{' '}
-                <strong>Step 3 (Verdict)</strong>:
+                Work through all four lab presets by choosing a prediction at <strong>Step 0 (Inspect &amp; Predict)</strong>{' '}
+                and stepping to <strong>Step 3 (Verdict)</strong>:
               </p>
               <ol>
                 <li>
-                  <strong>@layer vs Specificity:</strong> See why <code>@layer utilities</code> (<code>0,1,0</code>)
-                  beats <code>@layer base</code> (<code>1,2,1</code>).
+                  <strong>1. @layer vs Specificity:</strong> Watch Step 1 assign layer ranks (1 vs. 3) and Step 2
+                  short-circuit specificity so <code>@layer utilities</code> (<code>0,1,0</code>) beats{' '}
+                  <code>@layer base</code> (<code>1,2,1</code>).
                 </li>
                 <li>
-                  <strong>Flexbox flex-shrink:</strong> Verify scaled shrink weights <code>300×1</code> vs.{' '}
-                  <code>300×3</code> splitting a <code>100px</code> overflow into <code>-25px</code> and{' '}
-                  <code>-75px</code>.
+                  <strong>2. Flexbox flex-shrink:</strong> Watch Step 1 compute scaled weights <code>300×1</code> vs.{' '}
+                  <code>300×3</code> and Step 2 cut <code>-25px</code> and <code>-75px</code> from the <code>100px</code>{' '}
+                  overflow.
                 </li>
                 <li>
-                  <strong>Flexbox flex-grow:</strong> Verify why <code>100px</code> bases with <code>1:3</code> grow
-                  resolve to <code>200px : 400px</code> (1:2 total), not 1:3 total.
+                  <strong>3. Flexbox flex-grow:</strong> Watch Step 1 split only the <code>400px</code> free space
+                  (<code>+100px</code> / <code>+300px</code>), producing <code>200px : 400px</code> (1:2 total).
                 </li>
                 <li>
-                  <strong>DOM Capture / Bubble:</strong> Trace why Capture listeners on <code>document</code> and{' '}
-                  <code>ul#list</code> still execute even when Target calls <code>stopPropagation()</code>!
+                  <strong>4. DOM Capture / Bubble:</strong> Watch Step 1 fire Capture listeners <code>L1</code> and{' '}
+                  <code>L2</code> top-down before Step 2 hits <code>L3</code> (<code>stopPropagation()</code>), skipping
+                  only Bubble listener <code>L4</code>!
                 </li>
               </ol>
             </>
@@ -898,6 +1087,7 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           title: 'Diagnostic Check: 3-Phase Dispatch, Passive Scroll & Delegation',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 1.2.3',
+          fragments: 0,
           takeaway:
             'Target stopPropagation() blocks Bubble listeners while Capture listeners already ran; closest() handles nested icons in O(1) delegation; { passive: true } unblocks Compositor scrolling.',
           visual: (
@@ -933,9 +1123,24 @@ export const layoutEnginesAndDomEventsTopic: Topic = {
           notes: (
             <>
               <p>
+                Trace all four moving parts in the scenario in exact chronological order:
+              </p>
+              <ol>
+                <li>
+                  <strong>Click Dispatch:</strong> <code>document</code> Capture runs first (Phase 1), then{' '}
+                  <code>button.del</code> runs (Phase 2) with <code>event.target === &lt;svg&gt;</code> and calls{' '}
+                  <code>stopPropagation()</code>, which prevents Phase 3 Bubble from reaching <code>ul#list</code>.
+                </li>
+                <li>
+                  <strong>Trackpad Scroll:</strong> Because <code>#feed</code> is an inner <code>&lt;div&gt;</code> (not{' '}
+                  <code>window</code>/<code>document</code>), its non-passive <code>wheel</code> listener stalls the GPU
+                  Compositor Thread on Main-Thread JavaScript → Option D.
+                </li>
+              </ol>
+              <p>
                 With HTML5 semantics, HTTP encoding contracts, CSS Cascade/@layer/Box/Flex/Grid/@container, and 3-phase
-                DOM Event mechanics mastered, you have the complete foundation for Chapter 2’s Browser Rendering Pipeline
-                (DOM/CSSOM → Layout → Paint → GPU Compositor)!
+                DOM Event mechanics mastered, you are ready for Chapter 2&apos;s deep dive into the Browser Rendering
+                Pipeline (DOM/CSSOM → Layout → Paint → GPU Compositor)!
               </p>
             </>
           ),

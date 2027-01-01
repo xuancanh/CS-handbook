@@ -51,7 +51,7 @@ function VerificationVsValidationSvg() {
         Code &amp; Unit Suite
       </text>
       <text x="304" y="101" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Partitions, edges, checks
+        Boundary &amp; rule checks
       </text>
 
       <rect x="30" y="126" width="354" height="68" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
@@ -89,7 +89,7 @@ function VerificationVsValidationSvg() {
         Observed Behavior
       </text>
       <text x="710" y="101" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
-        End-to-end, canary
+        Live workflow &amp; units
       </text>
 
       <rect x="436" y="126" width="354" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -100,7 +100,7 @@ function VerificationVsValidationSvg() {
         &quot;Testing shows the presence, not the absence of bugs.&quot;
       </text>
       <text x="450" y="180" fontSize="9.5" fill="var(--text-secondary)">
-        Combine fast Verification (EP/BVA) with external Validation checks.
+        Pair spec Verification with external Validation checks.
       </text>
     </svg>
   );
@@ -483,11 +483,106 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
         'Distinguish Verification ("building the system right") from Validation ("building the right system"), apply Dijkstra’s testing bound, and trace how a static Fault becomes an Error and an observable Failure via Reachability, Infection, and Propagation (RIP).',
       prerequisites: [],
       terms: [
+        'Test Oracle',
         'Verification vs. Validation',
         'Fault–Error–Failure',
         'Reachability, Infection, Propagation (RIP)',
       ],
       slides: [
+        {
+          id: 'tiny-function-testing-onramp',
+          title: 'Why Systematic Testing Exists: From a 5-Line Function to Test Oracles',
+          subtitle: 'Building first-principles testing intuition on a tiny shipping calculator before scaling up',
+          tag: 'Concept · Zero-Jargon On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Because even a 5-line function accepts billions of integers, systematic testing replaces random examples with explicit Specifications, exact Test Oracles, and boundary probes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <CodeWalkthrough
+                title="A Tiny Function With Hidden Boundary Traps"
+                filename="shipping.py"
+                language="python"
+                code={`def shipping_fee_cents(weight_grams: int) -> int:
+    if weight_grams <= 0:
+        raise ValueError("weight must be positive")
+    if weight_grams < 500:   # BUG: spec says "<= 500" costs $5.00 (500 cents)!
+        return 500
+    return 1200
+
+# Smoke test (passes!): assert shipping_fee_cents(250) == 500
+# Boundary test (fails!): assert shipping_fee_cents(500) == 500  -> got 1200!`}
+                steps={[
+                  {
+                    title: '1. Guard for Invalid Inputs',
+                    lines: [2, 3],
+                    tag: 'Specification Rule 1',
+                    explanation:
+                      'Any non-positive package weight (0 or negative) violates the domain rule and must raise ValueError.',
+                  },
+                  {
+                    title: '2. Off-by-One Threshold (< vs <=)',
+                    lines: [4, 5, 6],
+                    tag: 'Hidden Fault',
+                    explanation:
+                      'The spec states weights 1..500 g cost 500 cents ($5.00). Writing "< 500" instead of "<= 500" overcharges 500 g packages by $7.00.',
+                  },
+                  {
+                    title: '3. Why Smoke Tests Miss It',
+                    lines: [8, 9],
+                    tag: 'Test Oracle',
+                    explanation:
+                      'Testing weight=250 returns 500 and passes! Only probing the exact boundary (500) with an exact oracle (== 500) catches the bug.',
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Core Vocabulary (Plain English)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li>
+                        <strong>Specification (Spec):</strong> The written rule stating what valid and invalid inputs must return.
+                      </li>
+                      <li>
+                        <strong>Test Oracle:</strong> The check (e.g., <code>assert fee == 500</code>) deciding whether the actual output matches the spec.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Why Not Test Every Input?
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Even a 64-bit integer has <MathFormula tex="2^{64} \approx 1.84 \times 10^{19}" /> values—at 10 million
+                      calls/second, checking them all takes <strong>58,000+ years</strong>. Instead, we group inputs into
+                      ranges that behave alike and test their boundaries!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 6-line function above step by step before reading any terminology. Notice how natural
+                the problem is: <code>shipping_fee_cents</code> takes a single integer <code>weight_grams</code> and is
+                supposed to charge 500 cents for packages up to and including 500 grams, or 1200 cents above 500 grams.
+              </p>
+              <p>
+                If you write one casual smoke test—<code>shipping_fee_cents(250) == 500</code>—every line of code runs,
+                and the test turns green! Yet a customer shipping an exact 500-gram parcel gets charged $12.00 instead
+                of $5.00. Throughout Chapter 1, we turn that intuition into a repeatable engineering method: defining
+                crisp <strong>Specifications</strong> and <strong>Test Oracles</strong>, partitioning input domains,
+                probing boundaries (<code>499, 500, 501</code>), and structuring clean unit tests.
+              </p>
+            </>
+          ),
+          terms: ['Test Oracle'],
+        },
         {
           id: 'verification-vs-validation',
           title: 'Verification vs. Validation & Why Testing Cannot Prove Zero Bugs',
@@ -513,12 +608,12 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2. Why Exhaustive Input Enumeration Is Impossible
+                      2. Combinatorial Input Explosion
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Even a pure 2-argument 64-bit integer adder has <MathFormula tex="2^{128} \approx 3.4 \times 10^{38}" />{' '}
                       inputs. Systematic black-box testing replaces random guessing with finite mathematical sampling of
-                      partitions and boundaries.
+                      equivalence regions and edge values.
                     </p>
                   </div>
                 </Fragment>
@@ -528,15 +623,27 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Verification</strong> answers: <em>&quot;Are we building the system right?&quot;</em> (does code
-                obey the specification, invariants, and Application Programming Interface (API) contracts?).{' '}
-                <strong>Validation</strong> answers: <em>&quot;Are we building the right system?&quot;</em> (does the
-                specification itself solve the actual customer, physical, or regulatory requirement?).
+                Read the two panels in the diagram side by side:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Verification):</strong> Starts from your <em>Written Spec</em> (rules, bounds, error
+                  codes) and checks whether your <em>Code &amp; Unit Suite</em> obeys it—answering{' '}
+                  <em>&quot;Are we building the system right?&quot;</em> The orange blind-spot box warns that 100%
+                  passing unit tests only prove consistency with the written spec: if the spec itself encoded the wrong
+                  tax rate or physical unit (like pound-force seconds instead of newton-seconds on the Mars Climate
+                  Orbiter), Verification stays green while the mission fails.
+                </li>
+                <li>
+                  <strong>Right Panel (Validation):</strong> Starts from <em>Real World Intent</em> (actual user needs,
+                  external APIs, physical hardware) and checks <em>Observed Behavior</em>—answering{' '}
+                  <em>&quot;Are we building the right system?&quot;</em>
+                </li>
+              </ul>
               <Callout kind="invariant" title="Dijkstra’s Testing Axiom (1970)">
                 Program testing can be used to show the <strong>presence</strong> of bugs, but never to show their{' '}
                 <strong>absence</strong>. Your job as a test designer is not to write comforting happy-path checks that
-                pass—it is to maximize the probability of falsifying broken invariants per test CPU-second.
+                pass—it is to maximize the probability of falsifying broken assumptions per test CPU-second.
               </Callout>
             </>
           ),
@@ -597,20 +704,27 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
           notes: (
             <>
               <p>
-                Ammann &amp; Offutt formalize the causal pipeline from defective source code to a red test run:
+                Follow the four boxes in the diagram from left to right. A <strong>Fault</strong> is the static typo sitting
+                dormant in your source file (for example, <code>if qty &gt; 50</code> instead of <code>&gt;= 50</code>).
+                For a test to actually catch that fault, three consecutive events must succeed:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Fault:</strong> A static mistake in source code (wrong operator, missing guard, off-by-one).
+                  <strong>Reachability (R):</strong> Control flow must actually execute the buggy line (passing{' '}
+                  <code>qty = 75</code> reaches it).
                 </li>
                 <li>
-                  <strong>Error (Infection):</strong> An incorrect internal state created when execution hits the fault.
+                  <strong>Infection (I):</strong> Executing the buggy line must produce an internal state that differs from
+                  the fixed program. Notice that <code>qty = 75</code> fails Step 2 because{' '}
+                  <code>75 &gt; 50</code> and <code>75 &gt;= 50</code> both evaluate to <code>True</code>! Only{' '}
+                  <code>qty = 50</code> creates an infected rate (<code>10</code> instead of <code>20</code>).
                 </li>
                 <li>
-                  <strong>Failure (Propagation):</strong> An observable deviation at the external boundary inspected by
-                  an oracle (return value, exception, or persisted state).
+                  <strong>Propagation (P):</strong> That infected internal state must survive until the return value or
+                  output, AND your test oracle must inspect it closely enough to fail (asserting{' '}
+                  <code>result is not None</code> breaks P; asserting <code>result == 20</code> preserves P).
                 </li>
-              </ul>
+              </ol>
               <Callout kind="pitfall" title="100% Coverage Only Guarantees R (Never I or P)">
                 Line and Branch coverage only prove <strong>Reachability</strong>. Boundary Value Analysis targets{' '}
                 <strong>Infection</strong> (choosing inputs where buggy vs. fixed logic diverge), and strong exact
@@ -677,11 +791,26 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how easily Test A (<code>[4, -2, 9]</code>) achieves 100% line coverage of{' '}
-              <code>sum_positive_prefix</code> while hiding the off-by-one fault. Designing tests that deliberately
-              place non-zero/sensitive values at the final boundary index guarantees <strong>Infection</strong>.
-            </p>
+            <>
+              <p>
+                Step through both calls on lines 9 and 10 of <code>slice_sum.py</code> by hand:
+              </p>
+              <ul>
+                <li>
+                  <strong>Test A (<code>[4, -2, 9]</code>, <code>limit=2</code>):</strong> Intended loop indices are{' '}
+                  <code>0, 1</code>, but <code>range(limit - 1)</code> runs only <code>i = 0</code>. It adds{' '}
+                  <code>nums[0] = 4</code> and skips <code>nums[1] = -2</code>. Because <code>-2</code> is negative and
+                  would have been skipped by <code>if nums[i] &gt; 0</code> anyway, <code>total</code> equals{' '}
+                  <code>4</code> in both the buggy and fixed versions! Reachability holds, yet <strong>Infection fails</strong>.
+                </li>
+                <li>
+                  <strong>Test B (<code>[4, 5, 9]</code>, <code>limit=2</code>):</strong> Placing a positive value (
+                  <code>5</code>) at the exact skipped index <code>limit - 1</code> forces <code>total</code> to diverge
+                  (<code>4</code> vs. <code>9</code>), and asserting <code>res == 9</code> guarantees{' '}
+                  <strong>Propagation</strong>.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -788,6 +917,14 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
           notes: (
             <>
               <p>
+                Read the five boxes in <code>EquivalencePartitionSvg</code> from left to right. Every possible integer
+                weight falls into exactly one of the five buckets: <code>E0</code> (invalid non-positive weights{' '}
+                <code>&lt;= 0</code>), three valid pricing tiers (<code>E1: [1, 500]</code>, <code>E2: [501, 2000]</code>
+                , <code>E3: [2001, 10000]</code>), and <code>E4</code> (invalid overweight <code>&gt;= 10001</code>).
+                Because the union covers all integers without gaps (<strong>complete</strong>) and no two boxes overlap (
+                <strong>disjoint</strong>), picking one representative per box collapses an infinite domain into 5 tests.
+              </p>
+              <p>
                 Notice a subtle rule for <strong>invalid equivalence classes</strong>: always test invalid inputs{' '}
                 <em>one at a time</em> against otherwise-valid parameters! If you pass{' '}
                 <code>weight = -5</code> AND <code>country = &quot;INVALID&quot;</code> in the same test, an early
@@ -869,8 +1006,14 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
           notes: (
             <>
               <p>
-                Real systems combine dozens of configuration flags (TLS version, OS, compression, locale, retry policy,
-                tier). You cannot run <MathFormula tex="3^{10}" /> integration tests on every pull request.
+                Walk through the 3-step Derivation and logarithmic chart above: with 10 configuration flags that each have
+                3 valid settings (say OS, browser, and compression), testing every combination requires{' '}
+                <MathFormula tex="3^{10} = 59{,}049" /> runs—completely impractical in Continuous Integration (CI).
+                Kuhn, Wallace, and Gallo (NIST, 2004) showed empirically across browsers, medical devices, and servers that
+                almost all configuration defects are triggered by interactions between just 2 parameters at a time (and
+                practically 100% by 4–6 parameters). A 2-way <strong>Covering Array</strong> packs all{' '}
+                <MathFormula tex="\binom{10}{2} \times 3^2 = 405" /> parameter pairs into just <strong>15 test runs</strong>{' '}
+                because each test row simultaneously exercises 45 pairs!
               </p>
               <Callout kind="research" title="NIST Interaction Rule of Thumb (Kuhn et al., 2004)">
                 Start with <strong>2-way (Pairwise)</strong> testing for general feature flags and config matrices
@@ -928,12 +1071,27 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Why does <strong>3-Value BVA</strong> include <code>min+1</code> and <code>max-1</code>? Suppose a
-              developer mistakenly wrote <code>if qty == 10: return 10</code> instead of{' '}
-              <code>if 10 &lt;= qty &lt;= 49:</code>. Testing only <code>9</code> and <code>10</code> passes—it takes{' '}
-              <code>11</code> (<code>min+1</code>) to catch the collapsed branch!
-            </p>
+            <>
+              <p>
+                Trace the number line in <code>BvaStencilSvg</code> around the valid partition <code>[10 .. 49]</code>.
+                Interior values like <code>15</code> or <code>32</code> behave identically under <code>qty &gt;= 10</code>{' '}
+                and <code>qty &gt; 10</code>—so interior points give zero Infection on off-by-one typos. Testing the
+                three-point stencil at each edge puts the microscope right on the boundary:
+              </p>
+              <ul>
+                <li>
+                  <strong>Lower edge <code>{'{9, 10, 11}'}</code> (<code>min-1, min, min+1</code>):</strong> If the code
+                  accidentally wrote <code>qty &gt; 10</code> instead of <code>qty &gt;= 10</code>, input{' '}
+                  <code>10</code> flips from Valid to Invalid. If someone mistakenly wrote <code>qty == 10</code>,{' '}
+                  <code>11</code> (<code>min+1</code>) catches the collapsed branch!
+                </li>
+                <li>
+                  <strong>Upper edge <code>{'{48, 49, 50}'}</code> (<code>max-1, max, max+1</code>):</strong> Catches both{' '}
+                  <code>qty &lt; 49</code> (fails at <code>49</code>) and <code>qty &lt;= 50</code> (fails at{' '}
+                  <code>50</code>).
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Boundary Value Analysis (BVA)'],
           references: [
@@ -996,11 +1154,32 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the two distinct boundary dimensions in container algorithms: <strong>collection cardinality</strong>{' '}
-              (<code>len = 0, 1, 2, max</code>) and <strong>target position</strong> (before min, at index 0, interior,
-              at index <code>n - 1</code>, after max).
-            </p>
+            <>
+              <p>
+                Trace <code>binary_search([10, 20, 30, 40], 40)</code> step by step to see why the bug hides from casual
+                tests:
+              </p>
+              <ol>
+                <li>
+                  Start: <code>lo = 0, hi = 3</code>. Since <code>0 &lt; 3</code>, compute <code>mid = 1</code> (
+                  <code>arr[1] = 20 &lt; 40</code>), so <code>lo</code> advances to <code>mid + 1 = 2</code>.
+                </li>
+                <li>
+                  Iteration 2: <code>lo = 2, hi = 3</code>. Since <code>2 &lt; 3</code>, compute <code>mid = 2</code> (
+                  <code>arr[2] = 30 &lt; 40</code>), so <code>lo</code> advances to <code>3</code>.
+                </li>
+                <li>
+                  Iteration 3: Now <code>lo = 3, hi = 3</code>. The correct loop condition <code>lo &lt;= hi</code> would
+                  check <code>arr[3] == 40</code> and return <code>3</code>, but buggy <code>lo &lt; hi</code> exits
+                  and falsely returns <code>-1</code>!
+                </li>
+              </ol>
+              <p>
+                Always test both <strong>collection cardinality</strong> boundaries (<code>len = 0, 1, 2</code>) and{' '}
+                <strong>target position</strong> boundaries (before first, index <code>0</code>, interior, index{' '}
+                <code>n - 1</code>, after last).
+              </p>
+            </>
           ),
         },
         {
@@ -1120,16 +1299,22 @@ export const blackBoxPartitioningAndBvaTopic: Topic = {
             <>
               <p>
                 Standard textbook BVA covers numeric intervals, but production outages disproportionately strike{' '}
-                <strong>representation boundaries</strong>:
+                <strong>representation boundaries</strong> baked into hardware, text encodings, and calendars:
               </p>
               <ul>
                 <li>
-                  <strong>C/C++ Signed Overflow:</strong> Because signed overflow is Undefined Behavior (UB), an
-                  optimizing compiler (<code>-O2</code>) can assume <code>abs(x) &gt;= 0</code> and delete your
-                  negative-check guard entirely!
+                  <strong>Two&apos;s-Complement Asymmetry (<code>INT_MIN</code>):</strong> Signed 32-bit integers store{' '}
+                  <code>-2^31</code> down to <code>2^31 - 1</code> because zero takes one positive slot. Negating{' '}
+                  <code>-2,147,483,648</code> overflows! In C/C++, signed overflow is <strong>Undefined Behavior (UB)</strong>—meaning
+                  the compiler is legally allowed to assume <code>abs(x) &gt;= 0</code> and delete negative guards at{' '}
+                  <code>-O2</code>.
                 </li>
                 <li>
-                  <strong>Clock Monotonicity:</strong> Never assume every local day has 86,400 seconds or that{' '}
+                  <strong>UTF-8 vs. Grapheme Lengths:</strong> Unicode encodes emojis and accented characters across 1–4
+                  bytes; slicing at raw byte count <code>10</code> can split a multi-byte character in half.
+                </li>
+                <li>
+                  <strong>Non-Monotonic Clocks:</strong> Never assume every local day has 86,400 seconds or that{' '}
                   <code>now()</code> never jumps backward during Network Time Protocol (NTP) slews or fall-back DST
                   transitions.
                 </li>
@@ -1189,11 +1374,19 @@ uint32_t safe_abs_u32(int32_t x) {
             />
           ),
           notes: (
-            <p>
-              This is why senior engineers include language-type boundary constants (<code>INT_MIN</code>,{' '}
-              <code>INT_MAX</code>, <code>UINT64_MAX</code>, <code>NaN</code>, <code>-0.0</code>, <code>+Inf</code>) in
-              standard boundary test checklists!
-            </p>
+            <>
+              <p>
+                Follow the three steps in <code>safe_abs.c</code>: any interior negative integer such as{' '}
+                <code>x = -42</code> negates cleanly to <code>+42</code>, hiding the defect from random smoke tests. At
+                the exact 32-bit minimum <code>INT_MIN</code> (<code>-2,147,483,648</code>), <code>+2,147,483,648</code>{' '}
+                does not fit in <code>int32_t</code> (whose maximum is <code>+2,147,483,647</code>). Casting to{' '}
+                <code>uint32_t</code> <em>before</em> negating (<code>0u - (uint32_t)x</code>) uses well-defined
+                unsigned wrap-around modulo <MathFormula tex="2^{32}" /> to return the exact magnitude{' '}
+                <code>2,147,483,648u</code>. Always include language-type edge constants (<code>INT_MIN</code>,{' '}
+                <code>INT_MAX</code>, <code>UINT64_MAX</code>, <code>NaN</code>, <code>-0.0</code>, <code>+Inf</code>)
+                in boundary test checklists.
+              </p>
+            </>
           ),
         },
         {
@@ -1234,11 +1427,19 @@ uint32_t safe_abs_u32(int32_t x) {
             </div>
           ),
           notes: (
-            <p>
-              Decision Tables shine whenever requirements contain nested <em>&quot;unless&quot;</em>,{' '}
-              <em>&quot;except when&quot;</em>, or <em>&quot;if both A and B&quot;</em> clauses—precisely where prose
-              hides gaps that happy-path unit tests miss.
-            </p>
+            <>
+              <p>
+                Read <code>DecisionTableSvg</code> column by column. Three boolean conditions (<code>VIP?</code>,{' '}
+                <code>Coupon?</code>, <code>Subtotal &gt;= $50?</code>) create <MathFormula tex="2^3 = 8" /> full
+                truth-table combinations. A dash (<code>-</code>) means &quot;don&apos;t care&quot;: column{' '}
+                <code>R1</code> fixes <code>C1 = T</code> and leaves two dashes, so it represents{' '}
+                <MathFormula tex="2^2 = 4" /> concrete scenarios at once. Checking the column weights{' '}
+                <code>4 + 1 + 1 + 2 = 8</code> proves two things immediately: no scenario was forgotten (sum ={' '}
+                <MathFormula tex="2^3" />), and no two rules accidentally contradict each other. Decision Tables shine
+                whenever prose requirements contain nested <em>&quot;unless&quot;</em> or{' '}
+                <em>&quot;except when&quot;</em> clauses.
+              </p>
+            </>
           ),
           terms: ['Decision Table Completeness'],
           references: [
@@ -1294,12 +1495,19 @@ uint32_t safe_abs_u32(int32_t x) {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Why 0-switch is not enough:</strong> Suppose <code>capture()</code> forgets to clear a pending lock
-              flag, which only corrupts a subsequent <code>refund()</code>. Individual 0-switch tests pass, while{' '}
-              <strong>1-switch</strong> coverage (testing every valid two-step sequence <code>e1 -&gt; e2</code>)
-              exposes state corruption immediately.
-            </p>
+            <>
+              <p>
+                Trace <code>FsmPaymentLifecycleSvg</code> alongside the 4-step <code>StateTrace</code> table. Testing
+                each green arrow individually (<strong>0-switch coverage</strong>: <code>auth()</code>,{' '}
+                <code>capture()</code>, <code>refund()</code>) is necessary but not sufficient: suppose{' '}
+                <code>capture()</code> forgets to clear a pending-hold flag, which only corrupts a subsequent{' '}
+                <code>refund()</code>. Individual 0-switch tests pass, whereas <strong>1-switch coverage</strong>{' '}
+                (exercising every adjacent valid pair <code>auth() -&gt; capture()</code> and{' '}
+                <code>capture() -&gt; refund()</code>) exposes carried-over state corruption immediately. Finally, the
+                dashed red arrow (<code>Negative Test</code>) ensures calling <code>auth()</code> on an already{' '}
+                <code>CAPTURED</code> order raises <code>InvalidStateError</code> instead of double-charging the customer.
+              </p>
+            </>
           ),
           terms: ['Finite State Machine (FSM) 0-Switch / 1-Switch'],
           references: [

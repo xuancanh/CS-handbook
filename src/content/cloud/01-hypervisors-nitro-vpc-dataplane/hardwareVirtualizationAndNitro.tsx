@@ -249,10 +249,89 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
       ],
       slides: [
         {
+          id: 'hypervisor-first-principles-onramp',
+          title: 'First Principles: How a Hypervisor Isolates Tenants & Why VMExits Hurt',
+          subtitle: 'CPU privilege rings, two-dimensional memory translation, and a 1-packet VMExit walkthrough',
+          tag: 'Concept · First-Principles On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Hardware virtualization lets guest code run natively at near-100% speed until it touches a virtual device—every un-offloaded I/O instruction forces a costly VMExit trap into the host hypervisor.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  padding: '0.55rem 0.8rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.8rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>On-Canvas Vocabulary Primer:</strong> <strong>Hypervisor / VMM</strong> (Virtual Machine
+                Monitor) = software slicing one physical server into isolated VMs; <strong>KVM</strong> (Kernel-based
+                Virtual Machine) = Linux kernel virtualization driver; <strong>QEMU</strong> = user-space device
+                emulator; <strong>EPT</strong> (Extended Page Tables) = hardware table translating Guest RAM → Host RAM;{' '}
+                <strong>VMExit</strong> = CPU trap pausing a guest VM to ask the host hypervisor for help;{' '}
+                <strong>Virtio</strong> = standardized paravirtualized ring-buffer protocol for network/disk I/O.
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Normal Compute: Zero Hypervisor Traps</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      With <strong>Intel VT-x / AMD-V</strong>, a tenant VM runs its own Linux kernel in hardware{' '}
+                      <em>non-root Ring 0</em> directly on CPU cores. Memory pointers translate through two hardware page
+                      tables (Guest Virtual → Guest Physical → Host Physical via <strong>EPT</strong>) at wire speed
+                      without waking the host hypervisor.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Worked 1-Packet Trap: Why Device I/O Exits
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Suppose Tenant VM 1 writes a doorbell register to send one 1,500-byte packet. Because the physical
+                      NIC is shared, the CPU halts the VM (<strong>VMExit</strong>, saving registers &amp; polluting
+                      caches), wakes host <strong>KVM + QEMU</strong> to copy/encapsulate the packet onto the real NIC,
+                      and finally resumes the VM (<strong>VMEntry</strong>).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before comparing traditional hypervisors against AWS Nitro hardware offload, lock in the exact hardware
+                mechanism that runs inside every multi-tenant cloud server:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why CPU &amp; RAM virtualization are already fast:</strong> Modern CPUs carry hardware{' '}
+                  <code>VT-x</code> (Intel) or <code>AMD-V</code> extensions plus Extended Page Tables (<code>EPT</code>).
+                  Normal arithmetic, system calls inside the guest OS, and RAM reads stay inside the guest’s isolated
+                  CPU mode with zero host intervention.
+                </li>
+                <li>
+                  <strong>Why I/O remained the bottleneck:</strong> A server only has one physical network card (NIC) and
+                  one local disk controller, yet 20 tenant VMs share it. In traditional hypervisors, every guest packet
+                  or disk flush traps via a <code>VMExit</code> into host software (<code>KVM + QEMU</code>) so the host
+                  can enforce Virtual Private Cloud (VPC) firewall rules and multiplexing—burning host CPU cores on every
+                  packet.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Hypervisor Tax', 'VMExit', 'Extended Page Tables (EPT)', 'Virtio'],
+        },
+        {
           id: 'bare-metal-vs-multi-tenant-cloud',
           title: 'Cloud Multi-Tenancy: Why Hardware VMs Replaced Shared Kernels',
-          subtitle:
-            'Hardware virtualization (Intel VT-x / AMD-V + Extended Page Tables, EPT) vs. Kernel-based Virtual Machine (KVM) / Quick Emulator (QEMU) I/O tax vs. Amazon Web Services (AWS) Nitro Peripheral Component Interconnect Express (PCIe) offload',
+          subtitle: 'Comparing traditional host-emulated KVM/QEMU I/O against dedicated AWS Nitro PCIe offload',
           tag: 'Concept · Virtualization',
           fragments: 2,
           takeaway:
@@ -333,8 +412,7 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
         {
           id: 'hypervisor-tax-and-virtio-bottleneck',
           title: 'Inside the Hypervisor Tax: VMExit Traps & Virtio Packet Copies',
-          subtitle:
-            'Tracing Virtual Machine Exits (VMExits), Translation Lookaside Buffer (TLB) flushes, and host Kernel-based Virtual Machine (KVM) / Quick Emulator (QEMU) + Open vSwitch (OVS) copies onto a Physical Network Interface Card (NIC)',
+          subtitle: 'Tracing VMExits, context switches, and software OVS packet copies on the host CPU',
           tag: 'Concept · I/O Overhead',
           fragments: 0,
           takeaway:
@@ -470,9 +548,22 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Option B pinpoints the exact bottleneck that motivated AWS Nitro: move the virtual switch,
-                storage controller, and management plane completely off the host CPU onto dedicated PCIe cards.
+                <strong>Walk through why Option B is right and why the three distractors fail:</strong>
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option B holds:</strong> Under traditional QEMU/virtio + host Open vSwitch (OVS), every
+                  packet burst traps via <code>VMExit</code> and runs packet processing, security-group filtering, and
+                  buffer copies on shared host CPU cores. When one VM blasts 800k small packets/sec, host I/O threads
+                  saturate CPU cores and thrash shared L3 caches, degrading unrelated neighbor VMs.
+                </li>
+                <li>
+                  <strong>Why Options A, C, and D fail:</strong> EPT translates guest memory in hardware silicon without
+                  software traps on normal reads (A); hardware VMs each run independent guest kernels rather than sharing
+                  Linux namespaces (C); and physical NICs rely heavily on Direct Memory Access (DMA) rather than manual
+                  CPU byte copies (D).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -497,8 +588,7 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
         {
           id: 'aws-nitro-dedicated-pcie-cards',
           title: 'AWS Nitro: Dedicated PCIe Offload Cards & Hardware Root-of-Trust',
-          subtitle:
-            'Moving Virtual Private Cloud (VPC) Software-Defined Networking (SDN), Elastic Block Store (EBS) Non-Volatile Memory Express (NVMe), Elastic Network Adapter (ENA) Virtual Functions (VFs), and Scalable Reliable Datagram (SRD) onto AWS Nitro PCIe cards',
+          subtitle: 'Offloading VPC networking, EBS NVMe storage, and firmware security onto dedicated PCIe cards',
           tag: 'Mechanism · Hardware Offload',
           fragments: 3,
           takeaway:
@@ -591,8 +681,7 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
         {
           id: 'sriov-pf-vf-and-iommu',
           title: 'SR-IOV Virtual Functions & IOMMU DMA Memory Isolation',
-          subtitle:
-            'How Single Root I/O Virtualization (SR-IOV) slices one Physical Function (PF) into isolated Virtual Functions (VFs) guarded by the Input-Output Memory Management Unit (IOMMU)',
+          subtitle: 'Slicing one Physical Function into Virtual Functions guarded by hardware IOMMU DMA tables',
           tag: 'Mechanism · SR-IOV & IOMMU',
           fragments: 0,
           takeaway:
@@ -705,8 +794,7 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
         {
           id: 'kvm-vfio-and-lightweight-vmm',
           title: 'KVM + VFIO Device Pass-Through & Minimalist VMMs',
-          subtitle:
-            'Walking through Linux Kernel-based Virtual Machine (KVM) + Virtual Function I/O (VFIO) ioctl device assignment (Base Address Register BAR0 + MSI-X interrupts) and minimalist Virtual Machine Monitors (VMMs)',
+          subtitle: 'Walking through Linux VFIO device assignment, BAR0 doorbell mapping, and posted MSI-X IRQs',
           tag: 'Mechanism · KVM & VFIO',
           fragments: 0,
           takeaway:
@@ -804,8 +892,7 @@ ioctl(kvm_vm_fd, KVM_IRQFD, &msix_irqfd); // Posted IRQ bypasses VMM!`}
         {
           id: 'hypervisor-vs-nitro-latency-chart',
           title: 'Quantitative Impact: Host CPU Tax & P99 Tail Latency Across I/O Paths',
-          subtitle:
-            'Comparing 99th-percentile (P99) tail latency across software QEMU Virtio, vhost-net, SR-IOV + VFIO pass-through, and AWS Nitro Elastic Network Adapter (ENA) / NVMe offload',
+          subtitle: 'Comparing P99 I/O overhead across QEMU Virtio, vhost-net, VFIO SR-IOV, and AWS Nitro offload',
           tag: 'Mechanism · Performance Profile',
           fragments: 0,
           takeaway:
@@ -857,16 +944,20 @@ ioctl(kvm_vm_fd, KVM_IRQFD, &msix_irqfd); // Posted IRQ bypasses VMM!`}
           notes: (
             <>
               <p>
-                Notice how <code>MetricChart</code> highlights the two compounding wins of Nitro + VFIO/SR-IOV:
+                <strong>Walk through the four bars of the latency chart from top to bottom:</strong>
               </p>
               <ul>
                 <li>
-                  <strong>Lower &amp; tighter P99 latency:</strong> Removing host context switches eliminates tail jitter
-                  caused by host scheduler contention.
+                  <strong>QEMU Userspace Virtio (~145 µs) → Kernel vhost-net (~78 µs):</strong> Moving the Virtio ring
+                  handler from userspace QEMU into host kernel <code>vhost-net</code> removes the userspace context
+                  switch, cutting overhead nearly in half—yet host CPU cores still execute the software bridge/OVS
+                  switch (~10% CPU tax).
                 </li>
                 <li>
-                  <strong>Higher usable fleet density:</strong> Eliminating the 15–30% host CPU/RAM reservation directly
-                  improves price-performance per physical server.
+                  <strong>SR-IOV VFIO (~31 µs) → AWS Nitro ENA/NVMe (~28 µs):</strong> Mapping the PCIe doorbell
+                  (<code>BAR0</code>) directly into the guest eliminates VMExits on the hot path, slashing P99 overhead
+                  by ~5× vs. QEMU Virtio. AWS Nitro goes one step further by running VPC SDN and EBS encryption on its
+                  own PCIe ASICs so host virtualization CPU tax drops below 1%.
                 </li>
               </ul>
             </>
@@ -913,10 +1004,25 @@ ioctl(kvm_vm_fd, KVM_IRQFD, &msix_irqfd); // Posted IRQ bypasses VMM!`}
           notes: (
             <>
               <p>
-                Keep the distinction crystal clear: <strong>EPT</strong> isolates CPU memory accesses from inside the
-                guest core, whereas the <strong>IOMMU</strong> isolates PCIe DMA accesses coming from devices outside the
-                CPU!
+                <strong>Step-by-step analysis of why Option D is right and why A, B, and C fail:</strong>
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option D holds:</strong> Keep the two hardware tables distinct: <strong>EPT</strong>{' '}
+                  protects memory accesses issued by the <em>CPU</em> inside a guest VM, whereas the{' '}
+                  <strong>IOMMU</strong> (Intel VT-d / AMD-Vi) polices <em>PCIe DMA</em> transactions issued by I/O
+                  cards. Every PCIe packet from VF <code>00:05.3</code> carries its hardware BDF Requester ID, so the
+                  IOMMU rejects Tenant A’s out-of-bounds DMA to Tenant B’s physical address in silicon. Meanwhile, normal
+                  packets write straight to the VF’s mapped BAR0 MMIO page and complete via posted MSI-X interrupts,
+                  avoiding VMExits.
+                </li>
+                <li>
+                  <strong>Why Options A, B, and C fail:</strong> VFIO bypasses QEMU on the data path rather than
+                  trapping every descriptor (A); the Nitro Security Chip guards motherboard SPI flash firmware rather
+                  than scanning per-packet DMA descriptors (B); and EPT only translates CPU loads/stores, not PCIe
+                  DMA (C).
+                </li>
+              </ul>
             </>
           ),
         },

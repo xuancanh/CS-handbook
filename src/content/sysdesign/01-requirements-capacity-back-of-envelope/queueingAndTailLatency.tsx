@@ -302,35 +302,61 @@ export const queueingAndTailLatencyTopic: Topic = {
           takeaway:
             'L = λW holds for any stable queueing system: doubling downstream latency W doubles in-flight connections and memory L even when incoming RPS λ does not change.',
           visual: (
-            <Derivation
-              title="Deriving & Applying Little’s Law (L = λW) for Connection Pool Sizing"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Step 1 — Define the Three Stationary Quantities',
-                  tex: '\\lambda = \\text{arrival rate (req/s)}, \\quad W = \\text{mean sojourn time (s)}, \\quad L = \\text{mean in-flight requests}',
-                  note: 'Think of a coffee shop or an HTTP worker pool: λ is customers/sec walking in, W is queue + service time inside, and L is customers currently standing inside.',
-                },
-                {
-                  label: 'Step 2 — Conservation Over Observation Window T',
-                  tex: '\\text{Total request-seconds in } [0, T] = \\sum_{i=1}^{N(T)} W_i \\;\\approx\\; (\\lambda T) \\cdot W \\;\\implies\\; L = \\frac{\\text{Area}}{T} = \\lambda W',
-                  note: 'Each request contributes W seconds to the area under the concurrency curve; dividing by T yields L = λW without assuming Poisson arrivals or exponential service!',
-                },
-                {
-                  label: 'Step 3 — Sizing Connection Pools & Memory Headroom',
-                  tex: '\\lambda = 10{,}000\\text{ RPS}, \\; W = 25\\text{ ms} \\;\\implies\\; L = 10{,}000 \\times 0.025 = 250\\text{ concurrent slots}',
-                  note: 'If a single database stall pushes W from 25 ms to 250 ms at constant λ = 10k RPS, L leaps to 2,500 concurrent threads/sockets—exhausting pool limits immediately.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Plain-English Variable Legend &amp; Tiny Coffee-Shop Intuition
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Picture a single ticket booth: <MathFormula tex="\lambda" /> = <strong>arrival rate</strong> (10
+                  people/sec entering), <MathFormula tex="W" /> = <strong>average time inside</strong> (0.5 sec waiting
+                  + being served), and <MathFormula tex="L" /> = <strong>people currently inside</strong> (
+                  <MathFormula tex="10 \times 0.5 = 5" /> people). In servers, <MathFormula tex="\mu" /> is{' '}
+                  <strong>service capacity</strong> (req/s) and <MathFormula tex="\rho = \lambda / \mu" /> is{' '}
+                  <strong>utilization</strong> (fraction busy).
+                </p>
+              </div>
+              <Derivation
+                title="Deriving & Applying Little’s Law (L = λW) for Connection Pool Sizing"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Step 1 — Define the Three Stationary Quantities',
+                    tex: '\\lambda = \\text{arrival rate (req/s)}, \\quad W = \\text{mean sojourn time (s)}, \\quad L = \\text{mean in-flight requests}',
+                    note: 'Think of a coffee shop or an HTTP worker pool: λ is customers/sec walking in, W is queue + service time inside, and L is customers currently standing inside.',
+                  },
+                  {
+                    label: 'Step 2 — Conservation Over Observation Window T',
+                    tex: '\\text{Total request-seconds in } [0, T] = \\sum_{i=1}^{N(T)} W_i \\;\\approx\\; (\\lambda T) \\cdot W \\;\\implies\\; L = \\frac{\\text{Area}}{T} = \\lambda W',
+                    note: 'Each request contributes W seconds to the area under the concurrency curve; dividing by T yields L = λW without assuming Poisson arrivals or exponential service!',
+                  },
+                  {
+                    label: 'Step 3 — Sizing Connection Pools & Memory Headroom',
+                    tex: '\\lambda = 10{,}000\\text{ RPS}, \\; W = 25\\text{ ms} \\;\\implies\\; L = 10{,}000 \\times 0.025 = 250\\text{ concurrent slots}',
+                    note: 'If a single database stall pushes W from 25 ms to 250 ms at constant λ = 10k RPS, L leaps to 2,500 concurrent threads/sockets—exhausting pool limits immediately.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Proven in full generality by John D. C. Little (1961), <MathFormula tex="L = \lambda W" /> is one of the
-                few laws in computer systems that requires <strong>zero</strong> distributional assumptions—it works for
-                bursty traffic, heavy-tailed Garbage Collection (GC) pauses, and arbitrary scheduling orders as long as
-                the system is stable (<MathFormula tex="\lambda < \mu" />).
+                <strong>Walking the derivation steps 1–3:</strong> First lock in the three everyday symbols in the top
+                card (<MathFormula tex="\lambda" />, <MathFormula tex="W" />, <MathFormula tex="L" />). In{' '}
+                <strong>Step 1</strong>, observe that Little’s Law connects arrival rate to in-flight concurrency. In{' '}
+                <strong>Step 2</strong>, each of the <MathFormula tex="\lambda T" /> requests arriving during window{' '}
+                <MathFormula tex="T" /> stays in the system for <MathFormula tex="W" /> seconds, so dividing total
+                request-seconds by <MathFormula tex="T" /> cancels <MathFormula tex="T" /> and leaves{' '}
+                <MathFormula tex="L = \lambda W" />. In <strong>Step 3</strong>, plug in real API numbers: 10,000 RPS
+                at 25 ms holds 250 active sockets—and if downstream latency spikes 10× to 250 ms, active sockets jump to
+                2,500 even though incoming traffic did not change!
+              </p>
+              <p>
+                Proven in full generality by John D. C. Little (1961), <MathFormula tex="L = \lambda W" /> requires{' '}
+                <strong>zero</strong> distributional assumptions—it works for bursty traffic, heavy-tailed Garbage
+                Collection (GC) pauses, and arbitrary scheduling orders as long as the system is stable (
+                <MathFormula tex="\lambda < \mu" />).
               </p>
               <Callout kind="production" title="Hidden Danger: Thread Pools & Memory Exhaustion">
                 Because <MathFormula tex="L = \lambda W" />, any slow downstream dependency increases{' '}
@@ -392,6 +418,14 @@ export const queueingAndTailLatencyTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of the saturation curve &amp; table:</strong> Read the left plot from left to
+                right. In the green safe zone (<MathFormula tex="\rho < 75\%" />), latency grows gently from{' '}
+                <code>1×S</code> at idle to <code>2×S</code> at 50% load and <code>4×S</code> at the 75% knee. Crossing
+                into the red zone sends the curve vertical toward the dashed asymptote at <MathFormula tex="\rho = 1" />.
+                Look at the right-hand table to verify the jumps: moving from <code>90%</code> to <code>99%</code>{' '}
+                adds only 9% more traffic yet multiplies queue wait 10× (from <code>9×S</code> to <code>99×S</code>)!
+              </p>
               <p>
                 <strong>M/M/1 assumptions:</strong> Poisson arrivals at rate <MathFormula tex="\lambda" />, exponential
                 i.i.d. service times with mean <MathFormula tex="S = 1/\mu" /> (squared coefficient of variation{' '}
@@ -460,9 +494,13 @@ export const queueingAndTailLatencyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how two distinct mechanisms combine during outages: rising traffic <MathFormula tex="\lambda" />{' '}
-                pushes <MathFormula tex="W" /> up hyperbolically via <MathFormula tex="1/(1-\rho)" />, and rising{' '}
-                <MathFormula tex="W" /> pushes concurrency <MathFormula tex="L = \lambda W" /> up multiplicatively!
+                <strong>Answer breakdown:</strong> Option D correctly applies both laws: first, Little’s Law gives{' '}
+                <MathFormula tex="L = 800 \times 0.005 = 4" /> slots growing 4× to{' '}
+                <MathFormula tex="800 \times 0.020 = 16" /> slots when response time quadruples; second, M/M/1 latency
+                leaps from <MathFormula tex="1 / (1 - 0.80) = 5\text{ ms}" /> to{' '}
+                <MathFormula tex="1 / (1 - 0.95) = 20\text{ ms}" /> from just a 19% rise in arrivals! Option A forgets
+                Little’s Law depends on <MathFormula tex="W" /> and treats M/M/1 as linear; Option B reverses the
+                direction of <MathFormula tex="L" />; Option C ignores queueing below 100% load.
               </p>
             </>
           ),
@@ -484,6 +522,85 @@ export const queueingAndTailLatencyTopic: Topic = {
         'Straggler Mitigation',
       ],
       slides: [
+        {
+          id: 'why-parallel-fanout-amplifies-tail',
+          title: 'Why Parallel Fan-Out Turns Rare Leaf Slowdowns Into Common Failures',
+          subtitle:
+            'Motivating tail-at-scale math with small round numbers before examining scatter–gather barriers and hedged backups',
+          tag: 'Concept · Tail-at-Scale On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Even when 99% of individual servers respond fast, waiting for dozens of them in parallel makes hitting at least one slow straggler the common case.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Small-Number Worked Example: Flipping a 1% Bad Coin k Times
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Suppose each backend shard takes <code>8 ms</code> 99% of the time, and hits a <code>120 ms</code>{' '}
+                  pause <strong>1% of the time</strong> (<MathFormula tex="p = 0.01" />). For <code>k = 1</code> shard,
+                  99% of requests stay fast. For <code>k = 10</code> parallel shards, all 10 stay fast with probability{' '}
+                  <MathFormula tex="0.99^{10} \approx 90.4\%" /> (so <code>9.6%</code> are slow!). For{' '}
+                  <code>k = 50</code> shards, <MathFormula tex="0.99^{50} \approx 60.5\%" /> stay fast—meaning{' '}
+                  <strong>39.5% of user requests stall</strong>!
+                </p>
+              </div>
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Scatter–Gather &amp; Stragglers</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>Scatter–Gather</strong> splits one user search/feed query across <code>k</code> shards in
+                      parallel and waits for every reply. A <strong>Straggler</strong> is any single shard delayed by
+                      Garbage Collection (GC), disk compaction, or noisy neighbors.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Fan-Out Tail Amplification</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      When a parent waits for all <code>k</code> independent leaves, parent slow probability is{' '}
+                      <MathFormula tex="1 - (1 - p)^k" />. Rare leaf <MathFormula tex="P_{99}" /> jitter becomes the
+                      parent’s everyday latency!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Hedged &amp; Tied Requests
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Hedged Request</strong> fires a backup read to another replica only after waiting for the{' '}
+                      <MathFormula tex="P_{95}" /> timer (capping extra load at ~5%). A <strong>Tied Request</strong>{' '}
+                      links both copies so whichever starts first cancels its duplicate!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Why does tail latency matter more in distributed systems than on one server?</strong> On one
+                server, a 99th-percentile pause bothers 1% of requests. Once you shard a search index or feed across{' '}
+                <code>50</code> or <code>100</code> nodes and wait for all of them, every single request rolls the dice
+                50–100 times!
+              </p>
+              <p>
+                Walk through the small-number calculation in the top card: each shard has a <code>0.99</code> chance of
+                being fast. Because shards fail independently, multiplying <code>0.99 × 0.99 × ...</code> ten times
+                gives <code>0.904</code> (9.6% slow), and fifty times gives <code>0.605</code> (39.5% slow). The three
+                vocabulary cards below define <em>Scatter–Gather</em>, <em>Straggler</em>, <em>Tail Amplification</em>,
+                and Dean &amp; Barroso’s <em>Hedged / Tied Requests</em> before the diagram on the next slide shows the
+                exact barrier visually.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'fanout-tail-amplification',
           title: 'Fan-Out Tail Amplification: 1 − (1 − p)^k',
@@ -510,6 +627,15 @@ export const queueingAndTailLatencyTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of the diagram &amp; bar chart:</strong> On the left panel of the SVG, trace
+                the Gateway API fanning out to <code>k = 50</code> shards simultaneously. Shards 1, 2, 3, and 50 finish
+                in <code>6–9 ms</code> (green bars), yet Shard 47 hits a <code>140 ms</code> P99 pause (red bar)—forcing
+                the Gateway API barrier to wait the full <code>140 ms</code>! On the right panel, the formula{' '}
+                <code>1 − (1 − p)^k</code> and the Linear bar chart below it show how parent failure rate climbs from{' '}
+                <code>1.0%</code> (1 leaf) to <code>9.6%</code> (10 leaves), <code>39.5%</code> (50 leaves), and{' '}
+                <code>63.4%</code> (100 leaves).
+              </p>
               <p>
                 In monolithic single-node apps, <strong>99th-percentile (<MathFormula tex="P_{99}" />)</strong> jitter
                 affected 1% of users. In distributed scatter–gather systems (search, recommendation feeds, sharded SQL),
@@ -595,6 +721,16 @@ export const queueingAndTailLatencyTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the 4-step sequence diagram:</strong> In <strong>Step 1</strong> (<code>t = 0 ms</code>),
+                the Gateway sends a read to Replica A, which happens to hit a 120 ms Garbage Collection pause. Instead of
+                blocking 120 ms, <strong>Step 2</strong> waits until the <MathFormula tex="P_{95}" /> timer (
+                <code>t = 20 ms</code>) expires—which only happens on 5% of calls—and sends a hedged backup to Replica
+                B. In <strong>Step 3</strong> (<code>t = 28 ms</code>), healthy Replica B answers in 8 ms, cutting P99
+                from 120 ms to 28 ms! Finally, <strong>Step 4</strong> illustrates <em>Tied Requests</em>: if both
+                copies carry each other’s IDs, whichever replica dequeues first cancels the sibling immediately,
+                shrinking wasted work down to ~1%.
+              </p>
               <p>
                 Notice the critical safety conditions before enabling <strong>Hedged</strong> or{' '}
                 <strong>Tied Requests</strong>:
@@ -794,9 +930,12 @@ export const queueingAndTailLatencyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option B and Option D break production clusters: sending unconditional duplicates (+100% load)
-                or hedging at <MathFormula tex="P_{50}" /> (+50% load) shoves <MathFormula tex="\rho" /> across the{' '}
-                <MathFormula tex="M/M/1" /> saturation cliff—making tail latency <em>worse</em> for every request!
+                <strong>Answer breakdown:</strong> Option A gets both pieces right: <MathFormula tex="1 - 0.99^{50} \approx 39.5\%" />{' '}
+                of parent calls wait 120 ms, and delaying hedged backups until <MathFormula tex="P_{95}" /> limits extra
+                load to ~5%. Options B and D break production clusters because unconditional duplicates (+100% load) or
+                hedging at <MathFormula tex="P_{50}" /> (+50% load) shove <MathFormula tex="\rho" /> across the{' '}
+                <MathFormula tex="M/M/1" /> saturation cliff—making tail latency <em>worse</em> for every request! Option C
+                waits the full 120 ms timeout before retrying, offering zero P99 improvement.
               </p>
             </>
           ),

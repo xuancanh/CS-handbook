@@ -332,6 +332,9 @@ export function SchemaEvolutionIdempotencyLab() {
           <text x="420" y="231" textAnchor="middle" fontSize="9.3" fontWeight="700" fill={!isSafe && step >= 1 ? 'var(--danger)' : 'var(--ok)'}>
             Lock Mode: {lockMode}
           </text>
+          <title>
+            ACCESS EXCLUSIVE blocks all reads/writes; SHARE UPDATE EXCLUSIVE allows concurrent reads/writes during validation.
+          </title>
         </g>
 
         {/* Bottom Invariant Readout */}
@@ -348,7 +351,7 @@ export function SchemaEvolutionIdempotencyLab() {
           x="420"
           y="278"
           textAnchor="middle"
-          fontSize="10.5"
+          fontSize="10.2"
           fontWeight="700"
           fontFamily="var(--font-mono)"
           fill={!isSafe && step >= 1 ? 'var(--danger)' : 'var(--ok)'}
@@ -357,7 +360,7 @@ export function SchemaEvolutionIdempotencyLab() {
             ? `Phase ${step + 1}/4: Both App v1 and App v2 remain compatible · Active Queries Blocked = 0`
             : step === 0
             ? 'Baseline: App v1 healthy before single-step DDL'
-            : `Hazard at Step ${step + 1}: Rolling version skew + ACCESS EXCLUSIVE lock causes 500 errors`}
+            : `Hazard at Step ${step + 1}: Skew + ACCESS EXCLUSIVE (blocks all R/W) causes 500 errors`}
         </text>
       </svg>
     );
@@ -444,6 +447,7 @@ export function SchemaEvolutionIdempotencyLab() {
             <text x="533" y="153" textAnchor="middle" fontSize="9.2" fill="var(--teal)">
               ACID atomic row
             </text>
+            <title>ACID: Atomicity, Consistency, Isolation, Durability — all-or-nothing database transaction guarantee.</title>
           </g>
 
           <g className="sysd-lab-anim">
@@ -531,6 +535,9 @@ export function SchemaEvolutionIdempotencyLab() {
           <text x="99" y="153" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
             {naiveBroken ? 'Split-brain risk' : 'Pod crash is safe'}
           </text>
+          <title>
+            Split-brain: database and event broker disagree on whether an order exists; ACID: Atomicity, Consistency, Isolation, Durability.
+          </title>
         </g>
 
         <g className="sysd-lab-anim">
@@ -544,9 +551,10 @@ export function SchemaEvolutionIdempotencyLab() {
           <text x="315" y="136" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill={naiveBroken ? 'var(--danger)' : 'var(--ok)'}>
             {naiveBroken ? 'outbox: NONE' : 'outbox_events: 1 row'}
           </text>
-          <text x="315" y="153" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
-            Write-Ahead Log (pgoutput)
+          <text x="315" y="153" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+            WAL (pgoutput decoder)
           </text>
+          <title>pgoutput: PostgreSQL built-in logical replication decoder plugin streaming committed Write-Ahead Log (WAL) changes.</title>
         </g>
 
         <g className="sysd-lab-anim">
@@ -640,7 +648,7 @@ export function SchemaEvolutionIdempotencyLab() {
   return (
     <CustomLab
       title="Interactive Lab: Expand–Contract Schema Safety & Idempotent Outbox State Machines"
-      badge="POE Simulator"
+      badge="Predict → Observe → Explain (POE)"
       actions={
         <>
           <button
@@ -780,6 +788,40 @@ export function SchemaEvolutionIdempotencyLab() {
           </div>
 
           {preset.family === 'ddl' ? renderDdlSvg() : renderWorkflowSvg()}
+        </div>
+
+        {/* Plain-English Abbreviation Legend inside Lab UI */}
+        <div
+          className="panel-box"
+          style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)' }}
+          title="Quick plain-English definitions for every abbreviation shown in this simulator"
+        >
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+            <strong>Key Terms:</strong>{' '}
+            <span title="Predict -> Observe -> Explain">
+              <strong>POE</strong> (Predict → Observe → Explain)
+            </span>{' '}
+            ·{' '}
+            <span title="Online Transaction Processing — live user-facing reads and writes">
+              <strong>OLTP</strong> (Online Transaction Processing — live user queries)
+            </span>{' '}
+            ·{' '}
+            <span title="Atomicity, Consistency, Isolation, Durability">
+              <strong>ACID</strong> (Atomicity, Consistency, Isolation, Durability)
+            </span>{' '}
+            ·{' '}
+            <span title="PostgreSQL built-in logical replication output plugin">
+              <strong>pgoutput</strong> (PostgreSQL logical replication decoder)
+            </span>{' '}
+            ·{' '}
+            <span title="Strictest PostgreSQL table lock blocking every read and write">
+              <strong>ACCESS EXCLUSIVE</strong> (table lock blocking all reads &amp; writes)
+            </span>{' '}
+            ·{' '}
+            <span title="Two storage systems disagreeing on whether a committed record exists">
+              <strong>Split-brain</strong> (DB and event broker disagreeing on order state)
+            </span>
+          </div>
         </div>
 
         {/* POE Step Summary & Verdict */}

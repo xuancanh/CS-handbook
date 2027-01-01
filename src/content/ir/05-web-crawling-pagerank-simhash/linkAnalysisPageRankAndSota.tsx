@@ -335,10 +335,12 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
                       2. Google Matrix &amp; Teleportation (alpha = 0.85)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      With probability <MathFormula tex="\alpha = 0.85" />, the surfer clicks a random out-link (or
-                      teleports uniformly when hitting a dangling node <MathFormula tex="u \in \mathcal{D}" />); with
+                      With damping factor <MathFormula tex="\alpha = 0.85" />, the surfer follows a random out-link (or
+                      teleports uniformly if hitting a dangling node <MathFormula tex="u \in \mathcal{D}" />); with
                       probability <MathFormula tex="1 - \alpha = 0.15" />, the surfer jumps uniformly to any of the{' '}
-                      <MathFormula tex="N" /> pages:
+                      <MathFormula tex="N" /> pages (where <MathFormula tex="M" /> is transition matrix,{' '}
+                      <MathFormula tex="r_t" /> is the rank vector at step <MathFormula tex="t" />, and{' '}
+                      <MathFormula tex="\mathbf{1}" /> is the all-ones vector):
                     </p>
                     <div style={{ marginTop: '0.35rem' }}>
                       <MathFormula
@@ -352,12 +354,29 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Do not confuse the two uses of &quot;Spider Trap&quot; in IR: in <strong>Crawling (6.1.1)</strong>, a spider
-              trap is an infinite virtual URL generator (calendars/session IDs); in <strong>PageRank (6.2.1)</strong>, a
-              spider trap is a strongly connected sink component in the link graph with no out-edges to the rest of the
-              web. Both are solved carefully—one by URL caps, the other by teleportation!
-            </p>
+            <>
+              <p>
+                Walk through the 4-node graph on the left and its transition matrix <MathFormula tex="M" /> on the right
+                to see how PageRank models web authority:
+              </p>
+              <ul>
+                <li>
+                  <strong>Reading Matrix <MathFormula tex="M" />:</strong> Each column represents outgoing links from a
+                  page. Node <code>A</code> links to <code>B</code> and <code>C</code> (<MathFormula tex="d^+(A)=2" />),
+                  so column <code>A</code> puts <code>0.50</code> in row <code>B</code> and <code>0.50</code> in row{' '}
+                  <code>C</code>. Node <code>D</code> has zero out-links (<MathFormula tex="d^+(D)=0" />)—so column{' '}
+                  <code>D</code> is all zeros, leaking 100% of any authority reaching <code>D</code>!
+                </li>
+                <li>
+                  <strong>Two Fixes (<MathFormula tex="\mathcal{D}" /> Redistribution + <MathFormula tex="\alpha = 0.85" />):</strong>{' '}
+                  First, any authority trapped at dangling nodes <MathFormula tex="u \in \mathcal{D}" /> is split
+                  equally across all <MathFormula tex="N" /> pages. Second, teleporting uniformly with probability{' '}
+                  <MathFormula tex="1 - \alpha = 0.15" /> prevents closed sink loops (<em>spider traps</em>) from
+                  hoarding 100% of rank. (Note: in Crawling 6.1.1, &quot;spider trap&quot; meant infinite URL generators;
+                  here in Link Analysis, it means a graph sink with no outward links.)
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -458,17 +477,17 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
                     {
                       label: 'Construct the irreducible, aperiodic Google matrix G',
                       tex: 'G = \\alpha \\tilde{M} + \\frac{1 - \\alpha}{N}\\mathbf{1}\\mathbf{1}^T, \\quad \\tilde{M}_{vu} = \\begin{cases} M_{vu} & d^+(u) &gt; 0 \\\\ 1/N & d^+(u) = 0 \\end{cases}',
-                      note: 'Because every entry G_vu >= (1 - alpha)/N > 0, G is strictly positive, stochastic, irreducible, and aperiodic.',
+                      note: 'Where G = Google matrix, M_tilde = dangling-fixed stochastic matrix, alpha = 0.85, and N = total pages. Every entry G_vu >= (1-alpha)/N > 0.',
                     },
                     {
                       label: 'Invoke Perron–Frobenius Theorem',
                       tex: '\\lambda_1(G) = 1, \\quad |\\lambda_2(G)| \\le \\alpha = 0.85 &lt; 1',
-                      note: 'A strictly positive column-stochastic matrix has a unique unit-sum right eigenvector r* with eigenvalue 1, and all other eigenvalues satisfy |lambda_k| <= alpha.',
+                      note: 'Where lambda_1, lambda_2 are the top eigenvalues of G. Guarantees a unique unit-sum stationary vector r* with eigenvalue 1.',
                     },
                     {
                       label: 'L1 contraction bound per power iteration',
                       tex: '\\|r_{t+1} - r^*\\|_1 = \\|G(r_t - r^*)\\|_1 \\le \\alpha\\|r_t - r^*\\|_1 \\le \\alpha^t\\|r_0 - r^*\\|_1',
-                      note: 'With alpha = 0.85, 50 sparse matrix-vector passes shrink initial L1 error by 0.85^50 ≈ 2.96 x 10^-4—far faster than O(N^3) dense inversion!',
+                      note: 'Where ||.||_1 is L1 vector error. With alpha = 0.85, 50 sparse matrix-vector passes shrink error by 0.85^50 ≈ 2.96 x 10^-4—far faster than O(N^3) inversion!',
                     },
                   ]}
                 />
@@ -491,11 +510,27 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Point out how the scalar dangling trick avoids modifying the sparse graph structure: you never add{' '}
-              <MathFormula tex="N" /> fake edges per dangling node—just accumulate <code>dangling_sum</code> over nodes
-              with <code>out_degree == 0</code> and broadcast <code>alpha * dangling_sum / N</code> as a single constant!
-            </p>
+            <>
+              <p>
+                Step through the <code>StateTrace</code> from <MathFormula tex="t=0" /> to <MathFormula tex="t=30" />{' '}
+                above and compare the two vectors side by side:
+              </p>
+              <ul>
+                <li>
+                  <strong>Naive <MathFormula tex="M r" /> (Collapses):</strong> At <MathFormula tex="t=1" />, total
+                  probability drops to <code>0.7500</code>; by <MathFormula tex="t=30" />, total mass shrinks to{' '}
+                  <code>0.0003</code> because Node <code>D</code> leaks every drop of authority it receives!
+                </li>
+                <li>
+                  <strong>Damped Stochastic (<MathFormula tex="\alpha=0.85" />):</strong> Total sum stays locked at{' '}
+                  <code>1.0000</code> on every step and converges to <code>[0.2340, 0.1867, 0.3453, 0.2340]</code>—putting
+                  Node <code>C</code> on top because both <code>A</code> and <code>B</code> link to <code>C</code>.
+                  Notice the implementation trick: you never add <MathFormula tex="N" /> fake edges per dangling node—just
+                  sum <code>dangling_sum</code> over <code>out_degree == 0</code> nodes and add scalar{' '}
+                  <code>alpha * dangling_sum / N</code> to all nodes in <MathFormula tex="O(N)" />!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -579,11 +614,11 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Haveliwala (2002) Linearity Proof</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Solve <MathFormula tex="(I - \alpha \tilde{M}) r_v = (1 - \alpha) v" />. Since{' '}
-                      <MathFormula tex="(I - \alpha \tilde{M})^{-1}" /> is a linear operator, any convex combination of
-                      teleport vectors <MathFormula tex="v = \sum_{k=1}^K w_k v^{(k)}" /> yields the exact PageRank
-                      vector <MathFormula tex="r_v = \sum_{k=1}^K w_k r^{(k)}" /> with <strong>zero</strong> online
-                      graph walks!
+                      Solve <MathFormula tex="(I - \alpha \tilde{M}) r_v = (1 - \alpha) v" /> (where <MathFormula tex="I" />{' '}
+                      is identity matrix, <MathFormula tex="v" /> is the teleport vector, and <MathFormula tex="r_v" />{' '}
+                      is the resulting authority vector). Because <MathFormula tex="(I - \alpha \tilde{M})^{-1}" /> is
+                      linear, any weighted mix <MathFormula tex="v = \sum_{k=1}^K w_k v^{(k)}" /> yields{' '}
+                      <MathFormula tex="r_v = \sum_{k=1}^K w_k r^{(k)}" /> with <strong>zero</strong> online walks!
                     </p>
                   </div>
                 </Fragment>
@@ -604,12 +639,26 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Haveliwala (2002) used <code>K = 16</code> top-level Open Directory Project (ODP) categories. Even for a
-              personalized search query like <code>&quot;jaguar&quot;</code>, query/context classification weights{' '}
-              <code>w_Sports/Cars</code> vs. <code>w_Science/Biology</code> shift ranking immediately without re-running
-              power iteration!
-            </p>
+            <>
+              <p>
+                Compare the three columns in the SVG above to see how changing a single vector <MathFormula tex="v" />{' '}
+                transforms PageRank from a static global score into a personalized or topic-aware signal:
+              </p>
+              <ul>
+                <li>
+                  <strong>Global vs. PPR:</strong> Global PageRank teleports uniformly (<MathFormula tex="v_i = 1/N" />).
+                  Personalized PageRank (<code>PPR</code>) teleports exclusively back to a trusted seed set{' '}
+                  <MathFormula tex="S" /> (or single node <MathFormula tex="e_s" />), measuring proximity to{' '}
+                  <MathFormula tex="S" />.
+                </li>
+                <li>
+                  <strong>TSPR Linearity (Haveliwala, 2002):</strong> Precomputing <MathFormula tex="K = 16" /> topic
+                  PageRank vectors <MathFormula tex="r^{(k)}" /> offline lets a query like <code>&quot;jaguar&quot;</code>{' '}
+                  blend <MathFormula tex="w_{\text{Cars}} r^{(\text{Cars})} + w_{\text{Bio}} r^{(\text{Bio})}" /> in
+                  microseconds at query time—mathematically identical to running a fresh graph walk!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -661,12 +710,29 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the exact linear algebra connection: iterating <MathFormula tex="a \leftarrow A^T h" /> and{' '}
-              <MathFormula tex="h \leftarrow A a" /> with <MathFormula tex="L_2" /> normalization is power iteration for
-              the principal right and left singular vectors of the Base-Set adjacency matrix <MathFormula tex="A" /> (i.e.,
-              dominant eigenvectors of <MathFormula tex="A^T A" /> and <MathFormula tex="A A^T" />)!
-            </p>
+            <>
+              <p>
+                Follow Kleinberg&apos;s HITS pipeline from left to right in the diagram above—where <MathFormula tex="A" />{' '}
+                is the Base-Set adjacency matrix (<MathFormula tex="A_{uv}=1" /> if page <MathFormula tex="u" /> links
+                to <MathFormula tex="v" />), <MathFormula tex="h" /> is the vector of Hub scores, and{' '}
+                <MathFormula tex="a" /> is the vector of Authority scores:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Query-Time Subgraph:</strong> Start from the top-200 lexical matches (Root Set{' '}
+                  <MathFormula tex="R" />), add 1-hop in/out neighbors to build a ~2,000-node Base Set{' '}
+                  <MathFormula tex="V_q" />, then alternate <MathFormula tex="a \leftarrow A^T h" /> (authorities get
+                  points from good hubs) and <MathFormula tex="h \leftarrow A a" /> (hubs get points for linking to good
+                  authorities) with L2 normalization.
+                </li>
+                <li>
+                  <strong>2. SVD Connection &amp; TKC Weakness:</strong> Iterating <MathFormula tex="a \leftarrow A^T A a" />{' '}
+                  finds the dominant singular vector of <MathFormula tex="A" />. Because HITS has no teleportation
+                  damping, dense mutual spam rings (<em>Tightly Knit Communities</em>) or off-topic high-degree portals
+                  can hijack that eigenvector!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -765,6 +831,10 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
                 <div style={{ marginTop: '0.35rem' }}>
                   <MathFormula tex="\text{SpamMass}(u) = \frac{r(u) - t(u)}{r(u)} \quad (\text{near } 1.0 \implies \text{untrusted link farm!})" display />
                 </div>
+                <p style={{ margin: '0.3rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  Where <MathFormula tex="r(u)" /> = global PageRank of page <MathFormula tex="u" />, and{' '}
+                  <MathFormula tex="t(u)" /> = TrustRank (PPR seeded strictly from vetted domains <MathFormula tex="S" />).
+                </p>
               </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -798,11 +868,26 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the beauty of <strong>TrustRank</strong>: even if a spammer buys 10,000 mutual link-farm pages,{' '}
-              <code>r(u)</code> rises while <code>t(u)</code> stays near zero unless they trick a trusted seed site into
-              linking to them—making <code>SpamMass(u)</code> close to 1.0!
-            </p>
+            <>
+              <p>
+                Walk through both Staff defenses on this slide—anti-spam authority and crawl-freshness allocation:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Why <code>SpamMass(u)</code> Exposes Link Farms:</strong> An adversarial spam ring can link
+                  10,000 fake pages together to boost global PageRank <MathFormula tex="r(u)" />. Yet because trusted
+                  seed sites <MathFormula tex="S" /> (universities, standards bodies) almost never link out to spam,
+                  TrustRank <MathFormula tex="t(u)" /> stays near zero—driving{' '}
+                  <MathFormula tex="(r(u) - t(u)) / r(u) \to 1.0" />!
+                </li>
+                <li>
+                  <strong>2. The Freshness Allocation Paradox (Cho &amp; Garcia-Molina, 2003):</strong> Crawling a
+                  page that mutates every second (<MathFormula tex="\lambda_i \to \infty" />) yields zero lasting
+                  freshness; spending crawl budget on pages that change hourly or daily maximizes average index
+                  freshness!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -891,11 +976,32 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="research" title="Why Global MinHashLSH Hurt FineWeb">
-              In <em>The FineWeb Datasets</em> (Penedo et al., NeurIPS 2024), ablations across 96 CommonCrawl snapshots
-              discovered that global cross-dump MinHashLSH over-removed useful older snapshots and degraded reasoning
-              benchmarks compared to per-dump MinHashLSH paired with line-level &amp; classifier quality filters!
-            </Callout>
+            <>
+              <p>
+                Walk through the 3 steps of <code>llm_corpus_dedup.py</code> above to see how classic IR Locality-Sensitive
+                Hashing powers modern 15T–100T token Large Language Model pre-training pipelines:
+              </p>
+              <ul>
+                <li>
+                  <strong>S-Curve Threshold Tuning (<code>b = 14</code> bands, <code>r = 8</code> rows):</strong>{' '}
+                  Splitting a 112-hash MinHash signature into 14 bands of 8 rows turns collision probability{' '}
+                  <MathFormula tex="1 - (1 - J^r)^b" /> into a steep step around Jaccard{' '}
+                  <MathFormula tex="J^* \approx (1/b)^{1/r} \approx 0.72" />—catching near-duplicates without scanning{' '}
+                  <MathFormula tex="O(N^2)" /> document pairs.
+                </li>
+                <li>
+                  <strong>Why Per-Dump Outperformed Global Dedup:</strong> In <em>The FineWeb Datasets</em> (Penedo et
+                  al., NeurIPS 2024), ablations across 96 CommonCrawl snapshots discovered that global cross-dump
+                  MinHashLSH over-removed useful older snapshots and degraded reasoning benchmarks compared to per-dump
+                  MinHashLSH paired with line-level &amp; classifier quality filters!
+                </li>
+              </ul>
+              <Callout kind="research" title="Why Global MinHashLSH Hurt FineWeb">
+                In <em>The FineWeb Datasets</em> (Penedo et al., NeurIPS 2024), ablations across 96 CommonCrawl snapshots
+                discovered that global cross-dump MinHashLSH over-removed useful older snapshots and degraded reasoning
+                benchmarks compared to per-dump MinHashLSH paired with line-level &amp; classifier quality filters!
+              </Callout>
+            </>
           ),
           references: [
             {

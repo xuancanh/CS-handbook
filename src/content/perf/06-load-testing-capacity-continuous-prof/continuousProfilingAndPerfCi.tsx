@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
 } from '@/primitives';
 import { LoadTestAndCapacityModelLab } from './labs/LoadTestAndCapacityModelLab';
@@ -30,8 +31,8 @@ function EbpfUnwindingSvg() {
       <text x="142" y="67" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
         1. Kernel Space: Linux ORC
       </text>
-      <text x="142" y="83" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Oops Rewind Capability (O(log N) binary table)
+      <text x="142" y="83" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Oops Rewind Capability (O(log N) table)
       </text>
 
       <rect x="26" y="102" width="232" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
@@ -58,12 +59,12 @@ function EbpfUnwindingSvg() {
       <polygon points="314,123 322,128 314,133" fill="var(--accent)" />
 
       {/* Middle: Kernel Ring Buffer / Aggregated Stack Map */}
-      <rect x="324" y="64" width="212" height="124" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.6" />
+      <rect x="318" y="64" width="224" height="124" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.6" />
       <text x="430" y="88" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         eBPF Hash / Stack Map
       </text>
-      <text x="430" y="106" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Key: (Process ID PID, ELF Build-ID, StackID)
+      <text x="430" y="106" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Key: (PID, ELF Build-ID, StackID)
       </text>
       <text x="430" y="123" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         In-kernel count aggregation!
@@ -197,7 +198,7 @@ export const continuousProfilingAndPerfCiTopic: Topic = {
           id: 'why-adhoc-perf-misses-3am',
           title: 'Why 100 Hz On-Demand perf Misses 3 AM P99 Micro-Bursts',
           subtitle:
-            'Comparing reactive Secure Shell (SSH) `perf record` sessions against always-on fleet-wide Central Processing Unit (CPU) profiling via Linux Performance Monitoring Unit (PMU) / Operating System (OS) timers at coprime Hertz (Hz) rates',
+            'Comparing reactive Secure Shell (SSH) perf record sessions against always-on fleet-wide Central Processing Unit (CPU) profiling via Linux Performance Monitoring Unit (PMU) / Operating System (OS) timers at coprime Hertz (Hz) rates',
           tag: 'Concept · Sampling Blind Spots',
           fragments: 2,
           takeaway:
@@ -232,7 +233,16 @@ export const continuousProfilingAndPerfCiTopic: Topic = {
           notes: (
             <>
               <p>
-                Google-Wide Profiling (GWP, OSDI 2010) proved that continuous fleet profiling pays for itself multiple times over: even a <code>0.5%</code> profiler overhead routinely discovers <code>5–15%</code> wasted CPU in compression, memory allocation, or regex parsing across thousands of production hosts.
+                Walk through the 4 profiler rows in the chart above: running ad-hoc <code>perf record -F 999</code> or
+                uprobe instrumentation burns <code>4.5–22%</code> CPU and only runs <em>after</em> an engineer SSHs into a
+                sick host—long after a <code>40 ms</code> 3 AM micro-burst has vanished! Switching to always-on{' '}
+                <strong>Extended Berkeley Packet Filter (eBPF)</strong> sampling at coprime <code>19 Hz/core</code>{' '}
+                costs just <code>0.65%</code> CPU while capturing <code>19,000</code> fleet stack traces every second.
+              </p>
+              <p>
+                Google-Wide Profiling (GWP, OSDI 2010) proved that continuous fleet profiling pays for itself multiple
+                times over: even a <code>0.5%</code> profiler overhead routinely discovers <code>5–15%</code> wasted CPU
+                in compression, memory allocation, or regex parsing across thousands of production hosts.
               </p>
             </>
           ),
@@ -281,10 +291,81 @@ export const continuousProfilingAndPerfCiTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the three-step binomial/overhead proof above: at <code>19 Hz</code> on a single core, a{' '}
+                <code>40 ms</code> stall expects only <MathFormula tex="19 \times 0.04 = 0.76" /> samples (missing nearly
+                half of bursts via <MathFormula tex="e^{-0.76} = 46.8\%" />). Across a <code>200-core</code> fleet,
+                however, expected samples multiply to <code>152</code>—giving crystal-clear stack resolution for{' '}
+                <code>0.665%</code> CPU!
+              </p>
+              <p>
                 What if a burst hits only <strong>1 host</strong> (e.g., a single-shard Zipfian hot key) for <code>40 ms</code>? On an 8-core pod, <code>8 × 0.76 = 6.08</code> expected samples—and if the shard stalls for <code>500 ms</code>, <code>8 × 19 × 0.5 = 76</code> samples! Plus, continuous profilers can pair low-rate CPU timers with <strong>latency-triggered eBPF off-CPU probes</strong> when request latency crosses a threshold.
               </p>
             </>
           ),
+        },
+        {
+          id: 'gwp-fleet-profiler-architecture',
+          title: 'Always-On Fleet Architecture: GWP, Parca & Grafana Pyroscope',
+          subtitle:
+            'How modern continuous profilers collect, deduplicate, compress, and query 19 Hz stack profiles across 10,000+ hosts without network or storage blowup',
+          tag: 'Concept · Fleet Architecture',
+          fragments: 2,
+          takeaway:
+            'Always-on fleet profilers hash unique stack traces into integer IDs inside eBPF kernel maps, flush compact deltas every 10 seconds, and index by service, pod, and commit SHA.',
+          visual: (
+            <div className="lab-grid-2">
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    1. Three-Stage Fleet Pipeline (&lt; 1% Overhead)
+                  </div>
+                  <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.35rem' }}>
+                    <div>
+                      <strong>Node Agent (19 Hz):</strong> Attaches eBPF <code>perf_event</code> timer per core, unwinds
+                      kernel + user stacks, and increments <code>counts[pid, build_id, stack_id]</code> in RAM.
+                    </div>
+                    <div>
+                      <strong>10-Second Flush:</strong> Emits deduplicated pprof/Arrow batches (~5–20 KB/s per host)
+                      tagged with Kubernetes labels (<code>pod</code>, <code>az</code>, <code>git_sha</code>).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                    2. Time-Travel 3 AM Incident Queries
+                  </div>
+                  <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.35rem' }}>
+                    <div>
+                      <strong>Zero Reproduction Needed:</strong> Open any 10-second historical window during a 3 AM
+                      P99 spike and inspect exact On-CPU/Off-CPU flame graphs for the degraded pod.
+                    </div>
+                    <div>
+                      <strong>Exemplar Linking (2024–2026):</strong> OpenTelemetry traces attach span/profile IDs so
+                      clicking a single slow <code>420 ms</code> trace jumps directly to the concurrent CPU profile!
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice why continuous profiling changes incident response culture: instead of trying to reproduce a
+                fleeting memory spike or mutex storm in staging—or scrambling to SSH into a container before Kubernetes
+                restarts it—every pod’s stack history is already stored and searchable by commit SHA, AZ, and exact
+                second!
+              </p>
+              <p>
+                In 2024–2026 production stacks, projects like <strong>Parca</strong> (Polar Signals) and{' '}
+                <strong>Grafana Pyroscope</strong> also pair continuous eBPF profiles with OpenTelemetry span{' '}
+                <strong>exemplars</strong>, connecting RED Duration spikes (Ch 1) directly to exact offending functions.
+              </p>
+            </>
+          ),
+          terms: ['Always-On Continuous Profiling', 'Google-Wide Profiling (GWP)'],
         },
       ],
     },
@@ -418,6 +499,13 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
           notes: (
             <>
               <p>
+                Walk through the 4 steps in <code>ebpf_profiler_ops.sh</code>: Step 1 verifies each ELF binary carries a
+                unique <code>.note.gnu.build-id</code> and <code>.eh_frame</code> section; Step 2 strips heavy DWARF
+                debuginfo out of the production container image and uploads it to <code>debuginfod</code> keyed by
+                Build-ID; Step 3 runs the 19 Hz eBPF agent; and Step 4 enables frame pointers + <code>perf-map</code>{' '}
+                so dynamic JVM/V8 JIT frames symbolize cleanly alongside native C++/Rust frames.
+              </p>
+              <p>
                 Notice a subtle security win too: production nodes never need source-symbol tables mounted locally on disk, because raw virtual addresses are mapped to <code>(build_id, relative_offset)</code> and symbolized centrally inside the observability backend!
               </p>
             </>
@@ -433,7 +521,7 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
             'In-kernel eBPF .eh_frame/ORC unwinding plus out-of-band debuginfod symbolization solves both truncated stacks and container bloat at < 1% CPU.',
           visual: (
             <CheckQuestion
-              scenario="A fleet of stripped C++20 microservices compiled without -fno-omit-frame-pointer runs in lightweight 60 MiB containers. Engineers attach `perf record -g` during an incident and see 80% `[unknown]` frames; switching to `perf record --call-graph dwarf` spikes CPU by +14% and fills `/tmp` with 4 GiB/min traces."
+              scenario="A fleet of stripped C++20 microservices compiled without -fno-omit-frame-pointer runs in lightweight 60 MiB containers. Engineers attach perf record -g during an incident and see 80% [unknown] frames; switching to perf record --call-graph dwarf spikes CPU by +14% and fills /tmp with 4 GiB/min traces."
               prompt="Which 2024–2026 continuous profiling architecture restores full stack traces at < 1% CPU overhead without bloating container images?"
               options={[
                 {
@@ -443,12 +531,12 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
                 },
                 {
                   id: 'b',
-                  label: 'Increase `perf record` sampling frequency to 4,000 Hz in fp mode so missing RBP frames are statistically interpolated',
+                  label: 'Increase perf record sampling frequency to 4,000 Hz in fp mode so missing RBP frames are statistically interpolated',
                   detail: 'Higher frequency cannot reconstruct missing Frame Pointers on stripped binaries.',
                 },
                 {
                   id: 'c',
-                  label: 'Ship unstripped 800 MiB DWARF binaries inside every container and run `perf --call-graph dwarf` continuously',
+                  label: 'Ship unstripped 800 MiB DWARF binaries inside every container and run perf --call-graph dwarf continuously',
                   detail: 'Copying raw stacks for user-space DWARF unwinding still burns 10–25% CPU and disk bandwidth.',
                 },
                 {
@@ -458,11 +546,18 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
                 },
               ]}
               correctId="a"
-              explanation="Copying 8–16 KiB of raw user stack per sample for offline DWARF unwinding (`perf --call-graph dwarf`) is what causes the +14% CPU and multi-gigabyte disk explosion. Always-on eBPF profilers parse `.eh_frame` unwind tables once, walk frames in-kernel via eBPF tail calls, aggregate stack counts in kernel hash maps at 19 Hz (<0.7% CPU), and resolve Build-IDs out-of-band via debuginfod."
+              explanation="Copying 8–16 KiB of raw user stack per sample for offline DWARF unwinding (perf --call-graph dwarf) is what causes the +14% CPU and multi-gigabyte disk explosion. Always-on eBPF profilers parse .eh_frame unwind tables once, walk frames in-kernel via eBPF tail calls, aggregate stack counts in kernel hash maps at 19 Hz (<0.7% CPU), and resolve Build-IDs out-of-band via debuginfod."
             />
           ),
           notes: (
             <>
+              <p>
+                <strong>Walk through why Option A solves both bottlenecks:</strong> Offline <code>perf --call-graph dwarf</code>{' '}
+                must copy <code>8–16 KiB</code> of raw user stack per sample into ring buffers because user-space has to
+                decode <code>.eh_frame</code> later. Always-on eBPF profilers load compact <code>.eh_frame</code> unwind
+                tables into kernel maps and unwind in kernel space—sending only tiny integer StackIDs across the ring
+                buffer while <code>debuginfod</code> handles symbols out-of-band!
+              </p>
               <p>
                 Keep in mind that Go 1.7+ on x86_64/arm64 preserves frame pointers by default, whereas optimized C/C++ and Rust binaries traditionally omit them unless explicitly compiled with <code>-C force-frame-pointers=yes</code> or unwound via <code>.eh_frame</code>/<code>SFrame</code>.
               </p>
@@ -489,11 +584,11 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
           id: 'differential-flame-graphs',
           title: 'Differential Flame Graphs: Pinpointing Regressions Visually',
           subtitle:
-            'Comparing `before.folded` vs. `after.folded` with sample normalization (`-n`) so red frames expose real Central Processing Unit (CPU) growth and blue frames expose wins in Continuous Integration (CI) Scalable Vector Graphics (SVG) reports',
+            'Comparing before.folded vs. after.folded with sample normalization (-n) so red frames expose real Central Processing Unit (CPU) growth and blue frames expose wins in Continuous Integration (CI) Scalable Vector Graphics (SVG) reports',
           tag: 'SOTA · Differential Profiling',
           fragments: 1,
           takeaway:
-            'Never eyeball two side-by-side flame graphs: compute a normalized differential flame graph (`difffolded.pl -n`) so only functions whose relative CPU share changed light up red or blue.',
+            'Never eyeball two side-by-side flame graphs: compute a normalized differential flame graph (difffolded.pl -n) so only functions whose relative CPU share changed light up red or blue.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <DiffFlameAndCiSvg />
@@ -519,7 +614,7 @@ awk 'BEGIN{FS=" "} {d=$3-$2; if (d>0) print d, $1}' <(difffolded.pl -n before.fo
                       lines: [1, 3],
                       tag: 'Extract',
                       explanation:
-                        'Convert raw perf.data captures (or pprof via go tool pprof -raw | stackcollapse-go.pl) into folded stack lines (`main;authorize_request;validate_acl_rules 4120`) over matched traffic windows.',
+                        'Convert raw perf.data captures (or pprof via go tool pprof -raw | stackcollapse-go.pl) into folded stack lines (main;authorize_request;validate_acl_rules 4120) over matched traffic windows.',
                     },
                     {
                       title: 'Normalize Sample Counts (-n) Before Diffing',
@@ -542,6 +637,13 @@ awk 'BEGIN{FS=" "} {d=$3-$2; if (d>0) print d, $1}' <(difffolded.pl -n before.fo
           ),
           notes: (
             <>
+              <p>
+                Walk through Panel A of the SVG and the 3-step script above: in a differential flame graph, frame{' '}
+                <strong>width</strong> shows the <em>after</em> profile’s CPU share, while <strong>color</strong> encodes
+                the change from <em>before</em> (red = grew, blue = shrunk). Passing <code>-n</code> to{' '}
+                <code>difffolded.pl</code> scales total sample counts before subtracting so higher traffic volume never
+                paints healthy frames red.
+              </p>
               <p>
                 Notice a subtle differential flame graph limitation: if a function completely disappears in <code>after.folded</code>, it has zero width on the <code>after</code> frame layout (blue drops are only visible on paths that still exist or when you flip the diff direction <code>difffolded.pl -n after.folded before.folded</code> to inspect eliminated bottlenecks).
               </p>
@@ -690,36 +792,43 @@ def evaluate_perf_gate(baseline_ms: list[float], candidate_ms: list[float],
             'Combine normalized differential flame graphs with non-parametric rank tests (Mann–Whitney U) or E-Divisive change-point detection to catch real code regressions without noisy-neighbor false positives.',
           visual: (
             <CheckQuestion
-              scenario="A platform team runs nightly benchmarks on shared multi-tenant cloud VMs with ±9% CPU steal jitter. Their CI gate (`mean_after > 1.05 * mean_before`) pages engineers 3 times a week on noise, yet missed a real +12% P99 latency regression introduced 4 commits ago. Meanwhile, `difffolded.pl` without `-n` painted every stack frame bright red because the new run executed 30% more total requests."
+              scenario="A platform team runs nightly benchmarks on shared multi-tenant cloud VMs with ±9% CPU steal jitter. Their CI gate (mean_after > 1.05 * mean_before) pages engineers 3 times a week on noise, yet missed a real +12% P99 latency regression introduced 4 commits ago. Meanwhile, difffolded.pl without -n painted every stack frame bright red because the new run executed 30% more total requests."
               prompt="Which combination of fixes resolves BOTH the noisy-VM CI gating failures and the misleading all-red differential flame graph?"
               options={[
                 {
                   id: 'a',
-                  label: 'Lower the naive mean alert from +5% to +1% and increase `perf` frequency to 4,000 Hz',
+                  label: 'Lower the naive mean alert from +5% to +1% and increase perf frequency to 4,000 Hz',
                   detail: 'Tightening a mean threshold on ±9% noisy VMs worsens false positives.',
                 },
                 {
                   id: 'b',
-                  label: 'Drop Mann–Whitney testing and use closed-loop `ab -c 4` so hypervisor jitter pauses the load driver',
-                  detail: 'Closed-loop `ab` introduces Coordinated Omission and hides real regressions.',
+                  label: 'Drop Mann–Whitney testing and use closed-loop ab -c 4 so hypervisor jitter pauses the load driver',
+                  detail: 'Closed-loop ab introduces Coordinated Omission and hides real regressions.',
                 },
                 {
                   id: 'c',
-                  label: 'Gate CI with interleaved A/B Mann–Whitney U (p < 0.01 + median shift) or E-Divisive change-point detection, and pass `-n` to `difffolded.pl` to normalize total sample counts before coloring CPU-share deltas',
-                  detail: 'Rank/change-point statistics reject outlier VM steal spikes, while `-n` normalizes sample volume so only true proportional CPU regressions turn red.',
+                  label: 'Gate CI with interleaved A/B Mann–Whitney U (p < 0.01 + median shift) or E-Divisive change-point detection, and pass -n to difffolded.pl to normalize total sample counts before coloring CPU-share deltas',
+                  detail: 'Rank/change-point statistics reject outlier VM steal spikes, while -n normalizes sample volume so only true proportional CPU regressions turn red.',
                 },
                 {
                   id: 'd',
-                  label: 'Disable `-n` in `difffolded.pl` and switch from 19 Hz eBPF to 100 Hz `perf` synchronized with kernel ticks',
-                  detail: '100 Hz causes lockstep timer aliasing and omitting `-n` preserves volume bias.',
+                  label: 'Disable -n in difffolded.pl and switch from 19 Hz eBPF to 100 Hz perf synchronized with kernel ticks',
+                  detail: '100 Hz causes lockstep timer aliasing and omitting -n preserves volume bias.',
                 },
               ]}
               correctId="c"
-              explanation="Without `-n`, `difffolded.pl` subtracts raw sample counts, so a run with 30% more traffic paints every function red even with zero per-request regression. Passing `-n` normalizes total sample counts first. On noisy multi-tenant VMs (±9% steal), replacing brittle ±5% mean thresholds with A/B interleaved Mann–Whitney U (p < 0.01 + practical median shift) and E-Divisive change-point detection isolates genuine step regressions cleanly."
+              explanation="Without -n, difffolded.pl subtracts raw sample counts, so a run with 30% more traffic paints every function red even with zero per-request regression. Passing -n normalizes total sample counts first. On noisy multi-tenant VMs (±9% steal), replacing brittle ±5% mean thresholds with A/B interleaved Mann–Whitney U (p < 0.01 + practical median shift) and E-Divisive change-point detection isolates genuine step regressions cleanly."
             />
           ),
           notes: (
             <>
+              <p>
+                <strong>Walk through both fixes cleanly:</strong> First, un-normalized <code>difffolded.pl</code>{' '}
+                subtracts raw sample counts, so a 30% longer or busier run looks 100% regressed; <code>-n</code>{' '}
+                normalizes to equal total samples first. Second, replacing fragile mean thresholds with A/B interleaved{' '}
+                <code>Mann–Whitney U</code> rank tests (and <code>E-Divisive</code> change-point detection across commits)
+                rejects isolated hypervisor CPU steal spikes while catching persistent regressions.
+              </p>
               <p>
                 Together, Topics 7.1 and 7.2 close the full performance engineering loop: generate realistic open-loop Zipfian load against N+2 sized fleets, capture always-on 19 Hz eBPF profiles across every host at <code>&lt; 1%</code> CPU, diff normalized flame graphs, and gate releases statistically against noisy-VM drift.
               </p>

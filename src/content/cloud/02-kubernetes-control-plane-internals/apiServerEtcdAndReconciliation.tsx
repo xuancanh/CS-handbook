@@ -35,17 +35,17 @@ function EdgeVsLevelTriggeredSvg() {
         Drops or crashes during an event cause permanent cluster drift
       </text>
 
-      <rect x="30" y="74" width="112" height="52" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="86" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="30" y="74" width="114" height="52" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="87" y="96" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Event: PodDied
       </text>
-      <text x="86" y="114" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+      <text x="87" y="114" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
         transient blip
       </text>
 
-      <line x1="142" y1="100" x2="216" y2="100" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#k8s-reconcile-warn)" />
-      <rect x="150" y="70" width="58" height="19" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="179" y="83" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="144" y1="100" x2="216" y2="100" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#k8s-reconcile-warn)" />
+      <rect x="148" y="69" width="64" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="180" y="83" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         DROPPED
       </text>
 
@@ -119,11 +119,11 @@ function EdgeVsLevelTriggeredSvg() {
 
 function AdmissionPipelineSvg() {
   const stages = [
-    { x: 16, w: 122, title: '1. AuthN + AuthZ', sub: 'mTLS / RBAC', tone: 'accent' as const },
-    { x: 168, w: 146, title: '2. Mutating', sub: 'Sequential Webhooks', tone: 'purple' as const },
+    { x: 16, w: 132, title: '1. AuthN + AuthZ', sub: 'mTLS / RBAC', tone: 'accent' as const },
+    { x: 174, w: 144, title: '2. Mutating', sub: 'Sequential Webhooks', tone: 'purple' as const },
     { x: 344, w: 128, title: '3. Schema', sub: 'OpenAPI / CRD', tone: 'teal' as const },
-    { x: 502, w: 152, title: '4. Validating', sub: 'Parallel Webhooks', tone: 'warn' as const },
-    { x: 684, w: 140, title: '5. etcd Commit', sub: 'Protobuf + Raft', tone: 'ok' as const },
+    { x: 498, w: 150, title: '4. Validating', sub: 'Parallel Webhooks', tone: 'warn' as const },
+    { x: 674, w: 150, title: '5. etcd Commit', sub: 'Protobuf + Raft', tone: 'ok' as const },
   ];
 
   const toneMap = {
@@ -217,14 +217,14 @@ function EtcdBoltDbMvccSvg() {
         const y = 68 + idx * 44;
         return (
           <g key={row.rev}>
-            <rect x="28" y={y} width="358" height="36" rx="6" fill={row.bg} stroke="var(--border-strong)" />
-            <text x="38" y={y + 22} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={row.tone}>
+            <rect x="26" y={y} width="362" height="36" rx="6" fill={row.bg} stroke="var(--border-strong)" />
+            <text x="39" y={y + 22} fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill={row.tone}>
               {row.rev}
             </text>
-            <text x="98" y={y + 22} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="98" y={y + 22} fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
               {row.key}
             </text>
-            <text x="376" y={y + 22} textAnchor="end" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill={row.tone}>
+            <text x="375" y={y + 22} textAnchor="end" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill={row.tone}>
               {row.state}
             </text>
           </g>
@@ -265,12 +265,12 @@ function EtcdBoltDbMvccSvg() {
         2 GiB default · 8 GiB max
       </text>
 
-      <rect x="466" y="154" width="344" height="50" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="638" y="175" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="462" y="154" width="352" height="50" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="638" y="175" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         dbSize &gt;= --quota-backend-bytes -&gt; NOSPACE Alarm!
       </text>
-      <text x="638" y="193" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Cluster switches to read-only until compact + defrag + alarm disarm
+      <text x="638" y="193" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Cluster goes read-only until compact + defrag + alarm disarm
       </text>
     </svg>
   );
@@ -301,13 +301,41 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'spec-vs-status-reconciliation',
           title: 'Declarative Reconciliation: Spec vs. Status & Level-Triggered Loops',
           subtitle:
-            'Kubernetes (K8s) Application Programming Interface (API) objects separate Desired Specification (Spec) from Observed Status (Status)',
+            'Kubernetes (K8s) API objects separate Desired Specification (Spec) from Observed Status (Status) for self-healing loops',
           tag: 'Concept · Control Loops',
           fragments: 2,
           takeaway:
             'Level-triggered controllers continuously compare current observed Status against desired Spec—making missed events, restarts, and network blips self-healing.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem', borderLeft: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.4rem' }}>
+                  Zero-Jargon Chapter 7 Vocabulary Primer
+                </div>
+                <div className="lab-grid-2" style={{ gap: '0.45rem 0.9rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong>K8s (Kubernetes):</strong> Container orchestration platform whose control plane continuously drives cluster reality toward declared YAML/JSON intent.
+                  </div>
+                  <div>
+                    <strong>Control Loop:</strong> Non-terminating feedback loop (like a thermostat) that observes live state, compares it to desired state, and acts to close the gap.
+                  </div>
+                  <div>
+                    <strong>Spec vs. Status:</strong> <code>spec</code> records desired user/controller intent; <code>status</code> records observed cluster reality reported by agents.
+                  </div>
+                  <div>
+                    <strong>SharedInformer:</strong> Client-side caching library that keeps an in-memory replica of API objects via one shared <code>LIST</code>+<code>WATCH</code> stream.
+                  </div>
+                  <div>
+                    <strong>etcd:</strong> Distributed Raft-consensus key-value store backing every Kubernetes object, watch stream, and cluster lease.
+                  </div>
+                  <div>
+                    <strong>OCC (Optimistic Concurrency Control):</strong> Lock-free write safety using <code>resourceVersion</code> compare-and-swap (rejecting stale writes with HTTP <code>409 Conflict</code>).
+                  </div>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <strong>MVCC (Multi-Version Concurrency Control):</strong> Append-only revision history in <code>etcd</code> where each mutation stamps a new monotonic revision, letting Watchers stream exact deltas without blocking writers.
+                  </div>
+                </div>
+              </div>
               <EdgeVsLevelTriggeredSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -338,13 +366,17 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Imperative orchestrators execute step-by-step scripts (<em>"create VM 3, attach disk, start process"</em>).
-                If step 2 times out or a retry hits a stale node, imperative state drifts irreversibly.
+                Walk through the two panels in the diagram above from left to right. In <strong>Panel A (Edge-Triggered)</strong>,
+                a system reacts solely to transient transition notifications such as <code>Event: PodDied</code>. If a
+                network blip, Out-of-Memory (OOM) crash, or dropped webhook causes that single event to vanish, the
+                system remains stuck at <code>2 / 3 Replicas</code> forever because nothing re-checks reality.
               </p>
               <p>
-                Kubernetes replaces imperative scripts with <strong>level-triggered control loops</strong> modeled on
-                hardware circuits and thermostats: the controller samples the <em>current level</em> (observed Pods,
-                Nodes, Endpoints) from its local cache and drives one idempotent step toward <code>spec</code>.
+                In <strong>Panel B (Level-Triggered)</strong>, Kubernetes models controllers like a thermostat: every
+                wakeup reads the full current level from its local cache—step <strong>1. Spec (3)</strong> versus step{' '}
+                <strong>2. Status (2)</strong>—and executes step <strong>3. Act (+1 Pod)</strong>. Even if 100 events
+                coalesce or the controller restarts mid-crash, the next <code>Reconcile(key)</code> immediately sees{' '}
+                <code>2 != 3</code> and converges cleanly.
               </p>
               <Callout kind="invariant" title="Subresource Isolation (/status & /scale)">
                 In Kubernetes, updating <code>status</code> hits a distinct <code>/status</code> REST subresource with
@@ -367,7 +399,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'informer-reflector-workqueue',
           title: 'SharedInformer Pipeline: Reflector, DeltaFIFO & Rate-Limited Workqueues',
           subtitle:
-            'How controllers maintain an in-memory First-In, First-Out (FIFO) delta stream over Hypertext Transfer Protocol (HTTP) LIST/WATCH without hammering kube-apiserver',
+            'Maintaining an in-memory FIFO delta cache over HTTP/2 LIST and WATCH without overloading kube-apiserver',
           tag: 'Concept · Informer Cache',
           fragments: 0,
           takeaway:
@@ -428,18 +460,28 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Inside <code>kube-controller-manager</code>, dozens of controllers (Deployment, ReplicaSet, EndpointSlice,
-                NodeLifecycle) need Pod and Node state. Using a <strong>SharedInformerFactory</strong> guarantees only{' '}
-                <strong>one</strong> Reflector watches each Group-Version-Kind per binary.
+                Follow the 5-step sequence diagram from top to bottom. First, the <strong>Reflector</strong> executes an
+                initial <code>LIST</code> (<code>GET /api/v1/pods</code>) and receives the snapshot’s{' '}
+                <code>metadata.resourceVersion</code> (here <code>RV = 50210</code>). Second, it immediately opens an
+                HTTP/2 <code>WATCH</code> pinned at <code>resourceVersion=50210</code> so any mutation occurring during
+                the <code>LIST</code> is replayed seamlessly without gaps.
+              </p>
+              <p>
+                Third and fourth, incoming <code>Added</code>, <code>Updated</code>, and <code>Deleted</code> events flow
+                into <strong>DeltaFIFO</strong> (a First-In, First-Out queue grouped by object key) and are popped into
+                the thread-safe <strong>Indexer</strong> RAM cache. Fifth, event handlers push only the string key (
+                <code>"default/web"</code>) into a rate-limiting <strong>Workqueue</strong>—coalescing bursts so worker
+                goroutines read fresh snapshots from RAM via <code>lister.Pods(ns).Get(name)</code> in ~100 nanoseconds
+                instead of hammering <code>kube-apiserver</code>.
               </p>
               <ul>
                 <li>
-                  <strong>Zero-Read Reconcile Loops:</strong> Workers call <code>lister.Pods(ns).Get(name)</code> against
-                  the local <code>Indexer</code> in ~100 nanoseconds instead of issuing network <code>GET</code> calls.
+                  <strong>SharedInformerFactory:</strong> Inside <code>kube-controller-manager</code>, dozens of
+                  controllers share <strong>one</strong> Reflector per Group-Version-Kind.
                 </li>
                 <li>
-                  <strong>Resync Period Safety:</strong> A periodic resync re-enqueues cached keys (without hitting{' '}
-                  <code>kube-apiserver</code>) so transient external failures still converge.
+                  <strong>Resync Period Safety:</strong> Periodic local resyncs re-enqueue cached keys without network
+                  traffic so transient downstream errors still heal.
                 </li>
               </ul>
               <Callout kind="pitfall" title="Never Mutate Objects Returned by an Informer Lister">
@@ -499,10 +541,33 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A fails in scale-out systems: replaying every intermediate edge transition wastes CPU
-                and can temporarily scale up to 8 replicas only to tear down 2 immediately. Level-triggered reconciliation
-                always converges directly toward the latest desired level.
+                Trace the cluster state during the 12-second controller outage: 5 Pods started running, 2 crashed
+                (leaving 3 live Pods), and the desired replica count moved <code>5 -&gt; 8 -&gt; 6</code> in{' '}
+                <code>etcd</code>. Because the controller holds no durable local log of past events, its restarted{' '}
+                <code>SharedInformer</code> simply executes a fresh <code>LIST+WATCH</code> against{' '}
+                <code>kube-apiserver</code>.
               </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> Controllers are <em>level-triggered</em>, not event-sourced edge
+                  replayers. Replaying <code>5 -&gt; 8 -&gt; 6</code> would wastefully create 5 Pods only to immediately
+                  delete 2 of them.
+                </li>
+                <li>
+                  <strong>Why B is right:</strong> Hydrating the <code>Indexer</code> reveals the latest authoritative
+                  level—<code>spec.replicas = 6</code> and 3 surviving Pods—so a single <code>Reconcile(key)</code>{' '}
+                  creates exactly <code>6 - 3 = 3</code> replacement Pods.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> <code>kube-apiserver</code> is decoupled from controller restarts and
+                  never blocks client <code>Spec</code> writes while an Informer reconnects.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> <code>DeltaFIFO</code> is an ephemeral in-memory queue inside the
+                  controller process; authoritative <code>Spec</code> lives durably in <code>etcd</code> and is never
+                  rolled back by a controller restart.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -528,7 +593,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'optimistic-concurrency-resource-version',
           title: 'Optimistic Concurrency Control (OCC) via resourceVersion',
           subtitle:
-            'Preventing lost updates between Horizontal Pod Autoscaler (HPA) and Deployment controllers via Compare-And-Swap (CAS) on etcd Multi-Version Concurrency Control (MVCC) revisions',
+            'Preventing lost updates across concurrent controllers via Compare-And-Swap (CAS) on etcd MVCC revisions',
           tag: 'Mechanism · API Consistency',
           fragments: 0,
           takeaway:
@@ -595,11 +660,34 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Kubernetes deliberately holds <strong>zero distributed locks</strong> across controllers. Instead,{' '}
-                <code>kube-apiserver</code> compiles every <code>PUT</code> or <code>PATCH</code> containing{' '}
-                <code>metadata.resourceVersion</code> into an <code>etcd</code> atomic compare-and-swap transaction:{' '}
-                <code>If(ModRevision(key) == RV).Then(Put(newObj))</code>.
+                Step through the 4-stage <code>StateTrace</code> above to see how Kubernetes maintains consistency with{' '}
+                <strong>zero distributed locks</strong>:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Concurrent Read):</strong> Both the Horizontal Pod Autoscaler (HPA) and Deployment
+                  controller read <code>Deployment/web</code> at <code>resourceVersion = "8410"</code> (which maps
+                  directly to <code>etcd.ModRevision = 8410</code>).
+                </li>
+                <li>
+                  <strong>Step 2 (HPA Wins CAS):</strong> The HPA submits a <code>PUT</code> carrying{' '}
+                  <code>resourceVersion="8410"</code>. <code>kube-apiserver</code> compiles this into an atomic{' '}
+                  <code>etcd</code> transaction: <code>If(ModRevision == 8410).Then(Put(replicas=6))</code>. The write
+                  commits and bumps the revision to <code>8415</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (409 Conflict Guard):</strong> Moments later, the Deployment controller sends its{' '}
+                  <code>PUT</code> updating the container image while still carrying stale <code>RV="8410"</code> and{' '}
+                  <code>replicas=3</code>. Because <code>8415 != 8410</code>, <code>etcd</code> aborts the transaction and{' '}
+                  <code>kube-apiserver</code> returns <code>HTTP 409 Conflict</code>—protecting <code>replicas=6</code>{' '}
+                  from being silently clobbered.
+                </li>
+                <li>
+                  <strong>Step 4 (RetryOnConflict):</strong> Using <code>client-go</code>’s{' '}
+                  <code>RetryOnConflict</code> helper, the controller re-reads fresh <code>RV="8415"</code>, applies{' '}
+                  <code>app:v2</code> on top of <code>replicas=6</code>, and commits cleanly at <code>RV="8421"</code>.
+                </li>
+              </ol>
               <Callout kind="production" title="Server-Side Apply (SSA) & Field Managers">
                 When two controllers legitimately own different fields of the same object (for example, HPA owns{' '}
                 <code>spec.replicas</code> while Argo CD owns <code>spec.template</code>),{' '}
@@ -621,7 +709,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'admission-pipeline-and-webhook-cliffs',
           title: 'Admission Control Pipeline: Mutating, Validating & Webhook Deadlocks',
           subtitle:
-            'Authentication (AuthN), Role-Based Access Control (RBAC) Authorization (AuthZ), Custom Resource Definition (CRD) schema checks, and Transport Layer Security (TLS) webhook traps',
+            'Authentication, RBAC authorization, schema validation, and mutating or validating webhook failure traps',
           tag: 'Mechanism · Admission Control',
           fragments: 2,
           takeaway:
@@ -659,9 +747,18 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Every mutating or validating webhook adds an external HTTPS call inside the synchronous write path of{' '}
-                <code>kube-apiserver</code>. Under heavy Pod creation bursts, slow webhooks tie up apiserver handler
-                goroutines and exhaust <strong>API Priority and Fairness (APF)</strong> concurrency seats.
+                Read the 5-stage pipeline left-to-right. Before any write reaches <code>etcd</code> (Stage 5),{' '}
+                <code>kube-apiserver</code> verifies identity and permissions in Stage 1 (mTLS Authentication + RBAC
+                Authorization), runs <strong>Mutating</strong> plugins sequentially in Stage 2 (e.g., injecting service-mesh
+                sidecars or setting default storage classes), checks OpenAPI/CRD types in Stage 3, and runs{' '}
+                <strong>Validating</strong> plugins concurrently in Stage 4.
+              </p>
+              <p>
+                Notice the synchronous latency cliff annotated at the bottom of the diagram: every external webhook
+                triggers an HTTPS round-trip inside the <code>kube-apiserver</code> write handler budget. During Pod
+                autoscaling storms, slow or unresponsive webhook endpoints stall apiserver goroutines and exhaust{' '}
+                <strong>API Priority and Fairness (APF)</strong> concurrency seats—or worse, cause a self-deadlock if{' '}
+                <code>failurePolicy: Fail</code> blocks <code>kube-system</code> control-plane Pods from starting.
               </p>
               <Callout kind="pitfall" title="Production Guardrails for Admission Webhooks">
                 Always exclude <code>kube-system</code> via <code>namespaceSelector</code> on Pod/Lease webhooks, keep{' '}
@@ -684,7 +781,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'protobuf-watch-cache-bookmarks',
           title: 'Protobuf Wire Format, Watch Cache (Cacher) & Watch Bookmarks',
           subtitle:
-            'Cutting JavaScript Object Notation (JSON) Garbage Collection (GC) pauses with Protocol Buffers (Protobuf) and preventing 410 Gone relist storms',
+            'Cutting JSON garbage-collection pauses with Protobuf and preventing 410 Gone watch relist storms',
           tag: 'Mechanism · Watch Scaling',
           fragments: 2,
           takeaway:
@@ -757,10 +854,19 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Built-in Kubernetes types (Pods, Nodes, Endpoints) negotiate{' '}
+                Compare the 4 bars on the log-scale chart above. At the top (danger), 5,000 nodes simultaneously executing
+                uncached 50 MB JSON <code>LIST</code> calls generate ~250 GB of wire serialization and Go Garbage
+                Collection (GC) pressure, triggering Out-of-Memory (OOM) crashes and API Priority and Fairness (APF){' '}
+                <code>429 Too Many Requests</code> shedding.
+              </p>
+              <p>
+                Three stacked mechanisms eliminate that cliff: (1) built-in Kubernetes types negotiate{' '}
                 <code>application/vnd.kubernetes.protobuf</code> between system controllers and{' '}
-                <code>kube-apiserver</code>, bypassing Go’s reflection-heavy <code>encoding/json</code> parser. Note that
-                Custom Resource Definitions (CRDs) still default to JSON over the wire.
+                <code>kube-apiserver</code> to cut serialization CPU 3–5× (note that Custom Resource Definitions [CRDs]
+                still default to JSON); (2) the in-memory <strong>Watch Cache (Cacher)</strong> multiplexes a single{' '}
+                <code>etcd</code> watch stream across thousands of clients in RAM; and (3) <strong>Watch Bookmarks</strong>{' '}
+                keep idle filtered streams advancing so reconnects resume in <code>O(1)</code> rather than failing with{' '}
+                <code>410 Gone</code>.
               </p>
               <Callout kind="invariant" title="Watch Progress Notify for Stale Filtered Streams">
                 Even if zero Pods change across a filtered watch, Watch Bookmarks allow <code>client-go</code>{' '}
@@ -795,7 +901,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'etcd-raft-wal-fsync',
           title: 'etcd Raft Consensus: Quorum Math & WAL fsync Tail Latency',
           subtitle:
-            'Why Write-Ahead Log (WAL) disk flush latency on Non-Volatile Memory Express (NVMe) drives dominates cluster-wide Input/Output Operations Per Second (IOPS) and Round-Trip Time (RTT)',
+            'Why Write-Ahead Log (WAL) fsync latency on NVMe drives dominates cluster-wide write throughput and availability',
           tag: 'Internals · Raft & Disk',
           fragments: 0,
           takeaway:
@@ -831,11 +937,30 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                <code>etcd</code> writes every committed entry sequentially to its Write-Ahead Log (WAL) and calls{' '}
-                <code>fdatasync</code>/<code>fsync</code> before replying to <code>kube-apiserver</code>. Unlike batch
-                analytics databases, <code>etcd</code> depends on{' '}
-                <strong>low-queue-depth sequential write latency</strong> rather than peak megabytes per second.
+                Walk through each step of the derivation above:
               </p>
+              <ol>
+                <li>
+                  <strong>Quorum Intersection (Step 1):</strong> Because <code>Q = floor(N/2) + 1</code>, any two
+                  majorities share at least one voter, guaranteeing at most one Raft leader per term. <code>N = 3</code>{' '}
+                  survives <code>f = 1</code> node loss; <code>N = 5</code> survives <code>f = 2</code>.
+                </li>
+                <li>
+                  <strong>Odd-Size Rule (Step 2):</strong> Deploying <code>N = 4</code> requires 3 acknowledgments just
+                  like <code>N = 5</code>, yet still only tolerates <code>4 - 3 = 1</code> failure—purely worse
+                  availability than <code>N = 3</code>.
+                </li>
+                <li>
+                  <strong>Commit Latency Formula (Step 3):</strong> Every Kubernetes write replicates to all peers and
+                  blocks on the <code>Q</code>-th fastest network round-trip plus sequential{' '}
+                  <code>fdatasync</code>/<code>fsync</code> to the Write-Ahead Log (WAL).
+                </li>
+                <li>
+                  <strong>fsync Tail SLO (Step 4):</strong> Keeping <code>p99</code> WAL <code>fsync</code> under{' '}
+                  <code>10 ms</code> protects the <code>100 ms</code> Raft heartbeat interval and{' '}
+                  <code>1000 ms</code> election timeout; noisy-neighbor disk stalls trigger spurious leader elections.
+                </li>
+              </ol>
               <Callout kind="production" title="Isolate etcd WAL From Container Image Pulls">
                 Never place <code>/var/lib/etcd</code> on the same OS root disk where <code>containerd</code> unpacks
                 gigabyte container layers or writes pod logs—page-cache dirty writeback stalls <code>etcd</code>{' '}
@@ -862,7 +987,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'boltdb-mvcc-compaction-quota',
           title: 'BoltDB CoW B+tree, MVCC Revisions & the 8 GiB Quota Alarm',
           subtitle:
-            'How BoltDB (bbolt) Copy-on-Write (CoW) pages and Multi-Version Concurrency Control (MVCC) revisions hit the 8 Gibibyte (GiB) ceiling—and Command-Line Interface (CLI) recovery',
+            'How BoltDB Copy-on-Write pages and MVCC history hit the 8 GiB ceiling, and the 3-step recovery sequence',
           tag: 'Internals · Storage Engine',
           fragments: 2,
           takeaway:
@@ -901,10 +1026,19 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does <code>etcd</code> cap recommended database size at <strong>8 GiB</strong>? Because{' '}
-                <code>bbolt</code> memory-maps (<code>mmap</code>) the entire <code>member/snap/db</code> file, and
-                when a lagging follower rejoins or snapshots transfer, serializing &gt;8 GiB saturates network bandwidth
-                and triggers repeated Raft election timeouts.
+                Trace the diagram from <strong>Panel A</strong> to <strong>Panel B</strong>. In Panel A, every update to{' '}
+                <code>/registry/leases/kube-node-lease/n1</code> appends a brand-new logical revision (<code>rev 401</code>{' '}
+                → <code>402</code> → <code>403</code>) rather than overwriting in place, so Watchers can stream historical
+                changes. In Panel B, BoltDB (<code>bbolt</code>) maps those revisions onto Copy-on-Write (CoW) B+tree pages
+                inside <code>member/snap/db</code>.
+              </p>
+              <p>
+                Notice the split inside Panel B: live objects may occupy only ~1.2–2.0 GiB while stale MVCC revisions
+                and freelist pages grow until <code>dbSize &gt;= --quota-backend-bytes</code> (2 GiB default, 8 GiB max
+                recommended because <code>bbolt</code> <code>mmap</code> snapshots stall Raft transfers above 8 GiB).
+                Once the <code>NOSPACE</code> alarm triggers, the cluster rejects writes until you run{' '}
+                <code>compact</code> (logical free), <code>defrag</code> (physical file shrink), and{' '}
+                <code>alarm disarm</code> in that exact order.
               </p>
               <Callout kind="pitfall" title="Never Run etcdctl defrag on All Quorum Members Simultaneously">
                 <code>etcdctl defrag</code> locks the member’s <code>bbolt</code> database while rewriting a compact
@@ -968,9 +1102,34 @@ export const controlPlaneCoreTopic: Topic = {
           notes: (
             <>
               <p>
-                In production, pair <code>--auto-compaction-retention</code> with Prometheus alerts on{' '}
-                <code>etcd_mvcc_db_total_size_in_bytes</code> vs <code>etcd_server_quota_backend_bytes</code> (alerting
-                at 70% capacity) so you never hit the hard <code>NOSPACE</code> cliff.
+                Walk through why each option succeeds or fails when recovering an <code>etcd</code> cluster that hit{' '}
+                <code>--quota-backend-bytes=8GiB</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is right:</strong> <code>etcdctl compact</code> only marks obsolete MVCC keys deleted
+                  and returns their B+tree pages to <code>bbolt</code>’s internal freelist. The physical{' '}
+                  <code>member/snap/db</code> file stays at <code>8.0 GiB</code> and the <code>NOSPACE</code> alarm
+                  remains armed until you run <code>etcdctl defrag</code> (one member at a time) and{' '}
+                  <code>etcdctl alarm disarm</code>.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> <code>kube-apiserver</code>’s Watch Cache is a read-only RAM mirror
+                  of <code>etcd</code>; it holds zero locks inside <code>bbolt</code> and needs no compaction step.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> Even cluster sizes (like 4 nodes) worsen quorum overhead without adding
+                  fault tolerance; 3-node Raft quorums compact and defragment independently per member.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> Compaction records the compacted revision durably in Raft/WAL; WAL
+                  replay never resurrects revisions older than the compaction watermark.
+                </li>
+              </ul>
+              <p>
+                In production, pair <code>--auto-compaction-retention</code> with Prometheus alerts comparing{' '}
+                <code>etcd_mvcc_db_total_size_in_bytes</code> against <code>etcd_server_quota_backend_bytes</code>{' '}
+                (alerting at 70%) so you never hit the hard <code>NOSPACE</code> cliff.
               </p>
             </>
           ),

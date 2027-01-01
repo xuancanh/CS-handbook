@@ -102,26 +102,26 @@ function S3PrefixPartitioningSvg() {
       <line x1="558" y1="184" x2="594" y2="158" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#obj-arr-purple)" />
 
       {/* Right: Multi-AZ Data Plane */}
-      <rect x="598" y="48" width="218" height="158" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="707" y="70" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+      <rect x="592" y="48" width="224" height="158" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="704" y="70" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
         Multi-AZ Erasure Storage
       </text>
-      <text x="707" y="92" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="704" y="92" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
         AZ-a + AZ-b + AZ-c Shards
       </text>
-      <text x="707" y="114" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+      <text x="704" y="114" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         100 prefixes =&gt; 550,000 GET/s!
       </text>
-      <text x="707" y="138" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+      <text x="704" y="138" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         S3 Express One Zone (1 AZ):
       </text>
-      <text x="707" y="155" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--ok)">
-        NVMe tier &lt; 5 ms Time-to-First-Byte
+      <text x="704" y="155" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+        NVMe tier &lt; 5 ms TTFB
       </text>
-      <text x="707" y="180" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
+      <text x="704" y="180" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
         Standard S3: ~25 ms TTFB,
       </text>
-      <text x="707" y="195" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
+      <text x="704" y="195" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
         99.999999999% (11-9s) durable
       </text>
     </svg>
@@ -163,19 +163,19 @@ function EfsVsLustreArchitectureSvg() {
         Strong POSIX coherence across 3 AZs; high metadata RTT per small file
       </text>
 
-      <rect x="26" y="64" width="110" height="60" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="81" y="88" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <rect x="26" y="64" width="116" height="60" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="84" y="88" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
         N Compute Pods
       </text>
-      <text x="81" y="106" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="84" y="106" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--accent)">
         stat()/open()
       </text>
 
-      <line x1="136" y1="94" x2="168" y2="94" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#fs-arr-warn)" />
+      <line x1="142" y1="94" x2="168" y2="94" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#fs-arr-warn)" />
 
       <rect x="172" y="64" width="218" height="60" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="281" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
-        Distributed Multi-AZ MDS
+      <text x="281" y="84" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
+        Multi-AZ Metadata Server (MDS)
       </text>
       <text x="281" y="101" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Sync 3-AZ lock + inode commit
@@ -224,30 +224,30 @@ function EfsVsLustreArchitectureSvg() {
         Parallel I/O
       </text>
 
-      <line x1="544" y1="80" x2="574" y2="75" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#fs-arr-ok)" />
-      <line x1="544" y1="114" x2="574" y2="119" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#fs-arr-ok)" />
+      <line x1="544" y1="80" x2="566" y2="75" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#fs-arr-ok)" />
+      <line x1="544" y1="114" x2="566" y2="119" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#fs-arr-ok)" />
 
-      <rect x="578" y="58" width="236" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
-      <text x="696" y="78" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        MDT: Single-AZ NVMe Metadata (~0.4 ms)
+      <rect x="570" y="58" width="246" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="693" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        MDT: 1-AZ NVMe Metadata (~0.4 ms)
       </text>
 
-      <rect x="578" y="98" width="236" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="696" y="114" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="570" y="98" width="246" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="693" y="114" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         OST₀..OSTₖ: Striped NVMe Targets
       </text>
-      <text x="696" y="128" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+      <text x="693" y="128" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         100s of GiB/s aggregate throughput
       </text>
 
-      <rect x="440" y="146" width="374" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="627" y="166" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
+      <rect x="440" y="146" width="376" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="628" y="166" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         S3 Data Repository Association (DRA): Lazy Hydrate &amp; Export
       </text>
-      <text x="627" y="183" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        S3 datasets appear as POSIX files -&gt; streamed to OSTs on first read
+      <text x="628" y="183" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        S3 keys appear as POSIX files -&gt; streamed to OSTs on read
       </text>
-      <text x="627" y="198" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="628" y="198" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         Checkpoints flush back asynchronously to S3 for durable multi-AZ archiving
       </text>
     </svg>
@@ -282,7 +282,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 'object-flat-namespace-and-prefix-partitioning',
           title: 'Flat Key-Value Namespace & Prefix Partitioning (3,500 PUT / 5,500 GET)',
           subtitle:
-            'Why Amazon Simple Storage Service (S3) and Google Cloud Storage (GCS) treat slashes as plain string characters in Representational State Transfer (REST) Hypertext Transfer Protocol (HTTP) keys, partition key ranges horizontally, and scale to 550,000+ requests/sec',
+            'How flat HTTP object keys replace directories with auto-splitting prefix shards that scale past 550,000 reads/sec',
           tag: 'Internals · Object Namespace',
           fragments: 2,
           takeaway:
@@ -323,13 +323,25 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Historical note: Before July 2018, S3 recommended putting random hex hashes at the very front of keys
-                (<code>a1f9-2026-12-01.parquet</code>) because early S3 partitioned strictly by static leading
-                characters. Today S3 dynamically splits hot prefixes automatically—yet during sudden multi-terabit
-                traffic spikes (<code>0 -&gt; 100k req/s</code> in seconds), clients can still hit transient{' '}
-                <code>HTTP 503 Slow Down</code> responses while index partitions split in the background unless keys are
-                spread across multiple prefixes or pre-warmed.
+                Trace the request path from left to right in the diagram above:
               </p>
+              <ul>
+                <li>
+                  <strong>1. No Directories (Left):</strong> Even though keys look like paths (
+                  <code>/logs/a1f/2026-12.parquet</code>), S3 stores them in a flat lexicographically sorted key-value
+                  index. Renaming a “folder” with 1 million objects requires 1 million separate <code>COPY</code> +{' '}
+                  <code>DELETE</code> HTTP requests—which is why table formats like Apache Iceberg commit metadata files
+                  instead of renaming folders.
+                </li>
+                <li>
+                  <strong>2. Horizontal Prefix Shards (Center → Right):</strong> Each index partition sustains{' '}
+                  <code>3,500 PUT/COPY/POST/DELETE</code> and <code>5,500 GET/HEAD</code> requests per second. Before
+                  July 2018, engineers had to prepend random hex hashes manually; today S3 auto-splits hot prefixes,
+                  though sudden <code>0 -&gt; 100k req/s</code> bursts can still trigger transient{' '}
+                  <code>HTTP 503 Slow Down</code> responses while partitions split unless traffic spans multiple prefixes
+                  or uses <strong>S3 Express One Zone</strong> (&lt; 5 ms Time-to-First-Byte [TTFB] on single-AZ NVMe).
+                </li>
+              </ul>
             </>
           ),
           terms: ['Prefix Partitioning'],
@@ -346,7 +358,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 'erasure-coding-11-nines-derivation',
           title: '11-Nines Durability via Reed–Solomon Erasure Coding Across AZs',
           subtitle:
-            'Deriving why Reed–Solomon RS(k, m) slashes storage overhead from 3.0× to 1.4× while delivering 99.999999999% annual durability across independent Availability Zones (AZs)',
+            'Deriving how Reed-Solomon parity shards cut storage overhead from 3x to 1.4x while hitting 11-nines durability',
           tag: 'Internals · Erasure Coding Math',
           fragments: 0,
           takeaway:
@@ -414,7 +426,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 's3-strong-consistency-and-multipart',
           title: 'Strong Read-After-Write Consistency, Conditional Writes & Multipart Upload (MPU)',
           subtitle:
-            'Tracing synchronous quorum index commits, 2024 conditional Compare-and-Swap (CAS via If-Match / If-None-Match Entity Tag [ETag]) headers over Transport Layer Security (TLS), and parallel Multipart Upload (MPU) Software Development Kit (SDK) lifecycles',
+            'Tracing quorum index commits, conditional Compare-and-Swap headers, and parallel Multipart Upload lifecycles',
           tag: 'Internals · Consistency & MPU',
           fragments: 0,
           takeaway:
@@ -496,7 +508,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 'lifecycle-glacier-and-lakehouse-scans',
           title: 'Lifecycle Tiering (Glacier Traps) & SOTA Lakehouse Scans (Parquet / Iceberg)',
           subtitle:
-            'Why tiny files explode Glacier Deep Archive bills via 40 KiB metadata tax + 180-day minimums, and how Apache Parquet + Iceberg Range GETs scan petabytes on S3',
+            'Why tiny files trigger Glacier metadata bills and how Parquet plus Iceberg byte-range reads fix lakehouse scans',
           tag: 'Internals · Tiering & SOTA Lakehouse',
           fragments: 2,
           takeaway:
@@ -560,11 +572,28 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>compaction</strong> fixes both Glacier economics and Lakehouse query speed:
-                merging 10,000 tiny <code>8 KiB</code> JSON events into a single <code>128 MiB</code> Zstd-compressed
-                Parquet file reduces S3 transition/PUT costs by 10,000×, shrinks Glacier index metadata from{' '}
-                <code>400 MiB</code> to <code>40 KiB</code>, and gives query engines vectorized columnar scans.
+                Compare the two panels above side by side—both failure modes stem from storing millions of uncompacted
+                tiny objects instead of coarse columnar files:
               </p>
+              <ul>
+                <li>
+                  <strong>1. Glacier Small-Object Economics (Left Panel):</strong> Suppose you write <code>100M</code>{' '}
+                  tiny <code>8 KiB</code> JSON logs (~800 GiB total) and transition them to Glacier Deep Archive. You
+                  immediately pay per-1,000 transition API fees (<code>$5,000</code>), plus S3 attaches{' '}
+                  <code>40 KiB</code> of index metadata per object (<code>32 KiB</code> billed at S3 Standard rates +{' '}
+                  <code>8 KiB</code> at Glacier rates = <code>4 TB</code> of metadata—5× larger than your actual data!)
+                  and locks the objects for a <code>180-day</code> minimum duration.
+                </li>
+                <li>
+                  <strong>2. Parquet + Iceberg Range Scans (Right Panel):</strong> Compacting 10,000 tiny{' '}
+                  <code>8 KiB</code> JSON events into one <code>128–512 MiB</code> Zstd-compressed Parquet file
+                  eliminates 99.99% of transition and metadata charges. Better yet, Apache Iceberg stores file-level
+                  min/max column bounds in a manifest so Trino, Spark, or DuckDB skip <code>LIST</code> storms
+                  completely and issue HTTP <code>Range: bytes=start-end</code> GETs to fetch only the Parquet footer
+                  and matching column row-groups—and <strong>S3 Tables</strong> (2024) now automates this compaction
+                  natively.
+                </li>
+              </ul>
             </>
           ),
           terms: ['Glacier Metadata Amplification'],
@@ -616,11 +645,36 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note also option (d)’s distractor: the <code>5 MiB</code> minimum part size applies only to intermediate
-              parts of a <strong>Multipart Upload</strong> (and the final part can be smaller than 5 MiB), whereas
-              single-PUT objects have no 5 MiB padding.
-            </p>
+            <>
+              <p>
+                Walk through the numbers behind why option <strong>(c)</strong> holds and why each distractor fails:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (c) is correct:</strong> At <code>$0.05</code> per 1,000 Glacier Deep Archive transitions,
+                  <code>200 million</code> objects generate <code>200,000 × $0.05 = $10,000/month</code> in Lifecycle
+                  transition fees alone. On top of that, S3 charges <code>40 KiB</code> of metadata per archived object
+                  (<code>32 KiB</code> at S3 Standard + <code>8 KiB</code> at Glacier), adding{' '}
+                  <code>200M × 40 KiB = 8 TB</code> of billable metadata on top of the <code>800 GiB</code> payload,
+                  locked in for a <code>180-day</code> minimum storage period. Compacting into <code>128 MiB</code>{' '}
+                  Parquet/Iceberg files cuts object count from <code>200M</code> to ~<code>6,400/mo</code>, eliminating
+                  99.99% of transition and metadata waste.
+                </li>
+                <li>
+                  <strong>Why (a) fails:</strong> Standard S3 and Glacier erasure-code data across &ge; 3 AZs inside a{' '}
+                  <em>single</em> AWS Region; cross-Region replication never happens unless explicitly configured.
+                </li>
+                <li>
+                  <strong>Why (b) fails:</strong> S3 Lifecycle transitions execute internally inside AWS’s S3 control
+                  plane and never send traffic through a customer VPC NAT Gateway.
+                </li>
+                <li>
+                  <strong>Why (d) fails:</strong> The <code>5 MiB</code> minimum part rule applies only to non-final
+                  parts of a <strong>Multipart Upload (MPU)</strong>; single-PUT <code>4 KiB</code> objects have no 5 MiB
+                  on-disk padding.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -644,7 +698,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 'posix-semantics-and-metadata-bottleneck',
           title: 'Distributed POSIX Semantics: Metadata Server (MDS) Contention, EFS & FSx Lustre',
           subtitle:
-            'Why shared open(), stat(), atomic rename(), and byte-range locks create Metadata Server (MDS) Round-Trip Time (RTT) bottlenecks in Network File System Version 4 (NFSv4) / Amazon Elastic File System (EFS), and how FSx for Lustre High-Performance Computing (HPC) / Machine Learning (ML) storage separates Metadata Targets (MDTs) from Object Storage Targets (OSTs)',
+            'Why shared POSIX locks stall multi-AZ EFS on small files while FSx for Lustre splits metadata from striped storage',
           tag: 'SOTA · Distributed File Systems',
           fragments: 2,
           takeaway:
@@ -661,8 +715,9 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       POSIX guarantees immediate cross-client visibility for <code>rename()</code>,{' '}
                       <code>unlink()</code>, <code>flock()</code>, and byte-range writes across hundreds of nodes.
-                      In <strong>Amazon EFS</strong> (built on <strong>NFSv4</strong>), every metadata mutation must
-                      replicate synchronously across multiple Availability Zones (~<strong>2–3 ms</strong> RTT)—so
+                      In <strong>Amazon EFS</strong> (built on <strong>Network File System Version 4 [NFSv4]</strong>),
+                      every metadata mutation goes through a distributed <strong>Metadata Server (MDS)</strong> that
+                      replicates synchronously across multiple Availability Zones (~<strong>2–3 ms</strong> RTT)—so
                       unpacking 50,000 tiny Python/Node packages sequentially takes minutes even when bandwidth is near
                       zero!
                     </p>
@@ -688,12 +743,27 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how **EFS Throughput Modes** also changed in recent years: legacy EFS <em>Bursting</em> mode tied
-                throughput strictly to stored GiB (just like EBS <code>gp2</code>—forcing teams to store dummy 10 TiB
-                padding files to unlock throughput!). Modern <strong>EFS Elastic Throughput</strong> removes capacity
-                coupling and scales automatically per workload, though per-file <em>metadata latency</em> (~2–3 ms
-                multi-AZ NFSv4 RTT) remains physics-bound.
+                Contrast Panels A and B in the diagram above to see why distributed POSIX filesystems split into two
+                very different architectures:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Amazon EFS — Multi-AZ Coherence First):</strong> Because EFS replicates every{' '}
+                  <code>open()</code>, <code>create()</code>, and <code>rename()</code> synchronously across three AZs
+                  via its distributed <strong>Metadata Server (MDS)</strong>, small-file workloads like{' '}
+                  <code>git clone</code>, <code>pip install</code>, or <code>untar</code> serialize on ~2–3 ms round
+                  trips. Modern <strong>EFS Elastic Throughput</strong> fixed legacy EFS Bursting mode (which previously
+                  coupled throughput to stored GiB like EBS <code>gp2</code>), yet per-file metadata latency remains
+                  physics-bound across AZs.
+                </li>
+                <li>
+                  <strong>Panel B (FSx for Lustre — Parallel Throughput First):</strong> Lustre drops multi-AZ sync and
+                  decouples metadata from data: a single-AZ NVMe <strong>MDT</strong> handles permissions and directory
+                  lookups (~0.4 ms), while clients read/write 1 MiB stripes directly across parallel NVMe{' '}
+                  <strong>OSTs</strong> for hundreds of GiB/s aggregate throughput—relying on S3{' '}
+                  <strong>Data Repository Association (DRA)</strong> exports for durable multi-AZ checkpoint storage.
+                </li>
+              </ul>
             </>
           ),
           terms: ['Metadata Server (MDS)', 'FSx for Lustre (MDT / OST)', 'Data Repository Association (DRA)'],
@@ -818,7 +888,7 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           id: 'cloud-storage-tiers-lab',
           title: 'Interactive Lab: Cloud Storage Tiers, Burst Credits & Durability Simulator',
           subtitle:
-            'Predict at Step 0 before tracing EBS gp2 burst cliffs, S3 Reed-Solomon erasure coding, Glacier metadata amplification, and EFS vs. Lustre metadata contention',
+            'Predict at Step 0 before tracing burst cliffs, erasure coding, Glacier metadata fees, and POSIX lock contention',
           tag: 'Interactive Lab · Cloud Storage',
           fragments: 0,
           takeaway:
@@ -893,15 +963,50 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="400 GiB gp2 only provides 1,200 baseline IOPS and would exhaust burst credits in ~37 minutes at 3,000 IOPS—whereas EBS gp3 includes 3,000 baseline IOPS and 125 MiB/s regardless of volume size (a). Multi-Attach ext4 corrupts filesystems without a cluster lock manager and local NVMe loses data on host failure (b). EFS multi-AZ RTT crushes PostgreSQL WAL latency and s3fs lacks scalable POSIX metadata locks (c). Option (d) matches every workload cleanly: EBS gp3 for steady 3,000-IOPS block WALs, FSx for Lustre (decoupled NVMe MDT + striped OSTs with S3 Data Repository Association) for 50 GiB/s parallel POSIX ML I/O, and S3 Standard with compacted Apache Iceberg/Parquet for zero-rename Range-GET analytics."
+              explanation="400 GiB gp2 only provides 1,200 baseline IOPS and would exhaust its 5.4M burst credits in 50 minutes at 3,000 IOPS (draining 1,800/s)—whereas EBS gp3 includes 3,000 baseline IOPS and 125 MiB/s regardless of volume size (a). Multi-Attach ext4 corrupts filesystems without a cluster lock manager and local NVMe loses data on host failure (b). EFS multi-AZ RTT crushes PostgreSQL WAL latency and s3fs lacks scalable POSIX metadata locks (c). Option (d) matches every workload cleanly: EBS gp3 for steady 3,000-IOPS block WALs, FSx for Lustre (decoupled NVMe MDT + striped OSTs with S3 Data Repository Association) for 50 GiB/s parallel POSIX ML I/O, and S3 Standard with compacted Apache Iceberg/Parquet for zero-rename Range-GET analytics."
             />
           ),
           notes: (
-            <p>
-              With cloud storage tiers (Block, Object, and Distributed POSIX) mastered, Chapter 4 explores{' '}
-              <strong>Managed Stateful Platforms &amp; DBaaS Control Planes</strong> (RDS/Aurora, Neon, connection
-              proxies, and Multi-AZ failover), followed by Cloud Networking in Chapter 5.
-            </p>
+            <>
+              <p>
+                Evaluate all three workloads in the scenario to see why option <strong>(d)</strong> is the only
+                architecture without a fatal cliff:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (d) is correct:</strong> (1) <code>EBS gp3</code> provides <code>3,000</code> sustained
+                  baseline IOPS regardless of capacity, so the <code>400 GiB</code> PostgreSQL primary never hits a
+                  burst cliff; (2) <code>FSx for Lustre</code> decouples a low-latency single-AZ NVMe Metadata Target
+                  (handling <code>1.5M</code> POSIX <code>open()</code>/<code>stat()</code> calls quickly) from striped
+                  OSTs (delivering <code>50+ GiB/s</code>) while exporting checkpoints durably to S3 via DRA; and (3){' '}
+                  <code>S3 Standard</code> with compacted Parquet/Iceberg avoids folder-rename storms and uses manifest
+                  pruning plus byte-range GETs for Trino.
+                </li>
+                <li>
+                  <strong>Why (a) fails:</strong> A <code>400 GiB gp2</code> volume only earns{' '}
+                  <code>3 × 400 = 1,200</code> baseline IOPS and drains its 5.4M burst credits in ~50 minutes at{' '}
+                  <code>3,000 IOPS</code>; EFS serializes 1.5M files across multi-AZ MDS round-trips and tops out around
+                  10–20 GiB/s; and Glacier Deep Archive requires 12–48 hr restores while billing 40 KiB metadata per
+                  4 KiB file.
+                </li>
+                <li>
+                  <strong>Why (b) fails:</strong> Local ephemeral NVMe loses the PostgreSQL primary on any host failure;
+                  attaching Multi-Attach EBS with standard <code>ext4</code> across 64 nodes corrupts filesystem
+                  metadata (no cluster lock manager); and folder renames on S3 are <code>O(N)</code>{' '}
+                  <code>COPY + DELETE</code> loops.
+                </li>
+                <li>
+                  <strong>Why (c) fails:</strong> EFS’s ~2.5 ms multi-AZ NFSv4 RTT crushes PostgreSQL WAL{' '}
+                  <code>fsync()</code> latency; <code>s3fs</code> FUSE mounts lack scalable POSIX locking and cannot
+                  sustain 50 GiB/s checkpoints; and EBS snapshots are block-backup blobs, not queryable Trino tables.
+                </li>
+              </ul>
+              <p>
+                With cloud storage tiers (Block, Object, and Distributed POSIX) mastered, Chapter 4 explores{' '}
+                <strong>Managed Stateful Platforms &amp; DBaaS Control Planes</strong> (RDS/Aurora, Neon, connection
+                proxies, and Multi-AZ failover), followed by Cloud Networking in Chapter 5.
+              </p>
+            </>
           ),
         },
       ],

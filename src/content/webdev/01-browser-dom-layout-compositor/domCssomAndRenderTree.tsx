@@ -4,6 +4,7 @@ import {
   CheckQuestion,
   Fragment,
   SequenceDiagram,
+  StateTrace,
 } from '@/primitives';
 
 function BytesToDomSvg() {
@@ -169,8 +170,8 @@ function CssomCascadeAndRenderTreeSvg() {
         &lt;body&gt;
       </text>
 
-      <rect x="28" y="88" width="92" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="74" y="106" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="24" y="88" width="98" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="73" y="106" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         &lt;head&gt; (meta)
       </text>
 
@@ -195,9 +196,9 @@ function CssomCascadeAndRenderTreeSvg() {
         visibility: hidden
       </text>
 
-      <rect x="28" y="180" width="208" height="28" rx="5" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="132" y="198" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--teal)">
-        ::before pseudo-element (from CSSOM)
+      <rect x="24" y="180" width="216" height="28" rx="5" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="132" y="198" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--teal)">
+        ::before pseudo-element (CSSOM)
       </text>
 
       {/* Middle Column: CSSOM */}
@@ -210,15 +211,15 @@ function CssomCascadeAndRenderTreeSvg() {
       <text x="384" y="66" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Right-to-Left Matching
       </text>
-      <text x="384" y="82" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        .card &gt; p.note ← check p.note first
+      <text x="384" y="82" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        .card &gt; p.note ← match p.note 1st
       </text>
 
       <rect x="288" y="104" width="192" height="50" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="384" y="122" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
         Specificity Tuple (a, b, c)
       </text>
-      <text x="384" y="138" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="384" y="138" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         (#id, .class/:hover/[attr], tag)
       </text>
       <text x="384" y="149" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
@@ -242,26 +243,26 @@ function CssomCascadeAndRenderTreeSvg() {
         Render Tree (Visible Geometry)
       </text>
 
-      <rect x="566" y="48" width="220" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="676" y="69" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="560" y="48" width="232" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="676" y="69" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         LayoutBlock: &lt;body&gt; → &lt;div.card&gt;
       </text>
 
-      <rect x="566" y="92" width="220" height="38" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="676" y="109" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="560" y="92" width="232" height="38" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="676" y="109" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         KEPT: &lt;p.note&gt; (visibility: hidden)
       </text>
       <text x="676" y="123" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Occupies layout box; skips Paint!
       </text>
 
-      <rect x="566" y="140" width="220" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="676" y="160" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="560" y="140" width="232" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="676" y="160" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         ADDED: ::before Pseudo-Box
       </text>
 
-      <rect x="566" y="182" width="220" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeDasharray="3 2" />
-      <text x="676" y="200" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="560" y="182" width="232" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeDasharray="3 2" />
+      <text x="676" y="200" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         OMITTED: &lt;head&gt; &amp; display: none
       </text>
     </svg>
@@ -301,15 +302,43 @@ export const domCssomAndRenderTreeTopic: Topic = {
             'The HTML parser streams TCP bytes through UTF-8 decoding, tokenization, and an open-elements stack to build DOM nodes incrementally—until a synchronous script interrupts it.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">Why This Matters &amp; Core Vocabulary Primer</div>
+                <p style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  When your browser requests a webpage, it does not receive a ready-made visual layout—it receives a raw
+                  stream of bytes over the network. Turning those bytes into pixels on screen is the{' '}
+                  <strong>Critical Rendering Path (CRP)</strong>, and its very first step is building the page’s
+                  in-memory node tree from HTML.
+                </p>
+                <div className="kv-list" style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong>DOM (Document Object Model):</strong> The browser’s live in-memory tree of element and text
+                    objects parsed from HTML.
+                  </div>
+                  <div>
+                    <strong>WHATWG Tokenizer:</strong> The Web Hypertext Application Technology Working Group state
+                    machine that slices raw characters into HTML tag and text tokens.
+                  </div>
+                  <div>
+                    <strong>Open-Elements Stack:</strong> A last-in, first-out (LIFO) stack tracking currently unclosed
+                    tags so each new child attaches to its nearest open parent.
+                  </div>
+                  <div>
+                    <strong>Preload Scanner:</strong> A lightweight lookahead scanner that discovers upcoming{' '}
+                    <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code>, and <code>&lt;script&gt;</code> resources while
+                    the main HTML parser is paused.
+                  </div>
+                </div>
+              </div>
               <BytesToDomSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">1. Deterministic State-Machine Tokenizer</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Unlike context-free parsers, the Web Hypertext Application Technology Working Group (WHATWG)
-                      HTML tokenizer handles malformed markup deterministically using ~80 explicit states (Data, TagOpen,
-                      AttributeName) emitting <code>StartTag</code>, <code>EndTag</code>, and character tokens.
+                      Unlike context-free parsers (strict grammars like JSON or C that reject syntax errors), the
+                      WHATWG HTML tokenizer handles malformed markup deterministically using ~80 explicit states (Data,
+                      TagOpen, AttributeName) emitting <code>StartTag</code>, <code>EndTag</code>, and character tokens.
                     </p>
                   </div>
                 </Fragment>
@@ -317,9 +346,10 @@ export const domCssomAndRenderTreeTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">2. Open-Elements Stack &amp; Incremental Paint</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Tree construction maintains a stack of open elements. As each closing tag arrives, nodes finalize
-                      and attach to parents—allowing the browser to paint top-of-page content while the rest of the
-                      HTML file is still downloading.
+                      Tree construction maintains an open-elements stack (last-in, first-out list of unclosed tags). As
+                      each closing tag pops the stack, nodes finalize and link to parents—enabling fast{' '}
+                      <strong>First Contentful Paint (FCP)</strong> (first rendered text/image) while the remaining HTML
+                      is still downloading.
                     </p>
                   </div>
                 </Fragment>
@@ -341,29 +371,40 @@ export const domCssomAndRenderTreeTopic: Topic = {
           notes: (
             <>
               <p>
-                A key architectural difference between HTML and JavaScript/CSS is that <strong>HTML is parsed
-                incrementally and fault-tolerantly</strong>:
+                Walk left-to-right across the five-stage diagram above to see how raw network packets turn into a live
+                tree before the download even finishes:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Streaming decode:</strong> Bytes arriving in Transmission Control Protocol (TCP) packets are
-                  decoded (usually UTF-8) as they arrive, without waiting for EOF.
+                  <strong>Stage 1 (Bytes) &amp; Stage 2 (Characters):</strong> Bytes arriving in Transmission Control
+                  Protocol (TCP) chunks are decoded incrementally (usually UTF-8) into characters as they arrive—never
+                  waiting for <strong>End-of-File (EOF)</strong> (the end of the HTML network stream).
                 </li>
                 <li>
-                  <strong>Error recovery:</strong> Unclosed tags or misnested markup (e.g.,{' '}
-                  <code>&lt;b&gt;&lt;i&gt;text&lt;/b&gt;&lt;/i&gt;</code>) trigger standardized adoption-agency rules in
-                  the WHATWG spec rather than syntax errors.
+                  <strong>Stage 3 (Tokens — Panel 1):</strong> The ~80-state WHATWG tokenizer reads characters one at a
+                  time and emits <code>StartTag</code>, <code>EndTag</code>, and character tokens. Unlike strict
+                  context-free parsers for JSON or C, unclosed tags or misnested markup (e.g.,{' '}
+                  <code>&lt;b&gt;&lt;i&gt;text&lt;/b&gt;&lt;/i&gt;</code>) trigger standardized adoption-agency recovery
+                  rules instead of crashing the page.
                 </li>
                 <li>
-                  <strong>Why DOM differs from raw source:</strong> If your HTML omits <code>&lt;tbody&gt;</code> inside
-                  a <code>&lt;table&gt;</code>, tree construction automatically inserts <code>&lt;tbody&gt;</code> into
-                  the DOM—which later affects CSS selectors like <code>table &gt; tr</code>!
+                  <strong>Stage 4 (Nodes) &amp; Stage 5 (DOM Tree — Panel 2):</strong> Each token allocates a heap DOM
+                  object (such as <code>HTMLHtmlElement</code>) and updates the <strong>open-elements stack</strong>. If
+                  your HTML omits <code>&lt;tbody&gt;</code> inside a <code>&lt;table&gt;</code>, tree construction even
+                  inserts an implicit <code>&lt;tbody&gt;</code> node—which later affects CSS selectors like{' '}
+                  <code>table &gt; tr</code>!
                 </li>
-              </ul>
+                <li>
+                  <strong>Interruptions (Panel 3):</strong> Tree building streams smoothly until it encounters a classic{' '}
+                  <code>&lt;script&gt;</code>, which can inject or inspect markup synchronously and therefore pauses the
+                  main parser.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Streaming Advantage vs. Re-entrant Mutation">
-                Incremental DOM construction enables fast First Contentful Paint, but synchronous JavaScript execution
-                can mutate the parser’s input stream—creating the parser-blocking bottleneck solved by{' '}
-                <code>defer</code>, <code>async</code>, and the Speculative Preload Scanner.
+                Incremental DOM construction enables fast <strong>First Contentful Paint (FCP)</strong> (the moment the
+                browser first renders any text or image from the DOM), but synchronous JavaScript execution can mutate the
+                parser’s input stream—creating the parser-blocking bottleneck solved by <code>defer</code>,{' '}
+                <code>async</code>, and the Speculative Preload Scanner.
               </Callout>
             </>
           ),
@@ -376,6 +417,170 @@ export const domCssomAndRenderTreeTopic: Topic = {
               year: 2025,
             },
           ],
+        },
+        {
+          id: 'html-to-dom-worked-trace',
+          title: 'Worked Trace: Turning a Tiny HTML Snippet Into a DOM Tree',
+          subtitle: 'Step-by-step UTF-8 bytes, StartTag/Text/EndTag tokens, open-elements stack push/pop, and parent-child links',
+          tag: 'Concept · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'Each StartTag allocates a DOM node and pushes it onto the open-elements stack; character tokens coalesce into a Text leaf on the stack top; EndTag pops the stack to finalize parent-child links.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Input HTML &amp; UTF-8 Byte Stream
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      padding: '0.5rem',
+                      background: 'var(--bg-code)',
+                      borderRadius: 6,
+                      fontSize: '0.74rem',
+                      overflowX: 'auto',
+                    }}
+                  >
+                    <code>{`<div class="card"><p>Hi</p></div>
+
+/* Raw UTF-8 Hex Prefix: */
+3C 64 69 76 20 63 6C 61 73 73 3D 22 63 61 72 64 22 3E ...
+<  d  i  v     c  l  a  s  s  =  "  c  a  r  d  "  >`}</code>
+                  </pre>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Final Parent / Child DOM Node Tree
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      padding: '0.5rem',
+                      background: 'var(--bg-code)',
+                      borderRadius: 6,
+                      fontSize: '0.74rem',
+                      overflowX: 'auto',
+                    }}
+                  >
+                    <code>{`Document
+ └─ HTMLHtmlElement (<html>)
+     └─ HTMLBodyElement (<body>)
+         └─ HTMLDivElement (<div class="card">)
+             └─ HTMLParagraphElement (<p>)
+                 └─ Text ("Hi")`}</code>
+                  </pre>
+                </div>
+              </div>
+
+              <StateTrace
+                title='Step-by-Step Parser & Open-Elements Stack Trace for <div class="card"><p>Hi</p></div>'
+                columns={['Parser State', 'Value', 'Transition']}
+                steps={[
+                  {
+                    label: '1. UTF-8 Bytes → Chars',
+                    summary: 'Network chunk decoded from UTF-8 bytes (3C 64 69 76...) into characters inside <body>.',
+                    status: 'normal',
+                    state: {
+                      TokenizerState: 'Data state (waiting for "<")',
+                      CurrentToken: 'none',
+                      OpenElementsStack: '[html, body]',
+                      TreeAction: 'Parser positioned inside <body>',
+                    },
+                  },
+                  {
+                    label: '2. StartTag(div)',
+                    summary: '"<div class=\"card\">" cycles Data → TagOpen → TagName → AttributeName/Value → emits StartTag.',
+                    status: 'normal',
+                    state: {
+                      TokenizerState: 'TagOpen → Attribute → Data',
+                      CurrentToken: 'StartTag(div, class="card")',
+                      OpenElementsStack: '[html, body, div.card] (PUSH)',
+                      TreeAction: 'Allocate HTMLDivElement; attach to body',
+                    },
+                  },
+                  {
+                    label: '3. StartTag(p)',
+                    summary: '"<p>" emits StartTag(p). Tree builder attaches <p> to the current stack top (div.card) and pushes p.',
+                    status: 'normal',
+                    state: {
+                      TokenizerState: 'TagOpen → TagName → Data',
+                      CurrentToken: 'StartTag(p)',
+                      OpenElementsStack: '[html, body, div.card, p] (PUSH)',
+                      TreeAction: 'Allocate HTMLParagraphElement; child of div.card',
+                    },
+                  },
+                  {
+                    label: '4. Character("Hi")',
+                    summary: 'Characters "H" and "i" coalesce into a single Text("Hi") leaf node attached to stack top <p>.',
+                    status: 'normal',
+                    state: {
+                      TokenizerState: 'Data state',
+                      CurrentToken: 'Character("H"), Character("i")',
+                      OpenElementsStack: '[html, body, div.card, p] (leaf not pushed)',
+                      TreeAction: 'Append Text("Hi") as child of <p>',
+                    },
+                  },
+                  {
+                    label: '5. EndTag(p)',
+                    summary: '"</p>" emits EndTag(p); tree builder pops <p> off the open-elements stack, returning focus to div.card.',
+                    status: 'normal',
+                    state: {
+                      TokenizerState: 'EndTagOpen → TagName → Data',
+                      CurrentToken: 'EndTag(p)',
+                      OpenElementsStack: '[html, body, div.card] (POP p)',
+                      TreeAction: '<p> finalized with Text("Hi") child',
+                    },
+                  },
+                  {
+                    label: '6. EndTag(div) → Tree',
+                    summary: '"</div>" pops div.card, leaving the complete parent-child DOM subtree attached to <body>.',
+                    status: 'ok',
+                    state: {
+                      TokenizerState: 'EndTagOpen → Data',
+                      CurrentToken: 'EndTag(div)',
+                      OpenElementsStack: '[html, body] (POP div.card)',
+                      TreeAction: 'Subtree ready: body → div.card → p → "Hi"',
+                    },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Step through all six transitions in the trace above while comparing the input snippet on the top-left to
+                the resulting DOM hierarchy on the top-right:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (UTF-8 Bytes → Chars):</strong> Hex bytes <code>3C 64 69 76...</code> decode into{' '}
+                  <code>&lt;div...</code>. At this point, the parser already sits inside <code>&lt;body&gt;</code>, so{' '}
+                  <code>OpenElementsStack</code> holds <code>[html, body]</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (StartTag div) &amp; Step 3 (StartTag p):</strong> Each opening tag transitions the
+                  tokenizer out of <code>Data</code> state through <code>TagOpen</code> and emits a{' '}
+                  <code>StartTag</code> token. The tree builder always attaches the new node as a child of the{' '}
+                  <em>current top of the open-elements stack</em> in O(1) time, then pushes the new element onto the
+                  stack.
+                </li>
+                <li>
+                  <strong>Step 4 (Character &ldquo;Hi&rdquo;):</strong> Notice that <code>Text(&quot;Hi&quot;)</code> is{' '}
+                  <em>never</em> pushed onto the open-elements stack because text nodes cannot have child elements—consecutive
+                  character tokens simply merge into one leaf node under <code>&lt;p&gt;</code>.
+                </li>
+                <li>
+                  <strong>Step 5 (EndTag p) &amp; Step 6 (EndTag div):</strong> Each closing tag pops its matching
+                  element from the stack, returning the active parent pointer upward until the full subtree{' '}
+                  <code>body → div.card → p → Text(&quot;Hi&quot;)</code> is linked.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Document Object Model (DOM)', 'HTML Tokenizer'],
         },
         {
           id: 'script-blocking-and-preload-scanner',
@@ -392,7 +597,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
                 { id: 'net', label: 'Network', sublabel: 'Chunked Byte Stream' },
                 { id: 'scan', label: 'Preload Scanner', sublabel: 'Speculative Lookahead' },
                 { id: 'parse', label: 'Main HTML Parser', sublabel: 'Main Thread' },
-                { id: 'js', label: 'JS / CSSOM', sublabel: 'Main Thread' },
+                { id: 'js', label: 'JS / CSSOM', sublabel: 'CSS Object Model (Main Thread)' },
               ]}
               steps={[
                 {
@@ -407,7 +612,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
                   to: 'js',
                   label: 'Hit classic <script src="app.js"> → PAUSE parser',
                   detail:
-                    'Main HTML Parser halts DOM construction. Even worse, if an earlier stylesheet is still downloading, JS execution waits for CSSOM first (since JS may read getComputedStyle!).',
+                    'Main HTML Parser halts DOM construction. Even worse, if an earlier stylesheet is still downloading, JS execution waits for CSSOM (CSS Object Model—the parsed stylesheet tree) first, since JS may call getComputedStyle().',
                   kind: 'fault',
                 },
                 {
@@ -420,17 +625,17 @@ export const domCssomAndRenderTreeTopic: Topic = {
                 {
                   from: 'net',
                   to: 'js',
-                  label: 'app.js arrives → V8 parses & executes synchronously',
+                  label: 'app.js arrives → V8 (Chromium JS engine) executes synchronously',
                   detail:
-                    'With CSSOM ready, JS executes on the Main Thread, then returns control so the HTML parser can resume.',
+                    'With CSSOM ready, V8 parses and executes app.js on the Main Thread, then returns control so the HTML parser can resume.',
                   kind: 'return',
                 },
                 {
                   from: 'parse',
                   to: 'parse',
-                  label: 'With defer: parse continues uninterrupted → run in order before DOMContentLoaded',
+                  label: 'With defer: parse continues → run in order before DOMContentLoaded',
                   detail:
-                    'Adding <script defer> (or type="module") decouples download from parsing and guarantees document-order execution once DOM parsing completes.',
+                    'Adding <script defer> (or type="module") decouples download from parsing and executes in document order right before DOMContentLoaded (the event fired once the HTML parser finishes building the DOM).',
                 },
               ]}
             />
@@ -438,14 +643,19 @@ export const domCssomAndRenderTreeTopic: Topic = {
           notes: (
             <>
               <p>
-                Understanding the exact interaction between <strong>CSSOM</strong> and <strong>JavaScript</strong> is
-                crucial for diagnosing slow page loads:
+                Follow the five message arrows in the sequence diagram above to see how{' '}
+                <strong>CSSOM (CSS Object Model)</strong> and <strong>JavaScript</strong> interact on the Main Thread:
               </p>
               <ul>
                 <li>
-                  <strong>Classic <code>&lt;script&gt;</code>:</strong> Blocks HTML parsing, and if a prior{' '}
+                  <strong>Classic <code>&lt;script&gt;</code> (Steps 1–2):</strong> Blocks HTML parsing, and if a prior{' '}
                   <code>&lt;link rel="stylesheet"&gt;</code> is still pending, JavaScript <em>also</em> blocks waiting
                   for CSSOM (because script might query computed styles or layout geometry).
+                </li>
+                <li>
+                  <strong>Preload Scanner &amp; V8 (Steps 3–4):</strong> While the Main Thread parser waits, the Preload
+                  Scanner fetches upcoming assets concurrently so V8 (Chromium’s JavaScript engine) does not wait for
+                  serial network downloads once CSSOM is ready.
                 </li>
                 <li>
                   <strong><code>&lt;script async&gt;</code>:</strong> Downloads in parallel without blocking HTML
@@ -453,9 +663,9 @@ export const domCssomAndRenderTreeTopic: Topic = {
                   for independent analytics.
                 </li>
                 <li>
-                  <strong><code>&lt;script defer&gt;</code> &amp; ES Modules (<code>type="module"</code>):</strong>{' '}
+                  <strong><code>&lt;script defer&gt;</code> &amp; ECMAScript (ES) Modules (<code>type="module"</code>, Step 5):</strong>{' '}
                   Download in parallel, never block HTML parsing, and execute strictly in document order right before{' '}
-                  <code>DOMContentLoaded</code>.
+                  <code>DOMContentLoaded</code> (fired as soon as the DOM tree is complete).
                 </li>
               </ul>
               <Callout kind="production" title="Don’t Hide Critical Assets From the Preload Scanner">
@@ -481,6 +691,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
           title: 'Diagnostic Check: HTML Parser Blocking & Speculative Preload',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 2.1.1',
+          fragments: 0,
           takeaway:
             'A synchronous <script> blocks HTML parsing and must wait for pending CSSOM, whereas defer downloads in parallel and executes in order after parsing completes.',
           visual: (
@@ -496,7 +707,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
                 {
                   id: 'b',
                   label: 'Synchronous JS blocks parsing and waits for pending CSSOM before executing',
-                  detail: 'JS may query computed styles, so Blink/Gecko stall execution until slow.css builds CSSOM.',
+                  detail: 'JS may query computed styles, so Blink (Chromium) and Gecko (Firefox) stall execution until slow.css builds CSSOM.',
                 },
                 {
                   id: 'c',
@@ -505,20 +716,22 @@ export const domCssomAndRenderTreeTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'The Compositor Thread locks the DOM tree whenever a stylesheet exceeds 100 ms',
-                  detail: 'Compositor layers take ownership of the open-elements stack during network fetches.',
+                  label: 'The Compositor Thread (off-main-thread GPU layer blender) locks the DOM tree',
+                  detail: 'Compositor layers take ownership of the open-elements stack during stylesheet fetches exceeding 100 ms.',
                 },
               ]}
               correctId="b"
-              explanation="The Preload Scanner fetches both slow.css and app.js in parallel (so app.js arrives in 50 ms), but the browser cannot execute synchronous JavaScript while a stylesheet is pending because the script might read CSSOM state via getComputedStyle(). Thus JS waits the full 400 ms for slow.css, keeping the HTML parser paused the entire time. Marking the script defer (or moving non-critical CSS) eliminates the stall."
+              explanation="The Preload Scanner fetches both slow.css and app.js in parallel (so app.js arrives in 50 ms), but the browser cannot execute synchronous JavaScript while a stylesheet is pending because the script might read CSSOM state via getComputedStyle(). Thus Blink (Chromium) and Gecko (Firefox) wait the full 400 ms for slow.css, keeping the HTML parser paused the entire time. Marking the script defer (or moving non-critical CSS) eliminates the stall."
             />
           ),
           notes: (
             <>
               <p>
                 Notice why Option A is false: the Preload Scanner exists specifically to fetch <code>slow.css</code> and{' '}
-                <code>app.js</code> concurrently over the wire. The stall happens on the <strong>Main Thread</strong>{' '}
-                between CSSOM completion and JavaScript execution!
+                <code>app.js</code> concurrently over the wire. Option D is also backwards—the{' '}
+                <strong>Compositor Thread</strong> only blends pre-rasterized GPU layers and never touches the HTML
+                open-elements stack. The stall happens on the <strong>Main Thread</strong> between CSSOM completion and
+                JavaScript execution!
               </p>
             </>
           ),
@@ -582,14 +795,21 @@ export const domCssomAndRenderTreeTopic: Topic = {
           notes: (
             <>
               <p>
-                Inside Blink’s <code>StyleEngine</code> and Gecko’s Stylo (written in Rust and parallelized across CPU
-                cores), rule lookup uses hash maps keyed on the rightmost selector’s ID, class, tag name, or universal
-                bucket:
+                Follow the three-column diagram above from left (DOM) through the middle (CSSOM) to the right (Render
+                Tree), alongside the two detail panels below:
               </p>
               <ul>
                 <li>
-                  <strong>Cascade precedence (highest to lowest):</strong> Transitions → <code>!important</code> User
-                  Agent / User / Author → Animations → Normal Author (ordered by <code>@layer</code>, then Specificity{' '}
+                  <strong>Left &amp; Middle Columns — Right-to-Left Matching (Panel 1):</strong> Inside Blink’s{' '}
+                  <code>StyleEngine</code> and Gecko’s Stylo (written in Rust), rules are hashed by their rightmost key
+                  selector (ID, class, tag, or universal bucket). Matching <code>.card &gt; p.note</code> checks{' '}
+                  <code>p.note</code> first in <code>O(1)</code> constant time rather than scanning every{' '}
+                  <code>.card</code> subtree.
+                </li>
+                <li>
+                  <strong>Middle Column — Cascade Precedence (Panel 2):</strong> Transitions →{' '}
+                  <code>!important</code> User Agent / User / Author → Animations → Normal Author (ordered by{' '}
+                  <code>@layer</code> cascade layers, then Specificity tuple{' '}
                   <code>(ID, Class/Attr/Pseudo-class, Type/Pseudo-element)</code>, then source order).
                 </li>
                 <li>
@@ -598,9 +818,10 @@ export const domCssomAndRenderTreeTopic: Topic = {
                   priority, but it is <em>not</em> render-blocking for screen rendering!
                 </li>
                 <li>
-                  <strong>Modern Stylo parallelism:</strong> Servo/Firefox Stylo uses work-stealing across threads to
-                  resolve <code>ComputedStyle</code> for disjoint DOM subtrees in parallel and caches shared styles via
-                  a rule tree.
+                  <strong>Modern Stylo parallelism:</strong> Servo (Mozilla’s experimental Rust browser engine, whose
+                  style system powers Firefox Stylo) uses <strong>work-stealing</strong>—idle CPU worker threads pulling
+                  queued DOM-subtree style work from busy threads—to compute <code>ComputedStyle</code> in parallel
+                  while sharing a rule tree.
                 </li>
               </ul>
             </>
@@ -626,6 +847,161 @@ export const domCssomAndRenderTreeTopic: Topic = {
           ],
         },
         {
+          id: 'cssom-selector-matching-worked-trace',
+          title: 'Worked Trace: Matching Two CSS Rules Onto Our Tiny DOM Tree',
+          subtitle: 'Right-to-left hash-bucket lookup, Specificity tuple comparison, and ComputedStyle output before Render Tree assembly',
+          tag: 'Mechanism · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'CSSOM buckets rules by their rightmost key selector for O(1) rejection, compares Specificity tuples (a, b, c) when multiple rules match, and produces ComputedStyle per element before Render Tree assembly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    Tiny DOM Subtree + Two Competing CSS Rules
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      padding: '0.5rem',
+                      background: 'var(--bg-code)',
+                      borderRadius: 6,
+                      fontSize: '0.74rem',
+                      overflowX: 'auto',
+                    }}
+                  >
+                    <code>{`<!-- DOM from Section 2.1.1 (with .note added) -->
+<div class="card"><p class="note">Hi</p></div>
+
+/* Rule 1 (appears first) */
+.card > p.note { color: slategray; display: block; }
+/* Rule 2 (appears later in CSS!) */
+p { color: crimson; }`}</code>
+                  </pre>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Resolved ComputedStyle (Ready for Render Tree)
+                  </div>
+                  <pre
+                    style={{
+                      margin: 0,
+                      padding: '0.5rem',
+                      background: 'var(--bg-code)',
+                      borderRadius: 6,
+                      fontSize: '0.74rem',
+                      overflowX: 'auto',
+                    }}
+                  >
+                    <code>{`<div class="card">
+  display: block;        /* User-Agent default */
+
+<p class="note">
+  display: block;        /* Rule 1 (0, 2, 1) */
+  color:   slategray;    /* (0,2,1) beats Rule 2 (0,0,1) */`}</code>
+                  </pre>
+                </div>
+              </div>
+
+              <StateTrace
+                title="CSSOM Key-Selector Lookup & Specificity Cascade Trace"
+                columns={['Engine Step', 'Value', 'Transition']}
+                steps={[
+                  {
+                    label: '1. Index CSSOM Buckets',
+                    summary: 'Engine indexes each rule by its rightmost key selector so element lookup is O(1).',
+                    status: 'normal',
+                    state: {
+                      KeyBuckets: 'class[.note] → [Rule 1], tag[p] → [Rule 2]',
+                      TargetElement: 'none yet',
+                      MatchedRules: '0',
+                      WinningColor: 'unresolved',
+                    },
+                  },
+                  {
+                    label: '2. Inspect <div.card>',
+                    summary: 'Check buckets for tag=div and class=.card: neither Rule 1 nor Rule 2 sits there.',
+                    status: 'normal',
+                    state: {
+                      KeyBuckets: 'class[.card] → [], tag[div] → []',
+                      TargetElement: '<div class="card">',
+                      MatchedRules: '0 author rules (User-Agent: display: block)',
+                      WinningColor: 'inherited default',
+                    },
+                  },
+                  {
+                    label: '3. Match <p.note> Rule 1',
+                    summary: 'Lookup class[.note] finds ".card > p.note". Check self (p + .note ✓), walk parent (.card ✓).',
+                    status: 'normal',
+                    state: {
+                      KeyBuckets: 'class[.note] hit → Rule 1',
+                      TargetElement: '<p class="note">',
+                      MatchedRules: 'Rule 1: Specificity (0, 2, 1)',
+                      WinningColor: 'candidate: slategray',
+                    },
+                  },
+                  {
+                    label: '4. Match <p.note> Rule 2',
+                    summary: 'Lookup tag[p] finds "p". Check self (p ✓). Rule 2 appears later but has lower Specificity.',
+                    status: 'normal',
+                    state: {
+                      KeyBuckets: 'tag[p] hit → Rule 2',
+                      TargetElement: '<p class="note">',
+                      MatchedRules: 'Rule 1 (0,2,1) + Rule 2 (0,0,1)',
+                      WinningColor: 'compare (0,2,1) vs (0,0,1)',
+                    },
+                  },
+                  {
+                    label: '5. Emit ComputedStyle',
+                    summary: 'Tuple (0, 2, 1) > (0, 0, 1) because class count 2 > 0, so slategray wins and enters Render Tree.',
+                    status: 'ok',
+                    state: {
+                      KeyBuckets: 'Cascade complete',
+                      TargetElement: '<p class="note">',
+                      MatchedRules: 'Winner: Rule 1 (0, 2, 1)',
+                      WinningColor: 'slategray (display: block)',
+                    },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the five steps in the trace above using the tiny DOM tree and two CSS rules on the top-left:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Index CSSOM Buckets):</strong> Instead of testing every rule against every node, the
+                  style engine hashes Rule 1 (<code>.card &gt; p.note</code>) under its rightmost selector{' '}
+                  <code>.note</code> and Rule 2 (<code>p</code>) under tag <code>p</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Inspect &lt;div.card&gt;):</strong> Looking up <code>.card</code> and <code>div</code>{' '}
+                  buckets finds zero matching author rules, so <code>&lt;div.card&gt;</code> keeps the browser’s
+                  User-Agent default <code>display: block</code> in constant time.
+                </li>
+                <li>
+                  <strong>Step 3 &amp; Step 4 (Right-to-Left Match on &lt;p.note&gt;):</strong> For{' '}
+                  <code>&lt;p.note&gt;</code>, the <code>.note</code> bucket matches Rule 1 right-to-left (confirm{' '}
+                  <code>p.note</code>, then confirm direct parent <code>.card</code>), yielding Specificity tuple{' '}
+                  <code>(0 IDs, 2 classes, 1 tag) = (0, 2, 1)</code>. The <code>p</code> bucket matches Rule 2 with
+                  Specificity <code>(0, 0, 1)</code>.
+                </li>
+                <li>
+                  <strong>Step 5 (Emit ComputedStyle):</strong> Even though Rule 2 appears later in the CSS file,
+                  Specificity beats source order: <code>(0, 2, 1) &gt; (0, 0, 1)</code>, so{' '}
+                  <code>color: slategray; display: block;</code> is attached to <code>&lt;p.note&gt;</code> and handed
+                  to Render Tree assembly on the next slide.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Cascading Style Sheets Object Model (CSSOM)', 'CSS Specificity'],
+        },
+        {
           id: 'render-tree-assembly',
           title: 'Render Tree Assembly: Combining DOM & CSSOM',
           subtitle: 'Exact inclusion rules separating non-visual DOM nodes from Render/Layout objects',
@@ -643,12 +1019,12 @@ export const domCssomAndRenderTreeTopic: Topic = {
                   <div className="kv-list" style={{ fontSize: '0.82rem' }}>
                     <div>
                       <strong>Visible DOM elements:</strong> Every rendered element gets a <code>LayoutObject</code>{' '}
-                      carrying its computed styles and box model dimensions.
+                      (Blink’s C++ render-tree node storing computed styles and box dimensions).
                     </div>
                     <div>
                       <strong><code>visibility: hidden</code> &amp; <code>opacity: 0</code>:</strong> Kept in the Render
-                      Tree! They still reserve geometric space during Layout, even if skipped during Paint (or drawn at
-                      alpha 0).
+                      Tree! They still reserve geometric space during Layout, even if skipped during Paint or drawn at
+                      alpha 0 (fully transparent pixels, <code>rgba(..., 0)</code>).
                     </div>
                     <div>
                       <strong>Generated pseudo-elements:</strong> <code>::before</code> and <code>::after</code> with
@@ -684,22 +1060,25 @@ export const domCssomAndRenderTreeTopic: Topic = {
           notes: (
             <>
               <p>
-                Interviewers and performance engineers frequently test the difference between{' '}
-                <code>display: none</code>, <code>visibility: hidden</code>, and <code>opacity: 0</code>:
+                Connecting back to our worked trace, both <code>&lt;div.card&gt;</code> and{' '}
+                <code>&lt;p.note&gt;</code> resolved to <code>display: block</code>, so both receive a{' '}
+                <code>LayoutObject</code> in the Render Tree. Compare that against the three hiding techniques below—a
+                favorite interview and performance-debugging topic:
               </p>
               <ul>
                 <li>
-                  <strong><code>display: none</code>:</strong> Node stays in the DOM, but its <code>LayoutObject</code>{' '}
-                  is destroyed/omitted from the Render Tree. Toggling it triggers <strong>Layout + Paint + Composite</strong>.
+                  <strong><code>display: none</code> (Panel 2):</strong> Node stays in the DOM, but its{' '}
+                  <code>LayoutObject</code> is destroyed/omitted from the Render Tree. Toggling it triggers{' '}
+                  <strong>Layout + Paint + Composite</strong>.
                 </li>
                 <li>
-                  <strong><code>visibility: hidden</code>:</strong> Keeps its box in the Render Tree (occupies space in
-                  Layout), suppresses painting of its foreground/background. Toggling triggers{' '}
+                  <strong><code>visibility: hidden</code> (Panel 1):</strong> Keeps its box in the Render Tree (occupies
+                  space in Layout), suppresses painting of its foreground/background. Toggling triggers{' '}
                   <strong>Paint + Composite</strong> (no Layout!).
                 </li>
                 <li>
-                  <strong><code>opacity: 0</code>:</strong> Kept in the Render Tree and can remain on a GPU compositor
-                  layer—toggling/animating it can run on the <strong>Compositor Thread alone</strong>!
+                  <strong><code>opacity: 0</code> (Panel 1):</strong> Kept in the Render Tree and drawn at alpha 0 on a
+                  GPU compositor layer—toggling/animating it can run on the <strong>Compositor Thread alone</strong>!
                 </li>
               </ul>
             </>
@@ -719,6 +1098,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
           title: 'Diagnostic Check: Render-Blocking CSSOM & display: none vs. visibility: hidden',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 2.1.2',
+          fragments: 0,
           takeaway:
             'display: none removes nodes from the Render Tree (requiring Layout when shown), whereas visibility: hidden retains geometry in the Render Tree.',
           visual: (

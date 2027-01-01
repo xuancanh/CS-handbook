@@ -971,7 +971,7 @@ export function MvccIsolationLab() {
         {/* Main 2-Column Interactive Stage */}
         <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
           {/* Left: Concurrent Transactions & Snapshot Watermarks */}
-          <div className="panel-box" style={{ padding: '0.55rem 0.65rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.65rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
               <div className="panel-box-title" style={{ margin: 0, fontSize: '0.79rem' }}>
                 Concurrent Transactions &amp; Snapshots
@@ -1078,7 +1078,7 @@ export function MvccIsolationLab() {
           </div>
 
           {/* Right: MVCC Heap Chains + Conflict / SSI Graph */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
+          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
             <div className="panel-box" style={{ padding: '0.55rem 0.65rem', display: 'flex', flexDirection: 'column', gap: '0.36rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div className="panel-box-title" style={{ margin: 0, fontSize: '0.79rem' }}>

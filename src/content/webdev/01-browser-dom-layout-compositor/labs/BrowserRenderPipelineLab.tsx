@@ -70,9 +70,9 @@ const PRESETS: Record<PresetId, PipelinePreset> = {
     dirtyLabel: 'NeedsLayout + NeedsPaint (propagates to ancestor/sibling boxes)',
     stages: [
       { stage: 'JS', thread: 'main', ms: 0.6, active: true, note: 'Mutates inline left' },
-      { stage: 'Style', thread: 'main', ms: 1.8, active: true, note: 'Recalculates ComputedStyle' },
+      { stage: 'Style', thread: 'main', ms: 1.8, active: true, note: 'Updates ComputedStyle' },
       { stage: 'Layout', thread: 'main', ms: 11.4, active: true, note: 'Reflows box geometry' },
-      { stage: 'Paint', thread: 'main', ms: 7.2, active: true, note: 'Re-records display lists & raster' },
+      { stage: 'Paint', thread: 'main', ms: 7.2, active: true, note: 'Re-records & rasterizes' },
       { stage: 'Composite', thread: 'compositor', ms: 0.9, active: true, note: 'Uploads new tiles to GPU' },
     ],
     stepSummaries: [
@@ -96,15 +96,15 @@ const PRESETS: Record<PresetId, PipelinePreset> = {
     dirtyLabel: 'CompositorTransformDirty only (Layout & Paint skipped)',
     stages: [
       { stage: 'JS', thread: 'main', ms: 0.3, active: true, note: 'Updates transform matrix' },
-      { stage: 'Style', thread: 'main', ms: 0.0, active: false, note: 'Skipped for fast-path transform' },
+      { stage: 'Style', thread: 'main', ms: 0.0, active: false, note: 'Skipped (fast-path)' },
       { stage: 'Layout', thread: 'main', ms: 0.0, active: false, note: 'Zero geometry change' },
-      { stage: 'Paint', thread: 'main', ms: 0.0, active: false, note: 'Existing GPU texture reused' },
+      { stage: 'Paint', thread: 'main', ms: 0.0, active: false, note: 'GPU texture reused' },
       { stage: 'Composite', thread: 'compositor', ms: 0.5, active: true, note: 'GPU multiplies 4×4 matrix' },
     ],
     stepSummaries: [
       'Inspect the mutation: transform and opacity do not affect sibling box geometry or layer pixel contents. Predict the Main Thread and Compositor Thread cost.',
       'Dirty bit set: CompositorTransformDirty only. NeedsLayout and NeedsPaint stay FALSE—already-rasterized GPU texture tiles remain valid!',
-      'Main Thread spends just 0.3 ms updating the transform property (or 0 ms if driven by CSS Keyframes / Web Animations API on the Compositor Thread), and the GPU Compositor draws in 0.5 ms.',
+      'Main Thread spends just 0.3 ms updating the transform property (or 0 ms if driven by CSS Keyframes or the Web Animations API (WAAPI) on the Compositor Thread), and the GPU Compositor draws in 0.5 ms.',
       'Passes both 60 Hz (16.67 ms) and 120 Hz (8.33 ms) effortlessly at 0.8 ms total! Even a busy Main Thread cannot stall a CSS/WAAPI compositor-driven transform.',
     ],
     verdictDetail: '0.8 ms total (0 ms Layout, 0 ms Paint) — locks 120 Hz smoothly.',
@@ -124,14 +124,14 @@ const PRESETS: Record<PresetId, PipelinePreset> = {
       { stage: 'JS', thread: 'main', ms: 2.1, active: true, note: '40 loop iterations' },
       { stage: 'Style', thread: 'main', ms: 12.4, active: true, note: '40× forced style recalcs' },
       { stage: 'Layout', thread: 'main', ms: 43.9, active: true, note: '40× synchronous reflows!' },
-      { stage: 'Paint', thread: 'main', ms: 8.1, active: true, note: 'Paint runs once at frame end' },
+      { stage: 'Paint', thread: 'main', ms: 8.1, active: true, note: 'Paint runs at frame end' },
       { stage: 'Composite', thread: 'compositor', ms: 1.0, active: true, note: 'GPU layer composite' },
     ],
     stepSummaries: [
       'Inspect the loop: each iteration dirties geometry via style.width and immediately queries geometric offsetHeight. Predict the pipeline execution pattern.',
       'Write sets NeedsLayout = true; reading offsetHeight forces the engine to flush Style + Layout SYNCHRONOUSLY right inside JavaScript before returning the pixel integer—40 times in a row!',
       'Main Thread burns 56.3 ms on 40 back-to-back Style+Layout flushes inside the JS task itself, followed by 8.1 ms Paint and 1.0 ms Composite.',
-      'Severe 67.5 ms Long Task (4 dropped 60 Hz frames)! Batching all offsetHeight reads BEFORE all style.width writes collapses 40 layouts into 1.',
+      'Severe 67.5 ms Long Task (> 50 ms main-thread block, dropping 4 consecutive 60 Hz frames)! Batching all offsetHeight reads BEFORE all style.width writes collapses 40 layouts into 1.',
     ],
     verdictDetail: '67.5 ms total (40× synchronous layouts) — blocks Main Thread for 4 frames.',
   },
@@ -278,7 +278,7 @@ export function BrowserRenderPipelineLab() {
               setStep(0);
               setPrediction(null);
             }}
-            title="Reset to Step 0"
+            title="Reset to Step 1"
           >
             <RotateCcw size={13} />
           </button>
@@ -438,7 +438,7 @@ export function BrowserRenderPipelineLab() {
                     x={x + w / 2}
                     y={y + 51}
                     textAnchor="middle"
-                    fontSize="8.5"
+                    fontSize="8.3"
                     fill="var(--text-muted)"
                   >
                     {st.note}
@@ -485,7 +485,7 @@ export function BrowserRenderPipelineLab() {
             >
               {showDirty
                 ? `Dirty Scope: ${preset.dirtyLabel}`
-                : 'Step 0 (Inspect): Predict Main Thread vs. GPU Compositor execution before advancing'}
+                : 'Step 1 (Inspect & Predict): Predict Main Thread vs. GPU Compositor execution before advancing'}
             </text>
 
             {/* Bottom Thread Execution Lanes */}

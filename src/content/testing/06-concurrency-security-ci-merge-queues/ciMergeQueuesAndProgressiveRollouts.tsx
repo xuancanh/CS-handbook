@@ -234,11 +234,18 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Graydon Hoare (creator of Rust) popularized the <strong>Not Rocket Science Rule of Software Engineering</strong>:
-              <em>&ldquo;Automatically maintain a repository of code that always passes all the tests.&rdquo;</em>{' '}
-              Achieving this without stalling merge velocity requires a <strong>Merge Queue</strong>.
-            </p>
+            <>
+              <p>
+                Trace <code>SemanticConflictSvg</code> from left to right: both <code>PR #1</code> (editing{' '}
+                <code>pricing.ts</code> to take basis points) and <code>PR #2</code> (adding a caller in{' '}
+                <code>checkout.ts</code> expecting percentages) pass CI independently against base{' '}
+                <code>main @ C0</code> with zero Git textual conflicts. Yet merging both creates <code>main @ C2</code>,
+                where <code>calcDiscount(15)</code> silently under-discounts by 100x and breaks every subsequent PR!
+                Graydon Hoare popularized the <strong>Not Rocket Science Rule of Software Engineering</strong>:{' '}
+                <em>&ldquo;Automatically maintain a repository of code that always passes all the tests.&rdquo;</em>{' '}
+                Enforcing that rule without stalling merge velocity requires a <strong>Speculative Merge Queue</strong>.
+              </p>
+            </>
           ),
           references: [
             {
@@ -416,11 +423,11 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
         {
           id: 'tia-bazel-hermetic-cache',
           title: 'Test Impact Analysis (TIA) & Bazel Hermetic Remote Action Cache',
-          subtitle: 'Content-addressed Secure Hash Algorithm 256 (SHA-256) ActionKeys, Linux user-namespace sandboxing, and reverse-dependency (`rdeps`) selection',
+          subtitle: 'Content-addressed Secure Hash Algorithm 256 (SHA-256) ActionKeys, Linux user-namespace sandboxing, and reverse-dependency (rdeps) selection',
           tag: 'SOTA · Section 7.2.2',
           fragments: 2,
           takeaway:
-            'Hermetic sandboxing (`no network`, pinned toolchains, declared inputs only) makes Bazel’s SHA-256 Remote Action Cache and `rdeps()` Test Impact Analysis 100% sound.',
+            'Hermetic sandboxing (no network, pinned toolchains, declared inputs only) makes Bazel’s SHA-256 Remote Action Cache and rdeps() Test Impact Analysis 100% sound.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <BazelHermeticDagSvg />
@@ -468,12 +475,17 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Without hermeticity, caching is a footgun: if a test reads <code>/etc/localtime</code> or hits a mutable
-              staging DB, a passing Remote Cache entry cached at 9 AM on Host A will falsely pass broken code at 2 PM on
-              Host B! Strict Linux user-namespace sandboxing turns caching from a risky optimization into a mathematical
-              guarantee.
-            </p>
+            <>
+              <p>
+                Walk across the 3 stages of <code>BazelHermeticDagSvg</code>: first, Bazel hashes all declared inputs
+                (source files, compiler flags, data dependencies, and sanitized env vars) into a content-addressed{' '}
+                <code>SHA-256 ActionKey</code>. Second, it queries the <strong>Remote Action Cache</strong>—returning a
+                0 ms cached <code>PASS</code> for every unaffected target and running only impacted reverse dependencies
+                (<code>rdeps</code>). Third, cache misses execute inside a network-isolated Linux sandbox mounting
+                declared inputs read-only. Without that sandbox, reading <code>/etc/localtime</code> or a shared staging DB
+                would poison the Remote Cache and serve false greens to other CI workers!
+              </p>
+            </>
           ),
           references: [
             {
@@ -570,11 +582,17 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Progressive delivery completes the feedback loop: whenever a canary catches a regression in production,
-              promote that exact failing production payload (scrubbed of Personally Identifiable Information) into a
-              permanent pre-merge regression test so the same failure mode never reaches canary again.
-            </p>
+            <>
+              <p>
+                Trace the 4-step Argo Rollouts <code>SequenceDiagram</code> above: once a signed artifact passes the
+                Merge Queue, the ingress mesh shifts only 5% of live traffic to <code>v2</code> while 95% stays safely
+                on <code>v1</code>. The <strong>SLI Judge</strong> compares <code>p99 latency</code> and{' '}
+                <code>HTTP 5xx</code> error rates continuously; the moment 5xx spikes to <code>1.8%</code> (breaching
+                the <code>0.2%</code> SLO), weight snaps back to <code>0%</code> in under 5 seconds. Pair{' '}
+                <strong>Dark Launches</strong> (shadowing read traffic with zero user risk) with statistical canary
+                gates, and always promote scrubbed failing production payloads back into pre-merge regression tests!
+              </p>
+            </>
           ),
           references: [
             {

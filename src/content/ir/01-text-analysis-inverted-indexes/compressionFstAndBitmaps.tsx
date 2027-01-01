@@ -359,9 +359,9 @@ export const compressionFstAndBitmapsTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Frame-of-Reference (FOR) Outlier Cliff</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Grouping 128 gap-deltas into a single block eliminates per-integer continuation bits. Yet plain{' '}
-                      <strong>Frame-of-Reference (FOR)</strong> must pick{' '}
-                      <MathFormula tex="b = \lceil \log_2(\max(\Delta) + 1) \rceil" /> for the entire block—so one
+                      Grouping 128 gap-deltas (<MathFormula tex="\Delta" />) eliminates per-integer continuation bits. Yet
+                      plain <strong>Frame-of-Reference (FOR)</strong> must pick bit-width{' '}
+                      <MathFormula tex="b = \lceil \log_2(\max(\Delta) + 1) \rceil" /> for the whole block—so one
                       outlier gap of <code>9,500</code> wastes <code>11</code> zero-bits in all 127 small slots!
                     </p>
                   </div>
@@ -385,11 +385,25 @@ export const compressionFstAndBitmapsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Apache Lucene’s <code>PForUtil</code> (since Lucene 8.4+), each 128-integer block picks the smallest{' '}
-                <code>b</code> allowing at most 7 exceptions (<code>~5.5%</code> of 128), storing each exception as an
-                <code>(index, upper_bits)</code> pair—or falling back to plain <code>FOR</code> when zero exceptions
-                occur. That keeps the main unpack loop 100% branchless and patches exceptions afterward in &lt; 10 cycles!
+                Compare the two horizontal rows in the diagram above on a 128-gap block where 127 gaps sit in{' '}
+                <code>[1, 7]</code> (needing only <MathFormula tex="b = 3" /> bits each) and just one outlier{' '}
+                <code>gap[74] = 9,500</code> needs <MathFormula tex="b = 14" /> bits:
               </p>
+              <ul>
+                <li>
+                  <strong>Top Row (<code>FOR</code>):</strong> Forced to use <MathFormula tex="b = 14" /> bits for all 128
+                  slots (<MathFormula tex="128 \times 14\text{ bits} + 4\text{ B header} = 228\text{ B}" />, or{' '}
+                  <code>14.25 bits/int</code>), wasting 11 empty bits per normal integer.
+                </li>
+                <li>
+                  <strong>Bottom Row (<code>PFOR-DELTA</code>):</strong> Keeps <MathFormula tex="b = 3" /> bits for the
+                  main 128-slot SIMD lane (<code>48 B</code>) and appends just one 4-byte exception patch{' '}
+                  <code>(idx=74, val=9500)</code> at the tail—shrinking the block 4.1× to <strong>56 B</strong> (
+                  <code>3.50 bits/int</code>)! In Apache Lucene&apos;s <code>PForUtil</code>, each block picks the
+                  smallest <MathFormula tex="b" /> allowing at most 7 exceptions (<code>~5.5%</code> of 128) so the main
+                  unpack loop stays 100% branchless and patches exceptions afterward in &lt; 10 cycles.
+                </li>
+              </ul>
             </>
           ),
           terms: ['Frame-of-Reference (FOR)', 'PFOR-DELTA'],
@@ -469,12 +483,24 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                Notice the subtle prerequisite for 4-lane prefix sums: during encoding, gaps are stored in{' '}
-                <em>4-stride order</em> (or encoded using 4-way differential deltas <MathFormula tex="D_i - D_{i-4}" />
-                so all 4 lanes accumulate independently without even needing the intra-register shuffle!). Lemire &amp;
-                Boytsov (2015) showed <code>SIMD-BP128</code> achieves 5–10× higher decode throughput than{' '}
-                <code>VByte</code> while matching or beating its compression ratio.
+                Walk through the 3 highlighted stages of the C intrinsics code above to see how <code>SIMD-BP128</code>{' '}
+                decodes 32 gap-deltas and reconstructs absolute <code>docID</code>s without a single branch:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (4-Way Interleaved Packing):</strong> A 128-bit <code>__m128i</code> register holds 4
+                  independent 32-bit lanes. By interleaving gaps in 4-stride order during encoding, a single right-shift +{' '}
+                  <code>0x0F</code> bitmask extracts 4 integers in parallel per loop step.
+                </li>
+                <li>
+                  <strong>Step 2–3 (Parallel Prefix-Sum + Broadcast):</strong> Two vector shifts + adds turn 4 gaps{' '}
+                  <code>[g0, g1, g2, g3]</code> into cumulative offsets inside the register, and{' '}
+                  <code>_mm_shuffle_epi32(prev_doc, 0xFF)</code> broadcasts the previous vector&apos;s highest docID
+                  across all 4 lanes. Lemire &amp; Boytsov (2015) showed <code>SIMD-BP128</code> reaches 2–4+ billion
+                  ints/sec/core (5–10× faster than <code>VByte</code>), saturating RAM bandwidth instead of stalling on
+                  branches!
+                </li>
+              </ul>
             </>
           ),
           terms: ['SIMD-BP128'],
@@ -530,10 +556,18 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                How is a minimal <code>FST</code> constructed in <MathFormula tex="O(\text{total chars})" /> time and
-                bounded RAM? Because input terms are already sorted lexicographically during segment flush! As each new
-                term arrives, any suffix states belonging exclusively to the previous term are frozen, hashed, and
-                deduplicated against previously seen states (Daciuk et al., 2000).
+                Trace the green highlighted path in the Lucene FST diagram above for the query term{' '}
+                <code>&quot;cats&quot;</code>: starting at <code>S0</code>, arc <code>c / +12</code> jumps to{' '}
+                <code>S2</code>, arc <code>a / +0</code> jumps to <code>S3</code>, arc <code>t / +8</code> jumps to the
+                shared suffix node <code>Ss</code>, and arc <code>s / +0</code> reaches final state <code>F</code>.
+                Summing the weights along the path gives <code>12 + 0 + 8 + 0 = 20</code>—jumping straight to byte
+                offset <code>@20</code> in the on-disk <code>.tim</code> block table!
+              </p>
+              <p>
+                Why can Lucene construct this minimal Directed Acyclic Graph (DAG) in <MathFormula tex="O(\text{total chars})" />{' '}
+                time? Because terms arrive strictly sorted alphabetically during segment flush, so once a suffix state
+                belonging to the previous term is finished, it can be frozen, hashed, and deduplicated immediately
+                (Daciuk et al., 2000).
               </p>
               <Callout kind="production" title="Outputs Push Toward the Root">
                 During construction, common output prefixes (minimum byte offset shared by outgoing transitions) are
@@ -603,11 +637,25 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                Why is <code>|C| = 4,096</code> the exact mathematical crossover? A sorted 16-bit array takes{' '}
-                <code>2 × |C|</code> bytes, while a 65,536-bit uncompressed bitset takes{' '}
-                <code>65,536 / 8 = 8,192 bytes</code>. Setting <code>2 × |C| = 8,192</code> yields{' '}
-                <code>|C| = 4,096</code>!
+                Read the <code>BitField</code> split and the three container cards above together to see why Roaring
+                Bitmaps stay both compact and L1-cache fast:
               </p>
+              <ul>
+                <li>
+                  <strong>32-bit Split (Top):</strong> Every 32-bit <code>docID</code> splits into a high 16-bit{' '}
+                  <strong>Chunk Key</strong> (indexing one 65,536-doc bucket; empty buckets consume 0 bytes) and a low
+                  16-bit <strong>Container Offset</strong> inside that bucket.
+                </li>
+                <li>
+                  <strong>Exact <MathFormula tex="|C| = 4{,}096" /> Crossover (Bottom Cards):</strong> Here{' '}
+                  <MathFormula tex="|C|" /> is the number of active docIDs in that 65,536-ID chunk. A sorted{' '}
+                  <code>uint16[]</code> Array Container takes <MathFormula tex="2 \times |C|" /> bytes, whereas an
+                  uncompressed 65,536-bit Bitmap Container takes <MathFormula tex="65{,}536 / 8 = 8{,}192" /> bytes.
+                  Setting <MathFormula tex="2 \times |C| = 8{,}192" /> yields <MathFormula tex="|C| = 4{,}096" />—the
+                  exact crossover! Every dense container is capped at 8 KB so it fits inside a CPU core&apos;s L1 data
+                  cache for single-cycle <code>bitwise &amp;</code> + <code>popcount</code> intersections.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Posting Skip Lists vs. Roaring Filter Caches">
                 For query-time term intersections (<code>&quot;rare&quot; AND &quot;common&quot;</code>), Lucene stores
                 multi-level <strong>skip pointers</strong> (recording each 128-doc block’s <code>maxDocID</code>) so{' '}
@@ -715,10 +763,10 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
                   <div className="panel-box">
                     <div className="panel-box-title">2. OS mmap &amp; Foreign Memory API</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <code>MMapDirectory</code> maps segment files directly into virtual memory so the{' '}
-                      <strong>Operating System (OS)</strong> page cache manages hot postings without Java Virtual
-                      Machine (JVM) garbage-collection (GC) pressure—and Java 21+ <code>MemorySegment</code> API drops
-                      2 GB <code>ByteBuffer</code> limits.
+                      <code>MMapDirectory</code> uses Operating System (OS) <strong>memory-mapped I/O (<code>mmap</code>)</strong>,
+                      mapping disk segment files directly into virtual addresses so the OS kernel&apos;s page cache keeps
+                      hot postings in RAM without Java Virtual Machine (JVM) garbage-collection (GC) pressure—and Java
+                      21+ <code>MemorySegment</code> drops old 2 GB <code>ByteBuffer</code> limits.
                     </p>
                   </div>
                 </Fragment>
@@ -741,25 +789,33 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                Notice how every component in Chapter 2 locks together in production:
+                Follow the three boxes in the diagram and the three cards below it to see how every piece of Chapter 2
+                fits into a live search node:
               </p>
               <ul>
                 <li>
-                  <strong>Immutable Segments</strong> make <code>FST</code> minimization and <code>PFOR-DELTA</code>{' '}
-                  128-doc block packing practical—because data arrives sorted at flush time and never mutates in place!
+                  <strong>Immutable Segments:</strong> Because segments are written once and never modified in place,
+                  Lucene and Tantivy can build minimal <code>FST</code> dictionaries (<code>.tip</code>) and pack{' '}
+                  <code>SIMD-BP128</code> 128-doc posting blocks (<code>.doc</code>) with zero read-write lock
+                  contention. Deleting a doc just clears 1 bit in the segment&apos;s small <code>.liv</code> bitmap;
+                  background <strong>Tiered Merge</strong> reclaims space later.
                 </li>
                 <li>
-                  <strong>Near-Real-Time (NRT) Refresh</strong> writes small in-memory segments every ~1 second so new
-                  documents become searchable immediately while large segments merge asynchronously.
+                  <strong>OS <code>mmap</code> Page Cache:</strong> Instead of allocating huge arrays on the managed
+                  heap (which triggers multi-second Garbage Collection pauses), <code>mmap</code> lets the Linux kernel
+                  page hot compressed blocks directly into free host RAM.
                 </li>
                 <li>
-                  <strong>Chapters 3–5 &amp; 8 Preview:</strong> Once these compressed posting lists and skip tables
-                  return candidate <code>docID</code>s + <code>tf</code>, Chapter 3 ranks them via <strong>Okapi BM25</strong>{' '}
-                  and <strong>Block-Max WAND</strong>, Chapter 4 derives Dirichlet-smoothed Language Models &amp;{' '}
-                  <code>RM3</code> feedback, Chapter 5 builds &amp; merges segments at scale with{' '}
-                  <code>SPIMI</code> / <code>TieredMergePolicy</code> and <strong>Scatter–Gather</strong> shards, and
-                  Chapter 8 fuses them with dense vector Hierarchical Navigable Small World (<code>HNSW</code>) proximity
-                  graph search!
+                  <strong>BKD Trees + Roaring Caches:</strong> Numeric, timestamp, and geo range filters skip string
+                  inverted lists using <strong>Block K-Dimensional (BKD)</strong> trees, feeding matching{' '}
+                  <code>docID</code>s into cached Roaring Bitmaps.
+                </li>
+                <li>
+                  <strong>Where We Go Next (Chapters 3–9):</strong> Chapter 3 ranks these postings via{' '}
+                  <strong>Okapi BM25</strong> and <strong>Block-Max WAND</strong>, Chapter 4 derives Dirichlet Language
+                  Models &amp; <code>RM3</code> feedback, Chapter 5 builds &amp; merges segments past RAM with{' '}
+                  <code>SPIMI</code> and <strong>Scatter–Gather</strong> shards, and Chapter 8 fuses lexical lists with
+                  dense vector search!
                 </li>
               </ul>
             </>

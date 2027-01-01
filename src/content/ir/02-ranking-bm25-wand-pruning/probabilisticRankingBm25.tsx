@@ -370,9 +370,10 @@ export const probabilisticRankingBm25Topic: Topic = {
                     <div className="panel-box-title">2. Vector Space Cosine &amp; TF-IDF Weights</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Each document <MathFormula tex="D" /> and query <MathFormula tex="Q" /> becomes a sparse vector over
-                      vocabulary terms where dimension <MathFormula tex="t" /> holds{' '}
-                      <MathFormula tex="\text{tf}(t, D) \cdot \text{IDF}(t)" />, prioritizing rare terms repeated in{' '}
-                      <MathFormula tex="D" />.
+                      vocabulary terms where coordinate <MathFormula tex="t" /> holds{' '}
+                      <MathFormula tex="\text{tf}(t, D) \cdot \text{IDF}(t)" /> (here <MathFormula tex="\text{tf}(t, D)" />{' '}
+                      = count of <MathFormula tex="t" /> in <MathFormula tex="D" />, <MathFormula tex="\text{df}(t)" /> =
+                      docs containing <MathFormula tex="t" />, and <MathFormula tex="N" /> = total corpus docs).
                     </p>
                   </div>
                 </Fragment>
@@ -382,11 +383,24 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <>
               <p>
-                Notice how seamlessly Chapter 2&apos;s inverted index feeds Chapter 3&apos;s scoring engine: each
-                posting list entry already stores <code>(docID, tf)</code>, while the term dictionary (Finite State
-                Transducer, <code>FST</code>) stores Document Frequency <code>df(t)</code>—the total number of
-                documents containing term <code>t</code>.
+                Walk through the two halves of the diagram above to see how Chapter 2&apos;s inverted index feeds
+                Chapter 3&apos;s ranking formulas:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Vector Space Geometry):</strong> Query <MathFormula tex="Q" /> (<code>[&quot;rust&quot;,
+                  &quot;async&quot;]</code>) and Document <MathFormula tex="D_1" /> sit as vectors in a 2D coordinate
+                  plane. Smaller angle <MathFormula tex="\theta" /> means <MathFormula tex="D_1" /> uses the query words
+                  in similar proportions to <MathFormula tex="Q" />.
+                </li>
+                <li>
+                  <strong>Right Panel (Two Core Signals):</strong> Every lexical ranker multiplies two numbers stored in
+                  your inverted index: <strong>Term Frequency (<code>tf(t, D)</code>)</strong> from each posting entry{' '}
+                  <code>(docID, tf)</code>, and <strong>Inverse Document Frequency (<code>IDF(t)</code>)</strong>{' '}
+                  computed from the term dictionary&apos;s Document Frequency <code>df(t)</code> across all{' '}
+                  <MathFormula tex="N" /> documents.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Rare Terms Dominate Relevance">
                 A match on <code>&quot;the&quot;</code> (appearing in 95% of documents, <code>IDF ≈ 0.05</code>) carries
                 almost zero topical discrimination compared to a match on <code>&quot;pfor-delta&quot;</code>{' '}
@@ -454,11 +468,25 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <>
               <p>
-                Singhal, Buckley &amp; Mitra (1996) famously proved empirically on TREC corpora that cosine length
-                normalization systematically over-penalizes long documents relative to actual human relevance judgments
-                (retrieved probability drops below relevance probability once document length exceeds{' '}
-                <code>avgdl</code>), leading directly to <strong>pivoted document length normalization</strong>.
+                Inspect both panels of the SVG above—they capture the two classic failure modes that forced IR researchers
+                to invent Okapi BM25:
               </p>
+              <ul>
+                <li>
+                  <strong>Failure 1 (Left — Unbounded Linear <code>tf</code>):</strong> Because the red line rises linearly
+                  without a ceiling, repeating <code>&quot;rust&quot;</code> 50 times yields <MathFormula tex="16.7\times" />{' '}
+                  the score of a clean guide with <code>tf = 3</code>—letting single-term keyword spam beat a document
+                  that actually matches <em>every</em> word in the user&apos;s query!
+                </li>
+                <li>
+                  <strong>Failure 2 (Right — Naive Cosine Length Penalty):</strong> Here <MathFormula tex="\text{dl}" />{' '}
+                  is Document Length (token count) and <MathFormula tex="\text{avgdl}" /> is Average Document Length
+                  across the corpus. Euclidean L2 normalization divides by <MathFormula tex="\|D\|_2" />, treating a
+                  4,000-word multi-topic engineering spec as if it were just bloated fluff rather than broader{' '}
+                  <em>scope</em>. Singhal, Buckley &amp; Mitra (1996) proved on TREC corpora that relevance drops unfairly
+                  past <code>avgdl</code> without <strong>pivoted length normalization</strong>.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Production SEO Spam & Log Dumps">
                 In real enterprise search (issue trackers, chat logs, web pages), verbose stack traces and search-engine
                 optimization (SEO) footers have skewed term distributions. Any unbounded linear TF ranker lets 20KB log
@@ -486,36 +514,54 @@ export const probabilisticRankingBm25Topic: Topic = {
                     ranks documents in decreasing order of <MathFormula tex="P(\text{Rel}=1 \mid D, Q)" />. Using
                     log-odds under term independence yields the <strong>Robertson–Sparck Jones (RSJ)</strong> weight:
                   </p>
-                  <MathFormula
-                    display
-                    tex="\text{IDF}_{\text{RSJ}}(t) = \log \frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}"
-                  />
-                </div>
-              </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    2. Latent Eliteness (2-Poisson Intuition)
+                    <MathFormula
+                      display
+                      tex="\text{IDF}_{\text{RSJ}}(t) = \log \frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}"
+                    />
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Where <MathFormula tex="N" /> = corpus doc count, <MathFormula tex="\text{df}(t)" /> = docs
+                      containing <MathFormula tex="t" />, and <MathFormula tex="0.5" /> avoids division by zero.
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Why does TF saturate? Suppose a document is either <strong>about</strong> term{' '}
-                    <MathFormula tex="t" /> (<em>elite</em>, Poisson rate <MathFormula tex="\lambda_1" />) or{' '}
-                    <em>non-elite</em> (background rate <MathFormula tex="\lambda_0 \ll \lambda_1" />). Seeing{' '}
-                    <MathFormula tex="t" /> go from 0 to 1 jumps posterior eliteness dramatically; going from 10 to 50
-                    barely changes it because the document is already 99% likely to be elite!
-                  </p>
-                </div>
-              </Fragment>
-            </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Latent Eliteness (2-Poisson Intuition)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Why does TF saturate? Suppose a document is either <strong>about</strong> term{' '}
+                      <MathFormula tex="t" /> (<em>elite</em>, average rate <MathFormula tex="\lambda_1" />) or{' '}
+                      <em>non-elite</em> (accidental mention rate <MathFormula tex="\lambda_0 \ll \lambda_1" />). Seeing{' '}
+                      <MathFormula tex="t" /> go from 0 to 1 jumps posterior eliteness dramatically; going from 10 to 50
+                      barely changes it because the document is already ~99% likely to be elite!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
           ),
           notes: (
             <>
               <p>
-                The full 2-Poisson probabilistic formula has ugly exponential parameters (<MathFormula tex="\lambda_0, \lambda_1" />)
-                per term that are hard to estimate without relevance labels. Robertson et al. (1994) observed that the
-                posterior eliteness curve has the exact qualitative shape of the simple rational function{' '}
-                <MathFormula tex="\frac{\text{tf}}{\text{tf} + k_1}" />—giving birth to <strong>Okapi BM25</strong>!
+                Pause and appreciate the core idea here: instead of guessing ad-hoc vector geometry formulas, Robertson
+                &amp; Sparck Jones grounded ranking in probability theory:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Card (RSJ Log-Odds):</strong> Under the <strong>Probability Ranking Principle (PRP)</strong>,
+                  ranking by <MathFormula tex="P(\text{Rel}=1 \mid D, Q)" /> turns into adding log-odds weights for
+                  each matching query term—producing the classic <MathFormula tex="\text{IDF}_{\text{RSJ}}(t)" />{' '}
+                  formula.
+                </li>
+                <li>
+                  <strong>Right Card (Why 2-Poisson Becomes <MathFormula tex="\text{tf}/(\text{tf}+k_1)" />):</strong>{' '}
+                  Estimating hidden Poisson rates (<MathFormula tex="\lambda_0, \lambda_1" />) per vocabulary word
+                  without relevance labels is impractical. Robertson et al. (1994) noticed that the exact posterior
+                  eliteness curve looks just like the simple rational function{' '}
+                  <MathFormula tex="\frac{\text{tf}}{\text{tf} + k_1}" />, where <MathFormula tex="k_1" /> controls how
+                  quickly extra repetitions level off—giving birth to <strong>Okapi BM25</strong>!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Robertson–Sparck Jones (RSJ) Model', 'Eliteness Hypothesis'],
@@ -608,22 +654,22 @@ export const probabilisticRankingBm25Topic: Topic = {
                 {
                   label: 'Step 1 — Saturating Rational TF Approximation',
                   tex: 'w_{\\text{sat}}(\\text{tf}) = \\frac{\\text{tf} \\cdot (k_1 + 1)}{\\text{tf} + k_1}',
-                  note: 'Replaces unbounded tf: equals 1.0 when tf = 1, and asymptotically approaches (k₁ + 1) as tf → ∞.',
+                  note: 'Here tf = tf(t, D) and k_1 = saturation parameter (default 1.2). Equals 1.0 when tf = 1, and approaches ceiling (k_1 + 1) as tf -> inf.',
                 },
                 {
                   label: 'Step 2 — Pivoted Document-Length Scaling Factor B',
                   tex: 'B = (1 - b) + b \\cdot \\frac{\\text{dl}}{\\text{avgdl}}, \\quad b \\in [0, 1]',
-                  note: 'Scales k₁ dynamically: dl > avgdl raises the effective saturation threshold k₁·B, requiring more hits in long docs to reach half-saturation.',
+                  note: 'Here dl = doc token length, avgdl = corpus mean length, and b = length-norm strength (default 0.75). Long docs (dl > avgdl) raise k_1*B, demanding more hits.',
                 },
                 {
                   label: 'Step 3 — Combine Length-Adjusted TF with Non-Negative IDF',
                   tex: '\\text{BM25}(D, Q) = \\sum_{t \\in Q} \\text{IDF}(t) \\cdot \\frac{\\text{tf}(t, D) \\cdot (k_1 + 1)}{\\text{tf}(t, D) + k_1 \\cdot \\left(1 - b + b \\cdot \\frac{\\text{dl}}{\\text{avgdl}}\\right)}',
-                  note: 'Named after the City University London Okapi system at TREC-3 (1994). Standard defaults: k₁ = 1.2, b = 0.75.',
+                  note: 'Worked check: tf=3, df=100, N=1000 (IDF=2.26), dl=200, avgdl=100, k1=1.2, b=0.75 => B=1.75 => 2.26 * (3*2.2)/(3+1.2*1.75) = 2.93.',
                 },
                 {
                   label: 'Step 4 — Check Global Per-Term Upper Bound (Crucial for WAND!)',
                   tex: '\\text{BM25}(t, D) < \\text{IDF}(t) \\cdot (k_1 + 1) \\quad \\forall\\, D',
-                  note: 'Because TF weight strictly saturates below (k₁ + 1), every term has a tight finite upper bound U_t — enabling dynamic pruning in Topic 3.2!',
+                  note: 'Because TF weight strictly saturates below (k_1 + 1), every term has a finite upper bound U_t — enabling exact dynamic pruning in Topic 3.2!',
                 },
               ]}
             />
@@ -631,11 +677,26 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <>
               <p>
-                Notice Step 4! Unlike unbounded TF-IDF, BM25&apos;s saturation bound{' '}
-                <MathFormula tex="\text{IDF}(t) \cdot (k_1 + 1)" /> isn&apos;t just good for relevance—it guarantees that
-                posting-list pruning algorithms like WAND (Weak AND) and Block-Max WAND have bounded, well-behaved
-                term upper bounds.
+                Walk through all 4 derivation steps with our worked numerical example (<MathFormula tex="\text{tf}=3" />,{' '}
+                <MathFormula tex="\text{df}=100" />, <MathFormula tex="N=1000" />, <MathFormula tex="\text{dl}=200" />,{' '}
+                <MathFormula tex="\text{avgdl}=100" />, <MathFormula tex="k_1=1.2" />, <MathFormula tex="b=0.75" />):
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1–2 (Saturation + Length Factor <MathFormula tex="B" />):</strong> Because the document is
+                  twice the average length (<MathFormula tex="\text{dl}/\text{avgdl} = 2" />),{' '}
+                  <MathFormula tex="B = (1 - 0.75) + 0.75 \cdot 2 = 1.75" />. That scales effective{' '}
+                  <MathFormula tex="k_1 \cdot B = 1.2 \cdot 1.75 = 2.10" />—a 2× longer document needs 2× as many matches
+                  just to earn the same TF weight!
+                </li>
+                <li>
+                  <strong>Step 3–4 (Exact Score &amp; Upper Bound <MathFormula tex="U_t" />):</strong> Plugging in{' '}
+                  <MathFormula tex="\text{IDF} = \ln(1 + 900.5/100.5) \approx 2.26" /> yields{' '}
+                  <MathFormula tex="2.26 \times \frac{3 \times 2.2}{3 + 2.10} \approx 2.93" />. Notice that no matter how
+                  large <code>tf</code> grows, the TF multiplier stays strictly below <MathFormula tex="k_1 + 1 = 2.2" />
+                  —giving WAND and Block-Max WAND a tight finite upper bound <MathFormula tex="U_t" />!
+                </li>
+              </ul>
               <Callout kind="production" title="Why Lucene 8+ Dropped (k₁ + 1) From the Numerator">
                 In Apache Lucene 8+, <code>BM25Similarity</code> omits the constant <code>(k1 + 1)</code> numerator
                 factor, scoring <code>idf * tf / (tf + k1 * B)</code> so per-term weights normalize cleanly in{' '}
@@ -693,13 +754,31 @@ export const probabilisticRankingBm25Topic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Look at the two boundary limits: when <MathFormula tex="k_1 = 0" />, any{' '}
-              <MathFormula tex="\text{tf} \ge 1" /> collapses to <code>1.0</code> (pure coordinate-level IDF matching).
-              As <MathFormula tex="k_1 \to \infty" />,{' '}
-              <MathFormula tex="\frac{\text{tf}(k_1+1)}{\text{tf}+k_1 B} \to \frac{\text{tf}}{B}" />, recovering
-              unbounded linear TF divided by length factor <MathFormula tex="B" />!
-            </p>
+            <>
+              <p>
+                Read the four curves in the plot above from bottom to top to build intuition for the saturation knob{' '}
+                <MathFormula tex="k_1" /> (assuming an average-length document where <MathFormula tex="B = 1.0" />):
+              </p>
+              <ul>
+                <li>
+                  <strong>Purple Flat Step (<MathFormula tex="k_1 = 0.0" />):</strong> Every term occurrence with{' '}
+                  <MathFormula tex="\text{tf} \ge 1" /> jumps immediately to <code>1.0</code> and stops growing—pure
+                  binary presence matching!
+                </li>
+                <li>
+                  <strong>Green Sweet Spot (<MathFormula tex="k_1 = 1.2" />):</strong> A single hit (<MathFormula tex="\text{tf}=1" />)
+                  scores <code>1.0</code>; at <MathFormula tex="\text{tf} = k_1 = 1.2" />, the curve sits at exactly half
+                  of its horizontal asymptote (<MathFormula tex="k_1 + 1 = 2.2" />), and beyond{' '}
+                  <MathFormula tex="\text{tf} = 10" /> extra repetitions barely move the needle.
+                </li>
+                <li>
+                  <strong>Blue Curve (<MathFormula tex="k_1 = 2.0" />) vs. Red Dashed Line:</strong> Raising{' '}
+                  <MathFormula tex="k_1" /> lets high-TF matches keep climbing toward <MathFormula tex="3.0" />. As{' '}
+                  <MathFormula tex="k_1 \to \infty" />, <MathFormula tex="\frac{\text{tf}(k_1+1)}{\text{tf}+k_1 B} \to \frac{\text{tf}}{B}" />,
+                  recovering the unbounded linear red line!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Saturation Parameter k₁'],
         },
@@ -745,12 +824,27 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <>
               <p>
-                Watch out for the classic <strong>negative IDF trap</strong>: if you implement raw RSJ IDF on an
-                engineering log index where <code>&quot;info&quot;</code> appears in 70% of rows, raw RSJ gives{' '}
-                <code>&quot;info&quot;</code> a <em>negative</em> score, causing documents that contain{' '}
-                <code>&quot;info&quot;</code> to rank <em>below</em> documents that do not—and breaking WAND upper-bound
-                monotonicity assumptions!
+                Walk through the three highlighted regions of <code>bm25_scorer.py</code> above—each solves a real
+                production failure mode:
               </p>
+              <ul>
+                <li>
+                  <strong>Lines 7–8 (Non-Negative IDF Floor):</strong> Raw RSJ IDF turns <em>negative</em> whenever a
+                  term appears in more than half of the corpus (<MathFormula tex="\text{df} &gt; N/2" />), such as{' '}
+                  <code>&quot;error&quot;</code> in a crash-log index! Negative IDF would push documents{' '}
+                  <em>containing</em> the query word below documents missing it, and would break WAND pruning. Adding{' '}
+                  <code>1.0</code> inside <code>math.log(1.0 + ...)</code> guarantees <MathFormula tex="\text{IDF} &gt; 0" />.
+                </li>
+                <li>
+                  <strong>Lines 10–12 (Pivoted Length <MathFormula tex="B" />):</strong> Setting <MathFormula tex="b = 0" />{' '}
+                  sets <code>norm = 1.0</code> (ignoring length completely, useful for uniform fixed-size RAG chunks);{' '}
+                  <MathFormula tex="b = 0.75" /> gently discounts bloated documents relative to <code>avgdl</code>.
+                </li>
+                <li>
+                  <strong>Lines 14–16 (1-Byte Quantized Norms):</strong> Lucene packs each document&apos;s length into a
+                  single 1-byte <code>SmallFloat</code> in RAM—cutting memory 4× with virtually zero ranking loss.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Monotonic Non-Negativity for Dynamic Pruning">
                 WAND and Block-Max WAND assume every term posting contributes a non-negative score{' '}
                 <MathFormula tex="s(t, D) \ge 0" />. Lucene&apos;s{' '}
@@ -791,9 +885,10 @@ export const probabilisticRankingBm25Topic: Topic = {
                       2. BM25F Preserves Eliteness Across Fields
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <strong>Best Matching 25 with Fields (BM25F)</strong> treats a title match (<MathFormula tex="w_{\text{title}}=3" />)
-                      as 3 pseudo-occurrences added into a single document-level weighted frequency{' '}
-                      <MathFormula tex="\tilde{\text{tf}}" />, then applies one global saturation curve.
+                      <strong>Best Matching 25 with Fields (BM25F)</strong> combines each field <MathFormula tex="f" />{' '}
+                      using field weight <MathFormula tex="w_f" /> and field length norm{' '}
+                      <MathFormula tex="(1 - b_f + b_f \cdot \text{dl}_f/\text{avgdl}_f)" /> into one pseudo-frequency{' '}
+                      <MathFormula tex="\tilde{\text{tf}}" />, then applies <MathFormula tex="k_1" /> saturation once!
                     </p>
                   </div>
                 </Fragment>
@@ -801,11 +896,28 @@ export const probabilisticRankingBm25Topic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Elasticsearch&apos;s <code>combined_fields</code> query and Vespa&apos;s native rank profile implement
-              BM25F-style linear combination before saturation, whereas legacy <code>multi_match</code>{' '}
-              <code>most_fields</code> runs naive per-field BM25 sums unless carefully tuned.
-            </p>
+            <>
+              <p>
+                Compare the red anti-pattern box on the left against the green BM25F box on the right to see why field
+                combination order matters:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (Anti-Pattern):</strong> If you compute separate BM25 scores for <code>title</code>,{' '}
+                  <code>url</code>, <code>h1</code>, and <code>body</code> and add them up, seeing{' '}
+                  <code>&quot;nike&quot;</code> once in 4 fields bypasses saturation and collects 4× the single-term
+                  saturation bonus—letting a mediocre 4-field repeat beat a page matching every query word!
+                </li>
+                <li>
+                  <strong>Right (BM25F):</strong> First normalize each field&apos;s raw count{' '}
+                  <MathFormula tex="\text{tf}(t, D_f)" /> by that field&apos;s own length ratio (<MathFormula tex="b_f, \text{dl}_f, \text{avgdl}_f" />),
+                  weight by <MathFormula tex="w_f" /> (e.g., <MathFormula tex="w_{\text{title}} = 3" />), sum into a
+                  single pseudo-frequency <MathFormula tex="\tilde{\text{tf}}" />, and saturate <em>once</em>.
+                  Elasticsearch&apos;s <code>combined_fields</code> and Vespa&apos;s native rank profile implement this
+                  directly.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['BM25F (Multi-Field BM25)'],
           references: [

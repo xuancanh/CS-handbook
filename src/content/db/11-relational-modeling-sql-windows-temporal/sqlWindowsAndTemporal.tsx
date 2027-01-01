@@ -31,21 +31,21 @@ function JoinAndNullTrapSvg() {
       </text>
 
       <rect x="22" y="74" width="220" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="32" y="92" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="34" y="92" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         EXISTS (SELECT 1 FROM B ...)
       </text>
-      <text x="32" y="110" fontSize="9" fill="var(--text-secondary)">
+      <text x="34" y="110" fontSize="9" fill="var(--text-secondary)">
         Short-circuits at first match (Semi-Join)
       </text>
 
       <rect x="22" y="132" width="220" height="64" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="32" y="150" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="34" y="150" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         LEFT JOIN ... WHERE B.id IS NULL
       </text>
-      <text x="32" y="167" fontSize="9" fill="var(--text-secondary)">
+      <text x="34" y="167" fontSize="9" fill="var(--text-secondary)">
         or NOT EXISTS: safe 2-valued Anti-Join
       </text>
-      <text x="32" y="182" fontSize="9" fill="var(--text-muted)">
+      <text x="34" y="182" fontSize="9" fill="var(--text-muted)">
         (Optimizer lowers to Hash/Merge Anti)
       </text>
 
@@ -55,21 +55,21 @@ function JoinAndNullTrapSvg() {
         The NOT IN (NULL) Silent Trap
       </text>
       <rect x="280" y="42" width="220" height="40" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="288" y="59" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="292" y="59" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         WHERE dept_id NOT IN (10, NULL)
       </text>
-      <text x="288" y="74" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="292" y="74" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         Expands for dept_id = 20:
       </text>
 
       <rect x="280" y="90" width="220" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="288" y="108" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="292" y="108" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
         (20 != 10) AND (20 != NULL)
       </text>
-      <text x="288" y="125" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="292" y="125" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
         = TRUE AND UNKNOWN = UNKNOWN!
       </text>
-      <text x="288" y="140" fontSize="9" fontWeight="700" fill="var(--danger)">
+      <text x="292" y="140" fontSize="9" fontWeight="700" fill="var(--danger)">
         WHERE drops UNKNOWN → 0 ROWS!
       </text>
 
@@ -92,19 +92,19 @@ function JoinAndNullTrapSvg() {
         from left row u (Top-N per group!):
       </text>
       <rect x="538" y="72" width="220" height="78" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="546" y="89" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="550" y="89" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         FROM users u
       </text>
-      <text x="546" y="104" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="550" y="104" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
         LEFT JOIN LATERAL (
       </text>
-      <text x="546" y="119" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="550" y="119" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         {'  '}SELECT * FROM orders o
       </text>
-      <text x="546" y="134" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="550" y="134" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         {'  '}WHERE o.uid = u.id LIMIT 3
       </text>
-      <text x="546" y="145" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="550" y="145" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
         ) top3 ON true
       </text>
       <text x="538" y="171" fontSize="9.2" fill="var(--ok)">
@@ -126,7 +126,7 @@ function WindowFramesSvg() {
       aria-label="Visual comparison of ROWS, RANGE, and GROUPS window frames on rows with tied day=2 values"
     >
       {/* Shared mini dataset header */}
-      <rect x="10" y="8" width="196" height="194" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="10" y="8" width="184" height="194" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="22" y="28" fontSize="10.5" fontWeight="700" fill="var(--text)">
         Sorted Partition (day)
       </text>
@@ -138,100 +138,100 @@ function WindowFramesSvg() {
         { r: 'r4 (peer)', d: 'day=4', a: '$40', bg: 'var(--bg-elevated)', col: 'var(--text-secondary)' },
       ].map((item, idx) => (
         <g key={item.r}>
-          <rect x="20" y={40 + idx * 31} width="176" height="25" rx="4" fill={item.bg} stroke="var(--border)" />
-          <text x="28" y={56 + idx * 31} fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill={item.col}>
+          <rect x="20" y={40 + idx * 31} width="164" height="25" rx="4" fill={item.bg} stroke="var(--border)" />
+          <text x="32" y={56 + idx * 31} fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill={item.col}>
             {item.r}
           </text>
-          <text x="108" y={56 + idx * 31} fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x="100" y={56 + idx * 31} fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
             {item.d}
           </text>
-          <text x="160" y={56 + idx * 31} fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="148" y={56 + idx * 31} fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {item.a}
           </text>
         </g>
       ))}
 
       {/* 1. ROWS */}
-      <rect x="220" y="8" width="176" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="308" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <rect x="204" y="8" width="182" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="295" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         ROWS (Physical Offset)
       </text>
-      <text x="308" y="45" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="295" y="45" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         1 PRECEDING .. CURRENT
       </text>
-      <rect x="232" y="58" width="152" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="308" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="214" y="58" width="162" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="295" y="79" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         &#123;r0, r1&#125; = $10 + $30
       </text>
-      <text x="308" y="99" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="295" y="99" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         SUM = $40
       </text>
-      <text x="232" y="139" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="216" y="139" fontSize="9.2" fill="var(--text-secondary)">
         Counts exact physical row
       </text>
-      <text x="232" y="154" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="216" y="154" fontSize="9.2" fill="var(--text-secondary)">
         positions. Ignores peer ties
       </text>
-      <text x="232" y="169" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="216" y="169" fontSize="9.2" fill="var(--text-secondary)">
         (r2 on day=2 stays outside).
       </text>
-      <text x="232" y="190" fontSize="9" fontWeight="700" fill="var(--ok)">
+      <text x="216" y="190" fontSize="9" fontWeight="700" fill="var(--ok)">
         Deterministic only if unique!
       </text>
 
       {/* 2. RANGE */}
-      <rect x="408" y="8" width="176" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--warn-border)" strokeWidth="1.5" />
-      <text x="496" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--warn)">
+      <rect x="396" y="8" width="192" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <text x="492" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--warn)">
         RANGE (Value Offset)
       </text>
-      <text x="496" y="45" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="492" y="45" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         UNBOUNDED .. CURRENT (DEFAULT!)
       </text>
-      <rect x="420" y="58" width="152" height="58" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
-      <text x="496" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        &#123;r0, r1, r2&#125; = $10+$30+$20
+      <rect x="406" y="58" width="172" height="58" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="492" y="79" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        &#123;r0,r1,r2&#125; = $10+$30+$20
       </text>
-      <text x="496" y="99" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        SUM = $60 (absorbs r2!)
+      <text x="492" y="99" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        SUM = $60 (with r2!)
       </text>
-      <text x="420" y="139" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="408" y="139" fontSize="9.2" fill="var(--text-secondary)">
         Compares ORDER BY values:
       </text>
-      <text x="420" y="154" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="408" y="154" fontSize="9.2" fill="var(--text-secondary)">
         CURRENT ROW means ALL
       </text>
-      <text x="420" y="169" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="408" y="169" fontSize="9.2" fill="var(--text-secondary)">
         peers with day &lt;= 2!
       </text>
-      <text x="420" y="190" fontSize="9" fontWeight="700" fill="var(--warn)">
+      <text x="408" y="190" fontSize="9" fontWeight="700" fill="var(--warn)">
         Default when ORDER BY set!
       </text>
 
       {/* 3. GROUPS */}
-      <rect x="596" y="8" width="174" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
-      <text x="683" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
+      <rect x="598" y="8" width="172" height="194" rx="8" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <text x="684" y="29" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
         GROUPS (Peer-Group)
       </text>
-      <text x="683" y="45" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="684" y="45" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         1 PRECEDING .. CURRENT
       </text>
-      <rect x="608" y="58" width="150" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
-      <text x="683" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="608" y="58" width="152" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="684" y="79" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Grps &#123;d=1&#125; + &#123;d=2&#125;
       </text>
-      <text x="683" y="99" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="684" y="99" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         SUM = $60 (SQL:2011)
       </text>
-      <text x="608" y="139" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="610" y="139" fontSize="9.2" fill="var(--text-secondary)">
         Counts distinct peer groups
       </text>
-      <text x="608" y="154" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="610" y="154" fontSize="9.2" fill="var(--text-secondary)">
         regardless of numeric gap
       </text>
-      <text x="608" y="169" fontSize="9.2" fill="var(--text-secondary)">
-        (day 4 → 1 group back = day 2).
+      <text x="610" y="169" fontSize="9.2" fill="var(--text-secondary)">
+        (day 4 → 1 back = day 2).
       </text>
-      <text x="608" y="190" fontSize="9" fontWeight="700" fill="var(--purple)">
+      <text x="610" y="190" fontSize="9" fontWeight="700" fill="var(--purple)">
         Ideal for &quot;last N active days&quot;
       </text>
     </svg>
@@ -258,10 +258,10 @@ function BitemporalArchitectureSvg() {
         (e.g., contract rates, promo windows).
       </text>
       <rect x="24" y="74" width="220" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="32" y="92" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="36" y="92" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         valid_at daterange NOT NULL
       </text>
-      <text x="32" y="108" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="108" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         [2026-02-01, 2026-06-01)
       </text>
       <text x="24" y="138" fontSize="9.2" fill="var(--text-secondary)">
@@ -286,10 +286,10 @@ function BitemporalArchitectureSvg() {
         (immutable audit log / time travel).
       </text>
       <rect x="280" y="74" width="220" height="44" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="288" y="92" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="292" y="92" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         sys_period tstzrange GENERATED
       </text>
-      <text x="288" y="108" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="292" y="108" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         [2026-03-01 09:00Z, infinity)
       </text>
       <text x="280" y="138" fontSize="9.2" fill="var(--text-secondary)">
@@ -311,13 +311,13 @@ function BitemporalArchitectureSvg() {
         Answers audit questions like:
       </text>
       <rect x="536" y="60" width="220" height="60" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="544" y="77" fontSize="8.9" fontStyle="italic" fill="var(--text)">
+      <text x="548" y="77" fontSize="8.9" fontStyle="italic" fill="var(--text)">
         &quot;On Feb 15 (System), what did we
       </text>
-      <text x="544" y="92" fontSize="8.9" fontStyle="italic" fill="var(--text)">
+      <text x="548" y="92" fontSize="8.9" fontStyle="italic" fill="var(--text)">
         believe Alice&apos;s salary was for
       </text>
-      <text x="544" y="107" fontSize="8.9" fontStyle="italic" fill="var(--text)">
+      <text x="548" y="107" fontSize="8.9" fontStyle="italic" fill="var(--text)">
         Feb 15 (Valid)?&quot; → $100k!
       </text>
       <text x="536" y="140" fontSize="9.2" fill="var(--text-secondary)">
@@ -434,10 +434,22 @@ export const sqlWindowsAndTemporalTopic: Topic = {
             'Never use NOT IN on a nullable subquery (one NULL returns 0 rows under K₃ logic); prefer NOT EXISTS for safe Anti-Joins and LATERAL + LIMIT for correlated Top-N per parent.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderLeft: '4px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>What &amp; Why:</strong> A standard <code>INNER JOIN</code> duplicates a left row for every
+                  matching right row (if User <code>u1</code> has 2 orders, <code>u1</code> appears twice). A{' '}
+                  <strong>Semi-Join</strong> (<code>EXISTS</code>) tests whether a match exists without duplicating left
+                  rows; an <strong>Anti-Join</strong> (<code>NOT EXISTS</code>) keeps left rows with zero matches; and a{' '}
+                  <strong>LATERAL Join</strong> lets a correlated subquery reference columns from each left row to fetch
+                  Top-N matches via an index.{' '}
+                  <strong>Tiny Trap Example:</strong> Checking <code>20 NOT IN (10, NULL)</code> fails silently because{' '}
+                  <code>20 != NULL</code> is <code>UNKNOWN</code>!
+                </div>
+              </div>
               <JoinAndNullTrapSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.77rem', marginBottom: '0.15rem' }}>
                       INNER / OUTER vs. SEMI-JOIN Cardinality
                     </div>
@@ -448,8 +460,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', fontSize: '0.77rem', marginBottom: '0.15rem' }}>
                       Why LATERAL Beats Full-Table Window Sorts
                     </div>
@@ -494,8 +506,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
             'GROUPING SETS / ROLLUP / CUBE compute multiple aggregation granularities in one scan; always inspect GROUPING(col) bitmasks so real NULL keys never collide with super-aggregate NULLs.',
           visual: (
             <div className="lab-grid-2" style={{ gap: '0.6rem', alignItems: 'stretch' }}>
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.55rem 0.72rem' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)', padding: '0.55rem 0.72rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem' }}>
                     One Scan Replaces 2ᵏ UNION ALL Queries
                   </div>
@@ -526,8 +538,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.55rem 0.72rem' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)', padding: '0.55rem 0.72rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem' }}>
                     Disambiguating NULLs via GROUPING() Bitmask
                   </div>
@@ -578,14 +590,31 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           ),
           terms: ['GROUPING SETS', 'ROLLUP / CUBE'],
           notes: (
-            <p>
-              Under the hood, PostgreSQL&apos;s <code>Agg</code> node evaluates <code>ROLLUP</code> and{' '}
-              <code>CUBE</code> by grouping sets sharing a sort prefix in a single <code>MixedAggregate</code> /
-              sorted-prefix pass (feeding multiple hash tables or grouping accumulators from one table scan).{' '}
-              <code>GROUPING(col₁, col₂)</code> returns an integer bitmask where bit <code>1</code> means &quot;this
-              column was rolled up (aggregated out)&quot;, eliminating ambiguity when data rows legitimately contain{' '}
-              <code>NULL</code>.
-            </p>
+            <>
+              <p>
+                Walk through the four rows of the <code>GROUPING(region, channel)</code> bitmask table on the right.
+                In <code>GROUPING(region, channel)</code>, the leftmost column (<code>region</code>) maps to bit{' '}
+                <code>2¹ = 2</code> and the rightmost column (<code>channel</code>) maps to bit <code>2⁰ = 1</code>,
+                where a <code>1</code> bit means &quot;this column was collapsed into a subtotal&quot;:
+              </p>
+              <ul>
+                <li>
+                  <strong><code>0 (00₂)</code>:</strong> Neither column was rolled up — so <code>(US, NULL)</code>{' '}
+                  represents sales rows whose actual <code>channel</code> column in the table was <code>NULL</code>.
+                </li>
+                <li>
+                  <strong><code>1 (01₂)</code>:</strong> Bit <code>1</code> is set, meaning <code>channel</code> was
+                  aggregated out — so <code>(US, NULL)</code> with sum <code>540</code> is the subtotal across all
+                  channels in the US!
+                </li>
+                <li>
+                  <strong><code>2 (10₂)</code> and <code>3 (11₂)</code>:</strong> Bit <code>2</code> rolls up{' '}
+                  <code>region</code> (all regions for <code>web</code>), and <code>3</code> rolls up both columns into
+                  the grand total <code>()</code>. Under the hood, PostgreSQL&apos;s <code>MixedAggregate</code> node
+                  computes these sets in a single table scan instead of running 4 separate <code>UNION ALL</code> passes.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -599,23 +628,24 @@ export const sqlWindowsAndTemporalTopic: Topic = {
             'Standard views inline into the caller’s AST (beware SECURITY DEFINER RLS bypass); Materialized Views cache results via batch REFRESH CONCURRENTLY diffs; IVM maintains views incrementally on ΔR.',
           visual: (
             <div className="lab-grid-3" style={{ gap: '0.55rem', alignItems: 'stretch' }}>
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.55rem 0.65rem', height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)', padding: '0.55rem 0.65rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem' }}>
-                    1. Virtual View (AST Macro)
+                    1. Virtual View (Query Macro)
                   </div>
                   <p style={{ margin: '0 0 0.4rem', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                    Stores zero rows; the rewriter substitutes the view&apos;s query tree before optimization.
+                    Stores zero rows; the rewriter substitutes the view&apos;s parsed query tree (<strong>AST</strong>{' '}
+                    — Abstract Syntax Tree) into the caller&apos;s query before optimization.
                   </p>
                   <div style={{ fontSize: '0.72rem', color: 'var(--danger)' }}>
-                    <strong>Trap:</strong> In Postgres &lt;15 views ran as the view <em>owner</em> (bypassing RLS!).
-                    Always set <code>WITH (security_invoker = true)</code>.
+                    <strong>Trap:</strong> In Postgres &lt;15 views ran as the view <em>owner</em>, bypassing
+                    Row-Level Security (<strong>RLS</strong>)! Always set <code>WITH (security_invoker = true)</code>.
                   </div>
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', padding: '0.55rem 0.65rem', height: '100%' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--warn)', padding: '0.55rem 0.65rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)', fontSize: '0.79rem' }}>
                     2. Materialized View
                   </div>
@@ -630,14 +660,14 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.55rem 0.65rem', height: '100%' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)', padding: '0.55rem 0.65rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem' }}>
-                    3. Incremental (IVM)
+                    3. Incremental View Maintenance (IVM)
                   </div>
                   <p style={{ margin: '0 0 0.4rem', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                    Propagates only the changed delta <MathFormula tex="\Delta R" /> in{' '}
-                    <MathFormula tex="O(|\Delta R|)" /> instead of <MathFormula tex="O(|R|)" />:
+                    Updates stored view rows by propagating only the changed delta rows <MathFormula tex="\Delta R" /> in{' '}
+                    <MathFormula tex="O(|\Delta R|)" /> instead of re-scanning <MathFormula tex="O(|R|)" />:
                   </p>
                   <div style={{ fontSize: '0.7rem' }}>
                     <MathFormula tex="\Delta(R \bowtie S) = (\Delta R \bowtie S) \cup (R \bowtie \Delta S) \cup (\Delta R \bowtie \Delta S)" />
@@ -653,12 +683,34 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           notes: (
             <>
               <p>
-                Algebraic <strong>Incremental View Maintenance (IVM)</strong> tracks signed multiplicity deltas (Z-sets:
-                <code>+1</code> for insert, <code>-1</code> for delete). While distributive aggregates (<code>SUM</code>,{' '}
-                <code>COUNT</code>) maintain in <MathFormula tex="O(1)" /> per delta, holistic aggregates like{' '}
-                <code>MIN</code>/<code>MAX</code> under deletions require keeping an auxiliary ordered multiset (or
-                re-scanning the group when the current extremum is deleted).
+                Compare the three columns from left to right along the freshness-vs-read-cost spectrum:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 — Virtual View:</strong> Because a standard view stores no data on disk, every{' '}
+                  <code>SELECT</code> from the view expands its Abstract Syntax Tree (AST) directly into the outer
+                  query. That guarantees fresh data and lets outer <code>WHERE</code> predicates push down into base
+                  indexes, but heavy joins/aggregations still run on every read — and prior to PostgreSQL 15, views
+                  checked permissions as the view creator rather than the caller, silently bypassing Row-Level Security
+                  (RLS) policies unless <code>security_invoker = true</code> is set.
+                </li>
+                <li>
+                  <strong>Panel 2 — Materialized View:</strong> Trades freshness for fast reads by persisting the query
+                  result as a physical table. Even with <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code> (which lets
+                  readers keep querying the old snapshot while diffing the new one via a required <code>UNIQUE</code>{' '}
+                  index), the engine still re-executes the entire query from scratch over all base rows.
+                </li>
+                <li>
+                  <strong>Panel 3 — Incremental View Maintenance (IVM):</strong> Eliminates full recomputation by tracking
+                  signed row-multiplicity deltas (Z-sets: <code>+1</code> for insert, <code>-1</code> for delete).
+                  Notice the join delta identity <MathFormula tex="\Delta(R \bowtie S)" />: when 10 rows change in{' '}
+                  <MathFormula tex="R" />, IVM only joins those 10 <MathFormula tex="\Delta R" /> rows against{' '}
+                  <MathFormula tex="S" />. Distributive aggregates (<code>SUM</code>, <code>COUNT</code>) update in{' '}
+                  <MathFormula tex="O(1)" /> per delta, whereas holistic aggregates like <code>MIN</code>/<code>MAX</code>{' '}
+                  under deletions require keeping an auxiliary ordered multiset (or re-scanning the group when the
+                  current extremum is deleted).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -671,42 +723,54 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           takeaway:
             'Use PostgreSQL EXCLUDE USING gist (key WITH =, range WITH &&) for race-free interval non-overlap, and AFTER ... REFERENCING transition tables for bulk-safe triggers.',
           visual: (
-            <CodeWalkthrough
-              title="GiST Exclusion Constraints & Transition-Table Statement Triggers"
-              filename="exclusion_and_triggers.sql"
-              language="sql"
-              code={GIST_AND_TRIGGER_SQL}
-              steps={[
-                {
-                  title: 'btree_gist Extension',
-                  lines: [1],
-                  tag: 'Setup',
-                  explanation:
-                    'Allows combining scalar equality (= on INT/UUID) with range overlap (&& on TSTZRANGE) inside one GiST index tree.',
-                },
-                {
-                  title: 'Atomic Overlap Exclusion',
-                  lines: [4, 5, 6, 7, 8, 9],
-                  tag: 'GiST',
-                  explanation:
-                    'EXCLUDE USING gist checks every incoming row against the GiST index atomically (even across concurrent transactions!). Two bookings for the same room_id whose during ranges intersect (&&) raise SQLSTATE 23P01.',
-                },
-                {
-                  title: 'Bulk-Safe Transition Tables',
-                  lines: [12, 13, 14, 15, 16, 17, 18, 19],
-                  tag: 'Transition Join',
-                  explanation:
-                    'Instead of firing a PL/pgSQL function 10,000 times for a 10,000-row UPDATE, join the ephemeral old_rows and new_rows transition tables in one set-based INSERT!',
-                },
-                {
-                  title: 'FOR EACH STATEMENT Binding',
-                  lines: [21, 22, 23, 24],
-                  tag: 'Statement Trigger',
-                  explanation:
-                    'AFTER UPDATE ... FOR EACH STATEMENT fires once per SQL statement, avoiding row-by-row context switches and mutating-table visibility hazards.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--ok)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Define-Before-Use:</strong> A standard <code>UNIQUE</code> index only checks exact equality (
+                  <code>=</code>), so it allows <code>[10:00, 11:00)</code> and <code>[10:30, 11:30)</code> to
+                  double-book the same room, and a single-row <code>CHECK</code> constraint cannot inspect other rows.
+                  PostgreSQL&apos;s <strong>GiST (Generalized Search Tree)</strong> is an extensible index tree that
+                  supports geometric and interval overlap operators (<code>&amp;&amp;</code>), allowing declarative{' '}
+                  <code>EXCLUDE USING gist</code> constraints to reject overlapping bookings atomically.
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="GiST Exclusion Constraints & Transition-Table Statement Triggers"
+                filename="exclusion_and_triggers.sql"
+                language="sql"
+                code={GIST_AND_TRIGGER_SQL}
+                steps={[
+                  {
+                    title: 'btree_gist Extension',
+                    lines: [1],
+                    tag: 'Setup',
+                    explanation:
+                      'Allows combining scalar equality (= on INT/UUID) with range overlap (&& on TSTZRANGE) inside one GiST index tree.',
+                  },
+                  {
+                    title: 'Atomic Overlap Exclusion',
+                    lines: [4, 5, 6, 7, 8, 9],
+                    tag: 'GiST',
+                    explanation:
+                      'EXCLUDE USING gist checks every incoming row against the GiST index atomically (even across concurrent transactions!). Two bookings for the same room_id whose during ranges intersect (&&) raise SQLSTATE 23P01.',
+                  },
+                  {
+                    title: 'Bulk-Safe Transition Tables',
+                    lines: [12, 13, 14, 15, 16, 17, 18, 19],
+                    tag: 'Transition Join',
+                    explanation:
+                      'Instead of firing a PL/pgSQL function 10,000 times for a 10,000-row UPDATE, join the ephemeral old_rows and new_rows transition tables in one set-based INSERT!',
+                  },
+                  {
+                    title: 'FOR EACH STATEMENT Binding',
+                    lines: [21, 22, 23, 24],
+                    tag: 'Statement Trigger',
+                    explanation:
+                      'AFTER UPDATE ... FOR EACH STATEMENT fires once per SQL statement, avoiding row-by-row context switches and mutating-table visibility hazards.',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['EXCLUDE USING gist', 'Statement-Level Trigger'],
           notes: (
@@ -760,11 +824,32 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           ),
           terms: ['NOT IN NULL Trap', 'Anti-Join (NOT EXISTS)', 'EXCLUDE USING gist'],
           notes: (
-            <p>
-              Pairing <code>NOT EXISTS</code> for anti-joins with <code>EXCLUDE USING gist</code> (or PostgreSQL 18{' '}
-              <code>WITHOUT OVERLAPS</code> primary keys) eliminates two of the highest-impact silent correctness bugs in
-              relational backends.
-            </p>
+            <>
+              <p>
+                Walk through why both failures in this clinic scenario require index-backed and two-valued invariants
+                rather than surface patches:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why the report returns 0 doctors:</strong> Even one cancelled slot with a <code>NULL</code>{' '}
+                  <code>doctor_id</code> causes <code>d.id NOT IN (..., NULL)</code> to expand into{' '}
+                  <code>(d.id != 10) AND (d.id != NULL)</code>. Under Kleene three-valued logic (<MathFormula tex="K_3" />
+                  ), comparing anything to <code>NULL</code> yields <code>UNKNOWN</code>, so the entire{' '}
+                  <code>AND</code> chain cannot be <code>TRUE</code> — and <code>WHERE</code> discards every row!
+                  Rewriting to <code>NOT EXISTS (SELECT 1 FROM appointments a WHERE a.doctor_id = d.id AND ...)</code>{' '}
+                  evaluates a clean 2-valued existence test and ignores unrelated <code>NULL</code> rows.
+                </li>
+                <li>
+                  <strong>Why concurrent appointments overlap:</strong> A <code>UNIQUE</code> index only checks exact
+                  equality (<code>=</code>), and a <code>BEFORE INSERT</code> trigger reads a transaction snapshot under{' '}
+                  <code>READ COMMITTED</code> — allowing two concurrent writers to pass the check simultaneously and
+                  double-book the doctor (Write Skew). Declaring{' '}
+                  <code>EXCLUDE USING gist (doctor_id WITH =, slot_range WITH &amp;&amp;)</code> serializes overlapping
+                  writes inside the GiST index itself (see also PostgreSQL 18 <code>WITHOUT OVERLAPS</code> in Section
+                  2.2.3).
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -803,55 +888,69 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '4px solid var(--accent)' }}>
-                  <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 700, marginBottom: '0.25rem' }}>
-                    SELECT id, dept, salary, ROW_NUMBER() OVER w, RANK() OVER w, DENSE_RANK() OVER w, LAG(salary) OVER w FROM emp WINDOW w AS (PARTITION BY dept ORDER BY salary DESC);
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--ok)' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      <strong>What &amp; Why:</strong> Plain <code>GROUP BY</code> collapses all rows of a department
+                      into a single summary row, hiding individual employees. A <strong>Window Function</strong> (
+                      <code>OVER (...)</code>) evaluates an aggregate or ranking across a sliding neighborhood of rows
+                      (the <em>window frame</em>) while keeping every input row intact.{' '}
+                      <strong>Worked Example:</strong> In the 4-row <code>Eng</code> partition sorted by{' '}
+                      <code>salary DESC</code> below, rows 2 and 3 tie at <code>160k</code> — watch how{' '}
+                      <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, and <code>LAG</code> behave!
+                    </div>
                   </div>
-                  <table className="state-trace-table" style={{ fontSize: '0.73rem' }}>
-                    <thead>
-                      <tr>
-                        <th>dept</th>
-                        <th>salary</th>
-                        <th>ROW_NUMBER</th>
-                        <th>RANK</th>
-                        <th>DENSE_RANK</th>
-                        <th>LAG(salary)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[
-                        { dept: 'Eng', sal: '180k', rn: '1', rk: '1', dr: '1', lag: 'NULL' },
-                        { dept: 'Eng', sal: '160k (tie)', rn: '2', rk: '2', dr: '2', lag: '180k' },
-                        { dept: 'Eng', sal: '160k (tie)', rn: '3', rk: '2', dr: '2', lag: '160k' },
-                        { dept: 'Eng', sal: '140k', rn: '4', rk: '4 (gap!)', dr: '3 (no gap)', lag: '160k' },
-                      ].map((r, i) => (
-                        <tr key={i}>
-                          <td className="mono">{r.dept}</td>
-                          <td className="mono">{r.sal}</td>
-                          <td className="mono">{r.rn}</td>
-                          <td className="mono" style={{ color: 'var(--warn)', fontWeight: 700 }}>{r.rk}</td>
-                          <td className="mono" style={{ color: 'var(--ok)', fontWeight: 700 }}>{r.dr}</td>
-                          <td className="mono">{r.lag}</td>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '4px solid var(--accent)' }}>
+                    <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--accent)', fontWeight: 700, marginBottom: '0.25rem' }}>
+                      SELECT id, dept, salary, ROW_NUMBER() OVER w, RANK() OVER w, DENSE_RANK() OVER w, LAG(salary) OVER w FROM emp WINDOW w AS (PARTITION BY dept ORDER BY salary DESC);
+                    </div>
+                    <table className="state-trace-table" style={{ fontSize: '0.73rem' }}>
+                      <thead>
+                        <tr>
+                          <th>dept</th>
+                          <th>salary</th>
+                          <th>ROW_NUMBER</th>
+                          <th>RANK</th>
+                          <th>DENSE_RANK</th>
+                          <th>LAG(salary)</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {[
+                          { dept: 'Eng', sal: '180k', rn: '1', rk: '1', dr: '1', lag: 'NULL' },
+                          { dept: 'Eng', sal: '160k (tie)', rn: '2', rk: '2', dr: '2', lag: '180k' },
+                          { dept: 'Eng', sal: '160k (tie)', rn: '3', rk: '2', dr: '2', lag: '160k' },
+                          { dept: 'Eng', sal: '140k', rn: '4', rk: '4 (gap!)', dr: '3 (no gap)', lag: '160k' },
+                        ].map((r, i) => (
+                          <tr key={i}>
+                            <td className="mono">{r.dept}</td>
+                            <td className="mono">{r.sal}</td>
+                            <td className="mono">{r.rn}</td>
+                            <td className="mono" style={{ color: 'var(--warn)', fontWeight: 700 }}>{r.rk}</td>
+                            <td className="mono" style={{ color: 'var(--ok)', fontWeight: 700 }}>{r.dr}</td>
+                            <td className="mono">{r.lag}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </Fragment>
 
               <Fragment index={1} focusMode="highlight">
                 <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.77rem', marginBottom: '0.15rem' }}>
                       SQL Evaluation Order &amp; QUALIFY
                     </div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
                       Because windows run <em>after</em> <code>WHERE</code>, you cannot write{' '}
-                      <code>WHERE ROW_NUMBER() OVER (...) = 1</code> — wrap in a CTE or use DuckDB/Snowflake{' '}
+                      <code>WHERE ROW_NUMBER() OVER (...) = 1</code> — wrap in a{' '}
+                      <strong>Common Table Expression (CTE)</strong> (<code>WITH ... AS</code>) or use DuckDB/Snowflake{' '}
                       <code>QUALIFY</code>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.77rem', marginBottom: '0.15rem' }}>
                       Sharing Sort Work via Named WINDOW
                     </div>
@@ -866,12 +965,41 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           ),
           terms: ['Window Function (OVER)'],
           notes: (
-            <p>
-              <strong>Logical Evaluation Sequence in SQL:</strong>{' '}
-              <code>FROM/JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> →{' '}
-              <strong>Window Functions (<code>OVER</code>)</strong> → <code>QUALIFY</code> (DuckDB/Snowflake/BigQuery) →{' '}
-              <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT/OFFSET</code>.
-            </p>
+            <>
+              <p>
+                Trace the 4-row <code>Eng</code> department table row by row to see how the four window functions differ:
+              </p>
+              <ul>
+                <li>
+                  <strong><code>ROW_NUMBER()</code>:</strong> Assigns a strictly sequential integer (<code>1, 2, 3, 4</code>)
+                  even when salaries tie at <code>160k</code>. Because tied rows have no deterministic order unless you
+                  add a unique tiebreaker (e.g., <code>ORDER BY salary DESC, id ASC</code>), either <code>160k</code>{' '}
+                  row could receive <code>2</code> or <code>3</code>.
+                </li>
+                <li>
+                  <strong><code>RANK()</code> vs. <code>DENSE_RANK()</code>:</strong> Both give the two tied{' '}
+                  <code>160k</code> rows rank <code>2</code>. On the next row (<code>140k</code>), <code>RANK()</code>{' '}
+                  jumps to <code>4</code> (leaving a gap for the two rows ranked 2, just like Olympic medals), whereas{' '}
+                  <code>DENSE_RANK()</code> increments without gaps to <code>3</code>.
+                </li>
+                <li>
+                  <strong><code>LAG(salary)</code>:</strong> Looks back 1 physical row inside the same{' '}
+                  <code>PARTITION BY dept</code> — returning <code>NULL</code> on the first row (<code>180k</code>) and
+                  the prior employee&apos;s salary on every subsequent row (never leaking across departments!).
+                </li>
+              </ul>
+              <p>
+                <strong>Logical Evaluation Sequence in SQL:</strong> <code>FROM/JOIN</code> → <code>WHERE</code> →{' '}
+                <code>GROUP BY</code> → <code>HAVING</code> → <strong>Window Functions (<code>OVER</code>)</strong> →{' '}
+                <code>QUALIFY</code> (DuckDB/Snowflake/BigQuery) → <code>SELECT</code> → <code>DISTINCT</code> →{' '}
+                <code>ORDER BY</code> → <code>LIMIT/OFFSET</code>. Because <code>OVER</code> executes <em>after</em>{' '}
+                <code>WHERE</code> and <code>GROUP BY</code>, you can compute window aggregates over grouped totals (e.g.,{' '}
+                <code>SUM(SUM(rev)) OVER (...)</code>), and to filter on a window result in PostgreSQL/MySQL you wrap
+                the query in a Common Table Expression (<code>WITH ranked AS (...)</code>) before filtering in the outer{' '}
+                <code>WHERE</code>. Defining a named <code>WINDOW w AS (...)</code> lets the planner share one{' '}
+                <code>Sort</code> + <code>WindowAgg</code> pass across all four functions.
+              </p>
+            </>
           ),
         },
         {
@@ -1005,35 +1133,48 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           takeaway:
             'SQL WITH RECURSIVE evaluates a least fixpoint via semi-naive delta iteration (joining only newly discovered rows ΔW_i, never the whole accumulated table) — always add cycle guards on cyclic graphs.',
           visual: (
-            <CodeWalkthrough
-              title="Semi-Naive Fixpoint Loop & Cycle Guard in WITH RECURSIVE"
-              filename="recursive_fixpoint.sql"
-              language="sql"
-              code={WITH_RECURSIVE_SQL}
-              steps={[
-                {
-                  title: '1. Anchor Term → Working Table ΔW₀',
-                  lines: [1, 2, 3],
-                  tag: 'Seed',
-                  explanation:
-                    'Evaluated once to populate both the result output and the initial Working Table ΔW₀ (root CEOs with depth = 0).',
-                },
-                {
-                  title: '2. Semi-Naive Step (Join ONLY ΔW_i)',
-                  lines: [4, 5, 6, 7],
-                  tag: 'Delta Loop',
-                  explanation:
-                    'At iteration i, the engine evaluates the recursive term reading ONLY ΔW_i (not all previously found rows!), writes new matches into ΔW_{i+1}, appends to output, and stops when ΔW_{i+1} = ∅.',
-                },
-                {
-                  title: '3. Cycle Protection (or SQL:2011 CYCLE)',
-                  lines: [8, 9, 10],
-                  tag: 'Termination',
-                  explanation:
-                    'If employees contains a corrupted A → B → A manager loop, UNION ALL loops forever until statement_timeout/OOM! Track path arrays (or PG 14+ CYCLE emp_id SET is_cycle USING path) or use UNION to deduplicate.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--purple)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Define-Before-Use &amp; Tiny Trace:</strong> A <strong>Recursive Common Table Expression (CTE)</strong>{' '}
+                  (<code>WITH RECURSIVE</code>) lets a query reference its own output iteratively until no new rows
+                  appear (a <em>fixpoint</em>). Using <strong>semi-naive evaluation</strong>, each round joins only the
+                  newly discovered delta rows <span className="mono">ΔW_i</span> rather than re-scanning everything
+                  already found. For tree <code>CEO(1) → VP(2) → Eng(3)</code>: <span className="mono">ΔW₀ = &#123;1&#125;</span>{' '}
+                  → <span className="mono">ΔW₁ = &#123;2&#125;</span> → <span className="mono">ΔW₂ = &#123;3&#125;</span>{' '}
+                  → <span className="mono">ΔW₃ = ∅</span> (stop).
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="Semi-Naive Fixpoint Loop & Cycle Guard in WITH RECURSIVE"
+                filename="recursive_fixpoint.sql"
+                language="sql"
+                code={WITH_RECURSIVE_SQL}
+                steps={[
+                  {
+                    title: '1. Anchor Term → Working Table ΔW₀',
+                    lines: [1, 2, 3],
+                    tag: 'Seed',
+                    explanation:
+                      'Evaluated once to populate both the result output and the initial Working Table ΔW₀ (root CEOs with depth = 0).',
+                  },
+                  {
+                    title: '2. Semi-Naive Step (Join ONLY ΔW_i)',
+                    lines: [4, 5, 6, 7],
+                    tag: 'Delta Loop',
+                    explanation:
+                      'At iteration i, the engine evaluates the recursive term reading ONLY ΔW_i (not all previously found rows!), writes new matches into ΔW_{i+1}, appends to output, and stops when ΔW_{i+1} = ∅.',
+                  },
+                  {
+                    title: '3. Cycle Protection (or SQL:2011 CYCLE)',
+                    lines: [8, 9, 10],
+                    tag: 'Termination',
+                    explanation:
+                      'If employees contains a corrupted A → B → A manager loop, UNION ALL loops forever until statement_timeout/OOM! Track path arrays (or PG 14+ CYCLE emp_id SET is_cycle USING path) or use UNION to deduplicate.',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['WITH RECURSIVE', 'Semi-Naive Evaluation', 'Stratified Datalog'],
           notes: (
@@ -1109,11 +1250,30 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           ),
           terms: ['ROWS / RANGE / GROUPS Frame', 'WindowAgg Tuplestore', 'Segment Tree Windowing'],
           notes: (
-            <p>
-              Always write explicit <code>ROWS BETWEEN ...</code> frames whenever using window aggregates or{' '}
-              <code>FIRST_VALUE</code>/<code>LAST_VALUE</code>, and benchmark sliding non-invertible windows (
-              <code>MAX</code>, <code>MIN</code>, <code>PERCENTILE_CONT</code>) on realistic partition sizes!
-            </p>
+            <>
+              <p>
+                Walk through why option <strong>A</strong> explains both symptoms at the same time:
+              </p>
+              <ol>
+                <li>
+                  <strong>Implicit <code>RANGE</code> Frame Breaks <code>LAST_VALUE</code>:</strong> Writing{' '}
+                  <code>OVER (ORDER BY ts)</code> without an explicit frame clause silently expands to{' '}
+                  <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. Because the frame ends at the current
+                  row (plus any tied <code>ts</code> peers), <code>LAST_VALUE(price)</code> merely reads the current
+                  row&apos;s own price (or the last tied peer), never the partition&apos;s final row. Fix it with{' '}
+                  <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> (or{' '}
+                  <code>FIRST_VALUE(price) OVER (... ORDER BY ts DESC)</code>).
+                </li>
+                <li>
+                  <strong>Why Non-Invertible <code>MAX</code> Scales Quadratically:</strong> Unlike <code>SUM</code> or{' '}
+                  <code>COUNT</code>, <code>MAX</code> has no moving-aggregate inverse function (<code>minvfunc</code>):
+                  if a window slides or peer boundaries shift, dropping the old maximum forces a naive{' '}
+                  <code>Tuplestore</code> executor to re-scan the active frame in <MathFormula tex="O(N \cdot W)" />{' '}
+                  (or <MathFormula tex="O(N^2)" /> when <MathFormula tex="W = \Theta(N)" />). Analytical engines like
+                  DuckDB and Umbra eliminate this cliff with an <MathFormula tex="O(N \log N)" /> Segment Tree.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -1212,10 +1372,10 @@ export const sqlWindowsAndTemporalTopic: Topic = {
             'SQL:2023 adds GRAPH_TABLE/MATCH (SQL/PGQ) and strengthens JSON_TABLE; modern engines (DuckDB, ClickHouse, Snowflake) add O((N+M) log M) ASOF JOIN for streaming/tick alignment.',
           visual: (
             <div className="lab-grid-3" style={{ gap: '0.55rem', alignItems: 'stretch' }}>
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', padding: '0.52rem 0.62rem', height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)', padding: '0.52rem 0.62rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem' }}>
-                    SQL:2023 SQL/PGQ
+                    SQL:2023 Property Graph Queries (SQL/PGQ)
                   </div>
                   <div className="mono" style={{ fontSize: '0.67rem', background: 'var(--bg-code)', padding: '0.38rem', borderRadius: 4, marginBottom: '0.38rem' }}>
                     SELECT * FROM GRAPH_TABLE(
@@ -1229,14 +1389,14 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                     );
                   </div>
                   <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                    ISO/IEC 9075-16:2023 projects existing tables as property graphs with regex path quantifiers (Oracle
-                    23ai, DuckDB <code>duckpgq</code>).
+                    ISO/IEC 9075-16:2023 <strong>Property Graph Queries (PGQ)</strong> project existing tables as
+                    property graphs with regex path quantifiers (Oracle 23ai, DuckDB <code>duckpgq</code>).
                   </p>
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.52rem 0.62rem', height: '100%' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)', padding: '0.52rem 0.62rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem' }}>
                     SQL/JSON · JSON_TABLE
                   </div>
@@ -1257,8 +1417,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.52rem 0.62rem', height: '100%' }}>
+              <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)', padding: '0.52rem 0.62rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem' }}>
                     ASOF JOIN (Time-Series)
                   </div>
@@ -1283,12 +1443,29 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>ASOF JOIN</code> is transformative in quantitative finance and IoT telemetry: in
-                standard SQL, finding the most recent quote before each trade requires either a slow correlated{' '}
-                <code>LATERAL (... WHERE q.ts &lt;= t.ts ORDER BY q.ts DESC LIMIT 1)</code> or an inequality range join +
-                window rank. DuckDB&apos;s <code>ASOF JOIN</code> operator sorts/partitions by equality keys (<code>sym</code>)
-                and sweeps both timestamp streams with a single monotonic cursor!
+                Each of these three modern SQL operators eliminates brittle multi-hop workarounds inside the same
+                relational optimizer:
               </p>
+              <ul>
+                <li>
+                  <strong>SQL/PGQ (Property Graph Queries):</strong> Instead of exporting tables to a separate graph
+                  database or writing verbose multi-join <code>WITH RECURSIVE</code> blocks, <code>GRAPH_TABLE</code>{' '}
+                  lets you declare vertex/edge views over existing relational tables and match bounded-hop patterns like{' '}
+                  <code>-[:XFER]-&gt;&#123;1,4&#125;</code> directly inside SQL.
+                </li>
+                <li>
+                  <strong><code>JSON_TABLE</code>:</strong> Replaces chain-of-<code>jsonb_array_elements</code> calls
+                  with one declarative schema mapping that extracts typed columns, handles defaults on missing keys, and
+                  flattens hierarchical arrays via <code>NESTED PATH</code>.
+                </li>
+                <li>
+                  <strong><code>ASOF JOIN</code>:</strong> In quantitative finance and IoT telemetry, finding the most
+                  recent quote before each trade in standard SQL requires either a slow correlated{' '}
+                  <code>LATERAL (... WHERE q.ts &lt;= t.ts ORDER BY q.ts DESC LIMIT 1)</code> or an inequality range
+                  join + window rank. DuckDB&apos;s <code>ASOF JOIN</code> partitions by equality keys (<code>sym</code>)
+                  and sweeps both sorted timestamp streams with a single monotonic cursor!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1379,8 +1556,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
             'Model money with append-only double-entry postings (SUM = 0 per journal, idempotency_key, integer minor units, compensating reversals) and paginate large feeds via (created_at, id) tuple seeks.',
           visual: (
             <div className="lab-grid-2" style={{ gap: '0.6rem', alignItems: 'stretch' }}>
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.55rem 0.7rem', height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)', padding: '0.55rem 0.7rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem' }}>
                     1. Immutable Double-Entry Ledger Schema
                   </div>
@@ -1406,8 +1583,8 @@ export const sqlWindowsAndTemporalTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.55rem 0.7rem', height: '100%' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)', padding: '0.55rem 0.7rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem' }}>
                     2. Keyset (Seek) vs. OFFSET Pagination Math
                   </div>
@@ -1439,13 +1616,27 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle PostgreSQL/SQL tuple-comparison syntax in Keyset Pagination:{' '}
-                <code>(created_at, id) &lt; ($1, $2)</code> is shorthand for{' '}
-                <code>(created_at &lt; $1) OR (created_at = $1 AND id &lt; $2)</code> — and both columns{' '}
-                <em>must</em> have matching sort directions (both <code>DESC</code> or both <code>ASC</code>) in the
-                index for the planner to execute a clean single B+Tree Index Scan! Never mix{' '}
-                <code>created_at DESC, id ASC</code> with a row-value comparison <code>&lt;</code>.
+                Examine both panels side by side — together they connect Chapter 2&apos;s schema invariants to real
+                high-throughput OLTP engineering:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Double-Entry Ledger):</strong> Storing money as integer minor units (
+                  <code>amount_cents BIGINT</code>) avoids IEEE-754 floating-point rounding drift, while a{' '}
+                  <code>DEFERRABLE</code> constraint trigger enforces that every transfer&apos;s debits and credits sum
+                  to <code>0</code> atomically at <code>COMMIT</code>. Never mutate or delete committed postings — append
+                  a compensating journal entry pointing <code>reverses_id</code> at the mistake so financial audits stay
+                  lossless.
+                </li>
+                <li>
+                  <strong>Panel 2 (Keyset Tuple Seek):</strong> The SQL row-value comparison{' '}
+                  <code>(created_at, id) &lt; ($1, $2)</code> is shorthand for{' '}
+                  <code>(created_at &lt; $1) OR (created_at = $1 AND id &lt; $2)</code>. Both columns <em>must</em>{' '}
+                  share matching sort directions (both <code>DESC</code> or both <code>ASC</code>) in the composite
+                  index for the planner to execute a clean single B+Tree Index Scan; mixing{' '}
+                  <code>created_at DESC, id ASC</code> prevents a single contiguous tuple-seek scan.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1458,46 +1649,83 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           takeaway:
             'Keep indexed columns bare on one side of comparisons (SARGable) with exact matching types, eliminate N+1 loops with joins/ANY($1), and know when Postgres inlines vs. MATERIALIZED-fences CTEs.',
           visual: (
-            <CodeWalkthrough
-              title="Fixing Non-SARGable Predicates, Implicit Casts & CTE Materialization"
-              filename="sargable_and_cte.sql"
-              language="sql"
-              code={SARGABILITY_AND_CTE_SQL}
-              steps={[
-                {
-                  title: 'Function on Column = Full Scan',
-                  lines: [2, 3],
-                  tag: 'Non-SARGable',
-                  explanation:
-                    'EXTRACT(YEAR FROM created_at) = 2026 prevents the B+Tree on created_at from seeking [2026-01-01, 2027-01-01), forcing a sequential scan over every row unless a matching expression index exists.',
-                },
-                {
-                  title: 'Implicit Type Cast Killer',
-                  lines: [4],
-                  tag: 'Cast Trap',
-                  explanation:
-                    'Comparing VARCHAR customer_code = 10421 (an integer) forces the engine to cast customer_code::int on EVERY row (because multiple strings like "010421" and "10421" map to 10421!), silently disabling the B+Tree!',
-                },
-                {
-                  title: 'CTE Optimization Fence (PG 12+)',
-                  lines: [9, 10, 11],
-                  tag: 'MATERIALIZED',
-                  explanation:
-                    'Before Postgres 12, every WITH cte AS (...) was materialized in a temp Tuplestore (blocking predicate pushdown!). Since PG 12, single-use non-recursive CTEs inline automatically unless you opt into AS MATERIALIZED (e.g., to avoid re-evaluating a volatile/expensive subquery).',
-                },
-                {
-                  title: 'SARGable Half-Open Range + Keyset',
-                  lines: [12, 13, 14, 15, 16, 17, 18, 19],
-                  tag: 'SARGable',
-                  explanation:
-                    'Bare indexed columns against half-open >= / < bounds and row-value keyset seeks let the optimizer use an exact B+Tree range scan with zero wasted work.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--warn)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Define-Before-Use:</strong> A predicate is <strong>SARGable</strong> (<em>Search ARGument-able</em>)
+                  when the indexed column stands bare on one side of a comparison with a matching data type so a B+Tree
+                  index can seek directly (e.g., <code>created_at &gt;= &apos;2026-01-01&apos;</code> instead of{' '}
+                  <code>EXTRACT(YEAR FROM created_at) = 2026</code>). A <strong>CTE (Common Table Expression)</strong>{' '}
+                  (<code>WITH ... AS</code>) names a subquery; in PostgreSQL 12+, single-use non-recursive CTEs inline
+                  automatically unless marked <code>AS MATERIALIZED</code> as an optimization fence.
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="Fixing Non-SARGable Predicates, Implicit Casts & CTE Materialization"
+                filename="sargable_and_cte.sql"
+                language="sql"
+                code={SARGABILITY_AND_CTE_SQL}
+                steps={[
+                  {
+                    title: 'Function on Column = Full Scan',
+                    lines: [2, 3],
+                    tag: 'Non-SARGable',
+                    explanation:
+                      'EXTRACT(YEAR FROM created_at) = 2026 prevents the B+Tree on created_at from seeking [2026-01-01, 2027-01-01), forcing a sequential scan over every row unless a matching expression index exists.',
+                  },
+                  {
+                    title: 'Implicit Type Cast Killer',
+                    lines: [4],
+                    tag: 'Cast Trap',
+                    explanation:
+                      'Comparing VARCHAR customer_code = 10421 (an integer) forces the engine to cast customer_code::int on EVERY row (because multiple strings like "010421" and "10421" map to 10421!), silently disabling the B+Tree!',
+                  },
+                  {
+                    title: 'CTE Optimization Fence (PG 12+)',
+                    lines: [9, 10, 11],
+                    tag: 'MATERIALIZED',
+                    explanation:
+                      'Before Postgres 12, every WITH cte AS (...) was materialized in a temp Tuplestore (blocking predicate pushdown!). Since PG 12, single-use non-recursive CTEs inline automatically unless you opt into AS MATERIALIZED (e.g., to avoid re-evaluating a volatile/expensive subquery).',
+                  },
+                  {
+                    title: 'SARGable Half-Open Range + Keyset',
+                    lines: [12, 13, 14, 15, 16, 17, 18, 19],
+                    tag: 'SARGable',
+                    explanation:
+                      'Bare indexed columns against half-open >= / < bounds and row-value keyset seeks let the optimizer use an exact B+Tree range scan with zero wasted work.',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['SARGable Predicate', 'CTE Optimization Fence', 'Keyset Pagination'],
           notes: (
             <>
+              <p>
+                Walk through the four steps in the SQL diff above to see how each trap defeats the B+Tree planner and
+                how the rewritten query restores logarithmic index seeks:
+              </p>
+              <ol>
+                <li>
+                  <strong>Function Wrapping (Lines 2–3):</strong> A B+Tree on <code>created_at</code> stores raw
+                  timestamps in sorted order, not extracted years. Calling <code>EXTRACT(YEAR FROM created_at)</code>{' '}
+                  forces the engine to compute the function on every row unless you rewrite it as the half-open range{' '}
+                  <code>&gt;= &apos;2026-01-01&apos; AND &lt; &apos;2027-01-01&apos;</code> (or build a matching
+                  expression index).
+                </li>
+                <li>
+                  <strong>Implicit Casts (Line 4):</strong> When a <code>VARCHAR</code> column is compared to an integer
+                  literal <code>10421</code>, SQL type precedence casts the <em>column</em> (<code>customer_code::int</code>)
+                  rather than the literal — disabling the string-ordered B+Tree because <code>&apos;010421&apos;</code>{' '}
+                  and <code>&apos;10421&apos;</code> both cast to <code>10421</code>. Always pass a string literal{' '}
+                  <code>&apos;10421&apos;</code> matching the column type.
+                </li>
+                <li>
+                  <strong>CTE Materialization Control (Lines 9–11):</strong> PostgreSQL 12+ inlines single-use
+                  non-recursive CTEs so outer filters push down into base tables, while <code>AS MATERIALIZED</code> lets
+                  you deliberately erect an optimization fence when you want a small filtered set computed once.
+                </li>
+              </ol>
               <Callout kind="production" title="The N+1 Query Multiplier">
                 Fetching 100 orders in 1 query and then looping in application code to run{' '}
                 <code>SELECT * FROM items WHERE order_id = ?</code> 100 times pays <strong>100 network RTTs</strong>{' '}
@@ -1546,12 +1774,38 @@ export const sqlWindowsAndTemporalTopic: Topic = {
           ),
           terms: ['Keyset Pagination', 'MERGE INTO Race', 'SARGable Predicate'],
           notes: (
-            <p>
-              With relational modeling, TRC/DRC, normal forms (1NF–5NF), joins, analytical windows, recursion,
-              bitemporal constraints, and SQL query hygiene mastered, we are ready to descend below the SQL surface into{' '}
-              <strong>Chapter 3: Disk Pages, Slotted Layouts &amp; Buffer Pool Management</strong> — where these tables
-              and tuples actually live as bytes on NVMe SSD and RAM!
-            </p>
+            <>
+              <p>
+                Review how each fix in option <strong>C</strong> targets a distinct Chapter 2 root cause rather than a
+                surface symptom:
+              </p>
+              <ol>
+                <li>
+                  <strong>Deep-Page Timeouts:</strong> High <code>OFFSET</code> still forces the executor to scan and
+                  discard all preceding tuples linearly (<MathFormula tex="O(N)" />). Switching to a composite B+Tree
+                  keyset seek <code>(created_at, id) &lt; ($1, $2)</code> jumps directly to the cursor in{' '}
+                  <MathFormula tex="O(\log N + k)" /> time regardless of page depth.
+                </li>
+                <li>
+                  <strong>Webhook <code>23505</code> Crashes:</strong> Under <code>READ COMMITTED</code>,{' '}
+                  <code>MERGE INTO</code> probes an unlocked snapshot first, so two concurrent webhooks for a missing
+                  key both enter <code>WHEN NOT MATCHED</code> and collide on insert. Switching to{' '}
+                  <code>INSERT ... ON CONFLICT DO UPDATE</code> acquires a speculative insertion token so the second
+                  writer waits and updates cleanly.
+                </li>
+                <li>
+                  <strong>Sequential Scans on <code>lower(email)</code>:</strong> Wrapping an indexed column in{' '}
+                  <code>lower(...)</code> makes the predicate non-SARGable against a plain B+Tree on <code>email</code>;
+                  creating an expression index on <code>(lower(email))</code> restores fast index seeks.
+                </li>
+              </ol>
+              <p>
+                With relational modeling, TRC/DRC, normal forms (1NF–5NF), joins, analytical windows, recursion,
+                bitemporal constraints, and SQL query hygiene mastered, we are ready to descend below the SQL surface
+                into <strong>Chapter 3: Disk Pages, Slotted Layouts &amp; Buffer Pool Management</strong> — where these
+                tables and tuples actually live as bytes on NVMe SSD and RAM!
+              </p>
+            </>
           ),
         },
       ],

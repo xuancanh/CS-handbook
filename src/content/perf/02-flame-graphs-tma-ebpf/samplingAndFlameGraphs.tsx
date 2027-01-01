@@ -58,15 +58,15 @@ function SamplingVsInstrumentationSvg() {
 
       {/* Right: Statistical Sampling */}
       <rect x="420" y="10" width="386" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="33" fontSize="12" fontWeight="700" fill="var(--ok)">
-        B. Statistical Sampling (perf record -F 99) — 99 Hz NMI
+      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. Statistical Sampling (perf -F 99) — 99 Hz NMI
       </text>
-      <text x="436" y="50" fontSize="10" fill="var(--text-muted)">
+      <text x="436" y="50" fontSize="9.6" fill="var(--text-muted)">
         Performance Monitoring Unit (PMU) Non-Maskable Interrupt (NMI)
       </text>
 
       <rect x="438" y="72" width="348" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="612" y="94" textAnchor="middle" fontSize="10" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="612" y="94" textAnchor="middle" fontSize="9.8" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
         unmodified, fully inlined machine code (0 hook overhead)
       </text>
 
@@ -81,10 +81,10 @@ function SamplingVsInstrumentationSvg() {
       ))}
 
       <rect x="436" y="136" width="354" height="50" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="613" y="156" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
-        &lt; 1% Central Processing Unit (CPU) overhead · Production-safe
+      <text x="613" y="156" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+        &lt; 1% CPU overhead · Safe for live production
       </text>
-      <text x="613" y="173" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+      <text x="613" y="173" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
         Prime 99 Hz avoids lockstep aliasing with 100 Hz (10 ms) OS ticks
       </text>
     </svg>
@@ -239,25 +239,25 @@ function OnCpuVsOffCpuSvg() {
       </text>
 
       {/* Two summary boxes */}
-      <rect x="30" y="108" width="366" height="64" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="44" y="128" fontSize="10.8" fontWeight="700" fill="var(--ok)">
-        On-CPU Flame Graph View (5 ms = 100% of CPU samples)
+      <rect x="30" y="108" width="372" height="64" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="44" y="128" fontSize="10.1" fontWeight="700" fill="var(--ok)">
+        On-CPU Flame Graph (5 ms = 100% of CPU samples)
       </text>
-      <text x="44" y="145" fontSize="9.6" fill="var(--text-secondary)">
-        Only sees the 2 ms + 3 ms green slices! Normalizes 5 ms to full width,
+      <text x="44" y="145" fontSize="9" fill="var(--text-secondary)">
+        Sees only the 2 ms + 3 ms green slices! Normalizes 5 ms to
       </text>
-      <text x="44" y="160" fontSize="9.6" fill="var(--text-muted)">
-        making JSON serialization look like 60% of latency (actually 3 ms!).
+      <text x="44" y="160" fontSize="9" fill="var(--text-muted)">
+        full width, inflating JSON serialization to 60% (actually 3 ms).
       </text>
 
       <rect x="416" y="108" width="372" height="64" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="430" y="128" fontSize="10.8" fontWeight="700" fill="var(--danger)">
-        Off-CPU Flame Graph View (495 ms = 99% of Wall Time)
+      <text x="430" y="128" fontSize="10.1" fontWeight="700" fill="var(--danger)">
+        Off-CPU Flame Graph (495 ms = 99% of Wall Time)
       </text>
-      <text x="430" y="145" fontSize="9.6" fill="var(--text-secondary)">
-        Captures stack + nanosecond delta on every sched_switch sleep event:
+      <text x="430" y="145" fontSize="9" fill="var(--text-secondary)">
+        Captures stack + ns delta on every sched_switch sleep event:
       </text>
-      <text x="430" y="160" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="430" y="160" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
         68% futex_wait_queue · 31% blk_mq_submit_bio (fsync)
       </text>
     </svg>
@@ -303,26 +303,28 @@ export const samplingAndFlameGraphsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Why Instrumentation Lies on Tiny Functions
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Tools like <code>gcc -pg</code> (<code>gprof</code>) or <code>-finstrument-functions</code> insert
-                      entry/exit calls costing <code>~15–40 ns</code> per invocation and forbid inlining. A{' '}
-                      <code>5 ns</code> getter slows down <code>6×</code> and steals <code>80%</code> of measured time!
+                      Compiler instrumentation (<code>gcc -pg</code> / <code>mcount</code>) inserts entry/exit hooks on
+                      every call, adding <code>~15–40 ns</code> and blocking function inlining + thrashing Instruction
+                      Cache (<strong>ICache</strong>). A <code>5 ns</code> getter slows down <code>6×</code> and falsely
+                      claims <code>80%</code> of runtime!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Why 99 Hz Instead of 100 Hz? (Beat Aliasing)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Operating System (OS) scheduler ticks and timers often fire at <code>100 Hz</code> (every{' '}
-                      <code>10 ms</code>) or <code>1,000 Hz</code>. Sampling at a coprime rate like <code>99 Hz</code>{' '}
-                      (<code>10.10 ms</code>) drifts cleanly across periodic phases instead of sampling the exact same
-                      timer handler repeatedly.
+                      Hardware <strong>Performance Monitoring Unit (PMU)</strong> counters fire a{' '}
+                      <strong>Non-Maskable Interrupt (NMI)</strong> (cannot be ignored by normal locks) at a fixed
+                      period. Operating System (OS) ticks often run at <code>100 Hz</code> (<code>10 ms</code>);
+                      sampling at coprime <code>99 Hz</code> (<code>10.10 ms</code>) drifts cleanly across phases without
+                      aliasing.
                     </p>
                   </div>
                 </Fragment>
@@ -565,7 +567,7 @@ parse_record:
             'Always pair statistical NMI sampling at a non-harmonic rate (99 Hz) with -fno-omit-frame-pointer across both application and shared libraries.',
           visual: (
             <CheckQuestion
-              scenario="An engineer compiles a tight C++ parser with `-O2` (omitting frame pointers on x86-64) and profiles it in production. First they try `gcc -pg` instrumentation, which cuts throughput by 4× and flags a 4 ns helper `is_digit()` as 65% of runtime. Next they switch to `perf record -F 99 -g`, which has <1% overhead but displays flat, disconnected `unknown` call stacks."
+              scenario="An engineer compiles a tight C++ parser with -O2 (omitting frame pointers on x86-64) and profiles it in production. First they try gcc -pg instrumentation, which cuts throughput by 4× and flags a 4 ns helper is_digit() as 65% of runtime. Next they switch to perf record -F 99 -g, which has <1% overhead but displays flat, disconnected unknown call stacks."
               prompt="Which diagnosis and fix correctly resolves BOTH profiling failures?"
               options={[
                 {
@@ -590,16 +592,22 @@ parse_record:
                 },
               ]}
               correctId="a"
-              explanation="Instrumentation (`-pg`) injects enter/exit hooks on every call, artificially inflating tiny functions like `is_digit()` and blocking inlining. `perf record -F 99 -g` eliminates instrumentation bias (and 99 Hz avoids 100 Hz aliasing), but `-O2` omitted frame pointers (`RBP`), breaking the kernel’s frame-pointer walk. Recompiling with `-O2 -fno-omit-frame-pointer` restores full call stacks at <1% overhead."
+              explanation="Instrumentation (-pg) injects enter/exit hooks on every call, artificially inflating tiny functions like is_digit() and blocking inlining. perf record -F 99 -g eliminates instrumentation bias (and 99 Hz avoids 100 Hz aliasing), but -O2 omitted frame pointers (RBP), breaking the kernel’s frame-pointer walk. Recompiling with -O2 -fno-omit-frame-pointer restores full call stacks at <1% overhead."
             />
           ),
           notes: (
             <>
               <p>
+                <strong>Walk through the reasoning:</strong> First, why did <code>is_digit()</code> jump to 65%? Because
+                instrumentation overhead scales with <em>call count</em>, penalizing 4 ns helpers disproportionately.
+                Second, why did <code>perf -F 99 -g</code> show <code>[unknown]</code> stacks? Because <code>-O2</code>{' '}
+                repurposed register <code>RBP</code> as a scratch register, breaking the frame-pointer chain.
+              </p>
+              <p>
                 Notice why the distractors fail: (B) combining <code>-pg</code> with <code>perf</code> keeps the 4×
-                instrumentation slowdown; (C) hardware NMIs do NOT have safepoint bias (JVM safepoint profilers do); and
-                (D) <code>DWARF</code> copies <code>8,192 B</code> of user stack per sample rather than decoding in NMI
-                context.
+                instrumentation slowdown; (C) hardware PMU NMIs do NOT have safepoint bias (JVM safepoint profilers do);
+                and (D) <code>DWARF</code> copies <code>8,192 B</code> of user stack per sample rather than decoding in
+                NMI context.
               </p>
             </>
           ),
@@ -702,14 +710,14 @@ parse_record:
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       1. The Normalization Trap (5 ms = 100%)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      If a request takes <code>500 ms</code> wall time with only <code>5 ms</code> on CPU, an On-CPU
-                      Flame Graph still stretches those <code>5 ms</code> of samples across <code>100%</code> of the
-                      image width! Optimizing a 60%-wide On-CPU frame saves at most <code>3 ms</code> (<code>0.6%</code>{' '}
-                      of total latency).
+                      If a request takes <code>500 ms</code> wall time with only <code>5 ms</code> <strong>On-CPU</strong>{' '}
+                      (actively executing instructions on a core), an On-CPU Flame Graph still stretches those{' '}
+                      <code>5 ms</code> of samples across <code>100%</code> of image width! Optimizing a 60%-wide frame
+                      saves at most <code>3 ms</code> (<code>0.6%</code> of total latency).
                     </p>
                   </div>
                 </Fragment>
@@ -719,10 +727,11 @@ parse_record:
                       2. What Off-CPU Flame Graphs Capture
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      An Off-CPU Flame Graph weights each call stack by <strong>nanoseconds spent descheduled</strong>{' '}
-                      instead of CPU samples—exposing <code>futex_wait_queue</code> lock contention,{' '}
-                      <code>fsync()</code> Non-Volatile Memory Express (NVMe) stalls, and synchronous Remote Procedure
-                      Call (RPC) waits.
+                      An <strong>Off-CPU Flame Graph</strong> weights each call stack by{' '}
+                      <strong>nanoseconds spent descheduled</strong> (<code>TASK_INTERRUPTIBLE</code> /{' '}
+                      <code>TASK_UNINTERRUPTIBLE</code> sleep, traced at kernel <code>sched_switch</code> events)—exposing{' '}
+                      <strong>Fast Userspace Mutex (futex)</strong> lock waits, <code>fsync()</code> NVMe stalls, and
+                      blocking RPCs.
                     </p>
                   </div>
                 </Fragment>
@@ -732,10 +741,16 @@ parse_record:
           notes: (
             <>
               <p>
-                Always ask two questions before opening a Flame Graph: <em>“How busy were the CPUs during this capture?”</em>{' '}
+                Walk through the <code>500 ms</code> timeline at the top of the slide from left to right: the thread runs{' '}
+                <strong>On-CPU</strong> for just <code>2 ms</code> (green), sleeps <code>340 ms</code> waiting on a
+                contended mutex (<code>futex_wait_queue</code>, red), sleeps another <code>155 ms</code> waiting on{' '}
+                <code>fsync()</code> disk flush (purple), and finishes with <code>3 ms</code> of JSON encoding On-CPU.
+              </p>
+              <p>
+                Always ask two questions before opening any Flame Graph: <em>“How busy were the CPUs during this capture?”</em>{' '}
                 and <em>“Did our target latency come from CPU service time S or blocked wait time W?”</em> Whenever CPU
-                utilization is low (e.g., 10–30%) while tail latency is high, On-CPU profiling alone is looking under the
-                wrong streetlight.
+                utilization is low (e.g., 10–30%) while tail latency is high, an On-CPU Flame Graph hides 90%+ of the
+                latency off-screen—you must capture an Off-CPU Flame Graph instead.
               </p>
             </>
           ),
@@ -835,8 +850,8 @@ parse_record:
             'Always multiply On-CPU Flame Graph width by actual CPU utilization; low CPU + high latency points to Off-CPU waits.',
           visual: (
             <CheckQuestion
-              scenario="A Go/Rust RPC service exhibits P₉₉ latency = 320 ms while aggregate CPU utilization sits at only 12% across all cores. An engineer opens an On-CPU Flame Graph from `perf record -F 99 -g` and sees `encode_protobuf()` occupying 65% of the graph width on the far right."
-              prompt="What is the right engineering interpretation of `encode_protobuf()` at 65% width on the right?"
+              scenario="A Go/Rust RPC service exhibits P₉₉ latency = 320 ms while aggregate CPU utilization sits at only 12% across all cores. An engineer opens an On-CPU Flame Graph from perf record -F 99 -g and sees encode_protobuf() occupying 65% of the graph width on the far right."
+              prompt="What is the right engineering interpretation of encode_protobuf() at 65% width on the right?"
               options={[
                 {
                   id: 'a',
@@ -860,15 +875,20 @@ parse_record:
                 },
               ]}
               correctId="b"
-              explanation="Two traps are combined here: (1) Right-side placement in a Flame Graph is alphabetical (`e` > `a`..`d`), NOT chronological end-of-request; and (2) `encode_protobuf()` accounts for 65% of the 12% active CPU budget (~7.8% of wall time, ~25 ms at most), while 88% of request wall time is spent Off-CPU! An Off-CPU Flame Graph (`sched_switch` delta) is needed to expose whether threads are blocked in `futex`, `epoll_wait`, or disk I/O."
+              explanation="Two traps are combined here: (1) Right-side placement in a Flame Graph is alphabetical (e > a..d), NOT chronological end-of-request; and (2) encode_protobuf() accounts for 65% of the 12% active CPU budget (~7.8% of wall time, ~25 ms at most), while 88% of request wall time is spent Off-CPU! An Off-CPU Flame Graph (sched_switch delta) is needed to expose whether threads are blocked in futex, epoll_wait, or disk I/O."
             />
           ),
           notes: (
             <>
               <p>
-                Notice why Option D is wrong: no matter whether you unwind with Frame Pointers or DWARF, a PMU{' '}
-                <code>cpu-clock</code> / <code>cycles</code> NMI only fires on a running CPU core—it can never catch a
-                thread that is descheduled and asleep.
+                <strong>Walk through the trap cleanly:</strong> On-CPU Flame Graphs always normalize active CPU samples
+                to 100% width, so <code>65%</code> of <code>12%</code> CPU equals only <code>7.8%</code> of wall time.
+                Meanwhile, right-hand placement means nothing chronologically—siblings are sorted A–Z.
+              </p>
+              <p>
+                Notice also why Option D is wrong: whether you unwind with Frame Pointers or DWARF, a hardware PMU{' '}
+                <code>cpu-clock</code> / <code>cycles</code> NMI only fires on a running CPU core—it can never sample a
+                thread that is descheduled and asleep Off-CPU.
               </p>
             </>
           ),

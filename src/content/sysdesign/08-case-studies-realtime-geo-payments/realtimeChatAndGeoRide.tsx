@@ -23,7 +23,7 @@ function TransportComparisonSvg() {
     {
       name: 'Long Polling',
       proto: 'HTTP GET held open 30 s until event',
-      overhead: 'Header + TCP tear/re-open on each msg',
+      overhead: 'Headers + TCP reopen per msg',
       latency: '1 RTT + reconnect jitter',
       tone: 'var(--warn)',
       bg: 'var(--warn-soft)',
@@ -31,16 +31,16 @@ function TransportComparisonSvg() {
     {
       name: 'Server-Sent Events (SSE)',
       proto: 'HTTP/2 unidirectional text stream',
-      overhead: 'Lightweight; browser auto-reconnects',
-      latency: 'Server->Client 0.5 RTT (No client push)',
+      overhead: 'Low overhead; auto-reconnect',
+      latency: '0.5 RTT server->client only',
       tone: 'var(--teal)',
       bg: 'var(--teal-soft)',
     },
     {
       name: 'WebSocket (RFC 6455)',
       proto: 'HTTP Upgrade -> Full-Duplex TCP/TLS',
-      overhead: '2–6 byte frame header · zero polling',
-      latency: 'Bi-directional sub-100 ms delivery',
+      overhead: '2–6 B frame · zero polling',
+      latency: 'Full-duplex sub-100 ms push',
       tone: 'var(--ok)',
       bg: 'var(--ok-soft)',
     },
@@ -64,16 +64,16 @@ function TransportComparisonSvg() {
         return (
           <g key={r.name}>
             <rect x="24" y={y} width="792" height="40" rx="7" fill={r.bg} stroke={r.tone} strokeWidth="1.2" />
-            <text x="38" y={y + 24} fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
+            <text x="34" y={y + 24} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
               {r.name}
             </text>
-            <text x="236" y={y + 24} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="192" y={y + 24} fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
               {r.proto}
             </text>
-            <text x="488" y={y + 24} fontSize="9" fill="var(--text-secondary)">
+            <text x="396" y={y + 24} fontSize="8.5" fill="var(--text-secondary)">
               {r.overhead}
             </text>
-            <text x="802" y={y + 24} textAnchor="end" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
+            <text x="804" y={y + 24} textAnchor="end" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
               {r.latency}
             </text>
           </g>
@@ -227,6 +227,123 @@ export const realtimeChatAndGeoRideTopic: Topic = {
       terms: ['WebSocket (RFC 6455)', 'Server-Sent Events (SSE)', '4-Tuple Socket', 'Back-of-the-Envelope'],
       slides: [
         {
+          id: 'chat-transport-motivating-primer',
+          title: 'Why Polling Breaks at 10M Users & Real-Time Chat Vocabulary',
+          subtitle:
+            'Eliminating wasted TCP/TLS handshakes with persistent sockets, a worked 10M-socket / 1 KB frame example, and plain-English protocol definitions',
+          tag: 'Case Study 1 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Polling GET /messages every second at 10M users creates 10M mostly empty requests/sec; persistent full-duplex WebSockets hold one open socket per user and deliver 1 KB frames in milliseconds.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Why Polling Melts Servers
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    If <strong>10,000,000</strong> open chat clients poll <code>GET /messages</code> once every second,
+                    your edge receives <strong>10M QPS</strong> even when nobody is typing. Roughly <strong>98%</strong>{' '}
+                    of responses return empty payloads while burning CPU on repeated <code>TCP/TLS</code> handshakes,
+                    headers, and mobile battery.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Worked Socket &amp; Frame Trace
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Instead, upgrade once to a persistent socket: at <strong>500,000</strong> concurrent sockets per
+                    tuned gateway pod, <strong>10M users = 20 gateway pods</strong> (plus standby headroom). Each sent
+                    chat message travels inside a <code>1 KB</code> frame with only a <code>2–6 byte</code> header and zero
+                    polling churn.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Protocol &amp; Capacity Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.79rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>HTTP/1.1:</strong> Stateless request-response web protocol where the client must ask
+                      before the server can reply.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>304/200:</strong> HTTP status codes—<code>200 OK</code> returns a payload (often empty on
+                      idle polls); <code>304 Not Modified</code> signals no new messages.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>TCP/TLS:</strong> Transmission Control Protocol (reliable byte stream) wrapped in Transport
+                      Layer Security (encrypted handshake and session).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>RTT:</strong> Round-Trip Time—network travel delay from client to server and back.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>RFC 6455 WebSocket:</strong> IETF standard upgrading one HTTP request into a long-lived,
+                      low-overhead binary/UTF-8 frame stream.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Full-Duplex:</strong> Both client and server can push messages simultaneously at any time
+                      over the same open socket.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>SSE (Server-Sent Events):</strong> One-way server-to-client HTTP stream; clients must open
+                      separate HTTP POST calls to send messages.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>DAU / QPS:</strong> Daily Active Users (24 h unique users) and Queries Per Second (request
+                      rate hitting a service).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>P99 &amp; SLO:</strong> 99th Percentile latency (slowest 1% tail boundary) and Service
+                      Level Objective (target contract, e.g., P99 &lt; 150 ms).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Start from the fundamental asymmetry of chat: unlike reading a static web page, a chat client does not
+                know <em>when</em> a friend will send the next message. If 10M active devices guess by calling{' '}
+                <code>GET /messages</code> every second, 98% of those requests return empty <code>200</code> or{' '}
+                <code>304</code> responses while hammering CPU on repeated <code>TCP/TLS</code> handshakes and HTTP
+                headers.
+              </p>
+              <p>
+                Flipping to stateful connections reverses the flow: each client completes one handshake and keeps a
+                persistent <strong>RFC 6455 WebSocket</strong> open. In our worked sizing example, 10M concurrent sockets
+                divided by 500k sockets per tuned pod requires just 20 active gateway pods, and a <code>1 KB</code>{' '}
+                chat message pays only a 2–6 byte frame header instead of full HTTP request overhead. Notice also the
+                vocabulary contrast in the bottom primer: <strong>SSE</strong> only pushes server-to-client, whereas{' '}
+                <strong>full-duplex</strong> WebSockets handle both typing/sends and instant incoming pushes over one
+                socket to meet a tight <code>P99 &lt; 150 ms</code> <strong>SLO</strong>.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'chat-requirements-and-transport',
           title: 'Real-Time Chat & Presence: Requirements & Transport Selection',
           subtitle:
@@ -240,9 +357,9 @@ export const realtimeChatAndGeoRideTopic: Topic = {
               <TransportComparisonSvg />
 
               <Fragment index={1} focusMode="highlight">
-                <div className="cards-row">
-                  <div className="card">
-                    <div className="card-title" style={{ color: 'var(--accent)' }}>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Functional Scope
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -250,8 +367,8 @@ export const realtimeChatAndGeoRideTopic: Topic = {
                       presence, and multi-device history sync after offline periods.
                     </p>
                   </div>
-                  <div className="card">
-                    <div className="card-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Non-Functional Targets
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -266,11 +383,21 @@ export const realtimeChatAndGeoRideTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>HTTP Long Polling</strong> fails at 5M concurrent users: every single delivered
-                message closes the HTTP request and forces the client to re-establish a request (paying HTTP header
-                overhead + server allocation churn). <strong>WebSocket (RFC 6455)</strong> performs one HTTP/1.1{' '}
-                <code>Upgrade: websocket</code> handshake and keeps a raw full-duplex framed TCP/TLS stream open with
-                only 2–6 bytes of framing overhead per chat message.
+                Walk across all four rows of the transport matrix from top to bottom. <strong>Short Polling</strong>{' '}
+                fires <code>HTTP/1.1 GET /msgs</code> every 2 seconds, burning 98% of capacity on empty{' '}
+                <code>304/200</code> replies while delivering stale 1.0 s average (2.0 s worst-case) latency.{' '}
+                <strong>Long Polling</strong> holds a GET open for 30 s, cutting idle chatter, yet every incoming
+                message still forces the client to tear down and re-open a request with full HTTP headers and reconnect
+                jitter. <strong>Server-Sent Events (SSE)</strong> stream cleanly server-to-client over HTTP/2 in 0.5 RTT
+                with automatic browser reconnect, but lack client-to-server push on the same stream.
+              </p>
+              <p>
+                Only <strong>WebSocket (RFC 6455)</strong> performs one HTTP Upgrade into a persistent full-duplex{' '}
+                <code>TCP/TLS</code> channel with 2–6 byte framing and sub-100 ms delivery. On the two bottom cards, those
+                transport properties directly satisfy both <strong>Functional Scope</strong> (1:1 DMs, 500-member
+                groups, receipts, typing/online presence, offline multi-device sync) and{' '}
+                <strong>Non-Functional Targets</strong> (50M DAU, 5M concurrent sockets, &lt; 150 ms P99 RTT, strict
+                per-conversation ordering, and zero lost committed messages).
               </p>
             </>
           ),
@@ -317,6 +444,43 @@ export const realtimeChatAndGeoRideTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Systems &amp; Linux Socket Glossary</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>rmem / wmem:</strong> Linux kernel TCP receive and write socket memory buffers allocated per
+                    open connection.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TLS &amp; pods / AZ / N+1:</strong> Encrypted session state; Kubernetes server containers
+                    (<code>pods</code>) spread across independent data-center zones (<code>AZ</code>) with spare{' '}
+                    <code>N+1</code> capacity for safe rolling restarts.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>4-tuple &amp; Ephemeral Port:</strong> Unique TCP connection ID{' '}
+                    <code>(src_ip, src_port, dst_ip, dst_port)</code>; outbound clients pick a temporary{' '}
+                    <code>16-bit</code> source port (up to 65,535).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>FDs, fs.file-max &amp; ulimit -n:</strong> File Descriptors (each socket uses 1 FD), kernel
+                    global FD limit (<code>fs.file-max</code>), and per-process FD limit (<code>ulimit -n</code>).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Virtual IPs &amp; gRPC:</strong> Multiple secondary internal IP addresses assigned to one
+                    gateway so outbound <code>gRPC</code> (high-speed HTTP/2 RPC) streams avoid ephemeral port exhaustion.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Linux Kernel Tuning for 100k+ WebSockets/Node">
                   Raise <code>fs.file-max</code> and <code>ulimit -n</code> above 250,000, tune{' '}
@@ -330,11 +494,21 @@ export const realtimeChatAndGeoRideTopic: Topic = {
           notes: (
             <>
               <p>
-                A classic Staff interview trap is claiming a WebSocket gateway maxes out at 65,535 clients because TCP
-                ports are 16-bit. Every TCP connection is keyed by the <strong>4-tuple</strong>{' '}
-                <code>(src_ip, src_port, dst_ip, dst_port)</code>. Port <code>443</code> is shared by millions of
-                distinct client <code>(src_ip, src_port)</code> pairs; the real limits are file descriptors, kernel
-                socket buffer RAM, and TLS encryption CPU.
+                Walk through all three <strong>Derivation</strong> steps in order. First, 50M DAU sending 40 messages/day
+                averages <code>23,150 msg/s</code> across 86,400 seconds and hits <code>~70,000 msg/s</code> at 3× daily
+                peak (~35 MB/s or ~1 TB/day raw). Second, sizing fleet RAM multiplies 5M peak sockets by{' '}
+                <code>4 KB</code> kernel <code>rmem/wmem</code> buffers plus <code>6 KB</code> TLS/application state ={' '}
+                <code>50 GB</code> total; packing 100k sockets per pod puts 50 pods at peak saturation, so provisioning
+                100 pods across 3 Availability Zones (AZs) guarantees <code>N+1</code> resilience during rolling deploys.
+              </p>
+              <p>
+                Third, debunk the 65,535 port myth: every TCP socket is keyed by its <strong>4-tuple</strong>{' '}
+                <code>(src_ip, src_port, dst_ip, 443)</code>. Inbound connections share port 443 across millions of
+                distinct client <code>(src_ip, src_port)</code> pairs, whereas only outbound client-to-backend sockets
+                from one IP hit the 64k ephemeral port cap. Finally, follow the Linux tuning callout: raise{' '}
+                <code>fs.file-max</code> and <code>ulimit -n</code> above 250k FDs, shrink idle <code>tcp_rmem</code> /{' '}
+                <code>tcp_wmem</code> minimums to 4 KB, and bind multiple Virtual IPs for outbound <code>gRPC</code>{' '}
+                streams.
               </p>
             </>
           ),
@@ -424,6 +598,42 @@ export const realtimeChatAndGeoRideTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Architecture &amp; Failure Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>WS-GW-1 / WS-GW-4:</strong> Stateful WebSocket Gateway pods pinning open client TCP sockets
+                    in memory.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Cassandra &amp; Quorum:</strong> Distributed wide-column database requiring a majority of
+                    replicas (<code>quorum</code>) to persist writes before acknowledging.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Seq &amp; Monotonic seq_id:</strong> Sequence generator assigning strictly increasing integers
+                    (<code>1, 2, 3...</code>) per conversation so gaps are immediately visible.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Redis Pub/Sub vs. Kafka:</strong> <code>Redis Pub/Sub</code> is an ephemeral live-wakeup
+                    broker (zero disk retention); <code>Kafka</code> is a durable partitioned commit log for reliable
+                    async inbox delivery.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TLS Storm &amp; Thundering Herd:</strong> Simultaneous mass disconnects forcing 100k clients
+                    to perform expensive TLS cryptographic handshakes at the exact same instant.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Redis Pub/Sub (Live Hint) vs. Kafka (Durable Inbox)">
                   <strong>Redis Pub/Sub</strong> has zero retention—if Bob disconnects for 200 ms during handoff from
@@ -437,10 +647,21 @@ export const realtimeChatAndGeoRideTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the graceful shutdown pattern on stateful WebSocket gateways: on Kubernetes{' '}
-                <code>SIGTERM</code>, stop accepting new upgrades, drip-disconnect existing sockets over 60 seconds with
-                a server-supplied <code>reconnect_jitter_ms</code> payload, and let clients distribute evenly across
-                healthy pods.
+                Walk all six steps of the <strong>SequenceDiagram</strong>. Step 1 (15 ms): Alice sends a frame with{' '}
+                <code>channel_id</code> and a client-generated <code>client_msg_id</code> over her pinned socket to{' '}
+                <code>WS-GW-1</code>. Step 2 (8 ms): <code>ChatSvc</code> + <code>Seq</code> assigns monotonic{' '}
+                <code>seq_id = 419</code> and writes to Cassandra quorum <em>before</em> confirming delivery. Step 3
+                (2 ms): <code>ACK</code> returns to Alice (single checkmark), guaranteeing durability even if Bob is
+                offline.
+              </p>
+              <p>
+                Step 4 (1.5 ms): <code>ChatSvc</code> queries Redis session state to locate Bob on <code>WS-GW-4</code>{' '}
+                and publishes a live wakeup hint (or enqueues to Kafka). Step 5 (18 ms): <code>WS-GW-4</code> pushes the
+                message over Bob’s open WebSocket and receives <code>DELIVERED_ACK(419)</code>. Step 6 illustrates the
+                rolling-deploy fault: if <code>WS-GW-4</code> restarts abruptly, 100k mobile clients trigger a{' '}
+                <strong>TLS Storm / Thundering Herd</strong> unless the pod drip-disconnects over 60 seconds on{' '}
+                <code>SIGTERM</code> with randomized <code>reconnect_jitter_ms</code>. Because Redis Pub/Sub drops
+                packets during 200 ms Wi-Fi/5G handoffs, persisted sequence IDs let Bob recover seamlessly.
               </p>
             </>
           ),
@@ -509,6 +730,42 @@ ORDER BY seq_id ASC LIMIT 100;`}
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Schema &amp; Storage Vocabulary</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>BIGINT / UUID / BLOB:</strong> 64-bit integer (<code>seq_id</code>), 128-bit Universally
+                    Unique Identifier (<code>client_msg_id</code>), and Binary Large Object for encrypted bytes.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>E2EE &amp; CLUSTERING ORDER:</strong> End-to-End Encryption (server sees ciphertext only);
+                    on-disk sort order (<code>seq_id DESC</code>) inside each partition.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>SSTable:</strong> Sorted String Table—immutable sorted data file flushed to disk by
+                    Cassandra/ScyllaDB.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Redis INCR / Raft-backed Sequencer:</strong> Atomic in-memory counter vs. consensus-replicated
+                    counter service generating strict <code>1, 2, 3...</code> IDs.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>ScyllaDB, JVM GC &amp; Request Coalescing:</strong> C++ shard-per-core wide-column DB
+                    eliminating Java Virtual Machine Garbage Collection pauses, paired with Rust services merging
+                    concurrent identical partition reads into one DB fetch.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="How Discord Scaled Trillions of Messages">
                   Discord migrated from MongoDB to Cassandra and later to <strong>ScyllaDB</strong> (C++ shard-per-core
@@ -521,10 +778,20 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                In 1:1 chats, some teams generate <strong>Snowflake IDs</strong> instead of a stateful per-channel counter
-                to avoid a single sequencer bottleneck. That works for rough timeline ordering, but Snowflake IDs have
-                gaps (<code>412, 498, 503...</code>), so clients cannot tell whether a packet was dropped vs. no message
-                existed in between. Per-conversation sequential IDs solve gap detection cleanly.
+                Walk through the <code>chat_messages</code> CQL schema and all four annotated steps. Step 1 (Storage): the
+                composite partition key <code>((channel_id, month_bucket), seq_id)</code> buckets messages by{' '}
+                <code>YYYYMM</code> so active multi-year chats never exceed Cassandra’s ~100 MB SSTable partition cap,
+                while <code>CLUSTERING ORDER BY (seq_id DESC)</code> keeps newest messages ready at the head. Step 2
+                (Ordering): a sharded <code>Redis INCR</code> or <code>Raft-backed Sequencer</code> issues strictly
+                monotonic <code>BIGINT seq_id</code> values—unlike Snowflake IDs, which leave numeric gaps and hide
+                dropped packets, sequential IDs immediately flag missing slices and compute exact unread counts.
+              </p>
+              <p>
+                Step 3 (Idempotency): <code>client_msg_id UUID</code> deduplicates mobile retries on flaky 3G links so
+                resends return the original <code>seq_id</code>. Step 4 (Sync): reconnecting clients run the{' '}
+                <code>SELECT</code> slice <code>WHERE seq_id &gt; ? ORDER BY seq_id ASC</code> for sequential disk
+                reads. Finally, the Discord callout explains why moving to C++ <strong>ScyllaDB</strong> removed{' '}
+                <strong>JVM GC</strong> tail spikes and <strong>Request Coalescing</strong> tamed hot-channel reads.
               </p>
             </>
           ),
@@ -578,10 +845,42 @@ ORDER BY seq_id ASC LIMIT 100;`}
                 footnote="Presence is eventually consistent (~15–45 s staleness tolerance), making it ideal for TTL keys + lazy viewport pull."
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Presence &amp; Group Cryptography Glossary</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TTL &amp; MGET/s:</strong> Time To Live (auto-expiring Redis key timer) and batched
+                    multi-key reads per second for visible peer statuses.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Kafka consumer groups:</strong> Parallel worker pools partitioning group fanout pointers
+                    without duplicating work.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>E2EE &amp; Double Ratchet:</strong> End-to-End Encryption where servers relay ciphertext;
+                    pairwise Double Ratchet rotates keys per 1:1 message (<code>O(N)</code> across N group members).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Signal Sender Keys, MLS (RFC 9420) &amp; TreeKEM:</strong> Group E2EE schemes—Sender Keys
+                    share a sender symmetric chain, while IETF MLS uses a binary <code>TreeKEM</code> ratchet tree so
+                    group adds/removals scale at <code>O(log N)</code> instead of <code>O(N)</code>.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
-                <div className="cards-row">
-                  <div className="card">
-                    <div className="card-title" style={{ color: 'var(--teal)' }}>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Group Chat Fanout (≤ 500 Members)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -589,8 +888,8 @@ ORDER BY seq_id ASC LIMIT 100;`}
                       lightweight 64-byte pointer notifications to online group members via Kafka consumer groups.
                     </p>
                   </div>
-                  <div className="card">
-                    <div className="card-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2024–2026 SOTA: E2EE Groups via MLS (RFC 9420)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -606,10 +905,21 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Notice how presence storm suppression exploits human perception: nobody notices if a friend’s green
-                dot flips to offline 30 seconds after closing the app, and you cannot possibly look at more than ~15
-                contacts on a mobile screen at once—so subscribing only to the visible viewport cuts fanout by orders of
-                magnitude.
+                Walk all three bars of the log-scale <strong>MetricChart</strong> for 5M concurrent users averaging 200
+                contacts each. First, <strong>Naive Heartbeat Push</strong> blasts every 10 s tick (500k ticks/s × 200
+                friends) = <strong>100,000,000 ops/s</strong>, collapsing the cluster. Second,{' '}
+                <strong>Edge-Triggered Transition Push + 30 s TTL</strong> emits updates only when a user flips
+                online/offline (~2%/min), slashing load 66× to <strong>1.5M ops/s</strong>. Third,{' '}
+                <strong>Lazy Viewport Pull</strong> stores heartbeats behind a 45 s Redis TTL and lets clients batch-poll
+                only the ≤ 20 contacts currently visible on screen, stabilizing at a healthy{' '}
+                <strong>180k MGET/s</strong>.
+              </p>
+              <p>
+                In the two bottom cards, group fanout stores the message body <strong>once</strong> in{' '}
+                <code>chat_messages</code> and pushes 64-byte pointers via <strong>Kafka consumer groups</strong>. For
+                E2EE groups, pairwise <strong>Double Ratchet</strong> costs <code>O(N)</code> encryptions per message,
+                whereas <strong>Signal Sender Keys</strong> and IETF <strong>MLS (RFC 9420)</strong>{' '}
+                <strong>TreeKEM</strong> reduce large-group membership key updates to <code>O(log N)</code>.
               </p>
             </>
           ),
@@ -664,9 +974,16 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Now let’s pivot from real-time text streams to <strong>Geospatial Ride-Hailing</strong>, where 2M moving
-                vehicles generate 400,000 coordinate updates per second and dispatch requires atomic single-winner
-                locking.
+                Option <strong>d</strong> resolves all three failure modes cleanly: per-channel monotonic{' '}
+                <code>seq_id</code> values guarantee deterministic ordering and allow exact gap recovery via{' '}
+                <code>seq_id &gt; last_acked_seq</code> after Wi-Fi-to-5G handoffs, while 45 s TTL presence keys + lazy
+                viewport pulls eliminate <code>O(N)</code> heartbeat fanout storms.
+              </p>
+              <p>
+                Why the distractors fail: (<strong>a</strong>) 500 ms short polling multiplies empty HTTP overhead and{' '}
+                <code>Date.now()</code> breaks under skewed mobile clocks; (<strong>b</strong>) broadcasting every 10 s
+                heartbeat to 200 friends creates 100M ops/s storms and drops unpersisted messages during handoffs; (
+                <strong>c</strong>) confuses outbound 64k ephemeral port limits with inbound 4-tuple listening capacity.
               </p>
             </>
           ),
@@ -687,6 +1004,116 @@ ORDER BY seq_id ASC LIMIT 100;`}
         '400k/s Global Positioning System (GPS) write sizing, separating the ephemeral in-RAM driver location index from the persistent Online Transaction Processing (OLTP) trip database, and comparing Geohash, Quadtree, and Uber H3 hexagons.',
       terms: ['Geohash', 'Quadtree', 'Uber H3', 'Ephemeral Spatial Index'],
       slides: [
+        {
+          id: 'geo-ride-motivating-primer',
+          title: 'Why 5-Second GPS Updates Melt Disk B-Trees & Spatial Vocabulary',
+          subtitle:
+            'Turning 2D latitude/longitude coordinates into 1D in-RAM grid cells, a 5M-driver GPS math trace, and geospatial indexing terms',
+          tag: 'Case Study 2 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Disk B-Trees and R-Trees choke on millions of random in-place GPS updates/sec; moving live driver coordinates into an in-RAM spatial grid cuts search latency to milliseconds.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Why Disk Indexes Collapse
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Imagine <strong>5,000,000</strong> active drivers sending GPS pings every <strong>4 seconds</strong>:{' '}
+                    <code>5M / 4 s = 1,250,000 GPS writes/s</code> (or <code>400k/s</code> for 2M drivers every 5 s).
+                    Updating a disk <code>B-Tree</code> or <code>R-Tree / GiST</code> on every ping triggers massive
+                    random <code>IOPS</code>, dead row versions, and <code>WAL</code> fsync saturation—even though
+                    dispatch only needs each driver’s latest position for 15 seconds.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Worked Grid Lookup Trace
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Instead of scanning 2D <code>(lat, lon)</code> coordinates across disk pages, map every driver into
+                    a 1D grid cell ID in RAM (e.g., <strong>Uber H3</strong>). To find all drivers within ~2 km of a
+                    rider, dispatch queries just the rider’s center cell plus its 6 neighbors via{' '}
+                    <code>kRing(1)</code>—7 tiny RAM hash lookups in under 2 ms!
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Geospatial &amp; Storage Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.48,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>QPS_GPS &amp; IOPS:</strong> Driver GPS coordinate updates per second vs. storage disk
+                      Input/Output Operations Per Second.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>OLTP &amp; ACID:</strong> Online Transaction Processing database (PostgreSQL/Spanner)
+                      guaranteeing Atomic, Consistent, Isolated, Durable trip state &amp; fares.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>S3 &amp; ClickHouse:</strong> Durable cloud blob storage (<code>S3</code>) and columnar
+                      analytics engine (<code>ClickHouse</code>) for historical trip logs and ETA ML training.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>B-Tree &amp; R-Tree / GiST:</strong> General sorted disk index vs. 2D bounding-box spatial
+                      index in PostgreSQL; both fragment under rapid in-place GPS overwrites.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>MVCC, VACUUM &amp; WAL:</strong> Multi-Version Concurrency Control keeps old row copies on
+                      update until <code>VACUUM</code> cleans them; Write-Ahead Log persists changes sequentially first.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Geohash &amp; Quadtree:</strong> Base32 1D prefix rectangles vs. adaptive in-RAM 4-way
+                      splitting trees.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Uber H3 &amp; kRing(1):</strong> 64-bit hexagonal global grid whose <code>kRing(1)</code>{' '}
+                      returns the center cell + 6 equidistant neighbors (7 hexes total).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Real-time ride-hailing looks like a single database problem until you check the write frequency. At 5M
+                active drivers pinging every 4 seconds (<code>1.25M writes/s</code>)—or 2M drivers every 5 seconds (
+                <code>400k writes/s</code>)—each update modifies a random 2D coordinate. Pushing those writes into a
+                relational <strong>B-Tree</strong> or <strong>R-Tree / GiST</strong> spatial index triggers severe{' '}
+                <strong>MVCC</strong> dead-tuple accumulation, <strong>VACUUM</strong> pressure, and{' '}
+                <strong>WAL</strong> disk I/O saturation.
+              </p>
+              <p>
+                The insight is twofold: first, separate ephemeral live coordinates (RAM) from durable trip state (
+                <strong>ACID OLTP</strong>) and historical analytics (<strong>S3 / ClickHouse</strong>); second, convert
+                2D latitude/longitude into 1D spatial cell IDs such as <strong>Geohash</strong>,{' '}
+                <strong>Quadtree</strong>, or <strong>Uber H3</strong> hexagons so <code>kRing(1)</code> scans 7
+                equidistant RAM buckets in microseconds.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'geo-gps-sizing-and-storage-split',
           title: '5-Second GPS Write Storm & Ephemeral RAM vs. Persistent Trip DB',
@@ -732,9 +1159,19 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Notice the architectural beauty of separating <strong>volatile spatial state</strong> (256 MB total in
-                RAM, rebuilt from live driver pings in 5 seconds if a node crashes!) from <strong>financial/legal trip
-                state</strong> (receipts, fares, driver payouts in ACID SQL).
+                Walk all three <strong>Derivation</strong> steps cleanly. Step 1 calculates ingestion: 2M active drivers
+                pinging every 5 seconds produce <code>400,000 updates/s</code> at 64 bytes/ping = <code>25.6 MB/s</code>{' '}
+                raw bandwidth—modest network traffic, yet catastrophic random IOPS if pushed to disk indexes. Step 2
+                proves why RAM wins: 2M × (64 B record + 64 B index overhead) = <strong>256 MB total</strong> across the
+                entire planet, or ~16 MB per pod across 16 city-sharded instances, rebuilding automatically within 5
+                seconds of any node restart.
+              </p>
+              <p>
+                Step 3 reveals the 200× write asymmetry: 20M rides/day averages ~230 rides/s (~2,000 state transitions/s
+                across <code>REQUESTED</code>, <code>MATCHED</code>, <code>ARRIVED</code>, <code>COMPLETED</code>),
+                which easily runs on durable ACID SQL while raw 5 s breadcrumbs stream asynchronously to S3/ClickHouse.
+                The Postgres bloat pitfall reinforces why R-Tree/GiST indexes choke under MVCC dead tuples and WAL
+                fsyncs at 400k/s.
               </p>
             </>
           ),
@@ -751,6 +1188,39 @@ ORDER BY seq_id ASC LIMIT 100;`}
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <SpatialIndexComparisonSvg />
+
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Spatial Indexing Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Z-Order Base32 &amp; Bit Interleave:</strong> Geohash alternates latitude and longitude bits
+                    (Z-order curve) and encodes them into Base32 strings (<code>9q8yyk</code>).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>GEOADD / ZSET &amp; SREM / SADD:</strong> Redis Sorted Set commands storing 52-bit geohashes,
+                    vs. removing/adding a driver between cell sets (<code>SREM</code> / <code>SADD</code>) on cell
+                    crossings.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>√2·d &amp; k-NN:</strong> Diagonal square neighbors sit <code>√2·d</code> (~1.41×) farther
+                    than edge neighbors (<code>d</code> = center-to-center distance); <code>k-NN</code> finds the{' '}
+                    <code>k</code> nearest drivers.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>uint64 &amp; Res 8:</strong> 64-bit unsigned integer H3 cell ID; Resolution 8 tiles Earth
+                    into ~461 m edge hexagons ideal for metro dispatch.
+                  </div>
+                </div>
+              </div>
 
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box">
@@ -774,10 +1244,20 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Why do hexagons beat squares for radius search and surge pricing? Squares have 4 edge neighbors at
-                distance <code>d</code> and 4 diagonal neighbors at <code>√2·d</code>, creating corner overshoot. Triangles
-                have 3 different neighbor distances. Hexagons are the highest-order regular polygon that tiles a plane
-                with <strong>one uniform center-to-center distance</strong> to all 6 neighbors.
+                Walk all three panels of <strong>SpatialIndexComparisonSvg</strong> from left to right. Panel 1 (
+                <strong>Geohash</strong>) interleaves latitude and longitude bits into a Base32 Z-order prefix such as{' '}
+                <code>9q8yyk</code>, making Redis <code>GEOADD/ZSET</code> easy, but square grids suffer{' '}
+                <code>√2·d</code> diagonal corner distortion and sudden prefix jumps across meridians—requiring a
+                9-cell (3×3) fanout. Panel 2 (<strong>Dynamic Quadtree</strong>) subdivides dense Manhattan leaves when
+                drivers &gt; 100 for fast in-RAM <code>k-NN</code>, but rebalancing tree splits locks under 400k/s writes
+                and shards awkwardly across hosts.
+              </p>
+              <p>
+                Panel 3 (<strong>Uber H3</strong>) solves both flaws: every hexagon has <strong>6 equidistant</strong>{' '}
+                neighbors at distance <code>d</code>, 64-bit <code>uint64</code> cell IDs route shards in{' '}
+                <code>O(1)</code> bit ops, and fixed cells never rebalance. In the bottom worked box, H3 Resolution 8
+                gives <code>0.737 km²</code> cells (461 m edge) so <code>kRing(1)</code> inspects 7 hexes (~5.16 km²),
+                and crossing a cell border is a constant-time <code>SREM</code> + <code>SADD</code> update.
               </p>
             </>
           ),
@@ -868,6 +1348,37 @@ ORDER BY seq_id ASC LIMIT 100;`}
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Routing &amp; Locking Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>OSRM &amp; Valhalla:</strong> Open Source Routing Machine and Valhalla—road-graph routing
+                    engines computing real driving times instead of straight-line air distance.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Contraction Hierarchies &amp; ETA:</strong> Precomputed highway-shortcut graphs allowing
+                    Estimated Time of Arrival (<code>ETA</code>) matrices to resolve in ~12 ms.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>SET NX PX:</strong> Atomic Redis command acquiring a driver lease: <code>NX</code> sets only
+                    if absent; <code>PX 15000</code> sets expiry in milliseconds.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TTL:</strong> Time To Live—automatic 15 s key expiration preventing crashed dispatch pods or
+                    dropped offers from stranding drivers forever.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <StateTrace
                   title="Driver State Machine & Lease Expiry Transition"
@@ -914,10 +1425,22 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Notice why <strong>TTL-bounded leases</strong> (<code>PX 15000</code>) are critical: if the dispatch pod
-                holding an in-memory lock crashes right after locking Driver D-402, or if D-402 enters an underground
-                garage and drops the offer, the lease automatically clears after 15 seconds rather than stranding the
-                driver forever.
+                Walk all five steps of the <strong>SequenceDiagram</strong>. Step 1 (3 ms): Rider A requests a ride;
+                Dispatch maps the pickup to H3 Res-8 and queries <code>kRing(1)</code> across 7 hexes to recall 28
+                candidate drivers. Step 2 (12 ms): <strong>OSRM / Valhalla</strong> uses{' '}
+                <strong>Contraction Hierarchies</strong> to compute true road-graph driving <strong>ETAs</strong>,
+                filtering out drivers separated by rivers or divided highways and selecting Driver D-402 at 2.1 min.
+                Step 3 (1 ms): Dispatch executes <code>SET lock:driver:402 "trip_88" NX PX 15000</code> to claim an
+                exclusive 15 s offer lease. Step 4 (fault-safe reject): concurrent Rider B attempts <code>SET NX</code>{' '}
+                on D-402, receives <code>nil</code> immediately, and fails over cleanly to the #2 candidate. Step 5 (6
+                ms): D-402 accepts, Trip #88 commits as <code>MATCHED</code> in ACID SQL, and D-402 leaves available H3
+                cells.
+              </p>
+              <p>
+                Now walk the three <strong>StateTrace</strong> transitions below: <code>AVAILABLE</code> (registered in
+                H3 Res-8, <code>redis_lease: none</code>), <code>OFFER_LOCKED</code> (15 s <code>NX</code> lease
+                active), and <code>LEASE_TIMEOUT_FAULT</code> (if D-402 ignores the offer or enters a tunnel,{' '}
+                <strong>TTL</strong> expiry at 15 s clears the lock automatically and re-queues the trip).
               </p>
             </>
           ),
@@ -933,9 +1456,9 @@ ORDER BY seq_id ASC LIMIT 100;`}
             'Compute surge multipliers in streaming windows over H3 Res-7 cells smoothed across kRing(1), snap raw GPS via Kalman/HMM map matching, and shard dispatch cleanly by city cell.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div className="cards-row">
-                <div className="card">
-                  <div className="card-title" style={{ color: 'var(--accent)' }}>
+              <div className="lab-grid-3">
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     1. Spatial Surge Smoothing (H3 Res-7)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -944,8 +1467,8 @@ ORDER BY seq_id ASC LIMIT 100;`}
                     never flips fare multipliers from 1.0× to 2.8×.
                   </p>
                 </div>
-                <div className="card">
-                  <div className="card-title" style={{ color: 'var(--teal)' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                     2. Tunnel Drift &amp; HMM Map Matching
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -954,8 +1477,8 @@ ORDER BY seq_id ASC LIMIT 100;`}
                     computing ETA.
                   </p>
                 </div>
-                <div className="card">
-                  <div className="card-title" style={{ color: 'var(--ok)' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     3. City-Partitioned Cell Architecture
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -963,6 +1486,38 @@ ORDER BY seq_id ASC LIMIT 100;`}
                     city into an independent regional <strong>DISCO / Ringpop cell</strong> so a bad deploy affects at
                     most one metro zone.
                   </p>
+                </div>
+              </div>
+
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Surge, Map-Matching &amp; Cell Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>H3 Res-7 &amp; Gaussian Smoothing:</strong> Coarse ~5.16 km² hexagons for supply/demand
+                    pricing windows smoothed across <code>kRing(1)</code> neighbors to avoid sharp street-border cliffs.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Kalman Filter &amp; HMM:</strong> Recursive velocity/position filter + Hidden Markov Model
+                    snapping bounced urban-canyon GPS points onto valid road edges.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>DISCO / Ringpop &amp; Gossip Ring:</strong> Uber’s consistent-hash peer-to-peer membership
+                    ring routing each city’s spatial shard to one primary RAM owner.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Google S2 &amp; Stateful Actors:</strong> Spherical quadtree cell library (<code>S2</code>)
+                    and modern isolated single-writer actor partitions replacing gossip rings with deterministic
+                    failover.
+                  </div>
                 </div>
               </div>
 
@@ -978,9 +1533,20 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Notice how cleanly city-level cell isolation pairs with Chapter 6’s Shuffle-Sharded Cells: a driver
-                surge spike during New Year’s Eve in NYC cannot exhaust dispatch worker pools or RAM in San Francisco
-                or Tokyo.
+                Walk all three cards and the research callout. Card 1 (<strong>Spatial Surge Smoothing</strong>): compute
+                1-minute sliding windows of <code>open_requests / available_drivers</code> over coarser{' '}
+                <strong>H3 Res-7</strong> zones and apply <strong>Gaussian smoothing</strong> across{' '}
+                <code>kRing(1)</code> so crossing one avenue never spikes fares from 1.0× to 2.8×. Card 2 (
+                <strong>Tunnel Drift &amp; HMM Map Matching</strong>): dense skyscrapers bounce GPS ±50 m onto parallel
+                ramps; combining a <strong>Kalman Filter</strong> with a Viterbi <strong>Hidden Markov Model (HMM)</strong>{' '}
+                snaps coordinates onto legal road segments before ETA calculation.
+              </p>
+              <p>
+                Card 3 (<strong>City-Partitioned Cell Architecture</strong>) isolates each metro zone in its own{' '}
+                <strong>DISCO / Ringpop</strong> cell so a surge or bad deploy in NYC never degrades Tokyo. The{' '}
+                <strong>Ringpop &amp; Fulcrum</strong> callout traces the evolution from consistent-hash{' '}
+                <strong>gossip rings</strong> over H3/<strong>Google S2</strong> toward partitioned{' '}
+                <strong>stateful actors</strong> and Valhalla/OSRM ETA microservices.
               </p>
             </>
           ),
@@ -1035,9 +1601,17 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Next in Topic 9.2, we cover <strong>Video Upload, Chunked DAG Transcoding &amp; HLS/DASH CDN</strong>{' '}
-                followed by <strong>Global Double-Entry Payments Ledger &amp; Sub-Account Sharding</strong> plus the
-                interactive <code>GeoPaymentsArchitectureLab</code>!
+                Option <strong>a</strong> combines all three production invariants: an in-RAM H3 <code>kRing(1)</code>{' '}
+                index absorbs 400k/s GPS writes in ~256 MB while scanning 7 equidistant hexes across borders, an atomic
+                Redis <code>SET NX PX 15000</code> lease grants single-winner driver ownership, and ACID SQL persists the
+                final match.
+              </p>
+              <p>
+                Why the alternatives fail: (<strong>b</strong>) writing 400k/s to PostgreSQL GiST triggers WAL/VACUUM
+                collapse and exact Geohash-6 drops cross-border drivers; (<strong>c</strong>) a single-host Quadtree
+                serializes writes and straight-line Haversine ignores rivers; (<strong>d</strong>) sending dual offers
+                causes phantom cancellations. Next in Topic 9.2, we cover Video DAG Transcoding and Double-Entry
+                Payments!
               </p>
             </>
           ),

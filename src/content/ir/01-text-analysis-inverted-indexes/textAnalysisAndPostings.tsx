@@ -191,24 +191,26 @@ export const textAnalysisAndPostingsTopic: Topic = {
       slides: [
         {
           id: 'ir-why-linear-scan-fails',
-          title: 'Why Linear Scans Collapse: The Symmetric Analysis Pipeline',
+          title: 'Why Linear Scans Collapse: 3-Doc Worked Trace & Symmetric Analysis',
           subtitle:
-            'Information Retrieval (IR) flips Documents → Words into Words → Sorted Document Identifiers (docIDs) for fast Central Processing Unit (CPU) lookup',
+            'Information Retrieval (IR) turns raw documents into canonical tokens and sorted Document Identifier (docID) posting lists via an identical index-time and query-time pipeline',
           tag: 'Concept · IR Foundations',
           fragments: 2,
           takeaway:
-            'An Inverted Index replaces O(N · |doc|) byte scans with O(|term|) dictionary lookups, provided index-time and query-time analysis produce identical canonical tokens.',
+            'An Inverted Index replaces O(N · |doc|) grep byte scans with O(|term|) dictionary lookups, provided index-time and query-time text analysis produce identical canonical tokens.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <AnalysisPipelineSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Forward Scan vs. Inverted Lookup</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Scanning 100M documents of 4 KB (400 GB) linearly with CPU regexes takes minutes even on fast
-                      storage. Pre-building a <code>term → sorted docID[]</code> <strong>Inverted Index</strong>{' '}
-                      shrinks matching a 2-word query to microseconds in RAM.
+                    <div className="panel-box-title">1. Worked 3-Doc Corpus (Doc 1..3)</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Suppose <code>Doc 1 = &quot;Café search&quot;</code>, <code>Doc 2 = &quot;cafes index&quot;</code>,
+                      and <code>Doc 3 = &quot;Linear grep scan&quot;</code>. Linear <code>grep</code> scans every byte of
+                      all <MathFormula tex="N" /> docs per query (minutes at 400 GB). Normalizing + inverting yields{' '}
+                      <code>&quot;cafe&quot; → [1, 2]</code> (<MathFormula tex="\text{df}=2" />) so Boolean{' '}
+                      <code>AND</code>, <code>TF-IDF</code>, and <code>NDCG</code> run without touching Doc 3!
                     </p>
                   </div>
                 </Fragment>
@@ -217,9 +219,9 @@ export const textAnalysisAndPostingsTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Index–Query Analyzer Symmetry Invariant
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      If index-time lowercases <code>&quot;Café&quot; → &quot;cafe&quot;</code> using{' '}
-                      <code>UTF-8</code> case-folding, query-time MUST apply the exact same pipeline—or querying{' '}
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      If index-time lowercases and strips accents (<code>&quot;Café&quot; → &quot;cafe&quot;</code>) using{' '}
+                      <code>UTF-8</code> case-folding, query-time MUST apply the exact same steps—or querying{' '}
                       <code>&quot;CAFÉ&quot;</code> silently returns zero matches!
                     </p>
                   </div>
@@ -230,11 +232,26 @@ export const textAnalysisAndPostingsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every full-text search engine (Apache Lucene, Elasticsearch, OpenSearch, Rust Tantivy) splits text
-                processing into two symmetric paths: the <strong>index-time analyzer</strong> that turns raw{' '}
-                <code>UTF-8</code> documents into canonical terms, and the <strong>query-time analyzer</strong> that
-                runs the same transformations on user input.
+                Trace the pipeline diagram above from left to right on our 3-document example (<code>Doc 1: &quot;Café
+                search&quot;</code>, <code>Doc 2: &quot;cafes index&quot;</code>, <code>Doc 3: &quot;Linear grep
+                scan&quot;</code>) to see why real search engines never run raw <code>grep</code> at query time:
               </p>
+              <ul>
+                <li>
+                  <strong>Top Row (Index Time, Stages 1 → 5):</strong> Raw <code>UTF-8</code> / HTML bytes first pass
+                  through a <strong>Char Filter</strong> (stripping <code>&lt;b&gt;</code> tags), then a{' '}
+                  <strong>Tokenizer</strong> (splitting on spaces/hyphens into <code>[&quot;Café&quot;, &quot;24&quot;,
+                  &quot;7&quot;]</code>), then <strong>Token Filters</strong> (lowercasing, accent-folding, stemming{' '}
+                  <code>&quot;cafes&quot; → &quot;cafe&quot;</code>). Only then do tokens enter the sorted inverted
+                  posting list <code>&quot;cafe&quot; → [1, 2]</code>.
+                </li>
+                <li>
+                  <strong>Bottom Green Bar (Query Time):</strong> When a user types <code>&quot;CAFÉ&quot;</code>, the
+                  query runs through the <em>identical</em> Char Filter, Tokenizer, and Token Filter to emit{' '}
+                  <code>&quot;cafe&quot;</code>, matching Doc 1 and Doc 2 immediately for Boolean intersections, TF-IDF
+                  scoring, and NDCG ranking.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Asymmetry Exception: Synonyms">
                 While normalization, tokenization, and stemming must match on both sides, heavy{' '}
                 <strong>synonym expansion</strong> (e.g., <code>ny → new york</code>) is normally applied at query time
@@ -314,11 +331,24 @@ export const textAnalysisAndPostingsTopic: Topic = {
           notes: (
             <>
               <p>
-                In raw <code>UTF-8</code>, two strings that look identical on screen can have completely different byte
-                sequences: <code>U+00E9</code> (precomposed <code>é</code>) vs. <code>U+0065 U+0301</code> (decomposed{' '}
-                <code>e</code> + combining acute). Applying <strong>NFKC</strong> plus <strong>ICU case-folding</strong>{' '}
-                also repairs PDF copy-paste ligatures (<code>ﬁ → fi</code>) and full-width ASCII (<code>Ａ → A</code>).
+                Walk down the four rows in the <code>StateTrace</code> above—this exact 4-step pipeline runs inside
+                production analyzers like Elasticsearch&apos;s <code>icu_analyzer</code>:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1–2 (<code>Raw UTF-8 → NFC vs NFKC</code>):</strong> Two strings that look identical on
+                  screen can hold completely different Unicode bytes: <code>U+00E9</code> (precomposed <code>é</code>)
+                  vs. <code>U+0065 U+0301</code> (decomposed <code>e</code> + combining acute). Canonical composition (
+                  <code>NFC</code>) aligns those accents, while <strong>Compatibility Composition (<code>NFKC</code>)</strong>{' '}
+                  also splits PDF ligatures (<code>ﬁ → fi</code>) and full-width ASCII (<code>Ａ → A</code>).
+                </li>
+                <li>
+                  <strong>Step 3–4 (<code>ICU Fold → UAX #29 Split</code>):</strong> Full Unicode case-folding maps
+                  multi-character expansions (<code>ß → ss</code>, <code>CAFÉ → café</code>) cleanly. Then{' '}
+                  <code>UAX #29</code> splits on word boundaries—which silently strips <code>++</code> from{' '}
+                  <code>C++</code> unless you keep a custom rule!
+                </li>
+              </ul>
               <Callout kind="pitfall" title="UAX #29 & CJK Segmentation Traps">
                 <code>UAX #29</code> splits <code>C++</code> into <code>c</code> and strips <code>++</code>; code search
                 engines add a custom char/whitespace rule before standard tokenization. For{' '}
@@ -382,18 +412,24 @@ export const textAnalysisAndPostingsTopic: Topic = {
           notes: (
             <>
               <p>
-                Deciding between stemming and lemmatization is a classic recall-vs-precision engineering tradeoff:
+                Inspect both halves of the diagram above to understand two classic text-normalization trade-offs:
               </p>
               <ul>
                 <li>
-                  <strong>Snowball Stemmer:</strong> Stateless, zero-allocation, deterministic across index and query
-                  (single-word queries lack sentence context for <code>POS</code> disambiguation anyway!).
+                  <strong>Panel A (Snowball Stemming vs. Lemmatization):</strong> Snowball (Porter2) uses fast
+                  deterministic suffix rules with zero dictionary RAM, making it stateless across single-word queries
+                  where sentence Part-of-Speech (<code>POS</code>) context does not exist. The price is occasional{' '}
+                  <em>over-stemming</em> (merging unrelated <code>university</code> and <code>universe</code> into{' '}
+                  <code>&quot;univers&quot;</code>) or <em>under-stemming</em> (missing irregular pairs like{' '}
+                  <code>better / good</code>).
                 </li>
                 <li>
-                  <strong>Stopwords in Modern Engines:</strong> Lucene’s <code>StandardAnalyzer</code> keeps stopwords by
-                  default; for multi-word queries, <code>CommonGrams</code> or Lucene’s two-phase{' '}
-                  <code>CommonTermsQuery</code> / <code>WAND</code> skips ultra-dense stopword postings unless rare
-                  terms match first.
+                  <strong>Panel B (Why Dropping Stopwords Is Dangerous):</strong> Deleting frequent function words (
+                  <code>to, be, or, not</code>) deletes all 6 tokens of <code>&quot;to be or not to be&quot;</code> and
+                  turns <code>&quot;not guilty&quot;</code> into <code>&quot;guilty&quot;</code>! Because modern gap-delta
+                  compression packs frequent terms down to ~1–2 bits per occurrence, Apache Lucene keeps stopwords in the
+                  index and lets <strong>BM25 IDF</strong> down-weight them while <strong>Block-Max WAND</strong> (Ch 3)
+                  skips them when rare terms match.
                 </li>
               </ul>
             </>
@@ -542,12 +578,28 @@ def phrase_match(term_a: str, term_b: str) -> list[int]:
           notes: (
             <>
               <p>
-                Storing <code>pos</code> offsets typically doubles or triples raw index size compared to{' '}
-                <code>(docID, tf)</code> alone because every word occurrence emits a position integer. Separating{' '}
-                <code>.doc</code> (docIDs + <code>tf</code>) from <code>.pos</code> (positions) lets boolean and{' '}
-                <code>BM25</code> ranking scan compact <code>.doc</code> blocks and touch <code>.pos</code> lazily only
-                when a phrase or proximity query requires it.
+                Walk through the 4 highlighted steps in the <code>CodeWalkthrough</code> above to see how a real engine
+                turns posting lists into phrase search:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Tuple Layout):</strong> Every entry in <code>POSTINGS[term]</code> stores{' '}
+                  <code>(docID, tf, [pos_offsets...])</code> sorted strictly ascending by <code>docID</code>. Here{' '}
+                  <code>tf</code> is Term Frequency (occurrences in that doc) and <code>pos</code> records the 0-based
+                  word index of every occurrence.
+                </li>
+                <li>
+                  <strong>Steps 2–3 (<code>O(|A| + |B|)</code> Merge + Adjacency):</strong> Lines 9–16 walk cursors{' '}
+                  <code>i</code> and <code>j</code> in a single linear pass. Only when <code>doc_a == doc_b</code> do we
+                  check if any <code>p + 1</code> sits in <code>pos_b</code> (for exact phrase{' '}
+                  <code>&quot;apache lucene&quot;</code>, matching docs <code>12</code> and <code>108</code>).
+                </li>
+                <li>
+                  <strong>Step 4 (Physical File Split):</strong> Storing <code>pos</code> offsets doubles or triples
+                  index size, so Lucene stores <code>(docID, tf)</code> in <code>.doc</code> and positions in{' '}
+                  <code>.pos</code>—meaning non-phrase BM25 queries never pay disk/RAM bandwidth to read positions!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Posting List', 'Term Frequency (tf)', 'Positional Offset'],
@@ -600,10 +652,27 @@ def phrase_match(term_a: str, term_b: str) -> list[int]:
           notes: (
             <>
               <p>
-                Notice an extra real-world bonus of gap-deltas: web/corpus crawls tend to ingest related documents
-                together (same domain or topic), so real postings cluster tightly—producing runs of <code>gap = 1</code>{' '}
-                that beat the uniform <MathFormula tex="N / \text{df}_t" /> estimate.
+                Step through the 4-step derivation above to see why gap-delta encoding shrinks posting lists dramatically—and
+                why VByte hits a CPU wall (where <MathFormula tex="D_i" /> is the <MathFormula tex="i" />-th sorted docID,{' '}
+                <MathFormula tex="\Delta_i" /> is the gap to <MathFormula tex="D_{i-1}" />, <MathFormula tex="N" /> is
+                total corpus docs, and <MathFormula tex="\text{df}_t" /> is document frequency of term{' '}
+                <MathFormula tex="t" />):
               </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (Small Gaps + Clustering Bonus):</strong> Subtracting consecutive ascending{' '}
+                  <code>docID</code>s turns <code>[104, 107, 115, 116, 130]</code> into small positive gaps{' '}
+                  <code>[104, 3, 8, 1, 14]</code>. Even uniformly, average gap{' '}
+                  <MathFormula tex="\bar{\Delta}_t \approx N/\text{df}_t" /> cuts 32 bits down to ~7 bits at 1% density—and
+                  real web crawls cluster similar topics together, producing long runs of <code>gap = 1</code>!
+                </li>
+                <li>
+                  <strong>Steps 3–4 (VByte&apos;s Branch Misprediction Cliff):</strong> Variable-Byte (<code>VByte</code>)
+                  packs 7 payload bits + 1 continuation bit (<code>0x80</code>) per byte. Testing{' '}
+                  <code>while (b &amp; 0x80)</code> on unpredictable 1-byte/2-byte gaps stalls CPU branch predictors
+                  (~300M ints/sec), motivating fixed-width 128-integer <code>SIMD</code> blocks in Topic 2.2!
+                </li>
+              </ul>
               <Callout kind="production" title="From VByte to SIMD Block Packing">
                 <code>VByte</code> is still used for short tail posting lists (&lt; 128 postings) where a 128-integer
                 block header would add overhead. For longer lists, Lucene and Tantivy switch to 128-integer{' '}

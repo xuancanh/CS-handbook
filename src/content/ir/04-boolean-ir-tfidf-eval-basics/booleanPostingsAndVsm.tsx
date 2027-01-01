@@ -9,6 +9,103 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function ThreeDocCorpusSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 236"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Three tiny documents tokenized and normalized into a term-document matrix and inverted posting lists for Boolean AND intersection"
+    >
+      <defs>
+        <marker id="ir04-3d-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ir04-3d-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+      <rect x="10" y="10" width="820" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="26" y="32" fontSize="11.4" fontWeight="700" fill="var(--text)">
+        Worked 3-Document Corpus: Raw Text -&gt; Normalized Tokens -&gt; Inverted Posting Lists
+      </text>
+
+      {/* Panel 1: Raw Docs */}
+      <rect x="24" y="46" width="248" height="166" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="38" y="66" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        1. Raw Corpus (N = 3 Docs)
+      </text>
+      <text x="38" y="88" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        Doc 1: &quot;Fast Search indexes text&quot;
+      </text>
+      <text x="38" y="108" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        Doc 2: &quot;Search index maps words&quot;
+      </text>
+      <text x="38" y="128" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        Doc 3: &quot;Linear grep scans bytes&quot;
+      </text>
+      <rect x="38" y="146" width="220" height="52" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="48" y="164" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Linear grep scan: O(N * L) bytes
+      </text>
+      <text x="48" y="182" fontSize="8.6" fill="var(--text-secondary)">
+        1M docs x 4 KB = 4 GB read/query!
+      </text>
+
+      <line x1="274" y1="128" x2="300" y2="128" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ir04-3d-arr)" />
+
+      {/* Panel 2: Tokenize + Normalize */}
+      <rect x="306" y="46" width="232" height="166" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="320" y="66" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        2. Tokenize + Normalize
+      </text>
+      <text x="320" y="88" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        1 -&gt; [fast, search, index, text]
+      </text>
+      <text x="320" y="108" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        2 -&gt; [search, index, map, word]
+      </text>
+      <text x="320" y="128" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        3 -&gt; [linear, grep, scan, byte]
+      </text>
+      <rect x="320" y="146" width="204" height="52" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="330" y="164" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        Lowercase + stem both docs
+      </text>
+      <text x="330" y="182" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--accent)">
+        (&quot;indexes&quot; -&gt; &quot;index&quot;)
+      </text>
+
+      <line x1="540" y1="128" x2="566" y2="128" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#ir04-3d-ok)" />
+
+      {/* Panel 3: Inverted Postings */}
+      <rect x="572" y="46" width="244" height="166" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="586" y="66" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        3. Inverted Posting Lists
+      </text>
+      <text x="586" y="88" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;index&quot;  (df=2) -&gt; [1, 2]
+      </text>
+      <text x="586" y="106" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;search&quot; (df=2) -&gt; [1, 2]
+      </text>
+      <text x="586" y="124" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        &quot;grep&quot;   (df=1) -&gt; [3]
+      </text>
+      <text x="586" y="142" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        &quot;linear&quot; (df=1) -&gt; [3]
+      </text>
+      <rect x="586" y="154" width="216" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="596" y="171" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Query: &quot;search AND index&quot;
+      </text>
+      <text x="596" y="187" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        [1, 2] ∩ [1, 2] = [1, 2] (0 reads!)
+      </text>
+    </svg>
+  );
+}
+
 function IncidenceVsInvertedSvg() {
   return (
     <svg
@@ -251,8 +348,89 @@ export const booleanPostingsAndVsmTopic: Topic = {
       ],
       slides: [
         {
+          id: 'ir04-cold-three-doc-corpus',
+          title: 'Starting From Scratch: A 3-Document Search Engine vs. Linear grep',
+          subtitle:
+            'Why scanning raw bytes fails at scale, and how tokenization, normalization, and inverted posting lists answer queries without reading documents',
+          tag: 'Concept · Cold On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Linear grep scans O(N * L) bytes on every query; an Inverted Index flips docs->words into sorted term->[docID] posting lists once at index time so Boolean AND intersects tiny ID arrays.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <ThreeDocCorpusSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Tokenization &amp; Normalization Vocabulary</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>Tokenization</strong> splits raw strings into words; <strong>Normalization</strong> lowercases
+                      and strips endings (<code>&quot;Search&quot; → &quot;search&quot;</code>,{' '}
+                      <code>&quot;indexes&quot; → &quot;index&quot;</code>) so queries and documents share identical keys.
+                      Each document gets an integer <strong>Document Identifier (<code>docID</code>)</strong>{' '}
+                      (<MathFormula tex="1, 2, 3" />).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Inverted Posting Lists &amp; Document Frequency (df)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Instead of storing <em>doc → words</em>, an <strong>Inverted Index</strong> stores{' '}
+                      <code>term → [sorted docIDs]</code> (a <strong>posting list</strong>) plus{' '}
+                      <strong>Document Frequency (<code>df</code>)</strong>—the count of distinct docs containing that
+                      term (here <MathFormula tex="\text{df}(\text{search}) = 2" /> out of <MathFormula tex="N = 3" />).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Imagine you are building a search engine completely from scratch on three short text files: <code>Doc 1</code>,{' '}
+                <code>Doc 2</code>, and <code>Doc 3</code> (shown in Panel 1 above). If you use a naive command-line scan
+                like <code>grep</code>, every single user query has to read every character of every document from start to
+                finish—costing <MathFormula tex="O(N \cdot L)" /> byte reads where <MathFormula tex="N" /> is the number
+                of documents and <MathFormula tex="L" /> is average document length in bytes. On 3 documents that takes
+                microseconds; on 1,000,000 documents of 4 KB (4 GB), every single query reads 4 GB of memory or disk!
+              </p>
+              <p>
+                Follow the three panels in the diagram left-to-right to see how Information Retrieval solves this once
+                up front:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 2 (Tokenize + Normalize):</strong> We split each document into word tokens, lowercase
+                  everything (so <code>&quot;Search&quot;</code> matches <code>&quot;search&quot;</code>), and reduce
+                  plurals/inflections (so <code>&quot;indexes&quot;</code> in Doc 1 and <code>&quot;index&quot;</code> in
+                  Doc 2 collapse to the same key <code>&quot;index&quot;</code>).
+                </li>
+                <li>
+                  <strong>Panel 3 (Inverted Posting Lists):</strong> We invert the map from <em>document → words</em> to{' '}
+                  <em>word → sorted list of docIDs</em>. To answer <code>&quot;search AND index&quot;</code>, the engine
+                  never opens Doc 3 at all—it only reads the two tiny arrays <code>[1, 2]</code> and{' '}
+                  <code>[1, 2]</code> and intersects them!
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Information Retrieval (IR)', 'Inverted Index & Postings List', 'Document Frequency (df)'],
+          references: [
+            {
+              label: 'Introduction to Information Retrieval (Ch. 1: Boolean Retrieval)',
+              authors: 'Manning, C. D., Raghavan, P., & Schütze, H.',
+              venue: 'Cambridge University Press',
+              year: 2008,
+            },
+          ],
+        },
+        {
           id: 'ir04-unstructured-search-incidence',
-          title: 'The Unstructured Search Problem: Incidence Matrix vs. Postings Lists',
+          title: 'Scaling Up: Why Incidence Matrices Explode vs. Inverted Postings',
           subtitle:
             'Information Retrieval (IR) replaces O(N · L) linear byte scans and massive sparse bit matrices with sorted Document Identifier (docID) postings lists',
           tag: 'Concept · IR Foundations',
@@ -265,11 +443,11 @@ export const booleanPostingsAndVsmTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Why Linear Scan (grep) Fails</div>
+                    <div className="panel-box-title">1. Why Dense Bit Matrices Fail</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Scanning <MathFormula tex="N = 10^6" /> documents of average length <MathFormula tex="L = 4" /> KB
-                      reads 4 GB per query—taking seconds even at memory bandwidth, and incapable of flexible Boolean
-                      proximity or ranked scoring.
+                      With <MathFormula tex="|V| = 500{,}000" /> vocabulary terms and <MathFormula tex="N = 10^6" />{' '}
+                      documents, a dense <MathFormula tex="|V| \times N" /> yes/no table needs{' '}
+                      <MathFormula tex="5 \times 10^{11}" /> bits (~62.5 GB)—even though 99.9%+ of cells are zero!
                     </p>
                   </div>
                 </Fragment>
@@ -292,24 +470,29 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Every modern search engine begins with the same trade-off: spend offline CPU time once during{' '}
-                <em>indexing</em> so online queries execute in milliseconds without scanning documents sequentially.
+                Once you understand our 3-document inverted index, ask the natural systems question: <em>why not just
+                keep a simple 2D table (rows = words, columns = documents, entries = 1 or 0)</em>? That structure is
+                called a <strong>Term-Document Incidence Matrix</strong> (shown in Panel A above).
               </p>
               <ul>
                 <li>
-                  <strong>Incidence Matrix (<MathFormula tex="|V| \times N" />):</strong> With 500,000 unique terms and
-                  1,000,000 documents, a dense bit matrix requires <MathFormula tex="5 \times 10^{11}" /> bits (~62.5 GB),
-                  where the average row has fewer than 0.1% ones.
+                  <strong>Why Panel A (Incidence Matrix) breaks at 1M docs:</strong> If a corpus of{' '}
+                  <MathFormula tex="N = 1{,}000{,}000" /> documents contains <MathFormula tex="|V| = 500{,}000" /> unique
+                  vocabulary words, storing one bit per cell consumes <MathFormula tex="500{,}000 \times 1{,}000{,}000 = 5 \times 10^{11}" />{' '}
+                  bits (<MathFormula tex="\approx 62.5\text{ GB}" />). Because each 300-word document only uses 0.06% of
+                  the vocabulary, 99.94% of that 62.5 GB is empty zeros!
                 </li>
                 <li>
-                  <strong>Inverted Index:</strong> Stores only the non-zero positions! The{' '}
-                  <strong>Dictionary</strong> (sorted array, B-tree, or Finite-State Transducer in memory) stores{' '}
-                  <code>term -&gt; (df, postings_ptr)</code>, while disk/RAM holds the sorted <code>docID</code> arrays.
+                  <strong>How Panel B (Dictionary + Postings) fixes it:</strong> We store <em>only the 1s</em>. The{' '}
+                  <strong>Dictionary</strong> holds each term string alongside its document count <code>df</code> and a
+                  pointer to a variable-length array of sorted <code>docID</code>s called a <strong>posting list</strong>.
+                  With ~300 unique terms per doc, 1M docs produce 300M postings (~1.2 GB raw integers, or ~300 MB once
+                  compressed in Chapter 2).
                 </li>
               </ul>
             </>
           ),
-          terms: ['Information Retrieval (IR)', 'Term-Document Incidence Matrix', 'Inverted Index & Postings List'],
+          terms: ['Term-Document Incidence Matrix'],
           references: [
             {
               label: 'Introduction to Information Retrieval (Ch. 1: Boolean Retrieval)',
@@ -392,23 +575,31 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast the three core Boolean operators on sorted lists of lengths <MathFormula tex="x" /> and{' '}
-                <MathFormula tex="y" />:
+                Walk through the <code>StateTrace</code> above step by step to see why keeping posting lists sorted in
+                ascending <code>docID</code> order makes intersections linear (<MathFormula tex="O(x + y)" /> comparisons
+                for lists of length <MathFormula tex="x" /> and <MathFormula tex="y" />):
               </p>
               <ul>
                 <li>
-                  <code>A AND B</code> (intersection): Advance smaller cursor; emit only on equality. Stops immediately
-                  when <em>either</em> list ends. Time: <MathFormula tex="O(x + y)" />.
+                  <strong>Initialize &amp; Advance Smaller Cursor (Init → Step 2):</strong> Start cursor <code>p1</code>{' '}
+                  at index 0 of <code>&quot;search&quot;</code> (<code>docID = 2</code>) and <code>p2</code> at index 0
+                  of <code>&quot;engine&quot;</code> (<code>docID = 1</code>). Because <MathFormula tex="1 &lt; 2" /> and
+                  both lists are sorted ascending, <code>docID 1</code> can never appear later in <code>&quot;search&quot;</code>
+                  —so we safely discard <code>1</code> by advancing <code>p2</code> alone. Now <code>2 &lt; 5</code>, so
+                  we advance <code>p1</code>.
                 </li>
                 <li>
-                  <code>A OR B</code> (union): Emit smaller cursor (or one copy on equality) until <em>both</em> lists
-                  end. Time: <MathFormula tex="O(x + y)" />.
+                  <strong>Match &amp; Early Termination (Steps 3–8):</strong> At <code>docID = 5</code>,{' '}
+                  <code>12</code>, and <code>19</code>, both cursors match, so we emit the hit and advance{' '}
+                  <em>both</em> pointers. As soon as <code>p1</code> runs past <code>19</code>, the intersection stops
+                  immediately—never even reading <code>docID = 25</code> in list 2!
                 </li>
                 <li>
-                  <code>A AND NOT B</code> (difference): Emit <code>A[p1]</code> whenever <code>A[p1] &lt; B[p2]</code>
-                  , skip equality, advance <code>p2</code> when <code>B[p2] &lt; A[p1]</code>. Time:{' '}
-                  <MathFormula tex="O(x + y)" />. Beware standalone <code>NOT B</code>—that must scan all{' '}
-                  <MathFormula tex="N" /> corpus docIDs!
+                  <strong>OR &amp; NOT Operators:</strong> <code>A OR B</code> emits the smaller cursor (deduplicating on
+                  equality) until <em>both</em> lists finish (<MathFormula tex="O(x + y)" />).{' '}
+                  <code>A AND NOT B</code> emits <code>A[p1]</code> whenever <code>A[p1] &lt; B[p2]</code>. By contrast,
+                  standalone <code>NOT B</code> must return all <MathFormula tex="N" /> corpus documents absent from{' '}
+                  <code>B</code> (<MathFormula tex="O(N)" /> work).
                 </li>
               </ul>
             </>
@@ -456,9 +647,27 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <>
               <p>
-                What about <code>(A OR B) AND C</code>? Estimate union size conservatively as{' '}
-                <MathFormula tex="\text{df}(A) + \text{df}(B)" /> and still schedule the smallest branch first.
+                Read the diagram from top to bottom to see how two simple rules eliminate 90%+ of pointer comparisons in
+                multi-term Boolean queries:
               </p>
+              <ul>
+                <li>
+                  <strong>Rule 1 (Ascending <code>df</code> Planning):</strong> Always intersect the rarest terms first!
+                  In the diagram, List A (<code>&quot;skip&quot;</code>) has only <code>df = 2</code> docs (
+                  <code>[5, 41]</code>), while List B has <code>df = 9</code> docs. Intersecting smallest{' '}
+                  <code>df</code> first guarantees the running candidate set never exceeds{' '}
+                  <MathFormula tex="\min(\text{df}_i)" />. Even for mixed queries like <code>(A OR B) AND C</code>,
+                  estimate the union size conservatively as <MathFormula tex="\text{df}(A) + \text{df}(B)" /> and execute
+                  the smallest branch first.
+                </li>
+                <li>
+                  <strong>Rule 2 (Skip Pointers):</strong> Look at the purple curved arcs above List B (length{' '}
+                  <MathFormula tex="L = 9" />, stride <MathFormula tex="\lfloor\sqrt{9}\rfloor = 3" />). After matching{' '}
+                  <code>5</code>, List A asks for <code>41</code>. At node <code>14</code>, the skip pointer peeks ahead
+                  to <code>35</code>; because <MathFormula tex="35 \le 41" />, List B leaps straight from <code>14</code>{' '}
+                  to <code>35</code>, bypassing <code>21</code> and <code>28</code> without inspecting them!
+                </li>
+              </ul>
               <Callout kind="production" title="Skip Pointers in Modern Engines">
                 Moffat &amp; Zobel (1996) analyzed optimal skip intervals over compressed postings. Modern engines like
                 Apache Lucene embed block-level skip tables (or Roaring Bitmap bitsets for dense filters) inside
@@ -515,11 +724,14 @@ export const booleanPostingsAndVsmTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Remember: ascending <code>df</code> ordering is the single highest-leverage optimizer for multi-term
-              conjunctive queries, and skip pointers turn <MathFormula tex="O(x + y)" /> into sublinear jumping when{' '}
-              <MathFormula tex="x \ll y" />.
-            </p>
+            <>
+              <p>
+                Take a moment to review why both rules work together: ascending <code>df</code> ordering shrinks the
+                number of target <code>docID</code>s you have to look up, and stride-<MathFormula tex="\sqrt{L}" /> skip
+                pointers let those few targets leap across dense blocks in <MathFormula tex="O(x + y/\sqrt{y})" /> steps
+                instead of scanning every posting one by one when <MathFormula tex="x \ll y" />.
+              </p>
+            </>
           ),
         },
       ],
@@ -580,11 +792,29 @@ export const booleanPostingsAndVsmTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Salton, Wong &amp; Yang (1975) formalized the <strong>Vector Space Model (VSM)</strong> for the{' '}
-              <strong>System for the Mechanical Analysis and Retrieval of Text (SMART)</strong>. Even modern dense neural
-              encoders inherit this geometric idea—replacing sparse term axes with learned latent dimensions.
-            </p>
+            <>
+              <p>
+                Look at the two halves of the diagram above to understand the jump from Boolean sets to ranked search:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Why Boolean Fails Users):</strong> With strict <code>AND</code> across 4 query
+                  words, a great document missing just one synonym returns zero hits. Switching to broad <code>OR</code>{' '}
+                  returns 500,000 hits all tied at &quot;matched = true,&quot; with no way to put a 10-mention tutorial
+                  above a 1-mention footnote.
+                </li>
+                <li>
+                  <strong>Right Panel (Vector Space Geometry):</strong> Salton, Wong &amp; Yang (1975) turned each
+                  vocabulary term into an axis (e.g., <MathFormula tex="t_1" /> = <code>&quot;vector&quot;</code>,{' '}
+                  <MathFormula tex="t_2" /> = <code>&quot;index&quot;</code>). Every document <MathFormula tex="\vec{d}" />{' '}
+                  and query <MathFormula tex="\vec{q}" /> becomes an arrow in <MathFormula tex="\mathbb{R}^{|V|}" />.
+                  Ranking by the cosine of angle <MathFormula tex="\theta" /> between <MathFormula tex="\vec{q}" /> and{' '}
+                  <MathFormula tex="\vec{d}" /> puts aligned document <MathFormula tex="d_A" /> (small{' '}
+                  <MathFormula tex="\theta" />) above skewed document <MathFormula tex="d_B" />—even when{' '}
+                  <MathFormula tex="d_B" /> is longer!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Vector Space Model (VSM)', 'Bag-of-Words'],
           references: [
@@ -595,6 +825,121 @@ export const booleanPostingsAndVsmTopic: Topic = {
               year: 1975,
             },
           ],
+        },
+        {
+          id: 'ir04-three-doc-tfidf-hand-trace',
+          title: 'Worked Hand Calculation: TF-IDF & Cosine on Our 3-Doc Corpus',
+          subtitle:
+            'Compute tf, df, idf = log10(N / df), Euclidean norm ||d||_2, and Cosine Similarity by hand before scaling to millions of docs',
+          tag: 'Mechanism · Hand Calculation',
+          fragments: 2,
+          takeaway:
+            'Even on 3 tiny documents, IDF boosts rare discriminative words ("fast") over common words ("search"), and dividing by ||d||_2 turns raw overlap into a [0, 1] Cosine angle.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title='Hand Trace (N = 3 Docs): Query Q = "fast search" -> Doc 1: "fast search index", Doc 2: "search search index", Doc 3: "linear grep"'
+                columns={['Term / Step', 'Formula & Plugged Numbers', 'Result']}
+                steps={[
+                  {
+                    label: '1. Count tf & df',
+                    summary: 'Term Frequency (tf) counts occurrences inside one doc; Document Frequency (df) counts how many of the N=3 docs contain the term.',
+                    state: {
+                      'tf("fast", D1..D3)': 'D1: 1,  D2: 0,  D3: 0  -> df("fast") = 1',
+                      'tf("search", D1..D3)': 'D1: 1,  D2: 2,  D3: 0  -> df("search") = 2',
+                      'tf("index", D1..D3)': 'D1: 1,  D2: 1,  D3: 0  -> df("index") = 2',
+                    },
+                  },
+                  {
+                    label: '2. Compute idf & wf',
+                    summary: 'Inverse Document Frequency idf = log10(N / df) rewards rare terms; sublinear wf = 1 + log10(tf) dampens repetition.',
+                    state: {
+                      'idf("fast")': 'log10(3 / 1) = 0.477 (rare -> high weight!)',
+                      'idf("search")': 'log10(3 / 2) = 0.176 (common -> lower weight)',
+                      'wf("search", D2)': 'tf = 2 -> 1 + log10(2) = 1.301 (not 2.0!)',
+                    },
+                  },
+                  {
+                    label: '3. Build Weights w = wf * idf',
+                    summary: 'Multiply wf by idf per document term and compute Euclidean L2 length ||d||_2 = sqrt(sum w^2).',
+                    status: 'ok',
+                    state: {
+                      'Doc 1 weights [fast, search, index]': '[0.477, 0.176, 0.176], ||D1||_2 = 0.538',
+                      'Doc 2 weights [fast, search, index]': '[0.000, 0.229, 0.176], ||D2||_2 = 0.289',
+                      'Query Q weights [fast, search]': '[0.477, 0.176], ||Q||_2 = 0.508',
+                    },
+                  },
+                  {
+                    label: '4. Cosine Score = (Q . D)/(||Q|| ||D||)',
+                    summary: 'Doc 1 matches rare "fast" + "search" and beats Doc 2 even though Doc 2 repeated "search" twice!',
+                    status: 'ok',
+                    state: {
+                      'cos(Q, Doc 1)': '(0.477*0.477 + 0.176*0.176) / (0.508 * 0.538) = 0.946 (#1)',
+                      'cos(Q, Doc 2)': '(0.000 + 0.176*0.229) / (0.508 * 0.289) = 0.274 (#2)',
+                      'cos(Q, Doc 3)': '0 / (0.508 * ||D3||_2) = 0.000 (#3)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Inline Symbol Key: tf, df, idf, wf, N
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <MathFormula tex="N" /> = total corpus docs (3); <MathFormula tex="\text{tf}_{t,d}" /> = count of
+                      term <MathFormula tex="t" /> in doc <MathFormula tex="d" />; <MathFormula tex="\text{df}_t" /> =
+                      docs containing <MathFormula tex="t" />; <MathFormula tex="\text{wf}_{t,d}" /> = sublinear weight;{' '}
+                      <MathFormula tex="\text{idf}_t = \log_{10}(N/\text{df}_t)" /> = rarity multiplier.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      Why Doc 1 Beats Doc 2 (0.946 vs. 0.274)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Doc 2 repeats <code>&quot;search&quot;</code> twice, yet misses <code>&quot;fast&quot;</code> (
+                      <MathFormula tex="\text{idf}=0.477" />). Sublinear <MathFormula tex="\text{wf}" /> +{' '}
+                      <MathFormula tex="\text{idf}" /> rewards covering the rare query term cleanly!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through every single number in this 3-document hand trace with a pencil—once you see it on 3 docs,
+                the exact same arithmetic scales to 100 million docs:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Raw Counts):</strong> Across our <MathFormula tex="N = 3" /> corpus,{' '}
+                  <code>&quot;fast&quot;</code> appears only in Doc 1 (<MathFormula tex="\text{df} = 1" />), while{' '}
+                  <code>&quot;search&quot;</code> and <code>&quot;index&quot;</code> appear in two docs (
+                  <MathFormula tex="\text{df} = 2" />).
+                </li>
+                <li>
+                  <strong>Step 2 (Rarity + Dampening):</strong> <MathFormula tex="\text{idf}(\text{fast}) = \log_{10}(3/1) = 0.477" />{' '}
+                  is <MathFormula tex="2.7\times" /> larger than <MathFormula tex="\text{idf}(\text{search}) = \log_{10}(3/2) = 0.176" />.
+                  Meanwhile, repeating <code>&quot;search&quot;</code> twice in Doc 2 only lifts its sublinear weight{' '}
+                  <MathFormula tex="\text{wf}" /> from <MathFormula tex="1.000" /> to <MathFormula tex="1 + \log_{10}(2) = 1.301" />.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Vectors &amp; Cosine):</strong> We multiply <MathFormula tex="\text{wf} \cdot \text{idf}" />{' '}
+                  to build each vector, compute Euclidean length <MathFormula tex="\|d\|_2 = \sqrt{\sum w_{t,d}^2}" />,
+                  and divide the dot product <MathFormula tex="\vec{Q} \cdot \vec{D}" /> by{' '}
+                  <MathFormula tex="\|\vec{Q}\|_2 \|\vec{D}\|_2" />. Result: Doc 1 scores <strong>0.946</strong> and wins
+                  decisively over Doc 2 (<strong>0.274</strong>) and Doc 3 (<strong>0.000</strong>).
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Term Frequency (tf)', 'Inverse Document Frequency (idf)'],
         },
         {
           id: 'ir04-tf-idf-sublinear-weighting',
@@ -652,8 +997,9 @@ export const booleanPostingsAndVsmTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Seeing a word 10 times instead of 1 time does <em>not</em> make a document 10x more relevant:
-                      sublinear dampening maps <MathFormula tex="1 \to 1.0,\; 10 \to 2.0,\; 100 \to 3.0" />.
+                      Where <MathFormula tex="\text{tf}_{t,d}" /> is raw count of term <MathFormula tex="t" /> in doc{' '}
+                      <MathFormula tex="d" /> and <MathFormula tex="\text{wf}_{t,d}" /> is dampened weight: seeing a word
+                      10× does not mean 10× relevance (<MathFormula tex="1 \to 1.0,\; 10 \to 2.0,\; 100 \to 3.0" />).
                     </p>
                   </div>
                 </Fragment>
@@ -667,8 +1013,9 @@ export const booleanPostingsAndVsmTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Unlike Collection Frequency (total occurrences), <code>df_t</code> counts distinct documents
-                      containing <MathFormula tex="t" />—so one spam doc repeating a word 5,000 times never distorts{' '}
+                      Here <MathFormula tex="N" /> = corpus doc count, <MathFormula tex="\text{df}_t" /> = distinct docs
+                      with <MathFormula tex="t" />, and <MathFormula tex="w_{t,d}" /> = final term weight. Using{' '}
+                      <code>df</code> instead of total Collection Frequency ensures one spam doc cannot skew{' '}
                       <code>idf_t</code>!
                     </p>
                   </div>
@@ -677,12 +1024,29 @@ export const booleanPostingsAndVsmTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Karen Sparck Jones (1972) introduced Inverse Document Frequency (<code>idf</code>) empirically to weight
-              term specificity. Notice the crucial distinction: always use <strong>Document Frequency (df)</strong>{' '}
-              rather than total Collection Frequency (cf) in <code>idf</code>, because one repetitive document can spike
-              cf without making the term common across the corpus.
-            </p>
+            <>
+              <p>
+                Look at the bar chart above for a corpus of <MathFormula tex="N = 1{,}000{,}000" /> documents:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stopwords vanish naturally:</strong> Because <code>&quot;the&quot;</code> appears in 990,000 of
+                  1,000,000 docs, <MathFormula tex="\text{idf} = \log_{10}(1{,}000{,}000 / 990{,}000) = 0.0044" />—almost
+                  zero weight! Meanwhile, rare <code>&quot;skip&quot;</code> (<MathFormula tex="\text{df} = 100" />) gets{' '}
+                  <MathFormula tex="\log_{10}(10{,}000) = 4.00" />.
+                </li>
+                <li>
+                  <strong>Why Karen Sparck Jones (1972) chose <code>df</code> over Collection Frequency (<code>cf</code>):</strong>{' '}
+                  If one log file repeats <code>&quot;skip&quot;</code> 5,000 times, total occurrences (<code>cf</code>)
+                  explode, yet <code>df</code> increases by just <code>+1</code> because it counts distinct documents.
+                </li>
+                <li>
+                  <strong>Why sublinear dampening stops keyword stuffing:</strong> Repeating <code>&quot;skip&quot;</code>{' '}
+                  100 times turns <MathFormula tex="\text{wf}" /> from 1.0 to <MathFormula tex="1 + \log_{10}(100) = 3.0" />{' '}
+                  (score 12.0 instead of 400.0 under raw linear counts).
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Term Frequency (tf)', 'Inverse Document Frequency (idf)'],
           references: [
@@ -734,18 +1098,24 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>ltc.lnc</code> (query: <strong>l</strong>ogarithmic tf, <strong>t</strong>f-idf,{' '}
-                <strong>c</strong>osine; doc: <strong>l</strong>ogarithmic tf, <strong>n</strong>o idf,{' '}
-                <strong>c</strong>osine) is so practical in production:
+                Step through the 4-stage derivation above to see why Cosine Similarity and SMART <code>ltc.lnc</code>{' '}
+                work so cleanly at scale (where <MathFormula tex="\vec{q}, \vec{d}" /> are query and document weight
+                vectors, <MathFormula tex="\|\vec{d}\|_2" /> is Euclidean length, and <MathFormula tex="\hat{d}" /> is
+                the unit-length normalized vector):
               </p>
               <ul>
                 <li>
-                  Document norms <MathFormula tex="\|\vec{d}\|_2" /> depend <em>only</em> on terms inside document{' '}
-                  <MathFormula tex="d" /> and can be precomputed once at index time!
+                  <strong>Steps 1–3 (Unit-Sphere Projection):</strong> Dividing by <MathFormula tex="\|\vec{d}\|_2" />{' '}
+                  normalizes every document vector onto length 1, so concatenating a document with itself leaves its
+                  direction <MathFormula tex="\hat{d}" /> and cosine angle <MathFormula tex="\theta" /> completely
+                  unchanged! Query-time scoring only loops over matching terms <MathFormula tex="t \in q \cap d" />.
                 </li>
                 <li>
-                  Query-time cosine scoring only iterates over terms in <MathFormula tex="q \cap d" />—no need to touch
-                  all <MathFormula tex="|V|" /> dimensions.
+                  <strong>Step 4 (SMART <code>ltc.lnc</code> Trick):</strong> In SMART notation, the first three letters
+                  describe document weights (<strong>l</strong>ogarithmic tf, <strong>n</strong>o idf,{' '}
+                  <strong>c</strong>osine norm) and the next three describe query weights (<strong>l</strong>og tf,{' '}
+                  <strong>t</strong>f-idf, <strong>c</strong>osine norm). Putting <code>idf</code> only on the query
+                  means stored document norms <MathFormula tex="\|\vec{d}\|_2" /> never go stale as new documents arrive!
                 </li>
               </ul>
               <Callout kind="pitfall" title="Why L2 Cosine Still Over-Penalizes Multi-Topic Long Docs">
@@ -809,23 +1179,28 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Three Staff-level takeaways bridging classic VSM to modern systems:
+                Walk through the three cards above—they connect classic 1975 VSM directly to modern 2024–2026 production
+                search engineering:
               </p>
               <ul>
                 <li>
-                  <strong>Galloping + SIMD:</strong> For skewed intersections (100 vs 10,000,000 postings), exponential
-                  probes (<MathFormula tex="2^0, 2^1, 2^2, \dots" />) followed by binary search beat linear scans, and
-                  block-aligned SIMD instructions compare 8–16 <code>docID</code>s per cycle.
+                  <strong>Card 1 (Galloping + SIMD Intersections):</strong> When intersecting a tiny posting list{' '}
+                  <MathFormula tex="|A| = 100" /> against a giant list <MathFormula tex="|B| = 10{,}000{,}000" />,
+                  exponential (galloping) probes (<MathFormula tex="2^0, 2^1, 2^2, \dots" />) followed by binary search
+                  jump straight to targets in <MathFormula tex="O(|A| \log(|B|/|A|))" /> time, while Single Instruction,
+                  Multiple Data (<code>SIMD</code>) registers compare 8–16 <code>docID</code>s per CPU cycle.
                 </li>
                 <li>
-                  <strong>SPLADE in Inverted Indexes:</strong> Unlike dense bi-encoders that need Hierarchical Navigable Small
-                  World (HNSW) RAM proximity graphs (multi-layer vector indexes covered in Chapter 8), SPLADE vectors are
-                  ~99% zero—so they run inside Lucene/Qdrant sparse postings using the exact same dot-product accumulation!
+                  <strong>Card 2 (SPLADE in Inverted Indexes):</strong> Unlike dense embedding models that store a
+                  768-float vector per document in a multi-layer proximity graph index (Hierarchical Navigable Small World,{' '}
+                  <code>HNSW</code>, covered in Chapter 8), <strong>SPLADE</strong> expands synonyms into ~99%-zero
+                  sparse weights so they run inside standard inverted postings using the exact same dot-product loop!
                 </li>
                 <li>
-                  <strong>Shard-Local df Skew:</strong> If Shard 1 has 90% of documents about <code>&quot;kubernetes&quot;</code>{' '}
-                  and Shard 2 has 1%, Shard 1 computes tiny local <code>idf</code> while Shard 2 assigns huge local{' '}
-                  <code>idf</code>—causing worse hits on Shard 2 to outrank better hits on Shard 1!
+                  <strong>Card 3 (Sizing &amp; Shard-Local <code>df</code> Skew):</strong> If Shard 1 has 90% of docs
+                  about <code>&quot;kubernetes&quot;</code> and Shard 2 has 1%, computing local <code>idf</code> gives
+                  Shard 1 a tiny weight and Shard 2 a huge weight—causing weak Shard 2 hits to outrank strong Shard 1
+                  hits unless the coordinator gathers global <code>df</code> first!
                 </li>
               </ul>
             </>

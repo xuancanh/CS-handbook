@@ -150,10 +150,11 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
                       display
                     />
                     <p style={{ margin: '0.3rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Proof sketch: Maximizing <MathFormula tex="\text{sim}(\vec{q}, \vec{\mu}_r) - \text{sim}(\vec{q}, \vec{\mu}_{nr})" />{' '}
-                      for unit-normalized vectors yields <MathFormula tex="\vec{q}^* \propto \vec{\mu}_r - \vec{\mu}_{nr}" />.
-                      Typical tuning: <MathFormula tex="\alpha=1,\;\beta=0.75,\;\gamma=0.15" /> (positive evidence beats
-                      negative feedback!).
+                      Where <MathFormula tex="\vec{q}_0" /> = initial query vector, <MathFormula tex="\vec{q}_m" /> =
+                      refined query, <MathFormula tex="D_r, D_{nr}" /> = relevant/non-relevant doc sets with centroids{' '}
+                      <MathFormula tex="\vec{\mu}_r, \vec{\mu}_{nr}" />, and weights{' '}
+                      <MathFormula tex="\alpha=1,\;\beta=0.75,\;\gamma=0.15" /> maximize margin{' '}
+                      <MathFormula tex="\text{sim}(\vec{q}, \vec{\mu}_r) - \text{sim}(\vec{q}, \vec{\mu}_{nr})" />.
                     </p>
                   </div>
                 </Fragment>
@@ -161,11 +162,29 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In practice, negative feedback (<MathFormula tex="\gamma > 0" />) is risky because non-relevant documents
-              are heterogeneous—subtracting one off-topic cluster can push the query toward an even worse region. That
-              is why Ide dec-hi and production PRF focus almost exclusively on positive top-k feedback (<MathFormula tex="\gamma = 0" />).
-            </p>
+            <>
+              <p>
+                Compare the geometric left panel against the probabilistic right panel in the diagram above—both answer
+                the same question: <em>&quot;The user typed too few words; how do we discover related words from initial
+                results?&quot;</em>
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Rocchio in Vector Space):</strong> Start at initial query <MathFormula tex="q_0" />,
+                  pull it toward the average vector of known relevant docs <MathFormula tex="D_r" /> (green circle, weight{' '}
+                  <MathFormula tex="\beta" />), and nudge it away from non-relevant docs <MathFormula tex="D_{nr}" />{' '}
+                  (red dot, weight <MathFormula tex="-\gamma" />). In practice, non-relevant documents are scattered
+                  across unrelated topics—so subtracting one off-topic cluster can push the query into another bad
+                  region, which is why production Pseudo-Relevance Feedback (PRF) almost always sets{' '}
+                  <MathFormula tex="\gamma = 0" />!
+                </li>
+                <li>
+                  <strong>Right Panel (RM1 / RM3 in Probability Simplex):</strong> Instead of vector arrows, Relevance
+                  Models estimate a probability distribution over expansion terms inside the top-<MathFormula tex="k" />{' '}
+                  passages, then blend back with the original query to prevent drift.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Rocchio Algorithm', 'Pseudo-Relevance Feedback (PRF)'],
         },
@@ -187,17 +206,17 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
                   {
                     label: 'Assume Query Q and Words w Are Sampled Independently From Relevance Model R',
                     tex: String.raw`P(w \mid R) \approx \frac{P(w, Q)}{P(Q)} \propto \sum_{D \in \mathcal{F}} P(D)\, P(w \mid \theta_D) \prod_{q \in Q} P(q \mid \theta_D)`,
-                    note: 'Rather than averaging unweighted vectors like Rocchio, RM1 weights each feedback doc D ∈ F by its joint Query Likelihood P(Q | θ_D)!',
+                    note: 'Where F = top-k Pass-1 feedback docs, θ_D = smoothed LM of doc D, and P(Q|θ_D) = joint Query Likelihood weighting strong matches exponentially!',
                   },
                   {
                     label: 'Normalize Over Top-K Feedback Pool F & Truncate to Top-M Expansion Terms',
                     tex: String.raw`P_{\mathrm{RM1}}(w) = \sum_{D \in \mathcal{F}} P(w \mid \theta_D) \, \frac{P(Q \mid \theta_D)}{\sum_{D' \in \mathcal{F}} P(Q \mid \theta_{D'})}`,
-                    note: 'Compute in log-space with log-sum-exp softmax to avoid underflow; keep only top 20–50 expansion terms and re-normalize.',
+                    note: 'Compute in log-space with log-sum-exp softmax to avoid underflow; keep only top M = 20–50 expansion terms w and re-normalize.',
                   },
                   {
                     label: 'RM3 Linear Interpolation With Original Query Anchor (Abdul-Jaleel et al., 2004)',
                     tex: String.raw`P_{\mathrm{RM3}}(w) = (1 - \lambda_{\mathrm{fb}})\, P_{\mathrm{MLE}}(w \mid Q_0) + \lambda_{\mathrm{fb}}\, P_{\mathrm{RM1}}(w)`,
-                    note: 'Crucial production safeguard: setting λ_fb ∈ [0.3, 0.5] locks original query terms at high mass so co-occurring noise cannot hijack Pass 2.',
+                    note: 'Here Q_0 = original query and λ_fb ∈ [0.3, 0.5] = feedback blend weight, keeping original query terms dominant so co-occurring noise cannot hijack Pass 2.',
                   },
                 ]}
               />
@@ -211,11 +230,27 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note the key difference from Rocchio: Rocchio treats all docs in <MathFormula tex="D_r" /> equally (flat{' '}
-              <MathFormula tex="1/|D_r|" />), whereas <code>RM1</code> exponentially weights each document by its
-              posterior probability <MathFormula tex="P(D \mid Q)" />.
-            </p>
+            <>
+              <p>
+                Walk through the 3 derivation steps above to see why <code>RM3</code> became the gold standard for sparse
+                pseudo-relevance feedback:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (Why <code>RM1</code> Beats Unweighted Averaging):</strong> Unlike Rocchio (which
+                  averages all documents in <MathFormula tex="D_r" /> equally with <MathFormula tex="1/|D_r|" />),{' '}
+                  <code>RM1</code> weights each feedback document <MathFormula tex="D \in \mathcal{F}" /> by its
+                  normalized Query Likelihood <MathFormula tex="P(D \mid Q)" />. If Document 1 matches every query term
+                  tightly while Document 10 barely matches, Document 1 automatically dominates the expansion vocabulary!
+                </li>
+                <li>
+                  <strong>Step 3 (Why <code>RM3</code> Anchoring Is Mandatory):</strong> Pure <code>RM1</code> often
+                  gives generic co-occurring words higher weight than the user&apos;s actual query words. Interpolating{' '}
+                  <MathFormula tex="(1 - \lambda_{\mathrm{fb}}) P_{\mathrm{MLE}}(w \mid Q_0)" /> guarantees original query
+                  words retain ≥ 50% of the query mass before Pass-2 scoring!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -347,25 +382,27 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Why Verbose Queries Break at Low λ</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Why Verbose Queries Break at Low λ
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Recall <MathFormula tex="\log(1 + \frac{1-\lambda}{\lambda}\frac{tf}{|D|P(t|C)})" />. When{' '}
-                      <MathFormula tex="\lambda" /> is tiny (<MathFormula tex="0.1" />), matching even one generic word in a
-                      15-word natural-language question yields a huge additive bonus relative to missing a rare word—so
-                      filler matches swamp core entities. Raising <MathFormula tex="\lambda \to 0.7" /> flattens the
-                      bonus of common terms!
+                      Recall <MathFormula tex="\log(1 + \frac{1-\lambda}{\lambda}\frac{tf}{|D|P(t|C)})" /> (where{' '}
+                      <MathFormula tex="\lambda" /> = JM background weight, <MathFormula tex="|D|" /> = doc length,{' '}
+                      <MathFormula tex="P(t|C)" /> = corpus probability). At tiny <MathFormula tex="\lambda=0.1" />,
+                      even one filler word in a 15-word question earns a huge bonus, swamping core entities; raising{' '}
+                      <MathFormula tex="\lambda \to 0.7" /> flattens filler terms!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       Why Dirichlet μ Wins in Mixed Traffic
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Because real search logs mix 2-word queries and 15-word RAG questions, fixed JM{' '}
-                      <MathFormula tex="\lambda" /> hits a cliff on one side. Dirichlet (<MathFormula tex="\mu \approx 1500\text{–}2500" />)
-                      or Two-Stage smoothing adapts gracefully across both regimes.
+                      Because real search logs mix 2-word keyword queries and 15-word natural-language questions, fixed JM{' '}
+                      <MathFormula tex="\lambda" /> hits a cliff on one side. Dirichlet (<MathFormula tex="\mu \approx 1500\text{–}2500" />{' '}
+                      pseudo-counts) or Two-Stage smoothing adapts gracefully across both regimes.
                     </p>
                   </div>
                 </Fragment>
@@ -373,10 +410,27 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This dual-role explanation of smoothing—estimation role vs. query-noise role—was Zhai &amp; Lafferty&apos;s
-              central insight when introducing Two-Stage Language Models.
-            </p>
+            <>
+              <p>
+                Read the 5 bars in the chart above from top to bottom—this is Zhai &amp; Lafferty&apos;s famous
+                sensitivity inversion explaining why smoothing actually plays <strong>two completely different roles</strong>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Role 1 (Estimation Smoothing — Short Queries):</strong> When a user types 2–3 tight keywords,
+                  there are zero filler words, so low <MathFormula tex="\lambda = 0.1" /> sharpens IDF discrimination
+                  (<code>MAP 0.258</code>). Raising <MathFormula tex="\lambda = 0.8" /> blurs term weights and drops MAP
+                  by 23%.
+                </li>
+                <li>
+                  <strong>Role 2 (Query-Noise Smoothing — Verbose Queries):</strong> A 15-word question contains phrases
+                  like <code>&quot;find documents about&quot;</code>. At <MathFormula tex="\lambda = 0.1" />, matching
+                  those filler words yields giant spurious log-ratios, crashing MAP to <code>0.145</code>! Raising{' '}
+                  <MathFormula tex="\lambda \to 0.7" /> restores <code>0.252</code>—while <strong>Dirichlet{' '}
+                  <MathFormula tex="\mu = 2000" /></strong> stays rock-solid (<code>0.255</code>) across both!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Query Verbosity Cliff'],
         },
@@ -438,12 +492,74 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In Chapter 7, you will see how modern search combines classic RM3 with LLM HyDE/query rewriting and dense
-              retrieval—never running blind 50-term PRF on every latency-sensitive millisecond query!
-            </p>
+            <>
+              <p>
+                Walk through the 3 steps of the <code>StateTrace</code> above to watch how blind Pseudo-Relevance
+                Feedback (<code>PRF</code>) hijacks an ambiguous query—and how <code>RM3</code> stops it:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 → Step 2 (The Hijack):</strong> On <code>&quot;apple kernel panic&quot;</code>, 3 of the
+                  top-5 Pass-1 documents happen to be agricultural news about apple/corn crop panics. Unanchored{' '}
+                  <code>RM1</code> (<MathFormula tex="\lambda_{\mathrm{fb}} = 1.0" />) discovers{' '}
+                  <code>&quot;harvest&quot;</code> (0.16) and <code>&quot;orchard&quot;</code> (0.13) and drops{' '}
+                  <code>&quot;kernel&quot;</code> down to <code>0.05</code>—wiping out macOS docs completely in Pass 2!
+                </li>
+                <li>
+                  <strong>Step 3 (RM3 Anchoring + IDF Gate):</strong> Restoring <code>RM3</code> with{' '}
+                  <MathFormula tex="1 - \lambda_{\mathrm{fb}} = 0.65" /> anchor weight locks <code>apple</code>,{' '}
+                  <code>kernel</code>, and <code>panic</code> at ~0.24–0.27 each while letting only high-IDF terms like{' '}
+                  <code>macos</code> assist—jumping Pass-2 precision from <code>0/5</code> to <code>4/5</code>!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Query Drift'],
+        },
+        {
+          id: 'check-smoothing-cliffs-drift',
+          title: 'Diagnostic Check: Verbosity Cliffs & Blind PRF Drift',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 4.2.2',
+          fragments: 0,
+          takeaway:
+            'Low JM λ amplifies filler terms on verbose queries, and blind RM1 amplifies off-topic Pass-1 noise; fix with Dirichlet/Two-Stage smoothing and anchored RM3.',
+          visual: (
+            <CheckQuestion
+              scenario="A mixed-traffic search engine handles both 2-word SKU queries and 15-word natural-language support questions using JM smoothing (λ = 0.1) plus blind Pass-1 RM1 expansion (top-5 docs, λ_fb = 1.0). Support questions drop sharply in quality, and ambiguous queries like 'apple kernel panic' drift into fruit-harvest results."
+              prompt="Which pair of root causes explains BOTH failures?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Low λ = 0.1 over-rewards filler words in 15-word questions, and unanchored RM1 (λ_fb = 1.0) lets noisy top-5 docs drown original query terms',
+                  detail: 'JM λ acts inversely on short vs. verbose queries, while unanchored RM1 forgets Q_0.',
+                },
+                {
+                  id: 'b',
+                  label: 'High λ = 0.1 over-smooths short queries, and RM3 anchor weight 0.65 causes topic drift',
+                  detail: 'λ = 0.1 is low smoothing (not high), and RM3 anchoring specifically prevents topic drift.',
+                },
+                {
+                  id: 'c',
+                  label: 'Dirichlet μ = 2000 causes zero-frequency MLE crashes on 15-word queries',
+                  detail: 'Dirichlet μ = 2000 smooths missing terms cleanly and handles mixed query lengths well.',
+                },
+                {
+                  id: 'd',
+                  label: 'Two-Stage smoothing disables posting-list skipping by multiplying probabilities across all |V| terms',
+                  detail: 'Algebraic rewriting still evaluates in O(|Q ∩ D|) posting steps.',
+                },
+              ]}
+              correctId="a"
+              explanation="At JM λ = 0.1, common non-content words in a 15-word question receive massive log-ratio weights that drown core nouns (raising λ ≈ 0.7 or using Dirichlet/Two-Stage fixes this). Meanwhile, pure RM1 (λ_fb = 1.0) discards the original query distribution Q_0, letting 3/5 off-topic Pass-1 documents hijack Pass 2—solved by RM3 anchoring (1 - λ_fb >= 0.5)."
+            />
+          ),
+          notes: (
+            <p>
+              Keep both lessons together: smoothing parameters must match query verbosity and field length, and
+              automatic query expansion should always stay anchored to the user&apos;s original query tokens.
+            </p>
+          ),
         },
       ],
     },
@@ -522,11 +638,28 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how the fundamental idea of generative retrieval—modeling <MathFormula tex="P(D \mid Q)" /> directly
-              via token probabilities—echoes Ponte &amp; Croft&apos;s 1998 language-modeling paradigm, now combined with
-              transformer representations and strict corpus constraints!
-            </p>
+            <>
+              <p>
+                Compare the two 2024–2026 architectures in the cards above—notice how classical probabilistic IR concepts
+                reappear inside modern neural retrieval:
+              </p>
+              <ul>
+                <li>
+                  <strong>Card 1 (Constrained Generative Retrieval):</strong> Models like <code>SEAL</code> (2022) and{' '}
+                  <code>RIPOR</code> (2024) invert Query Likelihood—teaching a sequence-to-sequence Transformer to emit
+                  valid document IDs or n-grams directly from query <MathFormula tex="Q" /> via{' '}
+                  <MathFormula tex="\prod_i P(y_i \mid y_{&lt;i}, Q)" />. Using an <code>FM-Index</code> (compressed
+                  suffix array) or Prefix Trie mask ensures the decoder can only output real corpus identifiers, though
+                  re-training weights for fresh daily documents remains expensive.
+                </li>
+                <li>
+                  <strong>Card 2 (Statistical + Dense Enterprise Hybrids):</strong> On out-of-domain benchmarks like{' '}
+                  <code>BEIR</code>, dense embeddings often blur rare Zipfian identifiers (part numbers, gene symbols).
+                  Pairing Dirichlet-smoothed lexical priors <MathFormula tex="P(t \mid C)" /> (or <code>SPLADE++</code>)
+                  with dense vectors keeps exact tail recall sharp with zero retraining!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -562,7 +695,7 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
                     <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.35rem' }}>
                       <div>
                         <strong>Given:</strong> <MathFormula tex="N = 2\times 10^7" /> docs, avg 500 tokens →{' '}
-                        <MathFormula tex="T = 10^{10}" /> tokens (<MathFormula tex="k=35, b=0.49" />).
+                        <MathFormula tex="T = 10^{10}" /> total tokens (Heaps constants <MathFormula tex="k=35, b=0.49" />).
                       </div>
                       <div>
                         <strong>Heaps Vocab:</strong> <MathFormula tex="M \approx 35 \cdot (10^{10})^{0.49} \approx 2.78\text{M}" />{' '}
@@ -570,7 +703,8 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
                       </div>
                       <div>
                         <strong>Zipf Posting Skew:</strong> Top 1,000 terms hold ~42% of all 10B posting entries (~12 GB
-                        compressed <code>PFOR-DELTA</code>) — pin these in OS <code>mmap</code> Page Cache!
+                        compressed <code>PFOR-DELTA</code>)—pin in Operating System (OS) <code>mmap</code> Page Cache
+                        (the kernel&apos;s free-RAM file buffer that caches disk pages transparently)!
                       </div>
                     </div>
                   </div>
@@ -609,11 +743,29 @@ export const relevanceFeedbackDriftAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Zipf skew also impacts merge I/O and cache eviction: one unindexed regex or wildcard query scanning 50,000
-              long-tail FST terms evicts the hot head skip-blocks from OS Page Cache—causing a sudden <code>p99</code>{' '}
-              latency spike across unrelated queries.
-            </p>
+            <>
+              <p>
+                Walk through the two sizing panels above to turn Zipf and Heaps from theory into cluster capacity math:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Heaps + Zipf Memory Budget):</strong> Plugging <MathFormula tex="T = 10^{10}" />{' '}
+                  tokens into Heaps&apos; Law (<MathFormula tex="M = k T^b" />) forecasts ~2.78M unique vocabulary
+                  terms, which fits comfortably in ~80–120 MB of Lucene FST metadata. Meanwhile, Zipf&apos;s Law tells us
+                  just 1,000 head terms account for ~42% of all posting bytes (~12 GB)—so sizing the Linux kernel&apos;s
+                  OS <code>mmap</code> Page Cache (which holds mapped file blocks in free host RAM) above ~16–20 GB
+                  eliminates disk reads for nearly half of all posting traffic!
+                </li>
+                <li>
+                  <strong>Panel 2 (Field-Calibrated <MathFormula tex="\mu" />):</strong> Because Dirichlet shrinkage is{' '}
+                  <MathFormula tex="\alpha_D = \mu / (|D| + \mu)" />, setting <MathFormula tex="\mu = 2000" /> on a
+                  6-word product title yields <MathFormula tex="\alpha_D = 2000/2006 \approx 0.997" /> (over-smoothing
+                  every title to background noise!). Match <MathFormula tex="\mu" /> to field length (~200–500 for
+                  titles, 2,000–2,500 for full web docs). Also guard against unbounded wildcard/regex queries scanning
+                  50,000 tail terms and evicting hot head skip-blocks from the OS Page Cache!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['LMDirichletSimilarity'],
         },

@@ -210,6 +210,113 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'ir04-eval-three-doc-onramp',
+          title: 'Measuring Search Quality: Hand-Computed Precision, Recall & NDCG@3',
+          subtitle:
+            'Why raw Accuracy lies when 99.9% of documents are irrelevant, and how rank-aware metrics grade a 3-result list by hand',
+          tag: 'Concept · Evaluation On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Accuracy is useless when non-relevant docs dominate; Precision/Recall measure set purity and coverage, while NDCG@K grades both relevance tier (0..3) and rank position.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title='Hand Trace on 3 Results for "search index" (2 Total Relevant Docs in Corpus: Doc 1 rel=3, Doc 2 rel=2; Doc 3 rel=0)'
+                columns={['Metric', 'Hand Calculation (Ranker Output: [Doc 1, Doc 3, Doc 2])', 'Value']}
+                steps={[
+                  {
+                    label: '1. Accuracy Trap',
+                    summary: 'Suppose the corpus actually has 1,000,000 docs and only 10 are relevant. Returning ZERO results gets 999,990 / 1,000,000 right!',
+                    status: 'fault',
+                    state: {
+                      'Naive Accuracy': '(0 + 999,990) / 1,000,000 = 99.999% (worthless!)',
+                      'True Positives (TP)': '0 relevant hits returned',
+                    },
+                  },
+                  {
+                    label: '2. Precision & Recall',
+                    summary: 'Precision@3 = relevant hits in top 3 divided by 3; Recall@3 = relevant hits returned divided by total relevant docs in corpus (2).',
+                    state: {
+                      'Precision@3 (P)': '2 hits (Doc 1, Doc 2) / 3 shown = 0.667',
+                      'Recall@3 (R)': '2 hits found / 2 total relevant = 1.000',
+                      'F1 Harmonic Mean': '2 * P * R / (P + R) = 2 * 0.667 * 1.0 / 1.667 = 0.800',
+                    },
+                  },
+                  {
+                    label: '3. DCG@3 (Graded Order)',
+                    summary: 'Assign gain = 2^rel - 1 (rel=3->7, rel=2->3, rel=0->0) and divide by rank discount log2(i + 1).',
+                    status: 'ok',
+                    state: {
+                      'Rank 1 (Doc 1, rel=3)': '7 / log2(1+1) = 7 / 1.000 = 7.000',
+                      'Rank 2 (Doc 3, rel=0)': '0 / log2(2+1) = 0 / 1.585 = 0.000',
+                      'Rank 3 (Doc 2, rel=2)': '3 / log2(3+1) = 3 / 2.000 = 1.500 -> DCG@3 = 8.500',
+                    },
+                  },
+                  {
+                    label: '4. Ideal IDCG@3 -> NDCG@3',
+                    summary: 'Ideal ranking puts Doc 1 (#1) and Doc 2 (#2) ahead of Doc 3 (#3): IDCG@3 = 7/1 + 3/1.585 = 8.893.',
+                    status: 'ok',
+                    state: {
+                      'Ideal Order [Doc 1, Doc 2, Doc 3]': 'IDCG@3 = 7.000 + 1.893 + 0 = 8.893',
+                      'NDCG@3 = DCG@3 / IDCG@3': '8.500 / 8.893 = 0.956 (penalizes Doc 3 at rank 2!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">Why Precision@3 Cannot Tell Order Apart</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      If a worse ranker swaps results to <code>[Doc 3 (rel=0), Doc 2 (rel=2), Doc 1 (rel=3)]</code>,{' '}
+                      <code>Precision@3</code> stays <code>0.667</code>—even though the irrelevant doc sits at rank #1!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      How NDCG@3 Exposes That Swap
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Putting <code>Doc 3</code> at #1 drops <code>DCG@3</code> to{' '}
+                      <MathFormula tex="0 + 3/1.585 + 7/2 = 5.393" />, crashing <code>NDCG@3</code> from{' '}
+                      <code>0.956</code> down to <code>0.606</code>!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before memorizing formulas, trace this concrete 3-result example by hand. Suppose a search engine returns{' '}
+                <code>[Doc 1, Doc 3, Doc 2]</code> at ranks 1, 2, and 3, where human raters graded{' '}
+                <code>Doc 1 = 3</code> (exact gold match), <code>Doc 2 = 2</code> (good match), and{' '}
+                <code>Doc 3 = 0</code> (off-topic).
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Accuracy fails (Step 1):</strong> In web or enterprise search, 99.99% of documents are
+                  irrelevant. Returning an empty page gets 99.999% Accuracy because <em>True Negatives</em> drown
+                  everything else—so IR drops True Negatives and measures <strong>Precision</strong> and{' '}
+                  <strong>Recall</strong> instead (Step 2).
+                </li>
+                <li>
+                  <strong>Why set metrics miss rank order (Steps 3–4):</strong> Precision@3 and Recall@3 ignore whether
+                  the off-topic <code>Doc 3</code> appeared at rank 1 or rank 3. <strong>NDCG@3</strong> fixes this by
+                  turning each grade <MathFormula tex="\text{rel}_i" /> into exponential gain{' '}
+                  <MathFormula tex="2^{\text{rel}_i} - 1" />, dividing by <MathFormula tex="\log_2(i+1)" /> so deep ranks
+                  count less, and dividing by the best possible score (<MathFormula tex="\text{IDCG@3}" />) so{' '}
+                  <MathFormula tex="1.0" /> always means &quot;perfect ordering.&quot;
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Precision, Recall & F1 Harmonic Mean', 'Normalized Discounted Cumulative Gain (NDCG@K)'],
+        },
+        {
           id: 'ir04-cranfield-confusion-f1',
           title: 'Cranfield Collections, Binary vs. Graded qrels & Precision / Recall / F1',
           subtitle:
@@ -230,9 +337,10 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      If 10 of 1,000,000 docs are relevant, returning 0 results achieves{' '}
-                      <strong>99.999% Accuracy</strong>! Precision measures hit purity; Recall measures coverage of all
-                      relevant items.
+                      Here <MathFormula tex="TP" /> = relevant retrieved, <MathFormula tex="FP" /> = irrelevant retrieved,{' '}
+                      <MathFormula tex="FN" /> = relevant missed, <MathFormula tex="P" /> = Precision (hit purity),{' '}
+                      <MathFormula tex="R" /> = Recall (relevant coverage). Returning 0 of 10 relevant docs in 1M docs gets
+                      99.999% Accuracy!
                     </p>
                   </div>
                 </Fragment>
@@ -246,8 +354,10 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Returning the entire corpus yields <MathFormula tex="R = 1.0, P = 0.0001" />: arithmetic mean gives{' '}
-                      <code>0.50</code>, while harmonic <MathFormula tex="F_1 = 0.0002" /> exposes the collapse!
+                      Where <MathFormula tex="\beta" /> weights Recall vs. Precision (<MathFormula tex="\beta=1" /> is
+                      balanced <MathFormula tex="F_1" />). Returning all docs gives <MathFormula tex="R=1, P=0.0001" />:
+                      arithmetic mean = <code>0.50</code>, while harmonic <MathFormula tex="F_1=0.0002" /> exposes the
+                      collapse!
                     </p>
                   </div>
                 </Fragment>
@@ -255,12 +365,29 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Cyril Cleverdon’s 1960s <strong>Cranfield</strong> experiments established reproducible retrieval evaluation
-              via a fixed Corpus, Query set, and <strong>Query Relevance Judgments (qrels)</strong>. When recall is more
-              critical than precision (e.g., legal e-discovery or medical patent search), choose{' '}
-              <MathFormula tex="F_2" /> (<MathFormula tex="\beta = 2" />), which weights Recall 4x Precision.
-            </p>
+            <>
+              <p>
+                Walk through the two halves of the diagram above to see how IR standardized offline testing:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (The Cranfield Triad):</strong> Cyril Cleverdon&apos;s 1967 Cranfield paradigm
+                  evaluates any search engine reproducibly using three fixed artifacts: a document <strong>Corpus</strong>,
+                  a set of test <strong>Queries</strong>, and human-labeled <strong>Query Relevance Judgments (qrels)</strong>{' '}
+                  (either binary <code>0/1</code> or graded <code>0..3</code>).
+                </li>
+                <li>
+                  <strong>Right Panel (Confusion Matrix &amp; Harmonic Mean):</strong> Notice the bottom-right cell{' '}
+                  <code>True Negatives (TN)</code> (~99.9% of the corpus). Neither Precision{' '}
+                  <MathFormula tex="P = TP/(TP+FP)" /> nor Recall <MathFormula tex="R = TP/(TP+FN)" /> uses{' '}
+                  <code>TN</code>. Combining them with the <em>harmonic mean</em> (<MathFormula tex="F_1" />) guarantees
+                  that cheating on either metric (e.g., returning the entire corpus for 100% Recall) pulls the combined
+                  score toward zero. When recall dominates (legal e-discovery, patent search), use{' '}
+                  <MathFormula tex="F_2" /> (<MathFormula tex="\beta = 2" />), weighting Recall <MathFormula tex="2^2 = 4\times" />{' '}
+                  Precision.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Cranfield Paradigm & qrels', 'Precision, Recall & F1 Harmonic Mean'],
           references: [
@@ -341,23 +468,29 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice three critical details of classic Cranfield rank metrics:
+                Walk down the 4 rows in the <code>StateTrace</code> above—every number reveals a critical design rule of
+                binary rank evaluation:
               </p>
               <ul>
                 <li>
-                  <strong>11-Point Interpolated P–R Curve:</strong> Because raw Precision–Recall curves jitter up and down
-                  like sawteeth, TREC defines <MathFormula tex="P_{\text{interp}}(r) = \max_{r' \ge r} P(r')" /> at
-                  recall levels <MathFormula tex="0.0, 0.1, \dots, 1.0" />.
+                  <strong>Rows 1–3 (How <code>AP</code> Accumulates):</strong> At Rank 1 (Hit 1), Precision is{' '}
+                  <code>1/1 = 1.000</code>. At Rank 2 (Miss), Precision drops to <code>1/2 = 0.500</code>, and we{' '}
+                  <em>skip</em> adding it to the numerator. At Rank 3 (Hit 2), Precision is <code>2/3 = 0.667</code>, so
+                  the running sum becomes <code>1.667</code>.
                 </li>
                 <li>
-                  <strong>MAP Denominator Trap:</strong> <code>AP</code> ALWAYS divides by total judged relevant docs{' '}
-                  <MathFormula tex="|R_q|" />, NOT by the number of retrieved relevant docs! Dividing by retrieved hits
-                  would reward returning just 1 relevant doc at rank 1 with <code>1.0</code>.
+                  <strong>Row 4 (The <code>|R_q|</code> Denominator Trap):</strong> Hit 3 arrives at Rank 6 (
+                  <code>3/6 = 0.500</code>), while the 4th relevant document was missed completely. Average Precision (
+                  <code>AP</code>) adds <code>0</code> for that missed doc and divides by total judged relevant docs{' '}
+                  <MathFormula tex="|R_q| = 4" />—yielding <code>0.542</code>. Never divide only by retrieved hits (3), or
+                  returning 1 good doc would falsely score <code>1.0</code>!
                 </li>
                 <li>
-                  <strong>MRR Scope:</strong> <strong>Mean Reciprocal Rank (MRR)</strong>{' '}
-                  <MathFormula tex="\frac{1}{|Q|}\sum 1/\text{rank}_1" /> only inspects the <em>first</em> relevant
-                  result—ideal for known-item/navigational queries, blind to recall below rank 1.
+                  <strong>11-Point P–R &amp; MRR:</strong> Interpolated precision{' '}
+                  <MathFormula tex="P_{\text{interp}}(r) = \max_{r' \ge r} P(r')" /> smooths sawtooth dips across recall
+                  ticks <MathFormula tex="0.0..1.0" />, whereas <strong>Mean Reciprocal Rank (MRR)</strong>{' '}
+                  <MathFormula tex="\frac{1}{|Q|}\sum 1/\text{rank}_1" /> looks <em>only</em> at the first relevant hit
+                  (<MathFormula tex="\text{rank}_1" />)—ideal for navigational queries, blind to recall below rank 1.
                 </li>
               </ul>
             </>
@@ -402,11 +535,33 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Järvelin &amp; Kekäläinen (2002) proposed both linear <MathFormula tex="\text{rel}_i" /> and exponential{' '}
-              <MathFormula tex="2^{\text{rel}_i}-1" /> gain variants; web search and Retrieval-Augmented Generation (RAG)
-              benchmarks overwhelmingly standardize on the exponential gain variant above.
-            </p>
+            <>
+              <p>
+                Walk through all 4 derivation steps above and verify every symbol on the worked example{' '}
+                <code>[3, 0, 2, 1]</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Exponential Gain <MathFormula tex="2^{\text{rel}_i} - 1" />):</strong> Here{' '}
+                  <MathFormula tex="\text{rel}_i \in \{0, 1, 2, 3\}" /> is the human relevance grade at rank{' '}
+                  <MathFormula tex="i" />. An exact gold doc (<MathFormula tex="\text{rel}=3" />) earns gain{' '}
+                  <MathFormula tex="2^3 - 1 = 7" />, which is 7× a marginal hit (<MathFormula tex="\text{rel}=1" />).
+                </li>
+                <li>
+                  <strong>Steps 2–3 (Logarithmic Discount <MathFormula tex="\log_2(i+1)" /> &amp; Ideal Sort):</strong>{' '}
+                  Discounted Cumulative Gain (<code>DCG@4</code>) divides each position&apos;s gain by{' '}
+                  <MathFormula tex="\log_2(i+1)" /> (so rank <MathFormula tex="i=1" /> has discount{' '}
+                  <MathFormula tex="\log_2(2)=1" />, rank 2 has <MathFormula tex="1.585" />, rank 3 has{' '}
+                  <MathFormula tex="2" />). Sorting all judged docs in descending relevance (<code>[3, 2, 1, 0]</code>)
+                  gives the maximum achievable <strong>Ideal DCG (<code>IDCG@4</code>)</strong> = <code>9.393</code>.
+                </li>
+                <li>
+                  <strong>Step 4 (Cross-Query Fairness):</strong> Dividing <code>8.931 / 9.393 = 0.951</code> maps every
+                  query onto <MathFormula tex="[0, 1]" /> so queries with 1 relevant doc and queries with 20 relevant
+                  docs can be averaged fairly across a benchmark.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Normalized Discounted Cumulative Gain (NDCG@K)'],
           references: [
@@ -502,8 +657,9 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Unjudged documents are excluded from preference counts—preserving ranker ordering even when 90% of
-                      new candidates lack human <code>qrels</code>!
+                      Where <MathFormula tex="R" /> = judged relevant docs, <MathFormula tex="N" /> = judged non-relevant
+                      docs, and <MathFormula tex="r \in R, n \in N" />. Unjudged docs are omitted completely—preserving
+                      ranker order even when 90% of new candidates lack human <code>qrels</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -514,9 +670,9 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Modern search &amp; Retrieval-Augmented Generation (<code>RAG</code>) teams use{' '}
-                      <strong>Large Language Model (LLM)</strong> assessors to label fresh unjudged pairs at scale—paired
-                      with Cohen’s <MathFormula tex="\kappa" /> calibration against human gold sets and prompt swap checks
-                      to prevent verbosity &amp; self-preference bias.
+                      <strong>Large Language Model (LLM)</strong> assessors to label unjudged pairs—calibrated via
+                      inter-annotator agreement Cohen&apos;s <MathFormula tex="\kappa" /> against human gold sets plus
+                      prompt-order swaps to defeat position &amp; verbosity bias.
                     </p>
                   </div>
                 </Fragment>
@@ -524,12 +680,28 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Buckley &amp; Voorhees (2004) demonstrated that traditional MAP collapses when judgment pools shrink below
-              20%, whereas <code>bpref</code> preserves system rankings reliably. In 2024–2026 TREC RAG workflows,
-              LLM-as-a-Judge fills unjudged holes—but Staff engineers never trust an LLM judge without verifying
-              agreement against a blinded human audit slice.
-            </p>
+            <>
+              <p>
+                Walk through the two panels of the SVG above to understand why static test collections fail modern neural
+                and synonym-expanding rankers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (The Depth-k Pooling Trap):</strong> Classic benchmarks only ask humans to judge the
+                  top-50 results pooled from older baselines (like BM25). When a new retriever finds genuine relevant
+                  documents via synonyms, those hits were never in the pool—so naive <code>MAP</code> and{' '}
+                  <code>NDCG@10</code> assume <code>unjudged == rel 0</code> and score the better system <em>lower</em>!
+                </li>
+                <li>
+                  <strong>Panel 2 (<code>bpref</code> &amp; Calibrated LLM Judges):</strong> Buckley &amp; Voorhees (2004)
+                  solved incomplete pools with <strong>Binary Preference (<code>bpref</code>)</strong>: for each judged
+                  relevant document <MathFormula tex="r \in R" />, count only judged non-relevant docs{' '}
+                  <MathFormula tex="n \in N" /> ranked above it, ignoring unjudged docs completely. Today (2024–2026),
+                  teams also backfill missing <code>qrels</code> with LLM-as-a-Judge—always calibrating Cohen&apos;s{' '}
+                  <MathFormula tex="\kappa" /> against a blinded human audit slice.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Binary Preference (bpref)', 'LLM-as-a-Judge'],
           references: [
@@ -586,11 +758,30 @@ export const cranfieldEvalAndStaffOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="invariant" title="Coin-Flip Fairness in Team-Draft Interleaving">
-              In each round, flip a fair coin to decide whether Ranker A or B drafts first into the shared SERP, skipping
-              already-placed documents. Assigning click credit to whichever ranker drafted the clicked slot ensures that
-              if A and B output identical lists, expected wins tie at exact 50/50!
-            </Callout>
+            <>
+              <p>
+                Follow the two panels in the diagram above to see why online experimentation needs interleaving:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Position Bias):</strong> Users scan a Search Engine Results Page (SERP) from top to
+                  bottom, so Slot #1 gets ~32% Click-Through Rate (CTR) even when Slot #3 holds a better answer.
+                  Comparing raw CTR across two separate user buckets also suffers from huge user-to-user variance.
+                </li>
+                <li>
+                  <strong>Right Panel (Team-Draft Interleaving):</strong> Both Ranker A and Ranker B face the{' '}
+                  <em>exact same user and query</em> on one merged SERP. Each round flips a coin to pick who drafts
+                  first: here A drafts <code>d10</code> into Slot 1, B skips duplicate <code>d10</code> and drafts{' '}
+                  <code>d42</code> into Slot 2, then A drafts <code>d77</code> and B drafts <code>d88</code>. Because
+                  both rankers get equal 50/50 shot at top slots, assigning click credit to whichever team drafted the
+                  clicked item isolates pure ranking quality using 10×–100× less traffic!
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Coin-Flip Fairness in Team-Draft Interleaving">
+                Assigning click credit strictly to whichever ranker drafted the clicked slot guarantees that if Ranker A
+                and Ranker B output identical lists, expected wins tie at an exact 50/50!
+              </Callout>
+            </>
           ),
           terms: ['Position Bias & CTR', 'Team-Draft Interleaving'],
           references: [
@@ -664,12 +855,37 @@ curl -s "https://search.internal:9200/_cat/segments/docs?v&h=shard,segment,docs.
             />
           ),
           notes: (
-            <Callout kind="production" title="Staff Pre-Ship Checklist for Ranking Changes">
-              Before promoting a new weighting or tokenization change: (1) check offline <code>NDCG@10</code> &amp;{' '}
-              <code>bpref</code> across head, torso, and tail query slices; (2) inspect the top-20 largest rank flips
-              with <code>explain=true</code>; (3) run Team-Draft Interleaving for rank-order win; and (4) validate
-              p99 latency &amp; 7-day conversion in a bucketed A/B test.
-            </Callout>
+            <>
+              <p>
+                Walk through the three diagnostic commands in the <code>CodeWalkthrough</code> above—these are the exact
+                tools Staff search engineers run when debugging ranking regressions or latency incidents:
+              </p>
+              <ul>
+                <li>
+                  <strong>Command 1 (<code>explain=true</code>):</strong> Prints the exact JSON score breakdown (
+                  <code>tf</code>, <code>idf</code>, and 1-byte quantized <code>fieldNorm</code>) for a single query.
+                  Never enable <code>explain=true</code> on live production traffic because building the explanation tree
+                  allocates 5×–10× more heap per request.
+                </li>
+                <li>
+                  <strong>Command 2 (<code>dfs_query_then_fetch</code>):</strong> When documents are routed unevenly across
+                  shards, default <code>query_then_fetch</code> uses each shard&apos;s local <code>df</code>. Switching
+                  to Distributed Frequency Search (<code>dfs_query_then_fetch</code>) adds one pre-scatter round trip to
+                  gather exact global <code>df</code> across all shards before scoring.
+                </li>
+                <li>
+                  <strong>Command 3 (<code>_cat/shards</code> &amp; <code>_cat/segments</code>):</strong> Confirms shard
+                  balance and segment counts so the operating system&apos;s kernel file cache (OS <code>mmap</code> page
+                  cache) stays at least 1.5× larger than compressed postings + term dictionaries.
+                </li>
+              </ul>
+              <Callout kind="production" title="Staff Pre-Ship Checklist for Ranking Changes">
+                Before promoting a new weighting or tokenization change: (1) check offline <code>NDCG@10</code> &amp;{' '}
+                <code>bpref</code> across head, torso, and tail query slices; (2) inspect the top-20 largest rank flips
+                with <code>explain=true</code>; (3) run Team-Draft Interleaving for rank-order win; and (4) validate
+                p99 latency &amp; 7-day conversion in a bucketed A/B test.
+              </Callout>
+            </>
           ),
           terms: ['Lucene explain=true'],
         },

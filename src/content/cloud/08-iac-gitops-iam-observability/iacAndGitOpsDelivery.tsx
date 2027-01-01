@@ -42,10 +42,10 @@ function DeclarativeVsImperativeSvg() {
       ].map((step, i) => (
         <g key={step.title}>
           <rect x="28" y={step.y} width="370" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-          <text x="38" y={step.y + 15} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x="40" y={step.y + 15} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {step.title}
           </text>
-          <text x="38" y={step.y + 29} fontSize="8.6" fill="var(--text-secondary)">
+          <text x="40" y={step.y + 29} fontSize="8.5" fill="var(--text-secondary)">
             {step.sub}
           </text>
           {i < 2 && (
@@ -110,8 +110,8 @@ function DeclarativeVsImperativeSvg() {
       </text>
 
       <rect x="444" y="200" width="366" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="627" y="218" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Idempotent Convergence: f(f(S₀)) = f(S₀) = S* (0 changes on re-run)
+      <text x="627" y="218" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Idempotent: f(f(S₀)) = f(S₀) = S* (0 changes on re-run)
       </text>
     </svg>
   );
@@ -149,7 +149,7 @@ function ImmutableVsDriftSvg() {
             fill={n.tone === 'danger' ? 'var(--danger-soft)' : 'var(--warn-soft)'}
             stroke={n.tone === 'danger' ? 'var(--danger)' : 'var(--warn)'}
           />
-          <text x={n.x + 59} y="82" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={n.x + 59} y="82" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {n.name}
           </text>
           <text x={n.x + 59} y="104" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
@@ -184,25 +184,25 @@ function ImmutableVsDriftSvg() {
       {[
         { x: 444, title: '1. Packer Bake', sub: 'Install + CIS harden', foot: 'Tmp builder VM' },
         { x: 570, title: '2. Sign & Test', sub: 'ami-09f4 (sha256)', foot: 'SBOM + CVE scan' },
-        { x: 696, title: '3. Fleet Replace', sub: 'Identical clones', foot: '22 s boot · 0 drift' },
+        { x: 696, title: '3. Fleet Replace', sub: 'Identical clones', foot: '22s boot, 0 drift' },
       ].map((b) => (
         <g key={b.title}>
           <rect x={b.x} y="62" width="114" height="92" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-          <text x={b.x + 57} y="82" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={b.x + 57} y="82" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {b.title}
           </text>
-          <text x={b.x + 57} y="104" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+          <text x={b.x + 57} y="104" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
             {b.sub}
           </text>
-          <text x={b.x + 57} y="128" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+          <text x={b.x + 57} y="128" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
             {b.foot}
           </text>
         </g>
       ))}
 
       <rect x="444" y="168" width="366" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="627" y="186" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Deterministic Fleet: Hash(Node A) == Hash(Node B) == Hash(Node N)
+      <text x="627" y="186" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Deterministic: Hash(Node A) == Hash(Node B) == Hash(Node N)
       </text>
       <text x="627" y="201" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Rollback = launch prior verified AMI ID; zero runtime pkg downloads
@@ -213,12 +213,12 @@ function ImmutableVsDriftSvg() {
 
 function TerraformDagSvg() {
   const nodes = [
-    { id: 'vpc', x: 30, y: 92, w: 120, h: 48, lvl: 'L0', title: 'aws_vpc.core', sub: '10.20.0.0/16', tone: 'accent' },
-    { id: 'subA', x: 205, y: 40, w: 146, h: 44, lvl: 'L1', title: 'aws_subnet.priv_a', sub: 'az-a · depends(vpc)', tone: 'ok' },
-    { id: 'subB', x: 205, y: 102, w: 146, h: 44, lvl: 'L1', title: 'aws_subnet.priv_b', sub: 'az-b · depends(vpc)', tone: 'ok' },
-    { id: 'igw', x: 205, y: 164, w: 146, h: 44, lvl: 'L1', title: 'aws_internet_gw', sub: 'depends(vpc)', tone: 'ok' },
-    { id: 'nat', x: 408, y: 102, w: 158, h: 48, lvl: 'L2', title: 'aws_nat_gateway', sub: 'depends(subA, igw)', tone: 'purple' },
-    { id: 'eks', x: 622, y: 102, w: 188, h: 48, lvl: 'L3', title: 'aws_eks_node_group', sub: 'depends(subA, subB, nat)', tone: 'warn' },
+    { id: 'vpc', x: 30, y: 98, w: 120, h: 50, lvl: 'L0', title: 'aws_vpc.core', sub: '10.20.0.0/16', tone: 'accent' },
+    { id: 'subA', x: 205, y: 38, w: 146, h: 48, lvl: 'L1', title: 'aws_subnet.priv_a', sub: 'az-a · depends(vpc)', tone: 'ok' },
+    { id: 'subB', x: 205, y: 99, w: 146, h: 48, lvl: 'L1', title: 'aws_subnet.priv_b', sub: 'az-b · depends(vpc)', tone: 'ok' },
+    { id: 'igw', x: 205, y: 160, w: 146, h: 48, lvl: 'L1', title: 'aws_internet_gw', sub: 'depends(vpc)', tone: 'ok' },
+    { id: 'nat', x: 408, y: 98, w: 158, h: 50, lvl: 'L2', title: 'aws_nat_gateway', sub: 'depends(subA, igw)', tone: 'purple' },
+    { id: 'eks', x: 622, y: 98, w: 188, h: 50, lvl: 'L3', title: 'aws_eks_node_group', sub: 'depends(subA, subB, nat)', tone: 'warn' },
   ];
 
   const toneColor: Record<string, { fill: string; stroke: string }> = {
@@ -230,7 +230,7 @@ function TerraformDagSvg() {
 
   return (
     <svg
-      viewBox="0 0 840 236"
+      viewBox="0 0 840 246"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Terraform 6-node resource dependency Directed Acyclic Graph showing topological levels L0 through L3 for parallel apply"
@@ -241,7 +241,7 @@ function TerraformDagSvg() {
         </marker>
       </defs>
 
-      <rect x="8" y="8" width="824" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <rect x="8" y="8" width="824" height="230" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="24" y="28" fontSize="11" fontWeight="700" fill="var(--text)">
         Worked Example: Terraform Resource Dependency Directed Acyclic Graph (DAG)
       </text>
@@ -251,13 +251,13 @@ function TerraformDagSvg() {
 
       {/* Edges */}
       {[
-        { x1: 150, y1: 112, x2: 203, y2: 62 },
-        { x1: 150, y1: 116, x2: 203, y2: 124 },
-        { x1: 150, y1: 122, x2: 203, y2: 186 },
-        { x1: 351, y1: 62, x2: 406, y2: 118 },
-        { x1: 351, y1: 186, x2: 406, y2: 134 },
-        { x1: 351, y1: 124, x2: 620, y2: 122 },
-        { x1: 566, y1: 126, x2: 620, y2: 126 },
+        { x1: 150, y1: 118, x2: 203, y2: 62 },
+        { x1: 150, y1: 123, x2: 203, y2: 123 },
+        { x1: 150, y1: 128, x2: 203, y2: 184 },
+        { x1: 351, y1: 62, x2: 406, y2: 116 },
+        { x1: 351, y1: 184, x2: 406, y2: 132 },
+        { x1: 351, y1: 123, x2: 620, y2: 121 },
+        { x1: 566, y1: 123, x2: 620, y2: 123 },
       ].map((e, i) => (
         <line
           key={`dag-e-${i}`}
@@ -276,20 +276,20 @@ function TerraformDagSvg() {
         return (
           <g key={n.id}>
             <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="7" fill={c.fill} stroke={c.stroke} strokeWidth="1.6" />
-            <text x={n.x + 8} y={n.y + 15} fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill={c.stroke}>
+            <text x={n.x + 12} y={n.y + 14} fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill={c.stroke}>
               {n.lvl}
             </text>
-            <text x={n.x + n.w / 2} y={n.y + 24} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x={n.x + n.w / 2} y={n.y + 27} textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {n.title}
             </text>
-            <text x={n.x + n.w / 2} y={n.y + 39} textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+            <text x={n.x + n.w / 2} y={n.y + 40} textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
               {n.sub}
             </text>
           </g>
         );
       })}
 
-      <text x="24" y="218" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="24" y="224" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Destroy walks reverse topological order (L3 → L2 → L1 → L0). Cycles fail validation before any API call.
       </text>
     </svg>
@@ -330,8 +330,8 @@ function TerraformVsCrossplaneSvg() {
       </text>
 
       <rect x="28" y="172" width="370" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="213" y="194" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Strength: Mature providers, explicit human plan diff before mutation
+      <text x="213" y="194" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Strength: Mature providers, human-reviewed plan diff
       </text>
 
       {/* Right: Crossplane Continuous */}
@@ -444,8 +444,8 @@ function BlueGreenVsCanarySvg() {
       ))}
 
       <rect x="444" y="148" width="366" height="60" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="627" y="167" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Blast Radius Bounded: 5% fault rate × 5% traffic = 0.25% total impact
+      <text x="627" y="167" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Blast Radius: 5% fault × 5% weight = 0.25% fleet impact
       </text>
       <text x="627" y="185" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Note: Too little traffic (&lt; 5% at low QPS) starves statistical confidence!
@@ -479,13 +479,27 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
           id: 'iac-imperative-vs-declarative',
           title: 'Declarative vs. Imperative Infrastructure as Code (IaC)',
           subtitle:
-            'Why describing desired target state S* over Cloud Application Programming Interfaces (APIs) beats procedural scripts',
+            'Why declaring desired target state beats step-by-step cloud provisioning scripts',
           tag: 'Concept · First Principles',
           fragments: 2,
           takeaway:
             'Declarative IaC models infrastructure as a mathematical convergence function f(S_live, S*) → S* that is idempotent under retries, whereas imperative scripts encode fragile step sequences.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">Zero-Jargon On-Ramp: Core Chapter 8.1 Terms</div>
+                <p style={{ margin: 0, fontSize: '0.79rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <strong>IaC (Infrastructure as Code)</strong> defines cloud networks, servers, and databases in
+                  versioned files instead of manual console clicks.{' '}
+                  <strong>Idempotency</strong> means running the same apply twice yields the exact same result with zero
+                  duplicates. <strong>Configuration Drift</strong> occurs when live servers or firewall rules diverge
+                  from Git due to ad-hoc edits. <strong>AMI (Amazon Machine Image)</strong> is a pre-baked, read-only
+                  VM snapshot. <strong>DAG (Directed Acyclic Graph)</strong> is a cycle-free dependency graph ordering
+                  parallel builds. <strong>GitOps</strong> uses Git as the single source of truth reconciled by an
+                  in-cluster agent, and an <strong>SLO (Service Level Objective)</strong> is a reliability target (such
+                  as 99.9% non-5xx responses) that gates automated rollbacks.
+                </p>
+              </div>
               <DeclarativeVsImperativeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -517,14 +531,25 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Every cloud control plane exposes imperative REST/gRPC APIs (<code>CreateVpc</code>,{' '}
-                <code>RunInstances</code>). Declarative IaC tools (Terraform, OpenTofu, Crossplane, Pulumi) bridge
-                those imperative APIs into an idempotent state-machine abstraction.
+                Walk through the diagram above from left to right. Every cloud control plane exposes imperative
+                REST/gRPC APIs such as <code>CreateVpc</code> and <code>RunInstances</code>. On the left (Panel A), an
+                imperative bash script calls those APIs sequentially: if step 2 fails halfway through after a transient
+                network timeout, re-running the script from line 1 creates a duplicate <code>vpc-02b</code> instead of
+                repairing the half-built topology, and step 3 crashes with a duplicate Security Group error unless you
+                write fragile <code>if-exists</code> guards around every single command.
+              </p>
+              <p>
+                On the right (Panel B), declarative IaC tools (Terraform, OpenTofu, Crossplane, Pulumi) wrap those
+                imperative APIs inside a state-machine diff engine. You declare only the desired target topology{' '}
+                <code>S*</code>; the engine inspects live cloud state <code>S_live</code> plus its recorded state graph,
+                computes the delta <code>S* − S_live</code>, and executes only the missing create/update steps in
+                dependency order. Re-running <code>apply</code> produces zero changes because{' '}
+                <code>f(f(S₀)) = f(S₀) = S*</code>.
               </p>
               <Callout kind="invariant" title="Core Convergence Invariant">
                 Declarative engines separate <em>what</em> topology must exist (<code>S*</code>) from <em>how</em> to
                 reach it (<code>Plan = Diff(S*, S_live)</code>), guaranteeing safe re-entrancy after mid-apply network
-                failures.
+                failures and making rollbacks a clean <code>git revert</code> instead of manual cleanup.
               </Callout>
             </>
           ),
@@ -541,7 +566,7 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
           id: 'iac-drift-and-immutable-packer',
           title: 'Configuration Drift vs. Immutable Golden Images (Packer)',
           subtitle:
-            'Eliminating Secure Shell (SSH) snowflake servers by baking signed Amazon Machine Images (AMIs) with Software Bill of Materials (SBOM) & Common Vulnerabilities and Exposures (CVE) gates in Continuous Integration / Continuous Delivery (CI/CD)',
+            'Eliminating snowflake servers by baking signed Golden AMIs with security scans in CI/CD',
           tag: 'Concept · Immutable Infrastructure',
           fragments: 2,
           takeaway:
@@ -581,9 +606,18 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of immutable infrastructure like functional programming for servers: instead of mutating a running
-                VM in place, you construct a new immutable artifact (AMI or OCI container digest) and replace instances
-                via rolling or Blue-Green replacement.
+                Examine the contrast in the diagram above. In Panel A, long-lived mutable VMs drift apart over months:
+                Node A hits an <code>apt</code> lock failure and stays on OpenSSL 3.0.8, Node B receives an emergency
+                SSH hotfix to 3.0.13, and Node C stalls on a stale systemd unit. None of these "snowflake" hosts can be
+                reproduced from source control, and when an Auto Scaling Group launches a fresh VM during a traffic spike,
+                its Day-0 boot script must download and compile packages live from the internet.
+              </p>
+              <p>
+                Panel B shows immutable infrastructure—think of it as functional programming for servers. Instead of
+                mutating running VMs in place, HashiCorp Packer runs a 3-step Continuous Integration (CI) pipeline: (1)
+                boot an ephemeral builder VM to install and CIS-harden packages once, (2) scan the Software Bill of
+                Materials (SBOM) for Common Vulnerabilities and Exposures (CVEs) and sign the AMI, and (3) replace old
+                fleet instances with identical clones that boot in ~22 seconds with zero runtime package downloads.
               </p>
               <Callout kind="pitfall" title="Mutable Boot-Script Outage Pattern">
                 Never run <code>apt-get upgrade</code> or <code>curl | bash</code> inside EC2 <code>user_data</code> on
@@ -605,7 +639,7 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
           id: 'iac-packer-build-walkthrough',
           title: 'Worked Pipeline: Baking & Signing a Hardened Golden AMI',
           subtitle:
-            'Step-by-step Packer build lifecycle: base source validation, deterministic hardening, Software Bill of Materials (SBOM), and zero-SSH AMI rollout',
+            'Step-by-step Packer lifecycle: base validation, OS hardening, SBOM vulnerability scanning, and zero-SSH rollout',
           tag: 'Mechanism · Build Pipeline',
           fragments: 0,
           takeaway:
@@ -666,10 +700,33 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Notice step 2: truncating <code>/etc/machine-id</code> and temporary SSH host keys during Packer cleanup is
-                critical; otherwise every cloned node in the Auto Scaling Group shares identical systemd machine IDs and
-                DHCP client identifiers.
+                Step through <code>build-golden-ami.sh</code> in order to see how each phase locks down provenance and
+                eliminates configuration drift:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 1–3 (Validate &amp; Provenance):</strong> CI authenticates via short-lived OIDC
+                  credentials (never static keys), initializes Packer plugins, and binds <code>$GITHUB_SHA</code> as a
+                  build variable so every resulting AMI carries an auditable tag pointing back to the exact commit.
+                </li>
+                <li>
+                  <strong>Lines 5–9 (Ephemeral Hardening &amp; Cleanup):</strong> Packer launches a temporary builder VM
+                  inside a locked-down build subnet, installs runtime dependencies, applies CIS OS hardening, and
+                  disables <code>sshd</code>. Crucially, cleanup truncates <code>/etc/machine-id</code> and removes
+                  builder SSH host keys—otherwise every cloned autoscaling node would boot with the exact same systemd
+                  machine ID and DHCP client identifier.
+                </li>
+                <li>
+                  <strong>Lines 11–13 (SBOM &amp; CVE Gate):</strong> After snapshotting the AMI, CI parses{' '}
+                  <code>manifest.json</code> with <code>jq</code> and runs <code>trivy vm</code> against the EBS
+                  snapshot. Any <code>CRITICAL</code> CVE fails the build before the AMI ID ever reaches production.
+                </li>
+                <li>
+                  <strong>Lines 15–16 (GitOps Promotion):</strong> Instead of SSHing into live servers to patch them, CI
+                  commits the new AMI ID into Terraform variables via pull request, triggering a controlled rolling
+                  replacement of old instances.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Software Bill of Materials (SBOM)', 'Packer Golden Image'],
@@ -695,7 +752,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'terraform-dag-traversal',
           title: 'Terraform Resource Dependency DAG & Topological Parallelism',
           subtitle:
-            'How HashiCorp Configuration Language (HCL) references build an execution Directed Acyclic Graph (DAG) across Virtual Private Cloud (VPC) and Elastic Kubernetes Service (EKS) resources',
+            'How HCL resource references form an execution DAG for parallel provisioning across VPC and EKS layers',
           tag: 'Mechanism · Graph Scheduling',
           fragments: 2,
           takeaway:
@@ -737,10 +794,25 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Terraform builds separate graphs for <code>plan</code>, <code>apply</code>, and <code>destroy</code>.
-                If a resource reference forms a cycle (e.g., Security Group A allows SG B while SG B depends on SG A’s
-                inline rule), Terraform rejects the graph before making any Cloud API calls—requiring separate{' '}
-                <code>aws_vpc_security_group_ingress_rule</code> leaf nodes to break the cycle.
+                Follow the 6-node DAG in the diagram from left to right. Terraform never needs manual ordering hints
+                because referencing an attribute like <code>aws_vpc.core.id</code> inside <code>aws_subnet.priv_a</code>{' '}
+                automatically inserts a directed dependency edge <code>vpc → priv_a</code>. At level{' '}
+                <strong>L0</strong>, only <code>aws_vpc.core</code> has zero incoming dependencies, so it runs first.
+                Once the VPC ID returns, level <strong>L1</strong> fans out all three independent siblings (
+                <code>priv_a</code>, <code>priv_b</code>, and <code>igw</code>) concurrently (up to Terraform’s default{' '}
+                <code>-parallelism=10</code>). Level <strong>L2</strong> (<code>aws_nat_gateway</code>) waits until both
+                its subnet and Internet Gateway finish, and level <strong>L3</strong> (<code>aws_eks_node_group</code>)
+                starts only after both private subnets and the NAT route exist.
+              </p>
+              <p>
+                Terraform builds separate graphs for <code>plan</code>, <code>apply</code>, and <code>destroy</code>{' '}
+                (which walks reverse topological order <code>L3 → L2 → L1 → L0</code>). If references form a cycle—for
+                example, Security Group A allowing SG B while SG B depends on SG A’s inline rule—Terraform rejects the
+                graph before making any Cloud API calls; break the cycle with standalone{' '}
+                <code>aws_vpc_security_group_ingress_rule</code> resources. Finally, watch out for{' '}
+                <code>-/+ ForcesNew</code> edits on immutable fields like a subnet CIDR: always set{' '}
+                <code>create_before_destroy = true</code> and use <code>moved {'{}'}</code> blocks on key refactors so
+                Terraform never destroys live networking before creating the replacement.
               </p>
             </>
           ),
@@ -757,7 +829,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'terraform-state-locking-trace',
           title: 'Remote State Locking & 3-Way Drift Refresh Mechanics',
           subtitle:
-            'Tracing Amazon Simple Storage Service (S3) + DynamoDB conditional locks and JavaScript Object Notation (JSON) state reconciliation across Relational Database Service (RDS) and VPC edits',
+            'Tracing S3 and DynamoDB conditional locks alongside 3-way state reconciliation during live drift',
           tag: 'Internals · State Concurrency',
           fragments: 0,
           takeaway:
@@ -835,11 +907,29 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Notice why S3 alone was historically insufficient without DynamoDB (though S3 native conditional{' '}
-                <code>If-None-Match</code> lockfiles were added in Terraform 1.10+): without atomic lock acquisition,
-                two concurrent CI jobs read serial 41, create overlapping cloud resources, and whoever finishes last
-                overwrites the state file—orphaning the other job’s resources forever.
+                Step through the 5-stage <code>StateTrace</code> above to see how remote state locking and 3-way
+                reconciliation protect shared infrastructure:
               </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (Steady State → Out-of-Band Drift):</strong> At <code>t=0</code>, S3 state{' '}
+                  <code>serial=41</code> matches both HCL and the live RDS instance (<code>sg-111</code>). When an
+                  engineer edits the RDS security group to <code>sg-999</code> in the AWS console, live cloud reality
+                  diverges while S3 still reads <code>sg-111</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (Atomic Mutual Exclusion):</strong> CI Job A acquires the lock with a DynamoDB
+                  conditional write (<code>attribute_not_exists(LockID)</code>; Terraform 1.10+ also supports native S3{' '}
+                  <code>If-None-Match</code> lockfiles). When CI Job B arrives 200 ms later, it fails immediately with a
+                  lock error instead of reading stale <code>serial=41</code> and overwriting Job A’s pending{' '}
+                  <code>serial=42</code>—which would otherwise orphan live resources forever.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (3-Way Refresh &amp; Convergence):</strong> Job A reads the live Cloud API (seeing{' '}
+                  <code>sg-999</code>), compares it against HCL desired state (<code>sg-111</code>), applies the
+                  reconciling update, writes versioned S3 <code>serial=42</code>, and deletes the lock.
+                </li>
+              </ol>
               <Callout kind="production" title="Terraform State Security Hazard">
                 Remote <code>terraform.tfstate</code> JSON stores sensitive outputs and resource attributes (database
                 passwords, private keys) in <strong>plaintext</strong> unless you enable client-side state encryption
@@ -854,7 +944,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'terraform-vs-crossplane-reconcile',
           title: 'Periodic CLI Push (Terraform) vs. Continuous Control Loops (Crossplane)',
           subtitle:
-            'Closing the drift window using Kubernetes (K8s) Custom Resource Definitions (CRDs) vs. explicit human-gated DAG plans',
+            'Closing the drift window with continuous Kubernetes control loops versus human-gated Terraform plans',
           tag: 'Mechanism · Control Loops',
           fragments: 2,
           takeaway:
@@ -892,10 +982,20 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Warning on Crossplane at large scale: because every Managed Resource polls the Cloud API continuously,
-                1,500 Crossplane CRDs polling every 60 s generate 25 Cloud API <code>Describe*</code> calls/s per
-                controller—which can hit AWS/GCP per-account read rate limits unless you tune{' '}
-                <code>--poll-interval</code> and enable watch-based provider caching.
+                Compare Panels A and B in the diagram above. In <strong>Panel A (Terraform)</strong>, reconciliation is
+                edge-triggered: it runs only when a human or scheduled CI job executes <code>terraform apply</code>. Once
+                the CI runner exits at <code>t=0</code>, nothing watches the Cloud API; if an engineer alters a Security
+                Group in the console at <code>t=2h</code>, that drift persists silently until the next pipeline run.
+              </p>
+              <p>
+                In <strong>Panel B (Crossplane)</strong>, cloud resources are modeled as Kubernetes Custom Resource
+                Definitions (CRDs) stored in <code>etcd</code>. A level-triggered controller runs a continuous{' '}
+                <em>Observe → Diff → Update</em> loop every ~60 seconds, reverting unauthorized console edits
+                automatically within one reconcile tick. The trade-off is scale and blast radius: 1,500 Crossplane
+                CRDs polling every 60 s emit ~25 Cloud API <code>Describe*</code> calls/s per controller (risking AWS/GCP
+                read throttling unless you tune <code>--poll-interval</code>), and deleting a CRD can delete the live
+                database unless <code>deletionPolicy: Orphan</code> is set. That is why many platform teams keep
+                Terraform for foundational Tier-0 VPCs/clusters and use Crossplane for self-service app dependencies.
               </p>
             </>
           ),
@@ -949,10 +1049,33 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Always inspect <code>terraform plan</code> for unexpected <code>-/+</code> or <code>-</code> actions,
-                use <code>moved {'{}'}</code> blocks for module refactors, and never pass <code>-lock=false</code> in
-                automated pipelines.
+                Break down both halves of the scenario carefully. First, Terraform’s State JSON keys every live cloud
+                resource by its HCL address (<code>aws_subnet.app</code>). Renaming that address to{' '}
+                <code>aws_subnet.private_app</code> without a <code>moved {'{}'}</code> block makes Terraform plan a
+                destruction of the old subnet and creation of a new one. Second, passing <code>-lock=false</code>{' '}
+                disables the DynamoDB/S3 mutual-exclusion lock so two CI jobs modify the same workspace concurrently.
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (Incorrect):</strong> HCL resource keys are not cosmetic—renaming one without{' '}
+                  <code>moved {'{}'}</code> triggers a destroy+create plan, and S3 is an object store that overwrites
+                  whole JSON blobs (last-writer-wins), never 3-way merging state files.
+                </li>
+                <li>
+                  <strong>Option B (Correct):</strong> Both failures fire simultaneously: Terraform schedules{' '}
+                  <code>-/+</code> replacement on the live subnet (threatening downstream ENIs and RDS subnet groups),
+                  while <code>-lock=false</code> lets both CI jobs race to overwrite the S3 state serial and orphan
+                  resources.
+                </li>
+                <li>
+                  <strong>Option C (Incorrect):</strong> Terraform CLI never hands resource mutations off to Crossplane
+                  when <code>-lock=false</code> is passed; they are completely separate control planes.
+                </li>
+                <li>
+                  <strong>Option D (Incorrect):</strong> Packer is an offline VM image builder and does not enforce
+                  Terraform workspace locks or trigger on state lock flags.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -972,7 +1095,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'blue-green-vs-canary-mechanics',
           title: 'Blue-Green vs. Weighted Canary Progressive Delivery',
           subtitle:
-            'Trading 2× peak capacity and instant Load Balancer (LB) cutover against bounded Canary blast radius and Service Level Objective (SLO) gating',
+            'Trading 2× capacity and instant cutover against bounded canary traffic shifts and automated SLO gates',
           tag: 'Mechanism · Traffic Shifting',
           fragments: 2,
           takeaway:
@@ -1009,10 +1132,26 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Note one subtle failure mode of Blue-Green: if Green’s caches (Redis, local JVM JIT warmup, connection
-                pools) are cold when the LB flips 0% → 100% instantaneously, Green can suffer a cold-cache thundering
-                herd. Canaries warm caches organically as weight ramps up.
+                Walk through the visual comparison between Blue-Green (Panel A) and Progressive Canary (Panel B):
               </p>
+              <ol>
+                <li>
+                  <strong>Panel A — Blue-Green:</strong> You provision a complete duplicate Green environment (
+                  <code>v2.0</code>) alongside Blue (<code>v1.9</code>) at <strong>2× compute cost</strong>, run smoke
+                  tests against Green, and then flip the Load Balancer instantaneously from 0% to 100%. Rollback is a
+                  fast 1-hop flip back to warm Blue, but cutover carries two hidden cliffs: a 100% blast radius if a
+                  bug only appears under real production concurrency, and a cold-cache thundering herd when un-warmed
+                  Green connection pools and JIT caches absorb 100% traffic at once. Moreover, because both Blue and
+                  Green talk to the same database, schema changes must use <strong>Expand-and-Contract</strong>.
+                </li>
+                <li>
+                  <strong>Panel B — Weighted Canary:</strong> Traffic shifts incrementally (
+                  <code>5% → 20% → 50% → 100%</code>), gating each promotion on automated SLO metrics (5xx rate, p99
+                  latency, error-budget burn). At 5% weight, even a 5% failure rate inside the canary impacts only{' '}
+                  <code>5% × 5% = 0.25%</code> of fleet traffic, while caches warm organically. Just beware low-QPS
+                  services: too little traffic (&lt; 5% at low QPS) starves statistical confidence.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Blue-Green Deployment', 'Canary Rollout'],
@@ -1021,7 +1160,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'gitops-pull-vs-push-sequence',
           title: 'Pull-Based GitOps (ArgoCD + Argo Rollouts) Automated Rollback',
           subtitle:
-            'Why in-cluster Git Operations (GitOps) Argo Operations (ArgoCD) pulls remove cluster admin credentials from CI runners and query OpenTelemetry (OTel) Prometheus Query Language (PromQL) gates',
+            'Why in-cluster ArgoCD pulls keep admin credentials out of CI runners and automate rollbacks from live SLO metrics',
           tag: 'Mechanism · Pull Reconciliation',
           fragments: 0,
           takeaway:
@@ -1093,10 +1232,18 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                Notice the security boundary upgrade of Pull GitOps: in legacy Push CI/CD, a compromised CI plugin or
-                malicious dependency in any build job could steal the production <code>kubeconfig</code>. With ArgoCD,
-                external CI only writes an image digest or PR to Git; ArgoCD validates signatures and pulls inside the
-                private VPC.
+                Follow the 6-step sequence diagram from top to bottom. In legacy push-based CI/CD, external runners hold
+                a high-privilege production <code>kubeconfig</code>—meaning a compromised CI plugin or build script can
+                directly mutate the cluster. With pull-based GitOps, external CI only commits a signed manifest or image
+                digest to Git; <strong>ArgoCD</strong> runs inside the private cluster boundary and pulls changes
+                outbound-only (steps 1–2).
+              </p>
+              <p>
+                In steps 3–6, <strong>Argo Rollouts</strong> replaces a static Kubernetes Deployment with a progressive
+                state machine: it shifts Gateway API <code>HTTPRoute</code> weight to 20% canary while keeping 80% on
+                stable <code>v2.3.9</code>, then launches an <code>AnalysisRun</code> that queries PromQL every 30 s.
+                When canary 5xx jumps to 4.2% (breaching the 0.5% SLO threshold), Argo Rollouts aborts automatically and
+                drains canary weight back to 0% in under 15 seconds.
               </p>
               <Callout kind="production" title="Avoid Auto-Reverting Git in Loops">
                 When Argo Rollouts aborts a canary, it pauses at <code>Degraded</code> with 0% canary traffic rather
@@ -1118,7 +1265,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'canary-slo-error-budget-derivation',
           title: 'Automated Canary Sizing: Blast Radius & Statistical Sample Floor',
           subtitle:
-            'Deriving fleet error-budget burn rate and minimum Queries Per Second (QPS) window to prevent blind promotions or high False Positive Rates (FPR) and shorten Mean Time to Detect (MTTD)',
+            'Deriving canary error-budget burn rate and minimum observation windows to avoid noisy rollbacks or blind promotions',
           tag: 'Theory · SLO Math',
           fragments: 0,
           takeaway:
@@ -1149,11 +1296,31 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                This derivation explains a classic production mistake: copying a 1-minute canary AnalysisRun interval from
-                a 10,000 QPS checkout gateway onto a 5 QPS billing endpoint. At 5 QPS × 5% weight = 0.25 req/s (15
-                requests/min), a single transient upstream timeout yields 1/15 = 6.7% failure rate and triggers false
-                rollbacks (high FPR), or zero requests hit the bug and it promotes blindly!
+                Walk through the three steps of the derivation one click at a time:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Fleet Error Impact):</strong> When a fraction <code>w</code> of traffic hits the
+                  canary, fleet-wide error rate is the weighted average of baseline and canary errors. At{' '}
+                  <code>w = 0.05</code>, even a 10% buggy canary degrades only <code>0.5%</code> of overall user requests,
+                  whereas jumping straight to <code>w = 0.20</code> quadruples user impact to <code>2.0%</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Error-Budget Burn Rate):</strong> For a 99.9% monthly SLO (only 0.1% error budget, or
+                  43.2 minutes of total downtime per 30 days), dividing fleet error impact by <code>1 − SLO</code>{' '}
+                  yields the burn rate. A <code>BurnRate = 2×</code> canary consumes 2 minutes of monthly budget for
+                  every 1 minute it runs—bounding how long a bad canary can run before aborting to protect Mean Time to
+                  Detect (MTTD).
+                </li>
+                <li>
+                  <strong>Step 3 (Statistical Power Floor):</strong> Copying a 1-minute <code>AnalysisRun</code> window
+                  from a 10,000 QPS gateway onto a 5–20 QPS endpoint fails badly. At 20 QPS × 5% = 1 req/s, detecting a
+                  1.0% regression (<code>0.5% → 1.5%</code>) needs <code>N_min ≈ 576</code> requests, or nearly 10
+                  minutes! A 60 s window sees only 60 requests—so a single transient upstream timeout flips the rate to
+                  1/60 = 1.67% and causes a high False Positive Rate (FPR), or zero requests hit the bug and it promotes
+                  blindly.
+                </li>
+              </ol>
             </>
           ),
           terms: ['SLO Error Budget Burn', 'Statistical Power'],
@@ -1207,9 +1374,33 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           notes: (
             <>
               <p>
-                For low-QPS critical endpoints, pair longer canary steps with deterministic synthetic canary probes or
-                traffic mirroring (shadowing read-only requests) before routing live customer traffic.
+                Compute the numbers in the scenario first: total traffic is <code>40 QPS</code>, and a 5% canary receives{' '}
+                <code>40 × 0.05 = 2 QPS</code>. Over a 30-second <code>AnalysisRun</code> window, the canary processes
+                only <code>2 × 30 = 60</code> requests—so a single transient 500 error yields <code>1 / 60 = 1.67%</code>,
+                exceeding the 0.5% SLO threshold. Meanwhile, dropping the <code>card_last4</code> column breaks schema
+                backward compatibility with the active <code>v1.9</code> fleet.
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (Correct):</strong> Identifies both the under-powered 60-request statistical window
+                  (high false-abort noise) and the destructive schema migration that breaks <code>v1.9</code> if
+                  traffic drains back. Fix with longer windows or synthetic/shadow probing plus Expand-and-Contract DB
+                  migrations.
+                </li>
+                <li>
+                  <strong>Option B (Incorrect):</strong> ArgoCD continuously reconciles running Deployments/Rollouts in
+                  pull mode without external kubeconfigs, and Blue-Green requires 2× capacity (not 0.5×) during rollout.
+                </li>
+                <li>
+                  <strong>Option C (Incorrect):</strong> 60 requests has far too little statistical power for 99.99%
+                  confidence on a 0.5% error threshold, and baking a new VM AMI does not synchronize live SQL column
+                  schemas across running versions.
+                </li>
+                <li>
+                  <strong>Option D (Incorrect):</strong> Weighted canary routing actively sends 5% of live traffic to
+                  v2.0 at Step 1 and keeps health checks enabled throughout.
+                </li>
+              </ul>
             </>
           ),
         },

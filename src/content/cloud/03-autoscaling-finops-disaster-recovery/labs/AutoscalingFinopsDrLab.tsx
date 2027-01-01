@@ -210,19 +210,19 @@ export function AutoscalingFinopsDrLab() {
     'pilot-light': {
       rpo: '1–5 min (Async DB)',
       rto: '15–30 min (Boot Compute)',
-      standbyCost: '~15% of Primary',
+      standbyCost: '~15% Primary',
       tone: 'var(--warn)',
     },
     'warm-standby': {
       rpo: '5–30 sec (Continuous)',
       rto: '1–5 min (Scale Up)',
-      standbyCost: '~45% of Primary',
+      standbyCost: '~45% Primary',
       tone: 'var(--accent)',
     },
     'active-active': {
       rpo: '~0 sec (Multi-Writer)',
       rto: '< 30 sec (DNS/Anycast)',
-      standbyCost: '200%+ (Full Dual Fleet)',
+      standbyCost: '200%+ (Dual Fleet)',
       tone: 'var(--ok)',
     },
   };
@@ -560,8 +560,8 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd={autoscalerMode === 'keda-queue' ? 'url(#c3-lab-hpa-ok)' : 'url(#c3-lab-hpa-arr)'}
               />
-              <rect x="225" y="76" width="68" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="259" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="223" y="76" width="74" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="260" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 {autoscalerMode === 'keda-queue' ? 'Queue Lag' : '15s Sync'}
               </text>
 
@@ -630,8 +630,8 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd={showDetail && autoscalerMode === 'hpa-reactive' ? 'url(#c3-lab-hpa-warn)' : 'url(#c3-lab-hpa-ok)'}
               />
-              <rect x="541" y="76" width="66" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="574" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="539" y="76" width="72" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="575" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 {readyTimeSec}s Ready
               </text>
 
@@ -728,9 +728,9 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd={showMechanism && !preStopSleep ? 'url(#c3-lab-spot-warn)' : 'url(#c3-lab-spot-ok)'}
               />
-              <rect x="224" y="76" width="70" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="259" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                Drain + Cordon
+              <rect x="225" y="76" width="70" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="260" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                Drain
               </text>
 
               {/* Node 2: Pod Lifecycle vs EndpointSlice */}
@@ -772,9 +772,9 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd={showDetail && !preStopSleep ? 'url(#c3-lab-spot-warn)' : 'url(#c3-lab-spot-ok)'}
               />
-              <rect x="540" y="76" width="68" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="574" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                {preStopSleep ? 'Clean Shift' : '502 Window'}
+              <rect x="539" y="76" width="72" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="575" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                {preStopSleep ? 'Clean' : '502 Risk'}
               </text>
 
               {/* Node 3: ELB + Replacement Node */}
@@ -876,8 +876,8 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd="url(#c3-lab-dr-arr)"
               />
-              <rect x="262" y="76" width="72" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="298" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="260" y="76" width="76" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="298" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Async Sync
               </text>
 
@@ -911,8 +911,8 @@ export function AutoscalingFinopsDrLab() {
                 strokeWidth="2.2"
                 markerEnd="url(#c3-lab-dr-arr)"
               />
-              <rect x="546" y="76" width="60" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="576" y="91" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="543" y="76" width="66" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="576" y="91" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Region B
               </text>
 
@@ -931,14 +931,14 @@ export function AutoscalingFinopsDrLab() {
               </text>
               <rect x="630" y="174" width="176" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
               <text x="718" y="194" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                Standby Compute: {activeDr.standbyCost}
+                Cost: {activeDr.standbyCost}
               </text>
 
               {/* Bottom summary */}
               <rect x="18" y="238" width="804" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
-              <text x="420" y="268" textAnchor="middle" fontSize="10" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              <text x="420" y="268" textAnchor="middle" fontSize="9.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                 {showDetail
-                  ? `Network: ${monthlyXferCost} | DR (${drTier}): RPO ${activeDr.rpo}, RTO ${activeDr.rto}, Cost ${activeDr.standbyCost}`
+                  ? `${monthlyXferCost} | ${drTier}: RPO ${activeDr.rpo}, RTO ${activeDr.rto}, ${activeDr.standbyCost}`
                   : 'Predict first above, then compare Cross-AZ vs. AZ-Local routing and the three DR tiers.'}
               </text>
             </svg>

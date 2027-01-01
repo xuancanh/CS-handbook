@@ -64,8 +64,8 @@ function HermeticIsolationSvg() {
       <line x1="333" y1="102" x2="333" y2="124" stroke="var(--warn)" strokeWidth="1.6" />
 
       <rect x="30" y="178" width="354" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="207" y="196" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
-        Result: Parallel CI runners interfere; failing builds are non-reproducible
+      <text x="207" y="196" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--danger)">
+        Result: Parallel CI runners collide; builds non-reproducible
       </text>
 
       {/* Right: Hermetic */}
@@ -411,6 +411,70 @@ export const testArchitectureAndDoublesTopic: Topic = {
           ],
         },
         {
+          id: 'hermetic-sandbox-worked-trace',
+          title: 'Worked Trace: Turning an Order-Dependent Flake Into a Hermetic Test',
+          subtitle: 'Hand-tracing how global caches and system clocks break parallel runs—and fixing both in 6 lines',
+          tag: 'Concept · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Eliminating shared module globals and reading time from an injected parameter makes test order completely irrelevant.',
+          visual: (
+            <CodeWalkthrough
+              title="Non-Hermetic Order-Dependent Suite vs. Hermetic Per-Test Isolation"
+              filename="coupon_cache_test.py"
+              language="python"
+              code={`# NON-HERMETIC: shared global dict leaks state between tests!
+COUPON_CACHE = {}
+
+def test_apply_vip_coupon():
+    COUPON_CACHE["VIP"] = 20          # Mutates global state!
+    assert discount("VIP") == 20
+
+def test_expired_coupon_rejected():
+    # Passes ONLY if run BEFORE test_apply_vip_coupon!
+    assert discount("VIP") == 0
+
+# HERMETIC FIX: fresh store + explicit timestamp per test
+def test_expired_coupon_hermetic():
+    store = InMemoryCouponStore()     # Fresh isolated sandbox
+    assert discount("VIP", store, now_ts=1_700_000_000) == 0`}
+              steps={[
+                {
+                  title: '1. Shared Global State Leaks Across Tests',
+                  lines: [2, 5, 6],
+                  tag: 'Pollution Source',
+                  explanation:
+                    'test_apply_vip_coupon writes "VIP" into the shared module-level COUPON_CACHE and never cleans up.',
+                },
+                {
+                  title: '2. Order-Dependent Failure',
+                  lines: [8, 9, 10],
+                  tag: 'Hidden Flake',
+                  explanation:
+                    'When pytest runs [test_expired, test_apply], both pass. When CI shards or shuffles to [test_apply, test_expired], test_expired fails with 20 != 0!',
+                },
+                {
+                  title: '3. Hermetic Per-Test Store + Injected Clock',
+                  lines: [13, 14, 15],
+                  tag: 'Hermetic Fix',
+                  explanation:
+                    'Constructing a fresh InMemoryCouponStore inside each test and passing now_ts explicitly makes every test safe under parallel sharding and randomized execution order.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Step through lines 1–15 to see why shared state is the #1 enemy of fast Continuous Integration (CI). In a
+                1,000-test suite, running tests in file order hides the bug for months until a developer renames a file or
+                enables parallel workers (<code>pytest -n auto</code>). Giving every test its own fresh{' '}
+                <code>InMemoryCouponStore</code> and explicit timestamp guarantees identical results in any order.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'pyramid-vs-trophy',
           title: 'Test Pyramid vs. Testing Trophy: Speed, Fidelity & Cost',
           subtitle:
@@ -661,6 +725,75 @@ export const testArchitectureAndDoublesTopic: Topic = {
               year: 2007,
             },
           ],
+        },
+        {
+          id: 'test-doubles-worked-code',
+          title: 'Worked Code: Comparing Stub, Spy, Mock & Fake on One Tiny Service',
+          subtitle: 'Seeing exact Python implementations of all four doubles on an alert-notification boundary',
+          tag: 'Mechanism · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Stubs feed indirect inputs, Spies record indirect outputs for later state checks, Mocks enforce pre-programmed call expectations, and Fakes implement real working in-memory behavior.',
+          visual: (
+            <CodeWalkthrough
+              title="Four Test Doubles on AlertService(clock, notifier)"
+              filename="test_doubles_compare.py"
+              language="python"
+              code={`# 1. STUB: supplies a canned indirect input (current hour = 23)
+class StubClock:
+    def hour(self) -> int: return 23
+
+# 2. SPY / FAKE: records outbound alerts in memory for State Verification
+class FakeNotifier:
+    def __init__(self): self.sent = []
+    def send(self, msg: str): self.sent.append(msg)
+
+def test_quiet_hours_with_stub_and_fake():
+    notifier = FakeNotifier()
+    AlertService(clock=StubClock(), notifier=notifier).on_error("DB_DOWN")
+    assert notifier.sent == []       # State check: zero alerts sent at 23:00
+
+# 3. MOCK: verifies interaction signature directly (couples to method name!)
+def test_alert_with_mock(mocker):
+    notifier = mocker.Mock()
+    AlertService(clock=StubClock(), notifier=notifier).on_error("DB_DOWN")
+    notifier.send.assert_not_called()`}
+              steps={[
+                {
+                  title: '1. Stub Supplies Canned Indirect Input',
+                  lines: [2, 3],
+                  tag: 'Stub',
+                  explanation:
+                    'StubClock returns 23 whenever AlertService asks for the time. It never fails the test itself—it merely steers execution into the quiet-hours branch.',
+                },
+                {
+                  title: '2. Fake / Spy Captures State Cleanly',
+                  lines: [6, 7, 8, 10, 11, 12, 13],
+                  tag: 'Fake / Spy',
+                  explanation:
+                    'FakeNotifier stores sent messages in a plain Python list so the test asserts observable state (`notifier.sent == []`). Even if AlertService switches internally from `send()` to `send_batch()`, the Fake stays compatible.',
+                },
+                {
+                  title: '3. Mock Verifies Specific Method Calls',
+                  lines: [16, 17, 18, 19],
+                  tag: 'Mock',
+                  explanation:
+                    'mocker.Mock() asserts that `.send` was never invoked. Use Mocks sparingly when preventing an expensive call is itself the public contract, because renaming internal methods breaks mock assertions.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Compare lines 10–13 against lines 16–19 carefully: both tests verify the quiet-hours rule on{' '}
+                <code>AlertService</code>, yet the Fake/Stub version checks <em>observable outcome</em> (no message was
+                queued in <code>notifier.sent</code>), whereas the Mock version checks <em>exact method interaction</em> (
+                <code>notifier.send</code> was not called). Prefer Fakes and Stubs by default so internal refactors never
+                trigger false test failures.
+              </p>
+            </>
+          ),
         },
         {
           id: 'mock-vs-reality-contract-drift',

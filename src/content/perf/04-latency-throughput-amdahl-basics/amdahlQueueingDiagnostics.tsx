@@ -19,70 +19,70 @@ function AmdahlVsGustafsonSvg() {
     >
       {/* Left: Amdahl (Fixed Workload) */}
       <rect x="14" y="10" width="388" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         A. Amdahl’s Law (Fixed Workload W)
       </text>
-      <text x="30" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Same total task; p = 0.80 parallel shrinks as N grows, 1 - p = 0.20 never shrinks
+      <text x="28" y="48" fontSize="9.1" fill="var(--text-muted)">
+        p = 0.80 parallel shrinks with N; serial (1 - p) = 0.20 stays fixed
       </text>
 
       {/* N=1 bar */}
-      <text x="30" y="76" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="28" y="76" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         N=1
       </text>
-      <rect x="74" y="62" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
-      <text x="104" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="70" y="62" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
+      <text x="100" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         0.20
       </text>
-      <rect x="136" y="62" width="240" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
+      <rect x="132" y="62" width="248" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
       <text x="256" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         0.80 parallel (T = 1.00)
       </text>
 
       {/* N=4 bar */}
-      <text x="30" y="110" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="28" y="110" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         N=4
       </text>
-      <rect x="74" y="96" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
-      <text x="104" y="111" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="70" y="96" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
+      <text x="100" y="111" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         0.20
       </text>
-      <rect x="136" y="96" width="60" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
-      <text x="166" y="111" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="132" y="96" width="60" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
+      <text x="162" y="111" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         0.20
       </text>
-      <text x="206" y="111" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="202" y="111" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         T = 0.40 → S(4) = 2.50×
       </text>
 
       {/* N=64 bar */}
-      <text x="30" y="144" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="28" y="144" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         N=64
       </text>
-      <rect x="74" y="130" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
-      <text x="104" y="145" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="70" y="130" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
+      <text x="100" y="145" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         0.20
       </text>
-      <rect x="136" y="130" width="8" height="22" rx="2" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
-      <text x="154" y="145" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        T = 0.2125 → S(64) = 4.71× (wall = 5×)
+      <rect x="132" y="130" width="12" height="22" rx="2" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
+      <text x="152" y="145" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+        T = 0.2125 → S(64) = 4.71× (wall 5×)
       </text>
 
-      <text x="208" y="178" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="208" y="178" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
         Serial 0.20 blocks scaling even on infinite cores
       </text>
 
       {/* Right: Gustafson (Fixed Time) */}
       <rect x="418" y="10" width="388" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="434" y="32" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+      <text x="434" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Gustafson’s Law (Fixed Wall Time)
       </text>
-      <text x="434" y="48" fontSize="9.5" fill="var(--text-muted)">
-        More cores let us run N× larger problem sizes in the SAME budget
+      <text x="434" y="48" fontSize="9.1" fill="var(--text-muted)">
+        More cores let us run N× larger problem sizes in the SAME time
       </text>
 
       {/* N=1 bar */}
-      <text x="434" y="76" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="434" y="76" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         N=1
       </text>
       <rect x="478" y="62" width="44" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.2" />
@@ -95,7 +95,7 @@ function AmdahlVsGustafsonSvg() {
       </text>
 
       {/* N=64 scaled bar */}
-      <text x="434" y="114" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="434" y="114" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         N=64
       </text>
       <rect x="478" y="100" width="44" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.2" />
@@ -104,15 +104,82 @@ function AmdahlVsGustafsonSvg() {
       </text>
       <rect x="524" y="100" width="264" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
       <text x="656" y="115" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        N × (1 - s) work in parallel!
+        N × (1 - s) parallel work!
       </text>
 
-      <rect x="434" y="134" width="354" height="46" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="611" y="153" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="434" y="134" width="354" height="48" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="611" y="153" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         S_scaled(64) = 64 - 0.20 × 63 = 51.4×
       </text>
-      <text x="611" y="169" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Explains GPU / Artificial Intelligence (AI) batch scaling!
+      <text x="611" y="170" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Explains Graphics Processing Unit (GPU) &amp; AI batch scaling!
+      </text>
+    </svg>
+  );
+}
+
+function LittlesLawPipelineSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 184"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Little's Law conservation diagram showing 100 requests per second arriving and spending 50 milliseconds inside the service resulting in 5 concurrent requests in flight"
+    >
+      <rect x="12" y="8" width="796" height="168" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="30" fontSize="11.4" fontWeight="700" fill="var(--text)">
+        Visualizing Little’s Law (L = λ · W): A Checkout Counter &amp; RPC Server Obey the Same Math
+      </text>
+
+      {/* Arrivals */}
+      <rect x="28" y="54" width="154" height="66" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="105" y="77" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+        Arrival Rate (λ)
+      </text>
+      <text x="105" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        λ = 100 req/s
+      </text>
+      <text x="105" y="111" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        1 new request / 10 ms
+      </text>
+
+      <line x1="182" y1="87" x2="228" y2="87" stroke="var(--accent)" strokeWidth="2.2" />
+      <polygon points="228,82 236,87 228,92" fill="var(--accent)" />
+
+      {/* Inside System */}
+      <rect x="238" y="48" width="336" height="82" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="406" y="69" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Inside System: Mean Time W = 50 ms (0.05 s)
+      </text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <rect x={262 + i * 60} y="80" width="48" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.2" />
+          <text x={286 + i * 60} y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            Req #{i + 1}
+          </text>
+        </g>
+      ))}
+      <text x="406" y="121" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        L = 100 × 0.05 = 5 in-flight requests concurrently!
+      </text>
+
+      <line x1="574" y1="87" x2="620" y2="87" stroke="var(--ok)" strokeWidth="2.2" />
+      <polygon points="620,82 628,87 620,92" fill="var(--ok)" />
+
+      {/* Departures */}
+      <rect x="630" y="54" width="162" height="66" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="711" y="77" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+        If W Spikes 10× (500 ms)
+      </text>
+      <text x="711" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        L = 100 × 0.50 = 50!
+      </text>
+      <text x="711" y="111" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        10× memory &amp; threads held
+      </text>
+
+      <text x="410" y="156" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        Always match time units: convert milliseconds (ms) to seconds (0.05 s) before multiplying by req/s!
       </text>
     </svg>
   );
@@ -350,10 +417,20 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
-                Gene Amdahl presented this bound in 1967 to argue against chasing brute-force multi-processor arrays
-                without first accelerating single-thread serial bottlenecks. In modern services, the serial fraction{' '}
-                <MathFormula tex="1 - p" /> hides in global mutexes, database primary-key sequences, stop-the-world GC
-                pauses, and synchronous single-leader consensus commits.
+                Suppose a single request takes <code>100 ms</code> on 1 CPU core: <code>20 ms</code> is spent inside a
+                single-threaded mutex lock (<MathFormula tex="1 - p = 0.20" />), and <code>80 ms</code> is parallel
+                map/reduce work (<MathFormula tex="p = 0.80" />). Adding 4 cores shrinks the parallel part to{' '}
+                <code>80 / 4 = 20 ms</code>, so total time drops from <code>100 ms</code> to <code>20 + 20 = 40 ms</code>{' '}
+                (a <strong>2.50×</strong> speedup). Adding 64 cores shrinks the parallel part to <code>1.25 ms</code>,
+                yet the <code>20 ms</code> serial lock still sits there—giving <code>21.25 ms</code> (only{' '}
+                <strong>4.71×</strong>!).
+              </p>
+              <p>
+                Gene Amdahl presented this bound in 1967 to show that before buying more cores, you must shrink the
+                serial fraction <MathFormula tex="1 - p" /> (e.g., global mutexes, database sequence locks, Garbage
+                Collection stop-the-world pauses, or single-leader commits). Look at the three summary cards below the
+                derivation: even <code>1%</code> serial work caps infinite cores at <code>100×</code>, and{' '}
+                <code>50%</code> serial work caps infinite cores at <code>2×</code>!
               </p>
             </>
           ),
@@ -414,9 +491,22 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
               <p>
                 In 1988, John Gustafson at Sandia National Labs observed 1,024-processor scientific runs achieving{' '}
                 <code>1,000×+</code> speedup—seemingly violating Amdahl’s Law until he realized engineers don’t run a
-                1970s tiny matrix on 1,024 cores; they scale the mesh resolution <MathFormula tex="1,024\times" /> to fit
-                the same 1-hour runtime window!
+                tiny fixed-size problem on 1,024 cores! Walk through Panel A vs. Panel B in the diagram above:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Amdahl — Fixed Workload):</strong> As <MathFormula tex="N" /> climbs from{' '}
+                  <code>1 → 4 → 64</code>, the green parallel bar shrinks toward zero while the red <code>0.20</code>{' '}
+                  serial bar stays fixed, hitting a brick wall at <MathFormula tex="5\times" />.
+                </li>
+                <li>
+                  <strong>Panel B (Gustafson — Fixed Time):</strong> We hold wall-clock time constant at{' '}
+                  <code>1 unit</code> (e.g., a 1-hour batch training window) and expand the green parallel work{' '}
+                  <MathFormula tex="N\times" />. Because 1 GPU would take{' '}
+                  <MathFormula tex="0.20 + 64 \times 0.80 = 51.4" /> time units to do that expanded job,{' '}
+                  <MathFormula tex="S_{\text{scaled}}(64) = 51.4\times" />!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Gustafson’s Scaled Speedup Law'],
@@ -448,37 +538,41 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
                   tex="C(N) = \frac{N}{1 + \alpha(N - 1) + \beta\,N(N - 1)} \qquad N^* = \left\lfloor \sqrt{\frac{1 - \alpha}{\beta}} \right\rfloor"
                   display
                 />
-                <p style={{ margin: '0.3rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                  Notice the two failure modes in the denominator: <MathFormula tex="\alpha(N - 1)" /> models{' '}
-                  <strong>contention/serialization</strong> (identical to Amdahl when <MathFormula tex="\beta = 0" />),
-                  while <MathFormula tex="\beta N(N - 1)" /> models <strong>pairwise cross-node coherence chatter</strong>{' '}
-                  growing quadratically as <MathFormula tex="O(N^2)" />!
+                <p style={{ margin: '0.3rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  Here <MathFormula tex="C(N)" /> is relative capacity on <MathFormula tex="N" /> cores/nodes:
+                  <MathFormula tex="\alpha(N - 1)" /> models <strong>contention/queueing</strong> (identical to Amdahl
+                  when <MathFormula tex="\beta = 0" />), while <MathFormula tex="\beta N(N - 1)" /> models{' '}
+                  <strong>pairwise cross-node coherence chatter</strong> growing quadratically as{' '}
+                  <MathFormula tex="O(N^2)" />! <strong>Worked numbers</strong> (<MathFormula tex="\alpha=0.02, \beta=0.002" />):
+                  capacity peaks at <MathFormula tex="N^* = \lfloor \sqrt{0.98/0.002} \rfloor = 22" /> (
+                  <MathFormula tex="C(22) = 9.38\times" />), then <em>drops backward</em> to{' '}
+                  <MathFormula tex="C(64) = 6.20\times" />!
                 </p>
               </div>
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Where Quadratic <MathFormula tex="\beta" /> Comes From in Silicon &amp; Clusters
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      Where Quadratic β Comes From in Silicon &amp; Clusters
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Every write to a shared counter triggers <strong>Modified-Exclusive-Shared-Invalid (MESI)</strong>{' '}
-                      <strong>Read-For-Ownership (RFO)</strong> invalidations across <strong>Non-Uniform Memory Access (NUMA)</strong>{' '}
-                      sockets—or all-to-all Raft/Paxos replication acks. Past <MathFormula tex="N^*" />, adding cores{' '}
-                      <em>reduces</em> total throughput!
+                      (hardware cache-coherence protocol) <strong>Read-For-Ownership (RFO)</strong> invalidations across{' '}
+                      <strong>Non-Uniform Memory Access (NUMA)</strong> sockets—or all-to-all Raft/Paxos replication acks.
+                      Past <MathFormula tex="N^*" />, adding cores <em>reduces</em> total throughput!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2024–2026 SOTA: Chiplets, 192-Core Nodes &amp; CXL
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Modern 128–192 core chiplet CPUs and <strong>Compute Express Link (CXL)</strong> coherent memory
-                      pools magnify <MathFormula tex="\beta" /> across NUMA domains. Staff engineers eliminate{' '}
-                      <MathFormula tex="\beta \to 0" /> via per-core sharded counters, thread-per-core architectures
+                      Modern 128–192 core chiplet CPUs and <strong>Compute Express Link (CXL)</strong> (PCIe-attached
+                      coherent memory pools) magnify <MathFormula tex="\beta" /> across NUMA domains. Staff engineers
+                      drive <MathFormula tex="\beta \to 0" /> via per-core sharded counters, thread-per-core designs
                       (Seastar/Glommio), and NUMA pinning.
                     </p>
                   </div>
@@ -533,6 +627,67 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'littles-law-worked-intuition',
+          title: 'Little’s Law Intuition: Why L = λ · W Works for Every Queue',
+          subtitle:
+            'Hand-traceable worked pipeline showing arrival rate (λ), mean residence time (W), and in-flight concurrency (L)',
+          tag: 'Mechanism · First-Principles Intuition',
+          fragments: 2,
+          takeaway:
+            'If 100 requests arrive every second and each stays inside the system for 0.05 seconds (50 ms), there are always L = 100 × 0.05 = 5 requests inside on average.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <LittlesLawPipelineSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. Everyday Worked Intuition (100 req/s × 50 ms)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      Imagine 100 customers/sec entering a store and each shopping for <code>50 ms</code> (
+                      <code>0.05 s</code>). At the moment a customer exits, <code>50 ms</code> worth of newer arrivals
+                      have walked in behind them—so <MathFormula tex="100 \times 0.05 = 5" /> customers are inside at
+                      every steady-state instant!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Why Matching Units Prevents Capacity Bugs
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      Because <MathFormula tex="\lambda" /> is in <code>req/s</code>, you must convert{' '}
+                      <MathFormula tex="W" /> from milliseconds to seconds before multiplying! Forgetting{' '}
+                      <code>÷ 1,000</code> turns <code>5</code> in-flight requests into a fake <code>5,000</code>{' '}
+                      thread-pool sizing estimate.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the pipeline diagram above from left to right. Every <code>10 ms</code>, one new request
+                crosses the left boundary (<MathFormula tex="\lambda = 100\text{ req/s}" />). Because each request stays
+                inside the green box for <MathFormula tex="W = 50\text{ ms}" />, by the time <code>Req #1</code> is ready
+                to depart at <code>t = 50 ms</code>, requests <code>#2, #3, #4, #5</code> have already arrived and are
+                simultaneously in flight (<MathFormula tex="L = 5" />).
+              </p>
+              <p>
+                Now inspect the amber box on the far right: if a database lock pushes <MathFormula tex="W" /> up 10×
+                from <code>50 ms</code> to <code>500 ms</code> while traffic stays flat at <code>100 req/s</code>, each
+                request holds its socket, memory buffers, and worker thread 10× longer—causing concurrency{' '}
+                <MathFormula tex="L" /> to jump from <code>5</code> to <code>50</code> immediately!
+              </p>
+            </>
+          ),
+          terms: ['Little’s Law (L = λ·W)'],
+        },
+        {
           id: 'littles-law-conservation',
           title: 'Little’s Law (L = λ·W): Distribution-Free Conservation',
           subtitle:
@@ -568,8 +723,8 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
                       Need <MathFormula tex="\lambda = 2,000\text{ RPS}" /> with mean database round-trip{' '}
                       <MathFormula tex="W = 15\text{ ms} = 0.015\text{ s}" />? You need{' '}
                       <code>L = 2,000 × 0.015 = 30</code> active connections. Capping concurrency at{' '}
-                      <MathFormula tex="L_{\max} = \mu \cdot W_{\text{SLO}}" /> enforces your{' '}
-                      <strong>Service Level Objective (SLO)</strong> deterministically!
+                      <MathFormula tex="L_{\max} = \mu \cdot W_{\text{SLO}}" /> (where <MathFormula tex="\mu" /> is peak
+                      service rate) enforces your <strong>Service Level Objective (SLO)</strong> deterministically!
                     </p>
                   </div>
                 </Fragment>
@@ -592,14 +747,18 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify matching time units in Little’s Law! Mixing milliseconds with Requests Per Second is the #1
-                arithmetic error in capacity reviews: convert <code>25 ms</code> to <code>0.025 s</code> before
-                multiplying by <code>req/s</code>.
+                Notice how powerful <strong>distribution-free</strong> means: even if traffic arrives in messy bursts and
+                some requests hit cache while others hit disk, the time-averaged identity{' '}
+                <MathFormula tex="L = \lambda \cdot W" /> remains exact over any stable window. In Card 1, dividing{' '}
+                <code>30 connections / 0.015 s</code> proves you can serve <code>2,000 RPS</code> with only 30 slots; in
+                Card 2, you see why a 25× backend slowdown silently exhausts a 64-thread pool even with zero traffic
+                growth.
               </p>
               <Callout kind="invariant" title="Checking System Health With Little’s Law">
                 Because <MathFormula tex="L" />, <MathFormula tex="\lambda" />, and <MathFormula tex="W" /> are
-                independently measurable in production, any discrepancy (<MathFormula tex="L \ne \lambda W" />) signals
-                either measurement drift (Coordinated Omission, leaked connections) or an unstable growing queue!
+                independently measurable in production, any persistent discrepancy (<MathFormula tex="L \ne \lambda W" />)
+                signals either measurement bias (such as Coordinated Omission where a benchmark skips stalled arrivals, or
+                leaked connections) or an unstable queue growing faster than it drains!
               </Callout>
             </>
           ),
@@ -628,7 +787,7 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Exact M/M/1 Equations (<MathFormula tex="\rho = \lambda / \mu &lt; 1" />)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -643,7 +802,7 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       Kingman’s G/G/1 Law: Variance Punishes You Twice
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -661,10 +820,18 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why multi-server pooling (<code>M/M/c</code> with <MathFormula tex="c" /> shared workers in front
-                of one queue) helps compared to <MathFormula tex="c" /> isolated <code>M/M/1</code> queues: Erlang-C
-                pooling lets an idle core absorb another core’s micro-burst—pushing the knee closer to{' '}
-                <code>80–85%</code> for homogeneous tasks, though work-stealing or cache locality still matters.
+                Trace the curve on the left of the diagram above: from <MathFormula tex="\rho = 10\%" /> to{' '}
+                <MathFormula tex="50\%" />, response time barely doubles (<MathFormula tex="1.1\times \to 2.0\times" />).
+                Past the shaded <strong>75% knee</strong>, the denominator <MathFormula tex="1 - \rho" /> shrinks toward
+                zero, turning a small +15% traffic increase (<MathFormula tex="80\% \to 95\%" />) into a{' '}
+                <strong>4× latency explosion</strong> (<MathFormula tex="5\times \to 20\times" />)!
+              </p>
+              <p>
+                Notice why multi-server pooling (<code>M/M/c</code> with <MathFormula tex="c" /> shared workers pulling
+                from one queue) helps compared to <MathFormula tex="c" /> isolated <code>M/M/1</code> queues: an idle core
+                can absorb a neighbor’s burst, pushing the knee slightly higher (~80–85% for uniform tasks), though
+                high-variance service times (<MathFormula tex="C_s &gt; 1" /> under Kingman’s formula) pull the knee back
+                down.
               </p>
               <Callout kind="production" title="Autoscaling Headroom Rule">
                 Never set Kubernetes Horizontal Pod Autoscaler (HPA) CPU targets at <code>85–90%</code> for latency-critical
@@ -720,9 +887,10 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Applied to every <strong>Remote Procedure Call (RPC) / Hypertext Transfer Protocol (HTTP)</strong>{' '}
-                      endpoint: <strong>Rate</strong> (requests/sec), <strong>Errors</strong> (HTTP 5xx / timeouts), and{' '}
-                      <strong>Duration</strong> (latency histogram <code>p50/p95/p99</code>). Maps directly to user-facing
-                      SLOs.
+                      endpoint: <strong>Rate</strong> (requests/sec, e.g., <code>1,200 RPS</code>),{' '}
+                      <strong>Errors</strong> (HTTP 5xx/timeouts, e.g., <code>3.5%</code>), and{' '}
+                      <strong>Duration</strong> (latency histogram, e.g., <code>p99 = 640 ms</code>). Maps directly to
+                      user-facing SLOs.
                     </p>
                   </div>
                 </Fragment>
@@ -733,9 +901,10 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Applied to every CPU, DRAM bus, NVMe disk, <strong>Network Interface Card (NIC)</strong>, and
-                      mutex: <strong>Utilization</strong> (% busy), <strong>Saturation</strong> (queued backlog/stalls),
-                      and <strong>Errors</strong> (hardware/TCP drops). 2024–2026 kernels expose exact{' '}
-                      <strong>Pressure Stall Information (PSI)</strong> and <strong>eBPF</strong> probes!
+                      mutex: <strong>Utilization</strong> (% busy, e.g., <code>88% CPU</code>),{' '}
+                      <strong>Saturation</strong> (queued backlog, e.g., <code>runq = 24</code> /{' '}
+                      <code>PSI some = 35%</code>), and <strong>Errors</strong> (hardware/TCP drops). 2024–2026 kernels
+                      expose exact <strong>Pressure Stall Information (PSI)</strong> and <strong>eBPF</strong> probes!
                     </p>
                   </div>
                 </Fragment>
@@ -898,11 +1067,21 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This is a classic Staff debugging pattern: whenever doubling core count makes total throughput{' '}
-              <em>worse</em>, stop adding threads immediately and hunt for the shared cache line, global lock, or
-              cross-socket quorum causing <MathFormula tex="\beta &gt; 0" />.
-            </p>
+            <>
+              <p>
+                <strong>Walk through the math:</strong> In Amdahl’s Law, adding cores can only shrink the parallel
+                portion toward zero, so capacity increases monotonically toward <MathFormula tex="1 / (1 - p)" />—it can{' '}
+                <em>never</em> go downward. Seeing throughput peak at <code>24 cores</code> (<code>14.2×</code>) and
+                then plunge to <code>8.4×</code> at <code>64 cores</code> immediately rules out Amdahl and Gustafson.
+              </p>
+              <p>
+                That retrograde collapse past <MathFormula tex="N^*" /> is the signature of Gunther’s{' '}
+                <strong>Universal Scalability Law (USL)</strong> with nonzero pairwise coherence penalty{' '}
+                <MathFormula tex="\beta &gt; 0" />—triggered here by cross-socket MESI RFO cache-line ping-ponging across
+                NUMA domains. Sharding mutable counters per core or NUMA node drives <MathFormula tex="\beta \to 0" /> and
+                restores scaling.
+              </p>
+            </>
           ),
         },
         {
@@ -944,12 +1123,21 @@ export const amdahlQueueingDiagnosticsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Verify the mental math: <MathFormula tex="W(0.60) = 4 / 0.40 = 10\text{ ms}" />, and{' '}
-              <MathFormula tex="W(0.90) = 4 / 0.10 = 40\text{ ms}" />. A 1.5× increase in traffic produced a 4× increase
-              in latency, and by Little’s Law (<MathFormula tex="L = \lambda W" />) in-flight concurrency jumped{' '}
-              <MathFormula tex="1.5 \times 4 = 6\times" />!
-            </p>
+            <>
+              <p>
+                Verify the step-by-step mental math: at <MathFormula tex="\rho = 0.60" />, M/M/1 gives{' '}
+                <MathFormula tex="W(0.60) = 4 / (1 - 0.60) = 10\text{ ms}" />. A 50% traffic increase lifts utilization
+                to <MathFormula tex="\rho = 0.60 \times 1.5 = 0.90" />, where{' '}
+                <MathFormula tex="W(0.90) = 4 / (1 - 0.90) = 40\text{ ms}" /> (4× slower, with <code>36 ms</code> pure
+                queue wait!). By Little’s Law (<MathFormula tex="L = \lambda W" />), in-flight concurrency jumps{' '}
+                <MathFormula tex="1.5 \times 4 = 6\times" /> simultaneously.
+              </p>
+              <p>
+                Notice why the distractors fail: (B) latency grows hyperbolically as <MathFormula tex="1/(1-\rho)" />,
+                never linearly; (C) batching does not make M/M/1 servers faster under saturation; and (D) Saturation
+                (run-queue backlog and Linux PSI) spikes long before hardware Errors appear.
+              </p>
+            </>
           ),
         },
       ],

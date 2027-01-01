@@ -128,8 +128,8 @@ function OtVsCrdtSvg() {
       <text x="219" y="100" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
         Alice: ins(2, &apos;A&apos;) @ rev=5  |  Bob: del(1) @ rev=5
       </text>
-      <text x="219" y="120" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Central Sequencer transforms Bob&apos;s op: T(ins(2,&apos;A&apos;), del(1)) -&gt; ins(1,&apos;A&apos;)
+      <text x="219" y="120" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Sequencer transforms: T(ins(2,&apos;A&apos;), del(1)) -&gt; ins(1,&apos;A&apos;)
       </text>
       <text x="219" y="142" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
         Low metadata overhead (plain char indices + central op-log)
@@ -193,6 +193,130 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
       ],
       slides: [
         {
+          id: 'dropbox-motivating-primer',
+          title: 'Why Whole-File Uploads & Locks Fail: Cloud Sync Vocabulary',
+          subtitle:
+            'Why editing 1 slide in a 40 MB deck must not re-upload 40 MB, a worked 2-device conflict trace, and plain-English cloud sync terms',
+          tag: 'Case Study 1 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Split mutable folder metadata from content-addressed SHA-256 chunks so 1-slide edits upload only changed bytes, and fork offline concurrent writes into conflicted copies instead of blocking laptops with locks.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Whole-File Sync &amp; Offline Locks
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Editing <strong>1 slide</strong> inside a <strong>40 MB</strong> presentation on a naive sync client
+                    re-uploads all 40 MB and pushes 40 MB to two other devices (<strong>120 MB</strong> of wasted
+                    internet traffic for a 200 KB change). Meanwhile, central file locks fail whenever a laptop goes
+                    offline on an airplane—locking out coworkers for hours.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number 2-Device Conflict Trace (base_rev=5)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Both Alice and Bob start at <code>base_rev=5</code>. Alice syncs first and writes{' '}
+                    <code>rev=6</code>. Bob edits offline and later commits with <code>base_rev=5</code>. The server
+                    runs Compare-And-Swap (<code>5 != 6</code>), keeps Alice&apos;s <code>rev=6</code> intact, and forks
+                    Bob&apos;s upload as <code>deck (Alice&apos;s laptop (conflicted copy)).pptx</code>—zero bytes lost.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Cloud Sync &amp; Storage Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Split Metadata/Block Plane:</strong> Keeping small mutable folder trees and file versions
+                      in SQL while storing multi-megabyte file chunks separately in object storage (S3).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Content-Addressed Storage (SHA-256):</strong> Naming each immutable chunk by its 256-bit
+                      cryptographic hash so identical bytes uploaded anywhere are stored once.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Content-Defined Chunking (CDC, detailed in 10.1.2):</strong> Splitting files at sliding-window
+                      byte fingerprints rather than fixed byte offsets so edits stay localized.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Delta Sync:</strong> Checking which chunk hashes the server already holds and uploading or
+                      downloading only the changed chunks.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>zstd:</strong> Zstandard—fast lossless compression algorithm shrinking chunks before
+                      network upload.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>AES-GCM:</strong> Authenticated symmetric encryption protecting each compressed chunk both
+                      in transit and at rest on S3.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>CAS (Compare-And-Swap):</strong> Atomic conditional database update checking{' '}
+                      <code>WHERE current_rev = expected_base_rev</code> to detect concurrent edits.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>DAU (Daily Active Users):</strong> Distinct users opening or syncing files within a 24-hour
+                      window (e.g., 50M DAU out of 500M total accounts).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>WAN (Wide Area Network):</strong> Public internet links between user laptops/phones and
+                      cloud data centers where upload bandwidth is slow and metered.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>ACID:</strong> Atomicity, Consistency, Isolation, Durability—relational database guarantees
+                      preventing half-committed folder renames or missing chunks.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Begin with the two physical constraints that shape every cloud file sync engine like Dropbox. First,{' '}
+                <strong>WAN bandwidth is precious</strong>: if a user tweaks one slide inside a 40 MB presentation,
+                re-uploading the entire 40 MB file and fanning it out to three synced devices burns 120 MB of network
+                traffic for a few kilobytes of real diff. Splitting files into chunks via{' '}
+                <strong>Content-Defined Chunking (CDC, detailed in 10.1.2)</strong> and storing each immutable block in{' '}
+                <strong>Content-Addressed Storage (SHA-256)</strong> enables <strong>Delta Sync</strong>—only dirty
+                chunks compressed with <strong>zstd</strong> and encrypted with <strong>AES-GCM</strong> cross the wire.
+              </p>
+              <p>
+                Second, <strong>offline laptops cannot hold central locks</strong>. In our small-number trace, Alice and
+                Bob both begin from <code>base_rev=5</code>. Alice reconnects first and commits <code>rev=6</code> under{' '}
+                <strong>ACID</strong> database guarantees. When Bob later submits <code>base_rev=5</code>, the{' '}
+                <strong>CAS (Compare-And-Swap)</strong> guard sees <code>5 != 6</code> and safely branches Bob&apos;s
+                version as a conflicted copy rather than overwriting Alice&apos;s work. Notice why the{' '}
+                <strong>Split Metadata/Block Plane</strong> makes this fast across 50M <strong>DAU</strong>: SQL tracks
+                tiny revision lists while S3 stores heavy immutable blobs.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dropbox-sizing-and-split-plane',
           title: 'Cloud File Sync Sizing & Metadata vs. Block-Store Separation',
           subtitle:
@@ -221,17 +345,70 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
               />
 
               <Fragment index={1} focusMode="highlight">
-                <DropboxSplitPlaneSvg />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <DropboxSplitPlaneSvg />
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                        gap: '0.35rem 0.9rem',
+                        fontSize: '0.76rem',
+                        lineHeight: 1.45,
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <strong>FS Watcher:</strong> OS file-system listener (FSEvents/inotify) noticing local saves
+                        immediately without scanning the disk.
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>SQLite:</strong> Embedded client-side SQL database tracking local file hashes and
+                        pending upload state across laptop reboots.
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>WS (WebSocket) / Long-Poll:</strong> Persistent notification channel waking peer devices
+                        when a shared folder cursor advances.
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>Pre-signed PUT:</strong> Time-limited S3 upload URL letting the client write chunks
+                        directly to object storage, bypassing API servers.
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>namespace_id:</strong> Partition key identifying a user&apos;s root drive or shared team
+                        folder so all metadata queries stay on one SQL shard.
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong>FastCDC:</strong> Rolling-hash chunking engine (detailed in Section 10.1.2) that cuts
+                        blocks cleanly around local edits.
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why <strong>content-addressed blocks</strong> keyed by <code>SHA-256(plaintext_chunk)</code>{' '}
-                (with per-chunk envelope encryption or convergent/tenant-scoped keys) give instant{' '}
-                <strong>zero-byte uploads</strong> when someone duplicates a 2 GB folder or shares an installer across
-                10,000 employees: <code>POST /blocks/check</code> reports all 500 hashes already present in S3!
+                Walk through the two <strong>Derivation</strong> steps first to anchor the scale. In Step 1, 50M DAU
+                averaging 5 edits of 4 MB files generate <code>1 PB/day</code> of raw logical volume, which 90% block
+                deduplication compresses down to <code>100 TB/day</code> of net new data. In Step 2, dividing{' '}
+                <code>100 TB/day</code> by a 4 MB average chunk yields <code>25M chunks/day</code>—just ~300 SQL
+                inserts/s average and ~3,000/s at peak, easily served by sharded SQL partitioned by{' '}
+                <code>namespace_id</code>.
+              </p>
+              <p>
+                Now trace all three columns of <strong>DropboxSplitPlaneSvg</strong> from left to right. In the left
+                column, the <strong>Sync Client Daemon</strong> watches saves via an OS <strong>FS Watcher</strong> and
+                local <strong>SQLite</strong> state, chunks files via <strong>FastCDC + SHA-256</strong>, compresses with{' '}
+                <code>zstd</code> + <code>AES-GCM</code>, and pulls remote updates over <strong>WS</strong> or
+                long-poll. In the middle column, traffic splits cleanly: the <strong>Metadata Service + Sharded SQL</strong>{' '}
+                control plane handles small ACID <code>file_revs</code> and CAS conflict checks, while the{' '}
+                <strong>Block Edge + S3</strong> data plane accepts direct pre-signed <code>PUT</code> uploads keyed by{' '}
+                <code>SHA-256</code> for cross-user zero-byte deduplication. In the right column, the{' '}
+                <strong>Delta Notification Bus</strong> publishes a Kafka <code>namespace_id</code> cursor event to wake
+                Laptop #2 and Phone so they run <code>GET /deltas?cursor=rev_412</code> and fetch only missing blocks.
               </p>
             </>
           ),
@@ -298,9 +475,12 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
 
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Cross-Device Sync Cardinal Rule: Never Silently Drop User Work">
-                  Auto-merging arbitrary binary files (PSD, ZIP, SQLite) is impossible, and Last-Write-Wins (LWW)
-                  silently destroys whichever laptop synced second. Branching on <code>base_rev != head_rev</code> into a
-                  timestamped conflicted copy guarantees 100% durability.
+                  Auto-merging arbitrary binary files—such as <strong>PSD</strong> (Adobe Photoshop layered files),{' '}
+                  <strong>ZIP</strong> (compressed binary archives), or <strong>SQLite</strong> databases—is
+                  impossible, and Last-Write-Wins (LWW) silently destroys whichever laptop synced second. Comparing the
+                  client&apos;s starting revision (<code>base_rev</code>) against the server&apos;s latest revision (
+                  <code>head_rev</code>) and branching on <code>base_rev != head_rev</code> into a timestamped conflicted
+                  copy guarantees 100% durability.
                 </Callout>
               </Fragment>
             </div>
@@ -308,9 +488,23 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <strong>local SQLite journaling</strong> inside the desktop sync daemon handles crashes
-                mid-upload: each device tracks its local <code>sync_cursor</code> and pending dirty blocks so resuming
-                after a laptop sleep picks up cleanly from the last verified chunk.
+                Walk step by step through all five beats of the <strong>Delta Sync Commit</strong> sequence diagram. In
+                Step 1, Laptop A calls <code>POST /blocks/check</code> with hashes <code>[h1, h2_new, h3]</code>; the
+                metadata index sees <code>h1</code> and <code>h3</code> already in S3 and returns only{' '}
+                <code>missing=[h2_new]</code> plus a pre-signed upload URL. In Step 2, Laptop A executes a direct{' '}
+                <code>PUT</code> of the <code>zstd</code>-compressed chunk <code>h2_new</code> to S3, keeping bulk
+                bytes off metadata API servers.
+              </p>
+              <p>
+                In Step 3, Laptop A tries to <code>COMMIT</code> <code>file_id=99</code> claiming{' '}
+                <code>base_rev=7</code>, but Laptop B committed <code>rev=8</code> while A was offline—so the SQL CAS
+                check detects <code>base_rev (7) != head_rev (8)</code>. In Step 4, rather than overwriting Laptop
+                B&apos;s work, the server forks <code>rev=9</code> as{' '}
+                <code>&quot;spec (Laptop A conflicted copy).md&quot;</code>, achieving zero data loss. In Step 5, a push
+                cursor wakeup prompts Laptop B to call <code>GET /deltas?cursor=rev_8</code> and pull only{' '}
+                <code>h2_new</code>. As the LWW invariant callout emphasizes, binary formats like <code>PSD</code>,{' '}
+                <code>ZIP</code>, and <code>SQLite</code> cannot be auto-merged, and local SQLite journaling lets the
+                sync daemon resume cleanly if a laptop sleeps mid-upload.
               </p>
             </>
           ),
@@ -345,6 +539,52 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
             'Content-Defined Chunking cuts whenever a rolling hash over a sliding byte window matches (H & mask) == 0, bounding boundary shifts strictly to the edited chunk.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  Small-Number Byte-Window Intuition (Inserting 1 Byte at Offset 0)
+                </div>
+                <p style={{ margin: '0 0 0.45rem', fontSize: '0.79rem', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                  Suppose a 12 MB file has three 4 MB chunks: <code>C0 [0..4MB)</code>, <code>C1 [4..8MB)</code>,{' '}
+                  <code>C2 [8..12MB)</code>. Inserting <strong>1 byte at byte 0</strong> under fixed 4 MB offsets pushes
+                  byte 4,194,303 into Chunk 1 and byte 8,388,607 into Chunk 2—changing <strong>3/3 SHA-256 hashes</strong>.
+                  With a <strong>rolling Gear hash</strong>, boundaries depend only on local bytes, so the chunker finds
+                  the same zero-mask cut pattern at the end of <code>C0</code>; <code>C1</code> and <code>C2</code>{' '}
+                  stay <strong>100% byte-identical</strong>!
+                </p>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.44,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Cut_k &amp; S:</strong> Fixed cut byte offset <code>k · S</code> where <code>S</code> is
+                    the fixed chunk size (e.g., 4 MB).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>H_t &amp; G[b_t]:</strong> 64-bit rolling fingerprint at byte <code>t</code> updated from the
+                    256-entry random <strong>Gear lookup table</strong> <code>G[b_t]</code>.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>M_k &amp; E[L]=2^k:</strong> Bitmask with <code>k</code> low 1-bits; matching{' '}
+                    <code>(H_t &amp; M_k) = 0</code> occurs once per <code>2^k</code> bytes on average.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>S_min, S_avg, M_hard, M_easy:</strong> Skip hashing below <code>S_min</code>, use stricter{' '}
+                    <code>M_hard</code> below <code>S_avg</code>, and looser <code>M_easy</code> above <code>S_avg</code>.
+                  </div>
+                  <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                    <strong>Rabin polynomial modulo:</strong> Classic CDC rolling hash computing remainder arithmetic
+                    over finite field <code>GF(2)</code> (~300–500 MB/s), which FastCDC replaces with simple shift-add
+                    Gear table lookups (~2–4 GB/s).
+                  </div>
+                </div>
+              </div>
+
               <Derivation
                 title="FastCDC / Rabin Content-Defined Chunking Math"
                 revealAllByDefault={false}
@@ -380,10 +620,19 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare the CPU speed: classic <strong>Rabin fingerprinting</strong> performs polynomial arithmetic over{' '}
-                <code>GF(2)</code> (~300–500 MB/s per core), whereas <strong>FastCDC</strong> uses a 256-element{' '}
-                <code>uint64</code> Gear table + shift-add (~2–4 GB/s per core), keeping client CPU idle even on NVMe
-                laptops.
+                Walk through all three steps of the <strong>FastCDC / Rabin Derivation</strong> alongside the 12 MB
+                byte-window intuition strip above it. In Step 1, fixed cut offsets <code>Cut_k = k · S</code> fail
+                catastrophically whenever even <code>1 byte</code> is prepended at offset 0: shifting every downstream
+                byte by +1 invalidates <code>SHA256(C&apos;_k)</code> for all <code>k &gt;= 0</code> (0% deduplication).
+              </p>
+              <p>
+                In Step 2, FastCDC replaces costly <strong>Rabin polynomial modulo</strong> over <code>GF(2)</code>{' '}
+                (~300–500 MB/s per core) with a 256-entry <code>uint64</code> <strong>Gear lookup table</strong>{' '}
+                <code>G[b_t]</code> (~2–4 GB/s per core), computing <code>H_t = ((H_{'{t-1}'} &lt;&lt; 1) + G[b_t]) mod 2^64</code>{' '}
+                and cutting whenever <code>(H_t &amp; M_k) = 0</code>, giving expected chunk length <code>E[L] = 2^k</code>.
+                In Step 3, normalized chunking skips hashing below <code>S_min</code>, applies stricter{' '}
+                <code>M_hard</code> before <code>S_avg</code>, and switches to looser <code>M_easy</code> after{' '}
+                <code>S_avg</code> to tighten variance while preserving the Boundary-Shift Immunity Guarantee.
               </p>
             </>
           ),
@@ -442,7 +691,7 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
                     lines: [10, 11],
                     tag: 'GEAR',
                     explanation:
-                      'Single shift + lookup + add replaces Rabin polynomial division; 64-bit mask implicitly slides a ~64-byte window.',
+                      'Single shift + lookup + add replaces Rabin polynomial division; masking with 0xFFFF_FFFF_FFFF_FFFF keeps fp within 64 bits and implicitly slides a ~64-byte window.',
                   },
                   {
                     title: '3. Two-Mask Normalized Cut & Max Cap',
@@ -454,12 +703,42 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.45,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>CDC (Content-Defined Chunking):</strong> Splitting byte streams by rolling-hash content
+                    triggers rather than fixed byte offsets.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Gear:</strong> 256-entry table of pseudo-random 64-bit integers enabling single-cycle byte
+                    hash updates.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>0xFFFF_FFFF_FFFF_FFFF:</strong> Hexadecimal 64-bit unsigned all-ones mask keeping Python
+                    arbitrary-precision ints bounded to <code>uint64</code>.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Delta Packs:</strong> Multi-megabyte S3 containers bundling fine-grained 64 KB CDC sub-chunks
+                    from active files so object counts stay small.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Failure Mode: Chunk-Metadata Bloat (4 KB vs. 4 MB)">
                   At <strong>100 PB</strong> of stored data, picking <code>4 KB</code> chunks creates{' '}
                   <code>2.5 × 10^13</code> (25 trillion) chunk rows—requiring <strong>~2.5 PB of metadata RAM/SSD</strong>{' '}
                   just for SHA-256 index pointers! Using <code>1–4 MB</code> CDC chunks for cold blobs (and 64 KB CDC
-                  only inside active delta packs) cuts metadata volume by <strong>250–1,000×</strong>.
+                  only inside active <strong>Delta Packs</strong>) cuts metadata volume by <strong>250–1,000×</strong>.
                 </Callout>
               </Fragment>
             </div>
@@ -467,9 +746,21 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                In addition, always pack small files or sub-chunks into multi-megabyte S3 objects (or packfiles) when
-                storing millions of 10 KB source files, because S3 bills per <code>PUT</code>/<code>GET</code> request
-                and per-object metadata overhead (~128 B/object in index layers).
+                Walk through the three <strong>CodeWalkthrough</strong> steps in <code>fastcdc_chunks</code>. First, lines
+                7–8 jump <code>cur</code> immediately past <code>min_sz</code> (256 KB), skipping Gear hash computation
+                across the minimum chunk floor to boost throughput by 25–50% and eliminate tiny degenerate blocks. Second,
+                lines 10–11 compute <code>fp = ((fp &lt;&lt; 1) + gear[data[cur]]) &amp; 0xFFFF_FFFF_FFFF_FFFF</code>,
+                using the 64-bit hex mask to emulate unsigned <code>uint64</code> wrap-around so old bytes naturally
+                shift out after ~64 bytes. Third, lines 12–15 apply <code>MASK_HARD</code> (21 zero-bits, ~2 MB mean)
+                below <code>avg_sz</code> and <code>MASK_EASY</code> (19 zero-bits, ~512 KB mean) above{' '}
+                <code>avg_sz</code>, bounding chunks cleanly up to <code>max_sz</code> (4 MB).
+              </p>
+              <p>
+                Then examine the <strong>4 KB vs. 4 MB metadata bloat math</strong>: at <code>100 PB</code> stored, 4 KB
+                chunks create <code>100 PB / 4 KB = 2.5 × 10^13</code> (25 trillion) index rows—demanding ~2.5 PB of
+                RAM/SSD just to index SHA-256 pointers! Choosing 1–4 MB CDC chunks for cold blobs cuts metadata by
+                250–1,000×, while bundling 64 KB active-edit chunks inside multi-megabyte <strong>Delta Packs</strong>{' '}
+                (and packfiles for tiny source files) avoids S3 per-PUT billing and ~128 B/object index overhead.
               </p>
             </>
           ),
@@ -515,8 +806,18 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Next in Section 10.1.3, we move from asynchronous file-level sync to sub-100 ms multi-user{' '}
-                <strong>Collaborative Workspaces (Google Docs / Figma)</strong>!
+                Verify your reasoning across all four choices before moving on. Option <strong>(a)</strong> solves both
+                failure modes simultaneously: normalized FastCDC uses local Gear-hash cut triggers so the 512-byte header
+                edit at offset 0 only invalidates Chunk 0 (preserving ~99% SHA-256 deduplication across the remaining
+                80 GB VM image), while keeping target chunk sizes at 1–4 MB avoids the 250–1,000× row explosion of 4 KB
+                chunks.
+              </p>
+              <p>
+                Option <strong>(b)</strong> fails because real VM disk headers and archive containers cannot be rewritten as
+                append-only logs; option <strong>(c)</strong> combines the worst of both worlds (fixed-offset shift misses
+                plus massive PostgreSQL <code>BYTEA</code> table bloat); and option <strong>(d)</strong> saturates API
+                server NICs instead of using direct pre-signed S3 <code>PUT</code>s. Next in Section 10.1.3, we shift from
+                asynchronous file sync to sub-100 ms multi-user <strong>Collaborative Workspaces (Google Docs / Figma)</strong>.
               </p>
             </>
           ),
@@ -542,6 +843,124 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
       ],
       slides: [
         {
+          id: 'collab-ot-crdt-motivating-primer',
+          title: 'Why Concurrent Typing Diverges: OT vs. CRDT Primer',
+          subtitle:
+            'How simultaneous edits to "CATS" corrupt naive index replay, a worked OT vs. CRDT trace, and plain-English collaboration terms',
+          tag: 'Case Study 2 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Naive replay of concurrent character indices diverges permanently; OT transforms incoming indices on a central sequencer, whereas Sequence CRDTs attach immutable causal IDs to every character so edits commute anywhere.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Naive Replay on &quot;CATS&quot;
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Both Alice and Bob view <code>&quot;CATS&quot;</code> (<code>0:C, 1:A, 2:T, 3:S</code>). Alice
+                    inserts <code>&apos;A&apos;</code> at index 2 (<code>ins(2,&apos;A&apos;)</code> →{' '}
+                    <code>&quot;CAATS&quot;</code>) while Bob simultaneously deletes index 1 (<code>del(1)</code> →{' '}
+                    <code>&quot;CTS&quot;</code>). Without coordination, Alice applies <code>del(1)</code> to{' '}
+                    <code>&quot;CAATS&quot;</code> → <code>&quot;CATS&quot;</code>, while Bob applies{' '}
+                    <code>ins(2,&apos;A&apos;)</code> to <code>&quot;CTS&quot;</code> → <code>&quot;CTAS&quot;</code>!
+                    The document diverges forever.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Worked Trace: OT vs. CRDT Convergence
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    <strong>Under OT:</strong> The central sequencer applies Bob&apos;s <code>del(1)</code> first (
+                    <code>&quot;CTS&quot;</code>) and transforms Alice&apos;s <code>ins(2,&apos;A&apos;)</code> →{' '}
+                    <code>ins(1,&apos;A&apos;)</code>, yielding <code>&quot;CATS&quot;</code> on both screens.{' '}
+                    <strong>Under CRDT:</strong> Characters carry immutable IDs (<code>C₁, A₂, T₃, S₄</code>); Alice
+                    inserts <code>A₅</code> after <code>A₂</code>/before <code>T₃</code> and Bob marks <code>A₂</code>{' '}
+                    as a hidden tombstone—so both clients converge to <code>&quot;CATS&quot;</code> regardless of
+                    arrival order.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Collaborative Editing Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>OT (Operational Transformation):</strong> Protocol where a central room server rewrites
+                      positional indices of concurrent edits against earlier committed edits.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>TP1 (Transformation Property 1):</strong> Mathematical rule requiring two transformed
+                      concurrent operations to produce the exact same document state regardless of application order.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>CRDT (Conflict-Free Replicated Data Type):</strong> Data structure whose concurrent edits
+                      merge deterministically without a central coordinator.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>RGA (Replicated Growable Array):</strong> Foundational Sequence CRDT linking each inserted
+                      character to its left causal neighbor ID.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Lamport Clock:</strong> Logical counter incremented on every edit so{' '}
+                      <code>(client_id, lamport_clock)</code> creates a global tie-breaking total order.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Tombstone:</strong> Deleted CRDT character kept hidden in memory so late offline edits
+                      that anchored next to it can still find their position.
+                    </div>
+                    <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                      <strong>GC (Garbage Collection):</strong> Background compaction that folds or drops old
+                      tombstones once all collaborators have observed the deletion (or inside a server snapshot).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Start from the concrete character-index bug on <code>&quot;CATS&quot;</code>. Because plain array
+                indices shift whenever someone inserts or deletes an earlier character, applying raw positional edits in
+                opposite network arrival orders leaves Alice with <code>&quot;CATS&quot;</code> and Bob with{' '}
+                <code>&quot;CTAS&quot;</code>—an unrecoverable split-brain document.
+              </p>
+              <p>
+                Compare the two classic remedies in the worked trace. <strong>OT (Operational Transformation)</strong>{' '}
+                keeps lightweight integer offsets and relies on a central room sequencer to satisfy{' '}
+                <strong>TP1 (Transformation Property 1)</strong>: after Bob&apos;s <code>del(1)</code> shrinks the
+                string by 1 before index 2, the server shifts Alice&apos;s <code>ins(2,&apos;A&apos;)</code> down to{' '}
+                <code>ins(1,&apos;A&apos;)</code> so both converge on <code>&quot;CATS&quot;</code>.{' '}
+                <strong>Sequence CRDTs</strong> such as <strong>RGA (Replicated Growable Array)</strong> eliminate the
+                central index rewriter by giving every character a permanent <code>(client_id, lamport_clock)</code> ID
+                using a <strong>Lamport Clock</strong>. Deleted characters remain temporarily as hidden{' '}
+                <strong>Tombstones</strong> until periodic <strong>GC (Garbage Collection)</strong> compacts them once
+                causally safe.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'ot-tp1-vs-sequence-crdt',
           title: 'Multi-Cursor Convergence: OT (TP1) vs. Sequence CRDTs',
           subtitle:
@@ -553,6 +972,36 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <OtVsCrdtSvg />
+
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.45,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Yjs:</strong> Production open-source CRDT engine packing contiguous keystrokes into compact
+                    run-length structs for sub-millisecond merges.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Automerge:</strong> Cross-platform JSON/text CRDT library (Rust + WASM) focused on local-first
+                    offline document histories.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>State-vector diff:</strong> Compact <code>&#123;client_id: max_clock&#125;</code> summary
+                    exchanged on reconnect so peers send only missing edit ranges.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>ACI (Associative, Commutative, Idempotent):</strong> Algebraic laws ensuring merges yield
+                    the same document regardless of grouping, order, or duplicate delivery.
+                  </div>
+                </div>
+              </div>
 
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="OT TP1 Property vs. CRDT Strong Eventual Consistency">
@@ -569,10 +1018,23 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what <strong>Figma</strong> uses for its multiplayer canvas: instead of full text-sequence CRDTs
-                for every shape, Figma models a 2D scene graph of objects with property-level{' '}
-                <strong>Last-Write-Wins (LWW) Maps</strong> + fractional indexing for layer Z-order, routed through an
-                authoritative single-room WebSocket server that broadcasts deltas at 60 Hz and checkpoints snapshots!
+                Walk through both panels of <strong>OtVsCrdtSvg</strong> side by side. On the left,{' '}
+                <strong>Operational Transformation (Google Docs)</strong> receives Alice&apos;s{' '}
+                <code>ins(2,&apos;A&apos;)</code> and Bob&apos;s <code>del(1)</code> both based at <code>rev=5</code>.
+                The central sequencer transforms Alice&apos;s offset against Bob&apos;s deletion:{' '}
+                <code>T(ins(2,&apos;A&apos;), del(1)) -&gt; ins(1,&apos;A&apos;)</code>. OT enjoys tiny metadata
+                overhead (just plain integer character offsets plus a central op-log), at the cost of requiring a central
+                authority to assign a total server revision order; offline edits queue locally and rebase upon reconnect.
+              </p>
+              <p>
+                On the right, <strong>Sequence CRDTs (Yjs / Automerge / RGA)</strong> tag every character with an
+                immutable <code>(client_id, lamport_clock)</code> ID and left/right origin pointers so{' '}
+                <code>merge</code> is <strong>Associative, Commutative, and Idempotent (ACI)</strong>. That enables
+                peer-to-peer, multi-region, and long-offline merges using compact <strong>state-vector diffs</strong>,
+                though deleted items remain as tombstones until GC compaction. Remember also how <strong>Figma</strong>{' '}
+                adapts this for 2D design canvases: a 2D scene graph of objects with property-level{' '}
+                <strong>Last-Write-Wins (LWW) Maps</strong> and fractional indexing for layer Z-order routed through an
+                authoritative 60 Hz WebSocket room server.
               </p>
             </>
           ),
@@ -628,6 +1090,36 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.45,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>WAL (Write-Ahead Log):</strong> Append-only durable log recording the recent tail of
+                    accepted document operations before periodic checkpointing.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>op-log:</strong> Ordered stream of character/object edit operations applied to reconstruct a
+                    collaborative document.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Tombstones &amp; Yjs GC:</strong> Hidden deleted CRDT nodes compacted by <code>Yjs GC</code>{' '}
+                    into tiny empty ID-range spans once deletions are causally observed.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>S3/Postgres snapshot:</strong> Compacted binary document checkpoint written every ~500 ops so
+                    newly joining tabs never replay 6 months of history.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Dual-Channel Collaborative Room Architecture">
                   Split WebSocket frames into two channels: (1) <strong>Durable Document Ops</strong> (ordered, persisted
@@ -641,11 +1133,22 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can <code>Yjs</code> still garbage-collect deleted items even in decentralized CRDTs? Once a deletion
-                is known to be causally observed (or during server-side checkpointing when no offline branch precedes
-                version vector <code>V</code>), <code>Yjs</code> merges contiguous deleted ranges into lightweight{' '}
-                <code>GC</code> structs—dropping memory overhead by orders of magnitude while keeping ID spaces intact
-                for state-vector synchronization.
+                Trace all three stages of the <strong>Collaborative Doc Lifecycle</strong> in <strong>StateTrace</strong>.
+                In Stage 1 (<em>Fresh Doc</em>), 10 active editors collaborate on 5 KB of visible text with zero
+                tombstones, 30 Hz ephemeral cursor frames producing zero DB writes, and a crisp <code>12 ms</code>{' '}
+                cold-open time. In Stage 2 (<em>6 Months Edits</em>), 200,000 inserts and deletes leave{' '}
+                <code>194,000</code> hidden tombstone nodes totaling <code>18.4 MB</code> in the CRDT graph—spiking
+                cold-open hydration to <code>1,450 ms</code> of network and CPU parse stalls even though visible text is
+                only 6 KB.
+              </p>
+              <p>
+                In Stage 3 (<em>Snapshot Compaction</em>), the room server checkpoints base state every ~500 ops into an{' '}
+                <strong>S3/Postgres snapshot</strong>, runs <strong>Yjs GC</strong> to fold causally-stable deleted
+                ranges into lightweight <code>GC</code> ID spans (shrinking the snapshot to <code>14 KB</code>), and trims
+                old history down to the last 200 ops in a Redis <strong>WAL</strong> <strong>op-log</strong>—restoring{' '}
+                <code>18 ms</code> cold opens. Finally, enforce the <strong>Dual-Channel Collaborative Room</strong> rule:
+                never persist 30 Hz mouse cursors or typing indicators to durable storage; throttle them to 50–100 ms
+                and drop frames freely under backpressure.
               </p>
             </>
           ),
@@ -671,6 +1174,118 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
       ],
       slides: [
         {
+          id: 'local-first-motivating-primer',
+          title: 'Why REST Spinners Break Offline UX: Local-First Sync Primer',
+          subtitle:
+            'Eliminating 200 ms loading spinners with an embedded SQLite/IndexedDB mirror, a worked Shapes/IVM delta trace, and local-first terms',
+          tag: '2024–2026 SOTA · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Local-first sync streams authorized PostgreSQL WAL deltas into a client-side SQLite/IndexedDB store so UI queries render in 0 ms and mutations apply optimistically even offline.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Why Standard REST Endpoints Fail Offline UX
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Traditional web apps fire <code>GET /api/tasks</code> on every tab switch, blocking the UI behind
+                    50–250 ms loading spinners and stale hand-coded client caches. On a flaky train connection or offline
+                    laptop, reads show blank screens and button clicks fail outright instead of queuing cleanly.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Shapes / IVM Delta Sync Trace
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    A teammate checks off task #42 → <strong>Postgres WAL row #42</strong> emits{' '}
+                    <code>UPDATE tasks SET done=true WHERE org_id=&apos;acme&apos;</code> → the sync server matches the{' '}
+                    <code>acme</code> Shape → streams a tiny delta over <strong>SSE</strong> → the browser&apos;s{' '}
+                    <strong>IndexedDB / IVM</strong> view updates immediately with <strong>0 ms UI lag</strong>!
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Local-First Sync Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Local-First:</strong> Architecture storing a working replica of active user data inside the
+                      client so reads and edits run locally at memory speed while syncing in the background.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>SQLite / IndexedDB:</strong> Embedded browser/desktop persistence engines (WASM SQLite or
+                      browser IndexedDB) holding the client&apos;s reactive partial replica across tab reloads.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Shapes:</strong> Filtered, tenant-scoped table subsets (e.g.,{' '}
+                      <code>tasks WHERE org_id = $1</code>) synced continuously to authorized clients.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>IVM (Incremental View Maintenance):</strong> Query engine technique that updates cached
+                      join/filter results incrementally per row delta in &lt; 1 ms instead of re-running full SQL scans.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>SSE (Server-Sent Events):</strong> Lightweight unidirectional HTTP stream pushing live
+                      database row deltas from server/CDN to connected browser tabs.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>PostgreSQL Logical Replication WAL:</strong> Postgres Write-Ahead Log stream emitting
+                      committed row-level inserts, updates, and deletes in exact commit order.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>P99:</strong> 99th-percentile latency boundary—with local-first reads, P99 UI query
+                      latency drops from ~200 ms over the network to ~0.2 ms in-browser.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>RTT (Round-Trip Time):</strong> Network travel time from browser to API server and back,
+                      eliminated entirely from the interactive read critical path.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Contrast classic request-response web apps with modern <strong>Local-First</strong> synchronization. In
+                a standard REST architecture, every route transition pays a full network <strong>RTT</strong> (50–250 ms
+                at <strong>P99</strong>) plus server query execution, leaving users staring at loading spinners and
+                breaking completely offline.
+              </p>
+              <p>
+                Walk through the small-number <strong>Shapes / IVM</strong> delta trace to see how reactive sync removes
+                network latency from the read path: when a coworker updates row #42 in PostgreSQL, the{' '}
+                <strong>PostgreSQL Logical Replication WAL</strong> captures the commit once and passes it to the sync
+                engine. Any subscriber holding an authorized <strong>Shape</strong> (<code>WHERE org_id=&apos;acme&apos;</code>)
+                receives the tiny delta over <strong>SSE (Server-Sent Events)</strong>, updates its local{' '}
+                <strong>SQLite / IndexedDB</strong> replica, and refreshes complex joined UI views via{' '}
+                <strong>IVM (Incremental View Maintenance)</strong> in sub-millisecond memory time with zero UI lag.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'local-first-zero-electricsql-yjs',
           title: '2024–2026 SOTA: Local-First Sync (Zero, ElectricSQL, Yjs)',
           subtitle:
@@ -683,20 +1298,37 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
                 <div className="panel-box" style={{ minWidth: 0 }}>
-                  <div className="panel-box-title">ElectricSQL (Postgres WAL -&gt; Shapes)</div>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div className="panel-box-title">1. ElectricSQL (Postgres WAL -&gt; Shapes)</div>
+                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
                     Reads the <strong>PostgreSQL logical replication WAL</strong> once and fans out filtered{' '}
                     <em>Shapes</em> (partial table subsets like <code>WHERE org_id = $1</code>) over cacheable HTTP/SSE
                     long-polls—leveraging CDN/Nginx caching for massive read fan-out to local client SQLite/IndexedDB.
                   </div>
                 </div>
                 <div className="panel-box" style={{ minWidth: 0 }}>
-                  <div className="panel-box-title">Zero (Rocicorp IVM) &amp; Yjs Compaction</div>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    <strong>Zero</strong> syncs an authorized partial replica into the browser and runs{' '}
-                    <strong>Incremental View Maintenance (IVM)</strong> so complex joins execute locally in &lt; 1 ms
-                    with instant optimistic writes + server rebasing. Pair with <strong>Yjs</strong> state-vector
-                    compaction for collaborative rich-text fields inside the same workspace.
+                  <div className="panel-box-title">2. Zero (Rocicorp Client IVM)</div>
+                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                    Syncs an authorized partial replica into the browser and runs{' '}
+                    <strong>Incremental View Maintenance (IVM)</strong> so complex relational joins execute locally in
+                    &lt; 1 ms, paired with instant optimistic local mutations and automatic server-authoritative rebasing.
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">3. Yjs (Rich-Text CRDT + Compaction)</div>
+                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                    Pairs cleanly alongside relational sync engines to handle character-level collaborative rich text
+                    inside the same workspace, using state-vector diffs and periodic structural GC compaction to keep
+                    long-lived doc footprints tiny.
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    4. Auth Boundary (Read Shapes &amp; Mutators)
+                  </div>
+                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                    Clients are untrusted: enforce tenant authorization on every read <strong>Shape</strong> predicate
+                    (preventing cross-org leaks) and execute optimistic write <strong>mutators</strong> on the server
+                    with full permission &amp; invariant checks before committing to Postgres.
                   </div>
                 </div>
               </div>
@@ -713,10 +1345,20 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crucial boundary: you still must enforce <strong>server-side authorization</strong> on both
-                read <em>Shapes</em> (so clients never subscribe to another tenant’s rows) and write{' '}
-                <em>mutators</em> (because optimistic client mutations are untrusted proposals validated by server
-                business logic before committing to PostgreSQL).
+                Walk through all four cards in the 2×2 architectural matrix. First, <strong>ElectricSQL</strong> tails
+                the PostgreSQL logical replication WAL once and fans out cacheable HTTP/SSE <em>Shapes</em> (e.g.,{' '}
+                <code>WHERE org_id = $1</code>), letting CDNs absorb massive read fan-out into client SQLite/IndexedDB.
+                Second, <strong>Zero (Rocicorp)</strong> pairs partial replication with client-side{' '}
+                <strong>Incremental View Maintenance (IVM)</strong> so complex multi-table joins update in under 1 ms
+                and local optimistic mutations rebase cleanly against authoritative server commits.
+              </p>
+              <p>
+                Third, <strong>Yjs</strong> complements relational sync by managing collaborative rich-text fields
+                within the same document using state-vector diffs and tombstone GC compaction. Fourth, never skip the{' '}
+                <strong>Server Auth Boundary</strong>: every Shape subscription must verify tenant read permissions so
+                CDNs or clients never leak rows across organizations, and every optimistic client mutation is merely an
+                untrusted proposal that server-side mutators must validate before committing to PostgreSQL—unlocking{' '}
+                <code>0.2 ms P99</code> local reads safely.
               </p>
             </>
           ),
@@ -771,8 +1413,18 @@ export const cloudFileSyncAndCollaborativeEditingTopic: Topic = {
           notes: (
             <>
               <p>
-                Next in Topic 10.2, we build Case Study 3: the <strong>100M-DAU Multi-Channel Notification Engine</strong>,
-                APNs/FCM backpressure containment, and our Capstone interactive lab!
+                Review why option <strong>(b)</strong> resolves both failures cleanly. Throttling mouse cursors and
+                selections to ~80 ms over unpersisted WebSocket ephemerals removes 100% of presence write IOPS from
+                PostgreSQL (a dropped frame is naturally superseded 80 ms later), while periodic CRDT snapshot compaction
+                with structural GC collapses 250,000 historical tombstones into one small checkpoint plus a short tail
+                op-log—fixing the 2.1-second cold-open stall.
+              </p>
+              <p>
+                Option <strong>(a)</strong> merely shifts cursor noise into Kafka without compacting tombstones; option{' '}
+                <strong>(c)</strong> introduces silent LWW data loss across concurrent paragraphs; and option{' '}
+                <strong>(d)</strong> violates multi-tenant Shape authorization and overwhelms browser RAM. Next in Topic
+                10.2, we design Case Study 3: the <strong>100M-DAU Multi-Channel Notification Engine</strong>, APNs/FCM
+                backpressure containment, and the interactive Capstone Lab.
               </p>
             </>
           ),

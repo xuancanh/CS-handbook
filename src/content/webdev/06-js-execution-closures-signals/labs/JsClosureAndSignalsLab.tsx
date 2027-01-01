@@ -71,7 +71,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the call-site transformations: 1) Extracting user.getName drops the implicit user receiver. 2) .bind({ name: "Ada" }) wraps fn in a bound exotic object. 3) new bound() constructs a fresh instance.',
       'Step 1 — Call-Site Precedence Check: The 4 this rules rank strictly: (1) new > (2) explicit call/apply/bind > (3) implicit obj.method() > (4) default. Extracting fn already broke rule (3).',
-      'Step 2 — new Overrides .bind(): When invoked with new, the JavaScript engine ignores the bound thisArg ({ name: "Ada" }), allocates a brand-new empty object linked to fn.prototype, and binds this to that empty object.',
+      'Step 2 — new Overrides .bind(): When invoked with new, the JavaScript engine invokes the function’s internal [[Construct]] mechanism (which regular functions have and arrow functions lack—calling new on an arrow throws TypeError), ignores the bound thisArg ({ name: "Ada" }), allocates a fresh empty object linked to fn.prototype, and binds this to that empty object.',
       'Verdict: Because the fresh instance has no own name property and fn.prototype has no name, prototype lookup reaches Object.prototype → null and returns undefined!',
     ],
     verdictText: 'this.name resolves to undefined — new (Precedence #1) overrides .bind() (Precedence #2) and delegates to fn.prototype.',
@@ -112,9 +112,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     correctId: 'vdom-tree-dag-once',
     stepSummaries: [
       'Inspect the two architectures when leaf A changes from 1 to 2: VDOM owns component-level state at the parent boundary, whereas Signals wire fine-grained edges directly from A to B, C, and D.',
-      'Step 1 — VDOM Render + Diff vs. Signal Push (Mark Dirty): Unmemoized VDOM re-invokes the owning component subtree, allocates new VDOM objects, and reconciles O(n) Fiber nodes. Signal A.set(2) pushes DIRTY to B/C and CHECK to D without computing D yet!',
+      'Step 1 — VDOM Render + Diff vs. Signal Push (Mark Dirty): Unmemoized VDOM re-invokes the owning component subtree, allocates new VDOM objects, and reconciles O(n) Fiber nodes (whereas React Compiler automatically inserts build-time cache array slots, written $[k] from useMemoCache, to skip unchanged subtrees). Signal A.set(2) instead pushes DIRTY to B/C and CHECK to D without computing D yet!',
       'Step 2 — Signal Pull (Glitch-Free Evaluation): When effect D pulls B and C, B recomputes (4) and C recomputes (12) lazily. D then executes ONCE with consistent inputs (4 + 12 = 16) and patches a single DOM Text node directly.',
-      'Verdict: VDOM pays O(subtree) render + diff unless memoized (or React Compiler); Push-Pull Signal DAG updates in O(dirty_consumers) with zero intermediate glitches.',
+      'Verdict: VDOM pays O(subtree) render + diff unless memoized manually or via React Compiler $[k] cache slots; Push-Pull Signal DAG updates in O(dirty_consumers) with zero intermediate glitches.',
     ],
     verdictText: 'VDOM reconciles O(subtree); 2-phase Push-Pull Signal DAG marks DIRTY/CHECK then evaluates diamond node D exactly ONCE (16).',
   },

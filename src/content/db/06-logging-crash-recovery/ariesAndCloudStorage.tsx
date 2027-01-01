@@ -108,7 +108,7 @@ function AriesThreePhasesSvg() {
       </text>
       <path d="M 654 208 L 154 208" stroke="var(--purple)" strokeWidth="2.8" markerEnd="url(#aries62_arrPurp)" />
       <text x="415" y="201" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--purple)">
-        ← Backward via prevLSN / next-undo ptr: Roll back Losers &amp; append CLRs
+        ← Backward via prevLSN / undoNextLSN: Roll back Losers &amp; append CLRs
       </text>
     </svg>
   );
@@ -261,63 +261,75 @@ function ClrUndoNextLsnSvg() {
       </text>
 
       {/* LSN 30 */}
-      <rect x="34" y="88" width="160" height="72" rx="7" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="114" y="108" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <rect x="34" y="82" width="160" height="82" rx="7" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="114" y="100" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         LSN 30 (UPDATE)
       </text>
-      <text x="114" y="126" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="114" y="117" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
         T2: A $500 → $400
       </text>
-      <text x="114" y="146" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="114" y="134" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        P1=$400, pageLSN=30
+      </text>
+      <text x="114" y="151" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         prevLSN = null
       </text>
 
       {/* LSN 60 */}
-      <rect x="234" y="88" width="160" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="5 3" />
-      <text x="314" y="108" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <rect x="234" y="82" width="160" height="82" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="5 3" />
+      <text x="314" y="100" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         LSN 60 (UPDATE)
       </text>
-      <text x="314" y="126" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="314" y="117" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
         T2: A $400 → $250
       </text>
-      <text x="314" y="146" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
-        ALREADY UNDONE!
+      <text x="314" y="134" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        P1=$250, pageLSN=60
+      </text>
+      <text x="314" y="151" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        prev=30 · UNDONE!
       </text>
 
       {/* Crash #1 marker */}
-      <line x1="414" y1="74" x2="414" y2="176" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 2" />
-      <text x="414" y="68" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--danger)">
+      <line x1="414" y1="70" x2="414" y2="178" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 2" />
+      <text x="414" y="64" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--danger)">
         ⚡ Crash #1
       </text>
 
       {/* CLR 80 */}
-      <rect x="434" y="88" width="174" height="72" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="2" />
-      <text x="521" y="108" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <rect x="434" y="82" width="174" height="82" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="2" />
+      <text x="521" y="100" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         LSN 80 (CLR!)
       </text>
-      <text x="521" y="126" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="521" y="117" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
         Undo(60): $250 → $400
       </text>
-      <text x="521" y="146" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <text x="521" y="134" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        P1=$400, pageLSN=80
+      </text>
+      <text x="521" y="151" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         undoNextLSN = 30
       </text>
 
       {/* Crash #2 marker */}
-      <line x1="628" y1="74" x2="628" y2="176" stroke="var(--danger)" strokeWidth="2.4" />
-      <rect x="596" y="48" width="76" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="634" y="61" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--danger)">
+      <line x1="628" y1="70" x2="628" y2="178" stroke="var(--danger)" strokeWidth="2.4" />
+      <rect x="596" y="45" width="76" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="634" y="58" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--danger)">
         ⚡ Crash #2!
       </text>
 
-      {/* CLR 90 + END */}
-      <rect x="648" y="88" width="142" height="72" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="719" y="108" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      {/* CLR 100 */}
+      <rect x="648" y="82" width="142" height="82" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="719" y="100" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         LSN 100 (CLR)
       </text>
-      <text x="719" y="126" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="719" y="117" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
         Undo(30): $400 → $500
       </text>
-      <text x="719" y="146" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="719" y="134" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
+        P1=$500, pageLSN=100
+      </text>
+      <text x="719" y="151" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         undoNextLSN = null
       </text>
 
@@ -326,7 +338,7 @@ function ClrUndoNextLsnSvg() {
 
       {/* Big green undoNextLSN jump arrow from CLR 80 directly to LSN 30 (skipping 60!) */}
       <path
-        d="M 521 160 C 521 214, 114 214, 114 164"
+        d="M 521 164 C 521 214, 114 214, 114 168"
         fill="none"
         stroke="var(--ok)"
         strokeWidth="2.6"
@@ -542,7 +554,7 @@ function HardwareDurabilityStackSvg() {
         O_DIRECT | O_DSYNC (Data-Sync)
       </text>
       <text x="516" y="206" fontSize="8.6" fill="var(--text-secondary)">
-        O_DIRECT skips OS cache; O_DSYNC uses NVMe Force
+        O_DIRECT skips OS cache; O_DSYNC uses NVMe Forced
       </text>
       <text x="516" y="220" fontSize="8.6" fill="var(--text-secondary)">
         Unit Access (FUA) so write() waits until Layer 4!
@@ -673,7 +685,7 @@ function LogIsTheDatabaseSvg() {
         Majority-vote WAL consensus
       </text>
       <text x="521" y="176" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
-        before COMMIT ACK (Ch 10)
+        before COMMIT ACK (quorum)
       </text>
 
       <rect x="618" y="128" width="168" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
@@ -889,7 +901,7 @@ function CdcLogicalDecodingSvg() {
         Orders + Outbox / Table
       </text>
       <text x="108" y="94" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        Single WAL fsync (no 2PC!)
+        Single WAL fsync (atomic!)
       </text>
 
       <path d="M 188 75 L 218 75" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#aries62_cdcAcc)" />
@@ -1019,11 +1031,14 @@ export const ariesAndCloudStorageTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Write-Ahead Logging
+                      1. Analysis &amp; WAL Tables
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Supports <strong>Steal + No-Force</strong> with physiological logging,
-                      row-level locking, fuzzy checkpoints, and LSN page-header tracking.
+                      Under <strong>Write-Ahead Logging (WAL)</strong>, every record carries a Log
+                      Sequence Number (<strong>LSN</strong>) and <code>prevLSN</code> (previous
+                      record of the same transaction). Phase 1 rebuilds the{' '}
+                      <strong>ATT</strong> (Active Transaction Table) and <strong>DPT</strong>{' '}
+                      (Dirty Page Table).
                     </div>
                   </div>
                 </Fragment>
@@ -1033,9 +1048,10 @@ export const ariesAndCloudStorageTopic: Topic = {
                       2. Repeating History (Redo)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Phase 2 replays <strong>every</strong> logged update since the earliest
-                      dirty-page LSN (<code>min recLSN</code>) —{' '}
-                      <em>including uncommitted loser transactions!</em>
+                      Phase 2 replays <strong>every</strong> logged update starting from the
+                      minimum recovery LSN (<code>min recLSN</code> — earliest un-flushed edit in
+                      DPT), <em>including uncommitted loser transactions</em>, restoring exact
+                      pre-crash pages!
                     </div>
                   </div>
                 </Fragment>
@@ -1045,9 +1061,10 @@ export const ariesAndCloudStorageTopic: Topic = {
                       3. Logging Undos (CLRs)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Phase 3 logs every rollback step as a <strong>Compensation Log Record
-                      (CLR)</strong>. If power fails again mid-recovery, already-completed undos are
-                      never repeated!
+                      Phase 3 rolls back losers backward via <code>prevLSN</code>, logging each step
+                      as a <strong>CLR</strong> (Compensation Log Record) whose{' '}
+                      <code>undoNextLSN</code> pointer skips already-undone updates if power fails
+                      again!
                     </div>
                   </div>
                 </Fragment>
@@ -1268,7 +1285,7 @@ while (!empty(ToUndo)) {
                   tag: 'Undo',
                   lines: [19, 20, 21, 22],
                   explanation:
-                    'Instead of rolling back one loser at a time (random backward WAL seeks), ARIES puts every ACTIVE loser’s lastLSN into a max-heap (excluding COMMITTED and 2PC PREPARED in-doubt transactions) and always pops the globally largest LSN—reading the WAL sequentially backward once!',
+                    'Instead of rolling back one loser at a time (random backward WAL seeks), ARIES puts every ACTIVE loser’s lastLSN into a max-heap (excluding COMMITTED and Two-Phase Commit (2PC) PREPARED in-doubt transactions) and always pops the globally largest LSN—reading the WAL sequentially backward once!',
                 },
                 {
                   title: 'Phase 3: CLR Bypass vs. Undo + CLR',
@@ -1283,6 +1300,17 @@ while (!empty(ToUndo)) {
           terms: ['Analysis Phase', 'Redo Phase', 'Undo Phase', 'ToUndo'],
           notes: (
             <>
+              <p>
+                Walk through the three phases of the C pseudocode above carefully: Phase 1
+                (Analysis, lines 2–10) scans forward from the checkpoint&apos;s{' '}
+                <code>masterRecord</code> to identify losers in the Active Transaction Table (ATT)
+                and earliest un-flushed edits in the Dirty Page Table (DPT); Phase 2 (Redo, lines
+                12–18) scans forward from <code>min(dpt.recLSN)</code> and uses three fast checks
+                to skip already-durable pages before replaying any remaining winner, loser, or CLR
+                record; and Phase 3 (Undo, lines 20–32) pops the largest LSN from a{' '}
+                <code>ToUndo</code> max-heap so all loser transactions roll back in one sequential
+                backward pass.
+              </p>
               <p>
                 Notice why <code>ToUndo</code> uses a <strong>max-heap</strong> across all loser
                 transactions simultaneously: if loser <code>T2</code> wrote LSNs 30 and 60 while
@@ -1359,25 +1387,39 @@ while (!empty(ToUndo)) {
           notes: (
             <>
               <p>
-                Imagine what goes wrong in a naive database that does <em>not</em> write CLRs during
-                Undo (or that treats Undo writes like ordinary log records):
+                Walk step-by-step through the double-crash timeline in the diagram above with
+                concrete LSNs and page states:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Bug 1 (Lost Rollback Progress / Infinite Loop):</strong> If Undo modifies
-                  page <code>P1</code> in RAM without logging a CLR, and power fails before{' '}
-                  <code>P1</code> is flushed, Reboot #2 must redo all of Phase 3 from scratch. Worse,
-                  if Undo wrote a <em>regular</em> log record instead of a CLR, Reboot #2&apos;s
-                  Undo would try to &quot;undo the undo&quot; — creating an exponential cascade of
-                  undo-of-undo records if crashes keep occurring!
+                  <strong>Normal Run (LSN 30 &amp; LSN 60):</strong> Uncommitted transaction{' '}
+                  <code>T2</code> debits Account A twice on page <code>P1</code>: first{' '}
+                  <code>$500 → $400</code> at <code>LSN 30</code> (<code>P1=$400, pageLSN=30</code>
+                  ), then <code>$400 → $250</code> at <code>LSN 60</code> (<code>prevLSN=30, P1=$250, pageLSN=60</code>
+                  ). Then <strong>Crash #1</strong> cuts power before <code>T2</code> commits.
                 </li>
                 <li>
-                  <strong>Bug 2 (Double-Undo Corruption):</strong> Suppose <code>LSN 60</code> was a
-                  physiological delta (<code>balance -= 150</code>). If Reboot #2 accidentally
-                  undid <code>LSN 60</code> a second time, it would add <code>+$150</code> twice and
-                  corrupt Account A!
+                  <strong>Recovery #1 Writes CLR 80, Then Crash #2 Strikes:</strong> Phase 3 Undo
+                  reverses <code>LSN 60</code> (<code>$250 → $400</code>), stamps{' '}
+                  <code>P1.pageLSN=80</code>, and appends <code>CLR 80</code> with{' '}
+                  <code>undoNextLSN = 30</code> (pointing directly to <code>T2</code>&apos;s next
+                  un-undone record). Immediately after <code>CLR 80</code> flushes to WAL,{' '}
+                  <strong>Crash #2</strong> wipes RAM!
                 </li>
-              </ul>
+                <li>
+                  <strong>Recovery #2 Never Double-Undoes LSN 60:</strong> Phase 2 Redo replays{' '}
+                  <code>CLR 80</code> (restoring <code>P1=$400, pageLSN=80</code>), and Phase 3
+                  pops <code>CLR 80</code>, follows the green arrow <code>undoNextLSN = 30</code>{' '}
+                  (jumping completely over <code>LSN 60</code>!), and appends <code>CLR 100</code>{' '}
+                  (after e.g. concurrent loser <code>T4</code> logged <code>CLR 90</code>),
+                  restoring <code>P1=$500, pageLSN=100</code>.
+                </li>
+              </ol>
+              <p>
+                Without CLRs and <code>undoNextLSN</code>, a naive database could lose rollback
+                progress, try to &quot;undo an undo&quot; in an infinite loop, or apply{' '}
+                <code>+$150</code> twice and corrupt Account A!
+              </p>
               <Callout kind="invariant" title="Strict Monotonic Progress Across Arbitrary Crashes">
                 Even if someone pulls the power plug 50 times in a row during recovery, every CLR
                 written strictly shrinks the remaining undo chain via <code>undoNextLSN</code>. The
@@ -1487,19 +1529,31 @@ while (!empty(ToUndo)) {
           notes: (
             <>
               <p>
-                Notice how Repeating History and CLRs work hand-in-hand here:
+                Notice how Repeating History and CLRs work hand-in-hand here — walk through all
+                four choices carefully:
               </p>
               <ul>
                 <li>
-                  If Phase 2 did <em>not</em> replay <code>CLR 80</code>, <code>P1</code> would
-                  still contain <code>LSN 60</code>&apos;s uncommitted bytes while Phase 3 jumped
-                  over <code>LSN 60</code> via <code>undoNextLSN = 30</code> — leaving corrupted
-                  data!
+                  <strong>Why (B) is right:</strong> Phase 2 (Repeating History) replays{' '}
+                  <em>all</em> updates and CLRs whose LSN exceeds disk <code>pageLSN</code>, so{' '}
+                  <code>CLR 80</code> is replayed onto <code>P1</code> (advancing{' '}
+                  <code>P1.pageLSN</code> from <code>60</code> to <code>80</code> and preserving
+                  the rollback of <code>LSN 60</code>). Phase 3 then pops <code>T2.lastLSN = 80</code>,
+                  never undoes a CLR, and jumps straight to <code>CLR 80.undoNextLSN = 30</code>.
                 </li>
                 <li>
-                  Because Phase 2 <em>does</em> replay <code>CLR 80</code> and Phase 3 <em>does</em>{' '}
-                  jump via <code>undoNextLSN = 30</code>, the combined recovery is 100% idempotent
-                  regardless of which dirty pages happened to flush before the second crash.
+                  <strong>Why not (A)?</strong> If Phase 2 skipped <code>CLR 80</code> just because{' '}
+                  <code>T2</code> was uncommitted, <code>P1</code> would still hold{' '}
+                  <code>LSN 60</code>&apos;s dirty bytes while Phase 3 jumped past{' '}
+                  <code>LSN 60</code> — leaving corrupted data!
+                </li>
+                <li>
+                  <strong>Why not (C)?</strong> Undoing a CLR would re-apply the uncommitted{' '}
+                  <code>LSN 60</code> mutation and defeat the entire point of CLRs.
+                </li>
+                <li>
+                  <strong>Why not (D)?</strong> ARIES guarantees bounded, idempotent recovery across
+                  arbitrary crashes during recovery without restoring from backups.
                 </li>
               </ul>
             </>
@@ -1574,12 +1628,13 @@ while (!empty(ToUndo)) {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.56rem 0.74rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      PG Tuning: Timeout &amp; Compression
+                      PostgreSQL Tuning: FPW &amp; Compression
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Shortening <code>checkpoint_timeout</code> (checkpoint interval) resets FPI
-                      tracking too often, spiking WAL 5–10×; enabling <code>wal_compression</code>{' '}
-                      (<code>lz4</code>/<code>zstd</code>) shrinks each 8 KiB FPI 3–5×.
+                      With <code>full_page_writes</code> (<code>FPW</code>) enabled, shortening{' '}
+                      <code>checkpoint_timeout</code> resets Full-Page Image (<code>FPI</code>){' '}
+                      tracking too often, spiking WAL 5–10×; enabling <code>wal_compression</code> (
+                      <code>lz4</code>/<code>zstd</code>) shrinks each 8 KiB FPI 3–5×.
                     </div>
                   </div>
                 </Fragment>
@@ -1682,9 +1737,10 @@ while (!empty(ToUndo)) {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       POSIX <code>O_DSYNC</code> forces each <code>write()</code> to block until
-                      data reaches stable media. Paired with <code>O_DIRECT</code> (bypassing OS
-                      cache), Linux issues NVMe <strong>FUA (Force Unit Access)</strong> without
-                      draining unrelated drive writes!
+                      file data reaches non-volatile media. Paired with <code>O_DIRECT</code>{' '}
+                      (bypassing OS cache), Linux emits NVMe <strong>FUA (Forced Unit Access)</strong>
+                      , a per-write hardware flag forcing that write straight to flash without
+                      stalling unrelated drive writes!
                     </div>
                   </div>
                 </Fragment>
@@ -1711,29 +1767,34 @@ while (!empty(ToUndo)) {
             'O_DIRECT',
             'NVMe FLUSH',
             'FUA',
-            'Force Unit Access',
+            'Forced Unit Access',
             'Power-Loss Protection',
           ],
           notes: (
             <>
               <p>
                 A database engine is only as durable as the lowest storage layer it actually
-                flushes. Between a database&apos;s in-memory WAL buffer and physical NAND flash
-                cells sit <strong>two hidden volatile caches</strong>:
+                flushes (walk top-to-bottom down Layers 1–4 in the diagram above):
               </p>
               <ol>
                 <li>
-                  <strong>The OS Kernel Page Cache:</strong> A standard <code>write()</code>{' '}
-                  syscall merely copies bytes into Linux&apos;s RAM page cache and returns in ~1 µs.
-                  If power fails 10 ms later, the committed WAL record is gone!
+                  <strong>Layer 2 — The OS Kernel Page Cache:</strong> A standard{' '}
+                  <code>write()</code> syscall merely copies bytes from Layer 1 (process RAM) into
+                  Linux&apos;s kernel page cache and returns in ~1 µs. Calling POSIX{' '}
+                  <code>fsync()</code> (or <code>fdatasync()</code>, which skips non-essential file
+                  timestamps) forces the OS to flush dirty kernel pages down to the drive and issue
+                  an explicit hardware cache-flush command.
                 </li>
                 <li>
-                  <strong>The Storage Device&apos;s Volatile DRAM Write Cache:</strong> Most SSDs
-                  and HDDs buffer incoming writes in an onboard DRAM cache (for wear-leveling and
-                  flash-page aggregation) and acknowledge completion to the OS immediately! Worse,
-                  the drive controller is free to <em>reorder</em> queued writes unless separated by
-                  an explicit hardware cache-flush barrier (<code>NVMe FLUSH</code> /{' '}
-                  <code>SATA FLUSH CACHE</code>).
+                  <strong>Layer 3 — The Storage Device&apos;s Volatile DRAM Write-Back Cache:</strong>{' '}
+                  SSDs and HDDs buffer incoming writes in an onboard volatile DRAM write-back cache
+                  so they can coalesce flash blocks and return completions early; without a barrier,
+                  the controller can reorder writes or lose them on power failure. Calling{' '}
+                  <code>NVMe FLUSH</code> (triggered by <code>fsync()</code>) drains the entire
+                  drive cache to NAND flash, whereas <strong>NVMe Forced Unit Access (FUA)</strong>{' '}
+                  (used via <code>O_DIRECT | O_DSYNC</code>) tags an individual write so the
+                  controller commits that specific block directly to non-volatile NAND before
+                  acknowledging it.
                 </li>
               </ol>
               <p>
@@ -1878,25 +1939,34 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
           notes: (
             <>
               <p>
-                Two subtle bugs frequently break naive WAL implementations in systems interviews and
-                real storage engines:
+                Inspect both panels above together: the 24-byte <code>XLogRecord</code> header
+                protects individual log records against partial writes, while the POSIX C code
+                protects WAL segment creation and flush errors:
               </p>
               <ol>
                 <li>
-                  <strong>Torn WAL Record at the Crash Tail:</strong> Suppose a WAL buffer flush
-                  writes 2.5 KiB of a 4 KiB WAL record across a sector boundary when power drops.
-                  When recovery scans forward during Analysis/Redo, it computes the{' '}
-                  <code>CRC-32C</code> of each record before trusting it. The first mismatch at the
-                  end of the WAL stream proves the record was half-written during the crash —
-                  recovery stops cleanly right before that record! (Zero-filled pre-allocated WAL
-                  segments also protect against reading stale recycled bytes from an older segment.)
+                  <strong>Torn WAL Record at the Crash Tail (<code>CRC-32C</code>):</strong>{' '}
+                  <code>CRC-32C</code> is a hardware-accelerated 32-bit Castagnoli Cyclic
+                  Redundancy Check stored in <code>xl_crc</code> and computed over the record
+                  header and payload. If a flush writes only 2.5 KiB of a 4 KiB WAL record across a
+                  sector boundary when power drops, recovery detects the <code>CRC-32C</code>{' '}
+                  mismatch at the tail, recognizes it as an uncommitted crash-time partial write,
+                  and stops scanning cleanly right before that record! (Zero-filled pre-allocated
+                  WAL segments prevent reading stale recycled bytes from an older segment.)
                 </li>
                 <li>
                   <strong>Missing Parent-Directory <code>fsync()</code>:</strong> On POSIX
-                  filesystems (ext4, XFS), <code>fsync(file_fd)</code> guarantees the file&apos;s
-                  data blocks and inode are on disk, <em>not</em> the directory entry mapping the
-                  filename to that inode! Always <code>fsync(dir_fd)</code> after creating or
-                  renaming a WAL segment.
+                  filesystems (ext4, XFS), <code>fdatasync(fd)</code> flushes the file&apos;s data
+                  blocks to stable storage, <em>not</em> the parent directory entry mapping the
+                  filename to its inode. Calling <code>fsync(dir_fd)</code> right after creating or
+                  renaming a WAL segment guarantees the filename itself survives power loss.
+                </li>
+                <li>
+                  <strong><code>O_DIRECT | O_DSYNC</code> &amp; <code>fsyncgate</code>:</strong>{' '}
+                  Opening the WAL with <code>O_DIRECT | O_DSYNC</code> bypasses the OS page cache and
+                  uses NVMe Forced Unit Access (FUA) per write, and calling <code>PANIC</code> on
+                  any <code>fdatasync()</code> error avoids Linux&apos;s <code>fsyncgate</code>{' '}
+                  trap (where retrying after <code>EIO</code> can falsely return <code>0</code>).
                 </li>
               </ol>
             </>
@@ -1921,7 +1991,8 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
                       Quorum Math: Vw + Vr &gt; N
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Aurora writes to <code>V_w = 4</code> of <code>N = 6</code> nodes across 3 AZs
+                      Aurora writes to <code>V_w = 4</code> of <code>N = 6</code> nodes across 3{' '}
+                      <strong>Availability Zones (AZs</strong> — isolated datacenter failure domains)
                       and reads from <code>V_r = 3</code>. Because <code>4 + 3 &gt; 6</code>, every
                       read set overlaps at least 1 up-to-date node—cutting network I/O 7×!
                     </div>
@@ -1991,12 +2062,13 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
               <p>
                 <strong>Neon</strong> applies the same log-centric paradigm to open-source
                 PostgreSQL, cleanly splitting storage into two layers: <strong>Safekeepers</strong>{' '}
-                (a fault-tolerant Paxos majority-voting quorum — covered in Chapter 10 — that makes
-                WAL immediately durable) and the <strong>Pageserver</strong> (which ingests WAL into
-                immutable LSN-indexed delta and image layers stored on S3). Because every page
-                version is keyed by <code>(page_id, LSN)</code>, creating a writable copy-on-write
-                branch of a 10 TB production database for CI testing is an instant{' '}
-                <code>O(1)</code> metadata pointer operation!
+                (a fault-tolerant Paxos majority-voting consensus quorum across odd nodes that
+                makes WAL immediately durable without relying on a single disk) and the{' '}
+                <strong>Pageserver</strong> (which ingests WAL into immutable LSN-indexed delta and
+                image layers stored on S3). Because every page version is keyed by{' '}
+                <code>(page_id, LSN)</code>, creating a writable copy-on-write branch of a 10 TB
+                production database for CI testing is an instant <code>O(1)</code> metadata pointer
+                operation!
               </p>
               <Callout kind="research" title="Verbitski et al. (ACM SIGMOD, 2017)">
                 In <em>&quot;Amazon Aurora: Design Considerations for High Throughput Cloud-Native
@@ -2118,24 +2190,40 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
           notes: (
             <>
               <p>
-                A classic Staff-level systems interview distinction is knowing where real databases
-                diverge from Mohan&apos;s canonical 1992 ARIES paper:
+                A classic Staff-level systems interview distinction is knowing how each production
+                engine in the comparison matrix above diverges from Mohan&apos;s canonical 1992
+                ARIES paper:
               </p>
               <ul>
                 <li>
-                  <strong>PostgreSQL (No Crash-Time Undo):</strong> Because PostgreSQL implements
-                  append-only MVCC (Chapter 6), an <code>UPDATE</code> writes a <em>new</em> tuple
+                  <strong>PostgreSQL (Redo-Only WAL, No Crash Undo):</strong> Because PostgreSQL
+                  implements append-only MVCC, an <code>UPDATE</code> writes a <em>new</em> tuple
                   version rather than overwriting the old one in place. If a transaction aborts or
-                  crashes, its uncommitted tuples are simply ignored because <code>pg_xact</code>{' '}
-                  (commit log) never marked that <code>xid</code> committed! Thus PostgreSQL never
-                  needs CLRs or backward Phase 3 Undo on reboot.
+                  crashes, its uncommitted tuples are simply invisible because <code>pg_xact</code>{' '}
+                  (commit log) never marked that transaction ID committed! Thus PostgreSQL skips
+                  CLRs and Phase 3 Undo on reboot, while still enforcing WAL Rule 1 so stolen pages
+                  never hit disk without their 8 KiB Full-Page Images.
                 </li>
                 <li>
-                  <strong>MySQL InnoDB:</strong> InnoDB updates clustered B+Tree pages in place and
-                  copies the old tuple values into <strong>Undo Tablespaces</strong> (used both for
-                  MVCC snapshot reads and transaction rollback). On crash recovery, InnoDB replays its
-                  physiological Redo log (which reconstructs both data pages <em>and</em> Undo
-                  pages!), then rolls back uncommitted transactions using those Undo records.
+                  <strong>MySQL InnoDB (Doublewrite + Separate Undo Tablespaces):</strong> InnoDB
+                  updates clustered B+Tree pages in place and copies old tuple values into dedicated{' '}
+                  <strong>Undo Tablespaces</strong> (used for both MVCC reads and rollbacks). On
+                  crash recovery, InnoDB first repairs any torn 16 KiB pages from its Doublewrite
+                  Buffer, replays its physiological Redo log (reconstructing both data pages and
+                  Undo pages!), and then rolls back active transactions using those Undo records.
+                </li>
+                <li>
+                  <strong>SQL Server &amp; IBM DB2 (Textbook ARIES):</strong> Both implement
+                  canonical three-phase ARIES (Analysis → Redo → Undo with CLRs and{' '}
+                  <code>undoNextLSN</code>) directly on in-place pages, avoiding tuple bloat at the
+                  cost of slower multi-step rollbacks on large aborts.
+                </li>
+                <li>
+                  <strong>RocksDB &amp; SQLite WAL Mode (Append-Only Redo):</strong> RocksDB
+                  buffers uncommitted writes in a WriteBatch/MemTable until commit and logs
+                  append-only Redo records protected by <code>CRC-32C</code>; SQLite WAL mode
+                  appends full modified pages to a separate <code>-wal</code> file with frame
+                  checksums, ignoring any uncommitted tail frames on crash.
                 </li>
               </ul>
             </>
@@ -2160,10 +2248,12 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
                       RPO &amp; RTO Math
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>RPO</strong> (max data loss) = <code>archive_timeout</code> (e.g.
-                      60s) or <code>0</code> with sync standby. <strong>RTO</strong> (downtime) ={' '}
-                      <code>base_size / restore_bw</code> + WAL replay duration (bounded by
-                      base-backup cadence!).
+                      <strong>RPO (Recovery Point Objective</strong> — max data loss window) ={' '}
+                      <code>archive_timeout</code> (e.g. 60s) or <code>0</code> with sync standby.{' '}
+                      <strong>RTO (Recovery Time Objective</strong> — max downtime) ={' '}
+                      <code>base_size / restore_bw</code> + WAL replay duration, bounded by
+                      base-backup cadence. <strong>HA (High Availability)</strong> protects against
+                      node loss, not bad SQL!
                     </div>
                   </div>
                 </Fragment>
@@ -2292,8 +2382,8 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       If Debezium dies and leaves its slot active, Postgres pins{' '}
                       <code>restart_lsn</code> and refuses to recycle WAL—filling <code>/pg_wal</code>{' '}
-                      to 100% (<code>ENOSPC</code>) and crashing the primary! Cap via{' '}
-                      <code>max_slot_wal_keep_size</code>.
+                      to 100% (<code>ENOSPC</code>: Error No Space Left on Device / disk full) and
+                      crashing the primary! Cap via <code>max_slot_wal_keep_size</code>.
                     </div>
                   </div>
                 </Fragment>
@@ -2352,7 +2442,7 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
           id: 'wal-sizing-and-iops-budget',
           title: 'Apply Tomorrow: WAL Throughput, Slot Retention & Disk IOPS Math',
           subtitle:
-            'How to size /pg_wal volume capacity, max_slot_wal_keep_size, checkpoint intervals, and EBS provisioned IOPS before write spikes trigger ENOSPC or latency cliffs.',
+            'How to size /pg_wal volume capacity, max_slot_wal_keep_size, checkpoint intervals, and AWS Elastic Block Store (EBS) provisioned IOPS (Input/Output Operations Per Second) before write spikes trigger ENOSPC or latency cliffs.',
           tag: 'Capacity Sizing',
           fragments: 2,
           takeaway:
@@ -2376,13 +2466,16 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
                   {
                     label: 'Provisioned Storage IOPS (EBS gp3 / NVMe Budget)',
                     tex: '\\text{IOPS}_{\\text{req}} = \\text{IOPS}_{\\text{WAL\\_fsync}} + \\text{IOPS}_{\\text{ckpt\\_dirty}} + \\text{IOPS}_{\\text{read\\_miss}}',
-                    note: 'Group Commit caps WAL fsyncs (~500–4k IOPS), but Checkpointer dirty flushes + cache misses surge past AWS gp3 baseline (3,000 IOPS / 125 MB/s)—provision headroom explicitly!',
+                    note: 'Group Commit caps WAL fsyncs (~500–4k IOPS), but Checkpointer dirty flushes + cache misses surge past AWS EBS gp3 baseline (3,000 IOPS / 125 MB/s)—provision headroom explicitly!',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.56rem 0.74rem', borderColor: 'var(--accent-border)' }}>
+                  <div
+                    className="panel-box"
+                    style={{ padding: '0.56rem 0.74rem', borderColor: 'var(--accent-border)', minWidth: 0 }}
+                  >
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Checkpoint &amp; FPI Amortization Knobs
                     </div>
@@ -2392,12 +2485,16 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
                       wal_compression = &apos;zstd&apos;  # shrinks FPIs 3–5×
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.56rem 0.74rem', borderColor: 'var(--warn-border)' }}>
+                  <div
+                    className="panel-box"
+                    style={{ padding: '0.56rem 0.74rem', borderColor: 'var(--warn-border)', minWidth: 0 }}
+                  >
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       EBS gp3 / Burst-Credit Trap
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Legacy <code>gp2</code> depletes IOPS burst credits during bulk loads/checkpoints, stalling{' '}
+                      Legacy AWS Elastic Block Store (<code>EBS</code>) <code>gp2</code> volumes
+                      deplete burst credits during bulk loads or checkpoints, stalling{' '}
                       <code>fsync()</code> for 100+ ms. Put <code>pg_wal</code> on <code>gp3</code>/<code>io2</code>{' '}
                       with provisioned <MathFormula tex="\ge 2\times" /> steady-state IOPS and monitor{' '}
                       <code>DiskQueueDepth</code>.
@@ -2420,21 +2517,31 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
           notes: (
             <>
               <p>
-                Notice how the three WAL sizing equations tie directly to hardware reality:
+                Walk through the three sizing equations in the derivation above and connect them to
+                the two operational panels below:
               </p>
               <ul>
                 <li>
-                  <strong>Why FPIs dominate write amplification:</strong> On random-update OLTP workloads, each dirty
-                  8 KiB page emits one Full-Page Image on its first modification after every checkpoint. Raising{' '}
-                  <code>checkpoint_timeout</code> from 5 min to 15–30 min and enabling{' '}
-                  <code>wal_compression = zstd</code> often slashes WAL volume and archive S3 costs by 2–4× with
-                  negligible crash-recovery time impact when NVMe I/O is fast.
+                  <strong>1. WAL Bandwidth (<code>R_WAL</code>) &amp; FPI Dominance:</strong> On
+                  random-update OLTP workloads, each dirty 8 KiB page emits one Full-Page Image on
+                  its first modification after every checkpoint. Raising{' '}
+                  <code>checkpoint_timeout</code> from 5 min to 15–30 min amortizes each FPI across
+                  more updates, and enabling <code>wal_compression = zstd</code> shrinks those 8 KiB
+                  images by 3–5×, cutting WAL disk bandwidth and S3 archive costs dramatically.
                 </li>
                 <li>
-                  <strong>Dedicated <code>/pg_wal</code> vs. shared volume:</strong> Isolating <code>/pg_wal</code> on
-                  its own volume prevents heavy Checkpointer or <code>VACUUM</code> data-file I/O from queuing behind
-                  sequential WAL <code>fsync()</code> barriers—and keeps a runaway WAL spike from filling the heap
-                  tablespace.
+                  <strong>2. Volume Capacity (<code>V_wal</code>) &amp; Slot Caps:</strong> Never
+                  mount <code>/pg_wal</code> without budgeting at least{' '}
+                  <code>2.5 × max_wal_size</code> plus <code>max_slot_wal_keep_size</code> so a
+                  stalled Debezium consumer can lag for your target maintenance window without ever
+                  hitting 100% disk full (<code>ENOSPC</code>).
+                </li>
+                <li>
+                  <strong>3. Dedicated <code>/pg_wal</code> &amp; Provisioned IOPS (<code>IOPS_req</code>):</strong>{' '}
+                  Isolating <code>/pg_wal</code> on its own <code>gp3</code>/<code>io2</code> volume
+                  prevents Checkpointer or <code>VACUUM</code> data-file flushes from queuing behind
+                  sequential WAL <code>fsync()</code> barriers, and avoids <code>gp2</code> burst-credit
+                  exhaustion stalls.
                 </li>
               </ul>
             </>
@@ -2479,20 +2586,36 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
             <>
               <p>
                 This is one of the most famous production PostgreSQL performance pitfalls encountered
-                by Staff SREs and database engineers:
+                by Staff SREs and database engineers — walk through all four options:
               </p>
               <ul>
                 <li>
-                  <strong>How to diagnose it in production:</strong> Run{' '}
-                  <code>SELECT wal_fpi, wal_bytes FROM pg_stat_wal;</code> — you will see{' '}
-                  <code>wal_fpi</code> (Full-Page Image count) spiking right after every checkpoint!
+                  <strong>Why (B) is right:</strong> With <code>full_page_writes = on</code>{' '}
+                  (mandatory on ext4 to defend against 4 KiB torn pages), the <em>first</em>{' '}
+                  modification to any 8 KiB page after each checkpoint writes the entire 8 KiB page
+                  to WAL instead of a ~100 B delta. Cutting <code>checkpoint_timeout</code> 15×
+                  resets that per-page flag 15× more often, exploding <code>wal_fpi</code> in{' '}
+                  <code>pg_stat_wal</code>! Amazon Aurora eliminates dirty-page writes from compute
+                  entirely, so it never needs Full-Page Images.
                 </li>
                 <li>
-                  <strong>How to fix it on self-managed Postgres:</strong> Increase{' '}
-                  <code>checkpoint_timeout</code> (e.g., 15–30 min) and <code>max_wal_size</code> so
-                  hot pages are modified hundreds of times per checkpoint cycle, and enable{' '}
-                  <code>wal_compression = lz4</code> or <code>zstd</code> to shrink FPIs by 3–5×.
-                  Never turn <code>full_page_writes = off</code> on ext4/XFS!
+                  <strong>Why not (A)?</strong> Checkpoints do not switch PostgreSQL from No-Force to
+                  Force mode; commits still only flush WAL records.
+                </li>
+                <li>
+                  <strong>Why not (C)?</strong> Group Commit batches concurrent{' '}
+                  <code>COMMIT</code> flushes independently of <code>checkpoint_timeout</code>.
+                </li>
+                <li>
+                  <strong>Why not (D)?</strong> PostgreSQL does not use InnoDB&apos;s Doublewrite
+                  Buffer, and the Doublewrite Buffer writes data pages twice, not WAL records.
+                </li>
+                <li>
+                  <strong>How to diagnose &amp; fix:</strong> Check{' '}
+                  <code>SELECT wal_fpi, wal_bytes FROM pg_stat_wal;</code>, raise{' '}
+                  <code>checkpoint_timeout</code> (15–30 min) and <code>max_wal_size</code>, and
+                  enable <code>wal_compression = lz4</code> or <code>zstd</code>. Never turn{' '}
+                  <code>full_page_writes = off</code> on ext4/XFS!
                 </li>
               </ul>
             </>

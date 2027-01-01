@@ -167,19 +167,19 @@ function VdomFiberWorkLoopSvg() {
         AppFiber
       </text>
 
-      <line x1="184" y1="118" x2="112" y2="142" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#fib-arr)" />
-      <text x="128" y="132" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">child</text>
+      <line x1="184" y1="118" x2="106" y2="142" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#fib-arr)" />
+      <text x="122" y="132" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">child</text>
 
-      <rect x="44" y="144" width="132" height="34" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="110" y="165" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="38" y="144" width="112" height="34" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="94" y="165" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         HeaderFiber
       </text>
 
-      <line x1="178" y1="161" x2="246" y2="161" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#fib-arr)" />
-      <text x="212" y="154" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">sibling</text>
+      <line x1="152" y1="161" x2="196" y2="161" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#fib-arr)" />
+      <text x="174" y="154" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">sibling</text>
 
-      <rect x="250" y="144" width="144" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="322" y="165" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="200" y="144" width="198" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="299" y="165" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ListFiber (flags: Update)
       </text>
 
@@ -342,27 +342,30 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <ImperativeExplosionSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Why Naive Full innerHTML Replacement Also Fails
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Wiping <code>root.innerHTML = renderHTML(state)</code> solves consistency, but destroys text-input
+                      JavaScript state lives in V8 heap objects, whereas the browser’s DOM lives in C++ rendering-engine
+                      nodes (<strong>Blink</strong> in Chrome/Edge, <strong>Gecko</strong> in Firefox). Wiping{' '}
+                      <code>root.innerHTML = renderHTML(state)</code> avoids missed patches, but destroys text-input
                       cursor focus, resets scroll position, cancels Cascading Style Sheets (CSS) transitions, and forces
                       full HTML parsing + listener re-attachment on every keystroke.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. The Declarative Contract
+                      2. The Declarative Contract (VDOM vs. Signals)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Developers write pure descriptions of the target UI for any state <code>S</code>. A runtime
-                      reconciler or fine-grained reactive graph computes the minimal live DOM mutations while preserving
-                      existing DOM node identity.
+                      Developers write pure descriptions of the target UI for any state <code>S</code>. Either a{' '}
+                      <strong>Virtual DOM (VDOM)</strong> diff engine compares lightweight JS trees to patch the live
+                      DOM, or a fine-grained <strong>Signal</strong> (a reactive value cell that notifies only its
+                      direct DOM subscribers) updates the exact text node or attribute while preserving node identity.
                     </p>
                   </div>
                 </Fragment>
@@ -372,9 +375,17 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of state synchronization as a distributed consistency problem inside one browser tab: your JavaScript
-                state lives in V8 heap objects, while the browser’s DOM/layout state lives in C++ Blink/Gecko nodes.
-                Every missed imperative update desynchronizes the two heaps.
+                Compare the two halves of the SVG from left to right. In <strong>Panel A (left)</strong>, an
+                imperative UI with <code>k</code> states (such as <code>Loading</code>, <code>Error</code>,{' '}
+                <code>Empty</code>, or 4 independent booleans giving <code>2⁴ = 16</code> states) requires explicit
+                DOM-patching logic for every <code>Sᵢ → Sⱼ</code> arrow (<code>16 × 15 = 240</code> transitions).
+                Forgetting just one edge leaves a spinner spinning next to an error banner.
+              </p>
+              <p>
+                In <strong>Panel B (right)</strong>, declarative UI turns rendering into a pure projection{' '}
+                <code>View = f(State)</code>: you describe the screen for each state <code>S</code> (<code>O(k)</code>
+                ), and a reconciliation or reactive runtime bridges your V8 JS state to C++ Blink/Gecko DOM nodes without
+                tearing down existing inputs or scroll offsets as naive <code>innerHTML</code> replacement does.
               </p>
             </>
           ),
@@ -391,9 +402,25 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
             'Two domain heuristics turn O(n³) optimal tree diffing into O(n) Fiber reconciliation, while linked-list Fibers let React pause Render work every 5 ms.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', borderColor: 'var(--border-strong)', background: 'var(--bg-subtle)' }}
+              >
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong>Fiber &amp; Frame Terms:</strong> <strong>Double-Buffered</strong> trees keep the live
+                  on-screen tree (<code>current</code>) separate from the off-screen draft (<code>workInProgress</code>
+                  ) until Commit swaps them atomically. <strong>Effect flags</strong> (e.g., <code>Update</code>) tag
+                  which Fibers need DOM writes. During Commit, <code>useLayoutEffect</code> runs synchronously{' '}
+                  <em>before</em> paint while <code>useEffect</code> runs <em>after</em> paint. <strong>VSync</strong>{' '}
+                  is the display’s ~16.6 ms refresh tick (60 FPS); <code>useTransition</code> marks low-priority updates
+                  so React yields every ~5 ms (like the browser’s <code>scheduler.yield()</code> API).{' '}
+                  <strong>Zhang–Shasha</strong> is the classical <code>O(n³)</code> dynamic-programming algorithm for
+                  optimal labeled-tree edit distance.
+                </div>
+              </div>
               <VdomFiberWorkLoopSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <Derivation
                     title="Derivation: Why VDOM Diffing Is O(n), Not O(n³)"
                     revealAllByDefault={false}
@@ -416,8 +443,8 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                     ]}
                   />
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Why Array Index key={'{i}'} Breaks State
                     </div>
@@ -435,12 +462,21 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           notes: (
             <>
               <p>
-                Before React 16 Fiber (2017), reconciliation used recursive JavaScript stack calls—once started on a
-                deep 10,000-node tree, it could not pause until finished, blowing the 16.6 ms (1000 ms / 60 Hz) frame
-                budget. Fiber replaced recursion with a heap-allocated singly linked list (<code>child</code>,{' '}
-                <code>sibling</code>, <code>return</code>), enabling cooperative time-slicing (~5 ms chunks) and
-                concurrent transitions (<code>useTransition</code>). Chapter 4 examines VSync frame budgets and
-                main-thread yielding (<code>scheduler.yield()</code>) in full detail.
+                Walk through the three regions of <strong>VdomFiberWorkLoopSvg</strong>: on the left, each{' '}
+                <code>Fiber</code> node is a heap object linked by <code>child</code>, <code>sibling</code>, and{' '}
+                <code>return</code> (parent) pointers rather than Call Stack recursion. That lets React pause work
+                after ~5 ms in <strong>1. Render Phase</strong> (middle box) when urgent typing arrives via{' '}
+                <code>useTransition</code>, resume later, and tag dirty nodes with <strong>Effect flags</strong> like{' '}
+                <code>Update</code>—all with zero DOM writes yet. Once Render completes, <strong>2. Commit Phase</strong>{' '}
+                (right box) swaps <code>current</code> and <code>workInProgress</code> atomically, applies DOM changes,
+                runs <code>useLayoutEffect</code> synchronously before paint, and schedules <code>useEffect</code> after
+                paint.
+              </p>
+              <p>
+                Below the diagram, step through the 3-step <strong>Derivation</strong> showing how two React heuristics
+                collapse Zhang–Shasha <code>O(n³)</code> tree edit distance down to <code>O(n)</code>, and compare with
+                the warning box on why array-index keys break stateful siblings on prepend. Chapter 4 examines VSync
+                frame budgets and <code>scheduler.yield()</code> in full detail.
               </p>
             </>
           ),
@@ -466,84 +502,116 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           subtitle:
             'Connecting Topic 3.1 Lexical Environments directly to React function components',
           tag: 'Mechanism · Hooks & Closures',
-          fragments: 0,
+          fragments: 2,
           takeaway:
             'Every React render executes the component function in a brand-new Lexical Environment; callbacks created with stale [] dependencies remain permanently bound to old const values.',
           visual: (
-            <div className="lab-grid-2">
-              <CodeWalkthrough
-                title="Stale Closure Bug vs. Functional Updater Fix"
-                filename="polling-badge.c"
-                language="c"
-                code={STALE_HOOK_CODE}
-                steps={[
-                  {
-                    title: '1. Render #0 Binds const count = 0',
-                    lines: [2],
-                    tag: 'Lexical Env #0',
-                    explanation:
-                      'In Render #0, count is a plain const number 0 inside Render #0’s Lexical Environment.',
-                  },
-                  {
-                    title: '2. Empty [] Pins Render #0 Callback',
-                    lines: [4, 5, 6, 7, 10],
-                    tag: 'Stale Capture',
-                    explanation:
-                      'Because deps is [], setInterval runs once and permanently captures count = 0. Every second it computes setCount(0 + 1) = 1 forever!',
-                  },
-                  {
-                    title: '3. Fix: Functional State Updater',
-                    lines: [13],
-                    tag: 'Latest Queue',
-                    explanation:
-                      'setCount(prev => prev + 1) enqueues an updater function on the Fiber update queue; React passes the latest committed state without reading the closure’s stale count.',
-                  },
-                ]}
-              />
-              <StateTrace
-                title="Hand-Trace: Render Lexical Environments vs. Timer"
-                columns={['Component / Heap', 'Value', 'Transition']}
-                steps={[
-                  {
-                    label: 'Render #0 (Mount)',
-                    summary: 'useEffect(..., []) registers interval callback closing over Render #0 Env (count = 0).',
-                    state: {
-                      'Render #0 Env': 'count = 0 (pinned by timer)',
-                      'Active Render Env': 'Env #0',
-                      'Displayed UI': '<span>0</span>',
-                    },
-                  },
-                  {
-                    label: 'Tick 1 (t = 1s)',
-                    summary: 'Timer calls setCount(0 + 1). Render #1 runs with count = 1, allocating NEW Env #1.',
-                    state: {
-                      'Render #0 Env': 'count = 0 (still pinned!)',
-                      'Active Render Env': 'Env #1 (count = 1)',
-                      'Displayed UI': '<span>1</span>',
-                    },
-                  },
-                  {
-                    label: 'Tick 2 (t = 2s)',
-                    summary: 'Timer STILL points to Env #0! Calls setCount(0 + 1) → UI stays stuck at 1.',
-                    status: 'fault',
-                    state: {
-                      'Render #0 Env': 'count = 0 (stale read!)',
-                      'Active Render Env': 'Env #1 (count = 1)',
-                      'Displayed UI': '<span>1</span> (stuck!)',
-                    },
-                  },
-                ]}
-              />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', borderColor: 'var(--border-strong)', background: 'var(--bg-subtle)' }}
+              >
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong>Hook Primitives:</strong> <code>useState</code> stores reactive component state across
+                  renders; <code>useEffect</code> registers a post-paint side effect and cleanup function that re-runs
+                  only when items in its dependency array change; <code>useRef</code> holds a persistent mutable{' '}
+                  <code>{'{ current }'}</code> box that does <em>not</em> trigger re-renders; and{' '}
+                  <code>useEffectEvent</code> extracts non-reactive reads so an effect sees fresh state without
+                  restarting its subscription.
+                </div>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <CodeWalkthrough
+                      title="Stale Closure Bug vs. Functional Updater Fix"
+                      filename="polling-badge.js"
+                      language="c"
+                      code={STALE_HOOK_CODE}
+                      steps={[
+                        {
+                          title: '1. Render #0 Binds const count = 0',
+                          lines: [2],
+                          tag: 'Lexical Env #0',
+                          explanation:
+                            'In Render #0, count is a plain const number 0 inside Render #0’s Lexical Environment.',
+                        },
+                        {
+                          title: '2. Empty [] Pins Render #0 Callback',
+                          lines: [4, 5, 6, 7, 10],
+                          tag: 'Stale Capture',
+                          explanation:
+                            'Because deps is [], setInterval runs once and permanently captures count = 0. Every second it computes setCount(0 + 1) = 1 forever!',
+                        },
+                        {
+                          title: '3. Fix: Functional State Updater',
+                          lines: [13],
+                          tag: 'Latest Queue',
+                          explanation:
+                            'setCount(prev => prev + 1) enqueues an updater function on the Fiber update queue; React passes the latest committed state without reading the closure’s stale count.',
+                        },
+                      ]}
+                    />
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <StateTrace
+                      title="Hand-Trace: Render Lexical Environments vs. Timer"
+                      columns={['Component / Heap', 'Value', 'Transition']}
+                      steps={[
+                        {
+                          label: 'Render #0 (Mount)',
+                          summary: 'useEffect(..., []) registers interval callback closing over Render #0 Env (count = 0).',
+                          state: {
+                            'Render #0 Env': 'count = 0 (pinned by timer)',
+                            'Active Render Env': 'Env #0',
+                            'Displayed UI': '<span>0</span>',
+                          },
+                        },
+                        {
+                          label: 'Tick 1 (t = 1s)',
+                          summary: 'Timer calls setCount(0 + 1). Render #1 runs with count = 1, allocating NEW Env #1.',
+                          state: {
+                            'Render #0 Env': 'count = 0 (still pinned!)',
+                            'Active Render Env': 'Env #1 (count = 1)',
+                            'Displayed UI': '<span>1</span>',
+                          },
+                        },
+                        {
+                          label: 'Tick 2 (t = 2s)',
+                          summary: 'Timer STILL points to Env #0! Calls setCount(0 + 1) → UI stays stuck at 1.',
+                          status: 'fault',
+                          state: {
+                            'Render #0 Env': 'count = 0 (stale read!)',
+                            'Active Render Env': 'Env #1 (count = 1)',
+                            'Displayed UI': '<span>1</span> (stuck!)',
+                          },
+                        },
+                      ]}
+                    />
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why suppressing <code>eslint-plugin-react-hooks</code> (<code>exhaustive-deps</code>) causes real
-                production bugs: omitting a state or prop dependency lies to React about which Lexical Environment the
-                effect depends on. If you need to read the latest non-reactive value inside an effect without tearing
-                down a WebSocket or timer, store it in a mutable <code>useRef</code> or use React’s{' '}
-                <code>useEffectEvent</code> pattern.
+                Step through <strong>polling-badge.js (left)</strong> and <strong>StateTrace (right)</strong> together
+                to connect Topic 3.1 closures directly to React hooks. On Mount (Render #0), <code>useState(0)</code>{' '}
+                binds <code>const count = 0</code> inside Render #0’s Lexical Environment. Because <code>useEffect</code>{' '}
+                passes an empty <code>[]</code> dependency array, <code>setInterval</code> registers once and pins Render
+                #0’s environment via <code>[[Environment]]</code>.
+              </p>
+              <p>
+                At Tick 1, <code>setCount(0 + 1)</code> triggers Render #1—which creates a <em>brand-new</em> Lexical
+                Environment <code>Env #1</code> with <code>count = 1</code>, leaving Render #0’s <code>count = 0</code>{' '}
+                untouched! At Tick 2 (fault row), the timer still reads <code>Env #0</code> and calls{' '}
+                <code>setCount(0 + 1)</code> again, freezing the badge at <code>1</code>. Switching to the functional
+                updater <code>setCount(prev =&gt; prev + 1)</code> (line 13), reading from a mutable{' '}
+                <code>useRef</code>, or adopting <code>useEffectEvent</code> fixes the bug without tearing down the
+                timer.
               </p>
               <Callout kind="pitfall" title="Missing Cleanup Causes Async Race Conditions Too">
                 Just like Topic 3.1.3’s typeahead search, an async <code>useEffect</code> fetching{' '}
@@ -589,7 +657,7 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="1) Because key={index} matches old position 0 to new position 0, Fiber reuses the existing DOM <input> (which holds the uncontrolled 'Draft' value) for the brand-new item! 2) Because useEffect has [] dependencies, the interval callback permanently captures `ticks = 0` from Render #0's Lexical Environment and calls `setTicks(0 + 1)` every second."
+              explanation="1) Because key={index} matches old position 0 to new position 0, Fiber reuses the existing DOM <input> (which holds the uncontrolled 'Draft' value) for the brand-new item! 2) Because useEffect has [] dependencies, the interval callback permanently captures ticks = 0 from Render #0's Lexical Environment and calls setTicks(0 + 1) every second."
             />
           ),
           notes: (
@@ -631,22 +699,23 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <SignalDagPushPullSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       1. Auto-Tracking Runtime DAG (Components Run Once!)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In <strong>SolidJS</strong>, <strong>Svelte 5 Runes</strong> (<code>$state</code>,{' '}
-                      <code>$derived</code>, <code>$effect</code>), and the <strong>TC39 Signals</strong> standard
-                      proposal, calling a signal getter inside an effect pushes it onto an active observer stack—wiring{' '}
-                      <code>Signal → Effect/DOM TextNode</code> edges automatically. Component functions run{' '}
-                      <strong>once</strong> on mount!
+                      A <strong>Directed Acyclic Graph (DAG)</strong> wires signal sources to derived computations and
+                      DOM bindings with no circular loops, ensuring a clean <strong>topological sort</strong> (parents
+                      always settle before children). In <strong>SolidJS</strong>, <strong>Svelte 5 Runes</strong>{' '}
+                      (explicit compiler-recognized <code>$state</code>, <code>$derived</code>, <code>$effect</code>{' '}
+                      primitives), and the <strong>TC39 Signals</strong> proposal, reading a signal inside an effect
+                      auto-registers edges so component setup functions run <strong>once</strong> on mount.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Push–Pull Eliminates Diamond Glitches
                     </div>
@@ -655,7 +724,8 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                       <code>DIRTY</code> and deeper descendants <code>CHECK</code> without running code.{' '}
                       <strong>Phase 2 (Pull):</strong> Effects pull <code>D</code>, which checks <code>B</code> and{' '}
                       <code>C</code> first—guaranteeing <code>D</code> runs <strong>at most once</strong> per transaction
-                      and skips work if upstream equality (<code>Object.is</code>) holds!
+                      and halts downstream work if <code>Object.is(oldVal, newVal)</code> (strict value equality, where{' '}
+                      <code>NaN === NaN</code>) returns <code>true</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -665,11 +735,21 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           notes: (
             <>
               <p>
-                In 2024–2026, fine-grained Signals converged across frameworks: SolidJS pioneered VDOM-free compiled
-                DOM bindings, Svelte 5 replaced implicit compiler-only assignments with explicit universal{' '}
-                <code>$state</code>/<code>$derived</code> Runes (solving cross-module reactivity), and TC39 Stage 1+
-                Signals standardized a shared low-level Push–Pull graph primitive (<code>Signal.State</code> and{' '}
-                <code>Signal.Computed</code>) for frameworks to interoperate.
+                Contrast both halves of <strong>SignalDagPushPullSvg</strong> on the classic diamond dependency{' '}
+                <code>A → (B, C) → D</code>. In <strong>Panel A (left)</strong>, naive eager push propagates{' '}
+                <code>A = 2</code> immediately down the left branch (<code>B = 4</code>) and triggers <code>D</code>{' '}
+                before <code>C</code> updates from <code>11</code> to <code>12</code>—producing a temporary{' '}
+                <strong>diamond glitch</strong> (<code>D = 15</code>) before a second evaluation fixes it to{' '}
+                <code>16</code>.
+              </p>
+              <p>
+                In <strong>Panel B (right)</strong>, 2-phase Push–Pull solves this cleanly: Phase 1 pushes{' '}
+                <code>DIRTY</code> flags to <code>B</code> and <code>C</code> and <code>CHECK</code> to <code>D</code>{' '}
+                without executing user code. Phase 2 then pulls <code>D</code> lazily, forcing <code>B</code> (4) and{' '}
+                <code>C</code> (12) to resolve first so <code>D</code> evaluates <strong>exactly once</strong> (
+                <code>16</code>), and stops propagation early whenever <code>Object.is</code> reports an unchanged value.
+                Below, Panel 1 highlights SolidJS, Svelte 5 Runes, and TC39 Signals (<code>Signal.State</code> /{' '}
+                <code>Signal.Computed</code>).
               </p>
               <Callout kind="research" title="Dynamic Conditional Branches">
                 Because Signal subscriptions are tracked dynamically during each read (not statically once), an effect{' '}
@@ -734,21 +814,22 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                 footnote="Illustrative scaling comparison: React Compiler eliminates O(n) sibling re-renders without manual useMemo, while Signals eliminate component re-execution entirely."
               />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. How React Compiler Works (Build Time)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      React Compiler lowers JSX functions into a High-Level Intermediate Representation in{' '}
-                      <strong>SSA</strong> form, tracks mutation/aliasing across the Rules of React (pure renders,
-                      immutable props/state), and emits <code>useMemoCache(N)</code> slots (
-                      <code>if ($[0] !== x) {'{ ... }'}</code>)—auto-memoizing values AND JSX elements!
+                      React Compiler lowers JSX functions into a <strong>High-Level Intermediate Representation (HIR)</strong>{' '}
+                      control-flow graph in <strong>Static Single Assignment (SSA)</strong> form—where every variable is
+                      assigned once so dataflow is explicit. Verifying the Rules of React (pure renders, immutable
+                      props/state), it automatically replaces manual <code>useMemo</code> and <code>React.memo</code>{' '}
+                      wrappers with <code>useMemoCache(N)</code> slots (<code>if ($[0] !== x) {'{ ... }'}</code>).
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Architectural Trade-Off Matrix
                     </div>
@@ -767,9 +848,20 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           notes: (
             <>
               <p>
-                Importantly, React Compiler bails out gracefully on a single component if it violates the Rules of React
-                (for example, mutating a prop object in place or reading <code>ref.current</code> during render) without
-                breaking the rest of your app!
+                Inspect the log-scale <strong>MetricChart</strong> first: updating a single leaf cell inside a
+                10,000-row grid forces an unmemoized VDOM tree to diff ~10,000 Fibers (~14 ms, nearly blowing the 16.6 ms
+                frame budget). <strong>React Compiler</strong> cuts that to ~120 fast <code>$[k]</code> cache-slot checks
+                (~0.4 ms) without manual <code>useMemo</code>/<code>React.memo</code> boilerplate, while a{' '}
+                <strong>Fine-Grained Signal DAG</strong> skips VDOM traversal entirely and mutates 1 DOM text node
+                (~0.02 ms).
+              </p>
+              <p>
+                Next, read <strong>Panels 1 and 2</strong> to understand <em>how</em> and <em>when</em> to pick each
+                architecture. React Compiler analyzes HIR in SSA form at build time—and gracefully bails out on a single
+                component if it violates the Rules of React (for example, mutating a prop object in place or reading{' '}
+                <code>ref.current</code> during render) without breaking the rest of the app. Signals eliminate
+                component re-execution completely, trading plain-JS value ergonomics for explicit getter calls or compiler
+                runes.
               </p>
             </>
           ),
@@ -818,7 +910,7 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="1) In a 2-phase Push–Pull Signal graph (SolidJS, Svelte 5 Runes, TC39 Signals), writing `price` only pushes DIRTY/CHECK flags down the DAG. When the observer pulls `total`, `total` checks its upstream dependencies (`price` and `tax`), causing `tax` to recompute `20` first—so `total` executes ONCE with consistent values `200 + 20 = 220`. 2) React Compiler works at build time via SSA dataflow analysis, inserting `useMemoCache` (`$[k]`) checks to skip unchanged VDOM subtree re-renders while preserving plain JS values."
+              explanation="1) In a 2-phase Push–Pull Signal graph (SolidJS, Svelte 5 Runes, TC39 Signals), writing price only pushes DIRTY/CHECK flags down the DAG. When the observer pulls total, total checks its upstream dependencies (price and tax), causing tax to recompute 20 first—so total executes ONCE with consistent values 200 + 20 = 220. 2) React Compiler works at build time via SSA dataflow analysis, inserting useMemoCache ($[k]) checks to skip unchanged VDOM subtree re-renders while preserving plain JS values."
             />
           ),
           notes: (
@@ -862,38 +954,40 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
             'Budget ~400 B per double-buffered Fiber node (~4 MB for 5,000 nodes), audit React Compiler bailouts via CLI, and catch detached DOM closure leaks + LoAF stalls in DevTools.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <CodeWalkthrough
-                title="Staff Diagnostics: React Compiler CLI, Heap Retainers & LoAF Observer"
-                filename="staff-ui-audit.sh"
-                language="bash"
-                code={STAFF_DIAGNOSTIC_CLI}
-                steps={[
-                  {
-                    title: '1. Audit React Compiler Eligibility via CLI',
-                    lines: [1, 2],
-                    tag: 'Build Telemetry',
-                    explanation:
-                      'react-compiler-healthcheck scans your codebase for Rules-of-React violations (in-place state mutation, impure render reads) that force the compiler to skip memoization.',
-                  },
-                  {
-                    title: '2. Catch Detached DOM Closure Leaks',
-                    lines: [4, 5, 6],
-                    tag: 'Heap Sizing',
-                    explanation:
-                      'Taking two Chrome DevTools Heap Snapshots across route navigation and filtering "Detached" exposes exact V8 Context retainer chains holding dead DOM trees.',
-                  },
-                  {
-                    title: '3. Monitor Long Animation Frames (LoAF) in Production',
-                    lines: [8, 9, 10, 11, 12, 13],
-                    tag: '2024–2026 Telemetry',
-                    explanation:
-                      'The 2024+ Long Animation Frames (LoAF) Application Programming Interface (API) flags frame-blocking main-thread work (>50 ms from event/render start to frame presentation) and attributes stalls to specific JavaScript (JS) scripts, microtask storms, or synchronous Virtual DOM (VDOM) commits.',
-                  },
-                ]}
-              />
+              <div style={{ minWidth: 0 }}>
+                <CodeWalkthrough
+                  title="Staff Diagnostics: React Compiler CLI, Heap Retainers & LoAF Observer"
+                  filename="staff-ui-audit.sh"
+                  language="bash"
+                  code={STAFF_DIAGNOSTIC_CLI}
+                  steps={[
+                    {
+                      title: '1. Audit React Compiler Eligibility via CLI',
+                      lines: [1, 2],
+                      tag: 'Build Telemetry',
+                      explanation:
+                        'react-compiler-healthcheck scans your codebase for Rules-of-React violations (in-place state mutation, impure render reads) that force the compiler to skip memoization.',
+                    },
+                    {
+                      title: '2. Catch Detached DOM Closure Leaks',
+                      lines: [4, 5, 6],
+                      tag: 'Heap Sizing',
+                      explanation:
+                        'Taking two Chrome DevTools Heap Snapshots across route navigation and filtering "Detached" exposes exact V8 Context retainer chains holding dead DOM trees.',
+                    },
+                    {
+                      title: '3. Monitor Long Animation Frames (LoAF) in Production',
+                      lines: [8, 9, 10, 11, 12, 13],
+                      tag: '2024–2026 Telemetry',
+                      explanation:
+                        'The 2024+ Long Animation Frames (LoAF) Application Programming Interface (API) flags frame-blocking main-thread work (>50 ms from event/render start to frame presentation) and attributes stalls to specific JavaScript (JS) scripts, microtask storms, or synchronous Virtual DOM (VDOM) commits.',
+                    },
+                  ]}
+                />
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Production Sizing Math (Memory &amp; Frame Budget)
                     </div>
@@ -901,25 +995,30 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                       • <strong>Double-Buffered Fiber RAM:</strong> ~200–400 B per Fiber × 2 buffers (<code>current</code>{' '}
                       + <code>workInProgress</code>). A <code>5,000</code>-node screen consumes{' '}
                       <code>~2–4 MB</code> of Fiber metadata alone—virtualize lists &gt;<code>100</code> rows!
-                      <br />• <strong>Frame Budget:</strong> <code>16.6 ms</code> at 60 FPS (<code>8.3 ms</code> at
-                      120 Hz); Fiber yields every <code>5 ms</code> to avoid starving input.
+                      <br />• <strong>Frame Budget &amp; Web Vitals:</strong> <code>16.6 ms</code> at 60 FPS (
+                      <code>8.3 ms</code> at 120 Hz); Fiber yields every <code>5 ms</code>. Track stalls with{' '}
+                      <strong>Real-User Monitoring (RUM)</strong> (live browser telemetry) to keep{' '}
+                      <strong>Interaction to Next Paint (INP)</strong> (click-to-frame responsiveness) &le;{' '}
+                      <code>200 ms</code>, and keep object shapes consistent so V8’s optimizing{' '}
+                      <strong>TurboFan Just-In-Time (JIT)</strong> compiler avoids deoptimizations.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       2. Three Real-World Reactivity Failure Modes
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>1. Orphan Signal Effects:</strong> Creating <code>effect()</code> outside a reactive root (
-                      <code>createRoot</code> / <code>effectScope</code>) leaks subscriptions forever.
+                      <strong>1. Orphan Signal Effects:</strong> Creating <code>effect()</code> outside an explicit
+                      reactive ownership boundary (SolidJS <code>createRoot</code> / Vue <code>effectScope</code>) leaks
+                      subscriptions forever.
                       <br />
                       <strong>2. Microtask Storms:</strong> Infinite Signal/<code>useEffect</code> feedback loops drain
                       the Microtask Queue until the tab freezes.
                       <br />
                       <strong>3. Inline Object Props:</strong> Passing unmemoized <code>style={'{{}}'}</code> without
-                      React Compiler defeats <code>React.memo</code> shallow equality.
+                      React Compiler defeats <code>React.memo</code> shallow prop equality.
                     </p>
                   </div>
                 </Fragment>
@@ -929,12 +1028,21 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
           notes: (
             <>
               <p>
-                In large production apps, combining <strong>virtualization</strong> (only mounting visible rows),{' '}
-                <strong>React Compiler</strong> or <strong>Fine-Grained Signals</strong> (eliminating subtree diff
-                storms), and <strong>Long Animation Frames (LoAF)</strong> Real-User Monitoring (RUM) keeps Interaction
-                to Next Paint (INP) well below the 200 ms Google Core Web Vitals threshold. (Chapter 4 deep-dives
-                browser VSync frame timing, V8 Hidden Classes/Inline Caches &amp; TurboFan JIT deoptimizations, and{' '}
-                <code>PerformanceObserver</code> + LoAF telemetry.)
+                Step through all 3 blocks of <strong>staff-ui-audit.sh</strong> to link build checks, memory leaks, and
+                live production telemetry: Step 1 runs <code>react-compiler-healthcheck</code> to catch Rules-of-React
+                bailouts at build time; Step 2 filters Chrome DevTools Heap Snapshots for <code>&quot;Detached&quot;</code>{' '}
+                to catch V8 shared-Context closure leaks from Section 3.1.1; and Step 3 attaches a{' '}
+                <code>PerformanceObserver</code> for <strong>Long Animation Frames (LoAF)</strong> (&gt;50 ms) to
+                pinpoint exact scripts stalling frames in Real-User Monitoring (RUM).
+              </p>
+              <p>
+                Then review the two panels below: <strong>Panel 1</strong> gives concrete sizing numbers (200–400 B × 2
+                Fiber buffers = 2–4 MB per 5,000 nodes, 16.6 ms / 8.3 ms frame budgets, and the 200 ms Interaction to Next
+                Paint [INP] Core Web Vitals budget), while <strong>Panel 2</strong> summarizes the three top production
+                failure modes—orphan Signal effects outside <code>createRoot</code>/<code>effectScope</code>, microtask
+                feedback storms, and unmemoized inline props breaking <code>React.memo</code>. Chapter 4 deep-dives
+                browser VSync frame timing, V8 Hidden Classes/Inline Caches &amp; TurboFan JIT deoptimizations, and LoAF
+                telemetry.
               </p>
             </>
           ),
@@ -973,16 +1081,17 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                   and pinned by an un-cleaned timer.
                 </li>
                 <li>
-                  <strong>Prototype &amp; this:</strong> Verify why <code>new</code> (Precedence #1) overrides{' '}
-                  <code>.bind()</code> (Precedence #2).
+                  <strong>Prototype &amp; this:</strong> Verify why <code>new</code> (Precedence #1, invoking{' '}
+                  <code>[[Construct]]</code>) overrides <code>.bind()</code> (Precedence #2).
                 </li>
                 <li>
                   <strong>Async Microtasks:</strong> Trace why synchronous code and pre-<code>await</code> lines run
                   first, followed by FIFO Microtasks before <code>setTimeout</code>.
                 </li>
                 <li>
-                  <strong>VDOM vs. Signal DAG:</strong> Compare <code>O(subtree)</code> VDOM Fiber diffing against
-                  2-phase Push–Pull diamond DAG evaluation (<code>DIRTY</code>/<code>CHECK</code> → single pull).
+                  <strong>VDOM vs. Signal DAG:</strong> Compare <code>O(subtree)</code> VDOM Fiber diffing (and React
+                  Compiler <code>$[k]</code> cache slots) against 2-phase Push–Pull diamond DAG evaluation (
+                  <code>DIRTY</code>/<code>CHECK</code> → single pull).
                 </li>
               </ol>
             </>

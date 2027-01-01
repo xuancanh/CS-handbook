@@ -191,7 +191,7 @@ function SqlCompilationPipelineSvg() {
       {/* Bottom Scope Bar */}
       <rect x="26" y="172" width="768" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="410" y="188" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        <tspan fontWeight="700" fill="var(--accent)">Chapter 8 Focus:</tspan> How physical operators execute relational algebra over CPU caches &amp; Buffer Pool B (Optimizer plan search follows in Chapter 9).
+        <tspan fontWeight="700" fill="var(--accent)">Chapter 8 Focus:</tspan> How physical operators execute Relational Algebra (RA) over fast on-chip CPU caches &amp; RAM Buffer Pool B (Optimizer plan search follows in Chapter 9).
       </text>
     </svg>
   );
@@ -572,10 +572,10 @@ function VolcanoVsMaterializationSvg() {
 
       <rect x="24" y="182" width="364" height="46" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="36" y="200" fontSize="9" fontWeight="700" fill="var(--danger)">
-        CPU Bottleneck on 100M-row OLAP Scans:
+        CPU Bottleneck on 100M-row OLAP (Analytical) Scans:
       </text>
       <text x="36" y="217" fontSize="8.8" fill="var(--text-secondary)">
-        Virtual calls block inlining, thrash L1i &amp; branch predictor, block SIMD.
+        Virtual calls block inlining, thrash L1i (32 KiB code cache) &amp; BTB, block SIMD.
       </text>
 
       {/* Right: Materialization */}
@@ -597,7 +597,7 @@ function VolcanoVsMaterializationSvg() {
         RAM Buffer: 800 MB!
       </text>
       <text x="709" y="89" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
-        Spills L1/L2/L3 → DRAM
+        Spills L1/L2/L3 caches → DRAM
       </text>
 
       <rect x="440" y="114" width="166" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
@@ -703,7 +703,7 @@ function VectorizedDataChunkSvg() {
         2. 1,000× Fewer Virtual Calls + SIMD
       </text>
       <text x="528" y="147" fontSize="8.8" fill="var(--text-secondary)">
-        Tight vector loops (AVX2 / ARM NEON).
+        Tight SIMD loops (x86 AVX2 / ARM NEON).
       </text>
 
       <rect x="518" y="160" width="266" height="36" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
@@ -749,7 +749,7 @@ function VectorizedVsJitSvg() {
         ✓ Strengths: Instant startup, easy debugging, great SIMD.
       </text>
       <text x="38" y="173" fontSize="8.8" fill="var(--text-secondary)">
-        • Vectors stay in L1; SIMD gather loads scattered slots.
+        • Vectors stay in L1; SIMD gather loads scattered hash slots.
       </text>
       <text x="38" y="190" fontSize="8.8" fill="var(--text-secondary)">
         • DuckDB (2021+) &amp; Velox pair vectors with push pipelines.
@@ -761,7 +761,7 @@ function VectorizedVsJitSvg() {
         Data-Centric Push JIT (HyPer, Umbra, ClickHouse JIT)
       </text>
       <text x="614" y="46" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
-        Neumann (PVLDB 2011) · Compiles pipeline via LLVM JIT
+        Neumann (PVLDB 2011) · Compiles pipeline via LLVM JIT (machine code)
       </text>
 
       <rect x="434" y="60" width="360" height="66" rx="6" fill="var(--bg-code)" stroke="var(--purple)" />
@@ -972,11 +972,11 @@ export const algebraAndExecutionModelsTopic: Topic = {
           id: 'declarative-sql-to-algebra',
           title: 'From Declarative SQL to Relational Algebra',
           subtitle:
-            'SQL specifies WHAT result you want without specifying algorithms — the DBMS bridges that gap using Relational Algebra.',
+            'SQL (Structured Query Language) specifies WHAT result you want without specifying algorithms — the DBMS (Database Management System) bridges that gap using Relational Algebra (RA).',
           tag: 'First Principles',
           fragments: 3,
           takeaway:
-            'Relational Algebra is a closed mathematical language (relations in, relations out) that lets a DBMS compose queries into rewritable operator trees.',
+            'Relational Algebra (RA) is a closed mathematical language (relations in, relations out) that lets a DBMS compose queries into rewritable operator trees.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <SqlCompilationPipelineSvg />
@@ -998,7 +998,7 @@ export const algebraAndExecutionModelsTopic: Topic = {
                       2. Closure Property
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Every <strong>Relational Algebra</strong> operator consumes 1 or 2 relations and outputs a
+                      Every <strong>Relational Algebra (RA)</strong> operator consumes 1 or 2 relations and outputs a
                       relation — so operators compose cleanly into arbitrary trees.
                     </div>
                   </div>
@@ -1067,8 +1067,8 @@ export const algebraAndExecutionModelsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <div className="lab-grid-3">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Selection · Filter Rows
                     </div>
@@ -1081,8 +1081,8 @@ export const algebraAndExecutionModelsTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Projection · Pick Columns
                     </div>
@@ -1094,8 +1094,8 @@ export const algebraAndExecutionModelsTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--purple-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.8rem', borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Join · Combine Two Tables
                     </div>
@@ -1112,8 +1112,8 @@ export const algebraAndExecutionModelsTopic: Topic = {
               </div>
 
               <div className="lab-grid-2">
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Grouping &amp; Aggregation · Collapse Groups
                     </div>
@@ -1125,8 +1125,8 @@ export const algebraAndExecutionModelsTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Sorting · Order Tuples
                     </div>
@@ -1247,12 +1247,9 @@ export const algebraAndExecutionModelsTopic: Topic = {
                   border: '1px solid var(--border)',
                   overflowX: 'auto',
                 }}
-              >{`SELECT c.name, SUM(o.amt) AS total
-FROM Customers c
-JOIN Orders o ON c.cid = o.cid
-WHERE c.tier = 'PRO'
-GROUP BY c.name
-ORDER BY total DESC;`}</pre>
+              >
+                {'SELECT c.name, SUM(o.amt) AS total\nFROM Customers c\nJOIN Orders o ON c.cid = o.cid\nWHERE c.tier = \'PRO\'\nGROUP BY c.name\nORDER BY total DESC;'}
+              </pre>
               <p>
                 In this tiny 7-row example, filtering <code>Customers</code> before the join saves only 1 row. On a
                 real warehouse where <code>Customers</code> has 10M rows (5% PRO) and <code>Orders</code> has 1B rows,
@@ -1276,8 +1273,8 @@ ORDER BY total DESC;`}</pre>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <LogicalVsPhysicalSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       One Logical Join → Three Physical Algorithms
                     </div>
@@ -1288,8 +1285,8 @@ ORDER BY total DESC;`}</pre>
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Physical Properties Matter (&quot;Interesting Orders&quot;)
                     </div>
@@ -1452,12 +1449,23 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
             />
           ),
           notes: (
-            <p>
-              If an engine has a B+Tree index on <code>created_at</code>, it can walk the index leaf pages backward in
-              descending order, test <code>amt &gt; 100</code> on each row, and stop after 10 matches — turning Query B
-              back into a streaming plan! Recognizing when an index eliminates a pipeline breaker is a core skill for
-              Chapter 9&apos;s query tuning.
-            </p>
+            <>
+              <p>
+                Walk through the two operator pipelines in the scenario: in Query A (<code>SeqScan → Filter → Limit 10</code>),
+                every operator is <strong>streaming</strong>. As soon as 10 rows satisfying <code>amt &gt; 100</code>{' '}
+                surface from the first few heap pages, <code>Limit</code> closes its child iterator and halts the scan in
+                0.4 ms. In Query B, inserting an unindexed <code>ORDER BY created_at DESC</code> introduces a{' '}
+                <strong>Sort (<MathFormula tex="\tau" />) pipeline breaker</strong>: the single newest matching row could
+                sit on the very last page of the 80 GB heap file, so the engine must read all 500M rows (using a
+                bounded Top-10 min-heap in RAM) before emitting row #1.
+              </p>
+              <p>
+                Notice why the other distractors fail: sorting never switches bag semantics to set deduplication (that
+                requires <code>DISTINCT</code>), <code>WHERE</code> filters remain fully parallel and compatible with{' '}
+                <code>LIMIT</code>, and if a B+Tree index existed on <code>created_at</code>, the engine could walk
+                index leaves backward to eliminate the Sort breaker and restore sub-millisecond streaming execution!
+              </p>
+            </>
           ),
         },
       ],
@@ -1526,14 +1534,14 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
                   lines: [13, 14, 15],
                   tag: 'CPU Hot Path',
                   explanation:
-                    'Control flows top-down: root->next() invokes child->next() via a vtable (virtual method table: a struct of function pointers for runtime polymorphism), forcing an indirect CPU jump for EVERY tuple.',
+                    'Control flows top-down: root->next() invokes child->next() via a vtable (virtual method table: a struct of function pointers for runtime polymorphism), forcing an indirect CPU jump for EVERY tuple—preventing compiler inlining and forcing the CPU to guess jump targets.',
                 },
                 {
-                  title: 'Predicate Check, Emit 1 Tuple, or EOF',
+                  title: 'Predicate Check, Emit 1 Tuple, or End-of-Stream (EOF)',
                   lines: [16, 17, 18, 19, 20, 21],
                   tag: 'Streaming',
                   explanation:
-                    'As soon as one tuple passes pred(out), Filter returns true upward (O(1) memory, trivial LIMIT short-circuiting). Returning false propagates EOF up the tree.',
+                    'As soon as one tuple passes pred(out), Filter returns true upward (O(1) memory, trivial LIMIT short-circuiting). Returning false propagates EOF (End of File / end-of-stream) up the tree.',
                 },
               ]}
             />
@@ -1589,33 +1597,35 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
           tag: 'Hardware Reality',
           fragments: 2,
           takeaway:
-            'Volcano is too fine-grained (1 row/call destroys CPU Instructions Per Cycle — IPC), while Materialization is too coarse-grained (full columns overflow L3 cache into DRAM).',
+            'Volcano is too fine-grained (1 row/call drops CPU IPC — Instructions Per Cycle, or raises CPI — Cycles Per Instruction), while Materialization is too coarse-grained (full columns overflow L1/L2/L3 CPU caches into main DRAM).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <VolcanoVsMaterializationSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Why Volcano Burns CPU Cycles
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       On 4 operators × 100M rows, Volcano executes <strong>400M indirect calls</strong> — blocking
-                      inlining, thrashing the L1 instruction cache (L1i) and Branch Target Buffer (BTB, which caches
-                      indirect jump targets), and defeating <strong>SIMD</strong> (Single Instruction, Multiple Data)
-                      vector lanes.
+                      compiler inlining, evicting hot loop code from the tiny <strong>L1i</strong> (Level-1 instruction
+                      cache, ~32 KiB), and overflowing the <strong>BTB</strong> (Branch Target Buffer, which caches
+                      indirect jump targets, causing ~15-cycle pipeline flushes) while scalar per-row loops defeat{' '}
+                      <strong>SIMD</strong> (Single Instruction, Multiple Data: 4–16 values per vector instruction).
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Why Full Materialization Fails at Scale
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Early <strong>MonetDB</strong> ran each operator to completion in one tight C loop over an entire
                       column. Dispatch dropped to zero, <em>but</em> gigabyte-sized intermediate arrays spilled out of
-                      L3 cache into slow DRAM (10–50× lower bandwidth than L1!).
+                      the on-chip <strong>L1/L2/L3 CPU caches</strong> into slower main <strong>DRAM</strong> (Dynamic
+                      RAM, 10–50× lower bandwidth than L1!).
                     </div>
                   </div>
                 </Fragment>
@@ -1784,8 +1794,8 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <VectorizedVsJitSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Invert Control: Pull → Push + Operator Fusion
                     </div>
@@ -1796,15 +1806,17 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Production Reality: JIT Compile Time vs. Execution
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>LLVM JIT</strong> (Just-In-Time compilation from LLVM Intermediate Representation, IR)
-                      takes <strong>10–100 ms</strong> — fatal for 0.5 ms OLTP! Engines gate it via cost thresholds (
-                      <code>jit_above_cost</code>) or fast custom IR (<strong>Umbra Flying Start</strong>).
+                      <strong>LLVM JIT</strong> (LLVM compiler backend doing Just-In-Time native machine-code
+                      compilation from its Intermediate Representation, <strong>IR</strong>) takes{' '}
+                      <strong>10–100 ms</strong> — fatal for 0.5 ms <strong>OLTP</strong> (Online Transaction Processing:
+                      fast point lookups/writes)! Engines gate it via cost thresholds (<code>jit_above_cost</code>) or
+                      fast custom IR (<strong>Umbra Flying Start</strong>, compiling a lightweight IR in &lt;1 ms).
                     </div>
                   </div>
                 </Fragment>
@@ -1902,8 +1914,9 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <code>Agg</code> pulls 1 row at a time from <code>Filter</code>, which loops over{' '}
-                      <code>Scan</code>. At ~50% selectivity, <code>if (amt &gt; 50)</code> stalls the CPU pipeline on
-                      branch mispredictions (~15 cycles each).
+                      <code>Scan</code>. At ~50% random selectivity, the CPU&apos;s branch predictor guesses wrong half
+                      the time on <code>if (amt &gt; 50)</code>, flushing ~15 cycles of speculative pipeline work per
+                      mispredict.
                     </div>
                   </div>
                 </Fragment>
@@ -2006,12 +2019,23 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
             />
           ),
           notes: (
-            <p>
-              Note that PostgreSQL itself introduced optional LLVM JIT expression compilation (PostgreSQL 11+) to
-              claw back some of Volcano&apos;s per-tuple dispatch cost on heavy analytical queries, while pure OLAP
-              engines like DuckDB, ClickHouse, and Meta Velox build vectorized columnar execution into every operator
-              from the ground up.
-            </p>
+            <>
+              <p>
+                Walk through why DuckDB&apos;s 2,048-row <code>DataChunk</code> architecture wins against both extremes on
+                this 200M-row analytical scan: (1) versus PostgreSQL&apos;s Volcano iterator, batching 2,048 values per{' '}
+                <code>next()</code> call cuts indirect virtual-call overhead by ~2,048× and replaces unpredictable
+                per-row <code>if</code> branches with branchless SIMD loops over contiguous column arrays; (2) versus
+                early MonetDB&apos;s full-column materialization, each 2,048-element array (~16 KiB for 8-byte values)
+                stays inside L1/L2 CPU cache rather than spilling 200M-row intermediates (~1.6 GB) to DRAM.
+              </p>
+              <p>
+                Note why the distractors fail: option (a) describes HyPer/Umbra push-based LLVM JIT compilation rather
+                than DuckDB&apos;s precompiled vector kernels; option (c) confuses storage-layer B+Tree indexing with
+                execution granularity; and option (d) confuses operator semantics (<code>HashAggregate</code> is still a
+                pipeline breaker) with batch size. PostgreSQL 11+ also added optional LLVM JIT expression compilation to
+                reclaim part of Volcano&apos;s dispatch overhead on heavy OLAP queries.
+              </p>
+            </>
           ),
         },
       ],

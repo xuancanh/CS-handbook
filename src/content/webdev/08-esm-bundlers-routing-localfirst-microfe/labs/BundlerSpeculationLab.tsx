@@ -126,7 +126,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
     ],
     questionStem:
-      'In a 4-hop nested dynamic import chain (80 ms RTT + parse per hop), what breaks Largest Contentful Paint (LCP), and what flattens the module graph?',
+      'In a 4-hop nested dynamic import chain (80 ms Round-Trip Time (RTT) + parse per hop), what breaks Largest Contentful Paint (LCP), and what flattens the module graph?',
     options: [
       {
         id: 'a',
@@ -138,7 +138,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'c',
-        label: 'Converting ESM back to CommonJS require() eliminates browser round trips',
+        label: 'Converting ECMAScript Modules (ESM) back to CommonJS require() eliminates browser round trips',
       },
     ],
     truthId: 'b',
@@ -199,7 +199,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 230,
         end: 245,
         label: 'Click -> Instant Swap (~15ms)',
-        shortLabel: 'Click Swap',
+        shortLabel: 'Click Swap (~15ms)',
         tone: 'ok',
         revealAtStep: 2,
       },
@@ -250,7 +250,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'PerformanceNavigationTiming.activationStart = 228ms | Header: Sec-Purpose: prefetch;prerender | Guard: href_matches exclusion',
     stepSummaries: [
       'Step 0 (Predict): User hovers over /checkout for 140 ms. Predict how moderate prerender behaves versus prefetch—and what happens if /logout is matched.',
-      'Step 1 (Observe Prerender): At hover (~40 ms), browser issues GET with Sec-Purpose: prefetch;prerender and builds the hidden DOM/CSSOM/JS tree offscreen.',
+      'Step 1 (Observe Prerender): At hover (~40 ms), browser issues GET with Sec-Purpose: prefetch;prerender and builds the hidden Document Object Model (DOM), CSS Object Model (CSSOM), and JS tree offscreen.',
       'Step 2 (Trap Exposed): Clicking at t = 230 ms swaps the live tree in ~15 ms (near-zero LCP), BUT an unexcluded GET /logout or stale auth cache corrupts session state!',
       'Step 3 (Fix & Verdict): Exclude stateful URLs via where.not.href_matches, use POST for mutations, and emit Clear-Site-Data: "prefetchCache" on auth changes.',
     ],
@@ -268,7 +268,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 0,
         end: 25,
         label: 'Offline Edit (0.4ms UI commit)',
-        shortLabel: 'UI Commit',
+        shortLabel: 'UI Commit (0.4ms)',
         tone: 'ok',
         revealAtStep: 0,
       },
@@ -307,26 +307,26 @@ const PRESETS: Record<PresetId, LabPreset> = {
         lane: 3,
         start: 220,
         end: 385,
-        label: 'Reconnect: Idempotent Push + HLC LWW Merge',
+        label: 'Reconnect: Idempotent Push + HLC Last-Write-Wins (LWW) Merge',
         shortLabel: 'HLC Sync OK',
         tone: 'ok',
         revealAtStep: 3,
       },
     ],
     questionStem:
-      'Why does Local-First SQLite-WASM inside a Dedicated Worker use OPFS SyncAccessHandle instead of IndexedDB—and how does reconnect avoid duplicate writes?',
+      'Why does Local-First SQLite-WASM (WebAssembly) inside a Dedicated Worker use Origin Private File System (OPFS) SyncAccessHandle instead of IndexedDB—and how does reconnect avoid duplicate writes?',
     options: [
       {
         id: 'a',
-        label: 'OPFS runs inside the Main UI thread so React reads SQLite synchronously without IPC',
+        label: 'OPFS runs inside the Main UI thread so React reads SQLite synchronously without Inter-Process Communication (IPC)',
       },
       {
         id: 'b',
-        label: 'OPFS SyncAccessHandle gives synchronous byte-range file I/O in a Worker (fast WAL), while clientMutationId + HLC ensures idempotent convergence',
+        label: 'OPFS SyncAccessHandle gives synchronous byte-range file I/O in a Worker (fast Write-Ahead Log, WAL), while clientMutationId + Hybrid Logical Clock (HLC) ensures idempotent convergence',
       },
       {
         id: 'c',
-        label: 'IndexedDB automatically resolves CRDT merge conflicts using TCP sequence numbers',
+        label: 'IndexedDB automatically resolves Conflict-free Replicated Data Type (CRDT) merge conflicts using TCP sequence numbers',
       },
     ],
     truthId: 'b',
@@ -336,10 +336,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { label: 'Conflict Resolution', value: 'clientMutationId + HLC', tone: 'ok' },
     ],
     telemetryPreview:
-      'Worker SQLite3 VFS=opfs-sahpool | Outbox drained 2 ops (0 duplicates) | HLC(1735584000, c=1, node=A) > node=B',
+      'Worker SQLite3 Virtual File System (VFS)=opfs-sahpool | Outbox drained 2 ops (0 duplicates) | HLC(1735584000, c=1, node=A) > node=B',
     stepSummaries: [
       'Step 0 (Predict): User edits a task while offline. Predict where the write lands immediately and how conflicts resolve when two devices edit offline.',
-      'Step 1 (Observe Local Commit): Worker writes synchronously to OPFS WAL via FileSystemSyncAccessHandle and appends an idempotent op to the Outbox table.',
+      'Step 1 (Observe Local Commit): Worker writes synchronously to the OPFS Write-Ahead Log (WAL) via FileSystemSyncAccessHandle and appends an idempotent op to the Outbox table.',
       'Step 2 (Observe Offline Queue): Network drops do NOT block UI; local reads see the committed state immediately while outbox entries await connectivity.',
       'Step 3 (Fix & Verdict): On reconnect, the sync engine flushes clientMutationId-keyed ops idempotently and merges concurrent fields deterministically via Hybrid Logical Clocks (HLC).',
     ],
@@ -413,7 +413,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
     ],
     questionStem:
-      'Why does loading a Remote micro-frontend compiled with react@19.0.0 inside a Host on react@18.3.1 break Hooks unlessModule Federation singleton negotiation is enforced?',
+      'Why does loading a Remote Micro-Frontend (MFE) compiled with react@19.0.0 inside a Host on react@18.3.1 break Hooks unless Module Federation singleton negotiation is enforced?',
     options: [
       {
         id: 'a',
@@ -504,7 +504,7 @@ export function BundlerSpeculationLab() {
   return (
     <CustomLab
       title="Bundler Waterfalls, Speculation Rules, Local-First OPFS & MFE Simulator"
-      badge="POE Simulator · Ch 5"
+      badge="Predict → Observe → Explain (POE) · Ch 5"
       actions={
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
           <button
@@ -708,8 +708,10 @@ export function BundlerSpeculationLab() {
             const x = toX(b.start);
             const w = toW(b.start, b.end);
             const y = 32 + b.lane * 38;
-            const useLong = w >= b.label.length * 5.1 + 16;
-            const displayLabel = useLong ? b.label : b.shortLabel ?? b.label;
+            const useLong = w >= b.label.length * 5.2 + 16;
+            const shortText = b.shortLabel ?? b.label;
+            const fitsInside = useLong || w >= shortText.length * 5.2 + 14;
+            const displayLabel = useLong ? b.label : shortText;
             return (
               <g key={b.id} className="bsl-bar-anim">
                 <rect
@@ -723,13 +725,13 @@ export function BundlerSpeculationLab() {
                   strokeWidth="1.4"
                 />
                 <text
-                  x={x + w / 2}
+                  x={fitsInside ? x + w / 2 : x + w + 6}
                   y={y + 14}
-                  textAnchor="middle"
+                  textAnchor={fitsInside ? 'middle' : 'start'}
                   fontSize="7.8"
                   fontWeight="700"
                   fontFamily="var(--font-mono)"
-                  fill="var(--text)"
+                  fill={fitsInside ? 'var(--text)' : TONE_HEX[b.tone]}
                 >
                   {displayLabel}
                 </text>

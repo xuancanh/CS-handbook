@@ -45,7 +45,7 @@ function NestedLoopVariantsSvg() {
         Cost: M + (pR · M) · N
       </text>
       <text x="136" y="167" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        M=200, pR=100, N=500 ⇒
+        M=200p, pR=100 rows/p, N=500p ⇒
       </text>
       <text x="136" y="182" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         10,000,200 page I/Os!
@@ -319,17 +319,56 @@ function InMemoryHashTablesSvg() {
         1. Chained Buckets (Pointer Chase)
       </text>
       <rect x="24" y="44" width="224" height="96" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="34" y="62" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        dir[0] → [k=12 | ptr] → [k=44 | null]
+      {/* Directory Row 0 */}
+      <rect x="32" y="52" width="44" height="20" rx="3" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="54" y="65" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        dir[0]
       </text>
-      <text x="34" y="82" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        dir[1] → null
+      <line x1="76" y1="62" x2="88" y2="62" stroke="var(--text-muted)" strokeWidth="1.2" />
+      <rect x="90" y="52" width="40" height="20" rx="3" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="110" y="65" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        k=12
       </text>
-      <text x="34" y="102" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        dir[2] → [heap ptr] ──▶ [k=18] ──▶ [k=90]
+      <line x1="130" y1="62" x2="142" y2="62" stroke="var(--text-muted)" strokeWidth="1.2" />
+      <rect x="144" y="52" width="40" height="20" rx="3" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="164" y="65" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        k=44
       </text>
-      <text x="136" y="126" textAnchor="middle" fontSize="8.8" fill="var(--danger)">
-        2+ dependent DRAM misses!
+
+      {/* Directory Row 1 */}
+      <rect x="32" y="78" width="44" height="20" rx="3" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="54" y="91" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        dir[1]
+      </text>
+      <line x1="76" y1="88" x2="88" y2="88" stroke="var(--text-muted)" strokeWidth="1.2" />
+      <rect x="90" y="78" width="40" height="20" rx="3" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="110" y="91" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-faint)">
+        null
+      </text>
+
+      {/* Directory Row 2 */}
+      <rect x="32" y="104" width="44" height="20" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="54" y="117" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        dir[2]
+      </text>
+      <line x1="76" y1="114" x2="86" y2="114" stroke="var(--danger)" strokeWidth="1.3" />
+      <rect x="88" y="104" width="38" height="20" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="107" y="117" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        heap
+      </text>
+      <line x1="126" y1="114" x2="136" y2="114" stroke="var(--danger)" strokeWidth="1.3" />
+      <rect x="138" y="104" width="38" height="20" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="157" y="117" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        k=18
+      </text>
+      <line x1="176" y1="114" x2="186" y2="114" stroke="var(--danger)" strokeWidth="1.3" />
+      <rect x="188" y="104" width="38" height="20" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="207" y="117" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        k=90
+      </text>
+
+      <text x="136" y="135" textAnchor="middle" fontSize="8.4" fontWeight="600" fill="var(--danger)">
+        2+ dependent DRAM misses per chain!
       </text>
       <rect x="24" y="148" width="224" height="56" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="34" y="166" fontSize="8.8" fontWeight="700" fill="var(--danger)">
@@ -453,7 +492,7 @@ function RadixPartitioningSvg() {
         />
       ))}
       <text x="206" y="118" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Random probe → ~80 ns DRAM + TLB page walk!
+        Random probe → ~80 ns DRAM + TLB (page walk)!
       </text>
 
       <rect x="28" y="142" width="356" height="60" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
@@ -652,7 +691,7 @@ function HashAggSpillFlowSvg() {
         1. Fill RAM Table (≤ work_mem)
       </text>
       <text x="140" y="48" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        Insert group keys up to NDV budget;
+        Insert keys up to NDV (distinct) budget;
       </text>
       <text x="140" y="61" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         update sums in RAM while it fits.
@@ -826,7 +865,7 @@ function ParallelHashJoinSvg() {
         Each core appends to private buffers;
       </text>
       <text x="32" y="110" fontSize="8.8" fill="var(--text-secondary)">
-        zero mutexes or atomic CAS contention!
+        zero mutexes or atomic CAS (Compare-And-Swap)!
       </text>
 
       <path d="M 256 74 L 284 74" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#phjArr)" />
@@ -922,13 +961,13 @@ function ComposableStackAndHftSvg() {
         Apache Arrow (Zero-Copy Columnar Memory) + SIMD Executors
       </text>
       <text x="233" y="184" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        DataFusion (Rust) &amp; Meta Velox (C++) share Arrow buffers with 0 ser/de!
+        DataFusion (Rust) &amp; Meta Velox (C++) share Arrow buffers (0 copy/parse)!
       </text>
 
       {/* Right: HFT kdb+/q Vectorization */}
       <rect x="472" y="10" width="338" height="202" rx="8" fill="var(--bg-subtle)" stroke="var(--teal-border)" />
       <text x="641" y="30" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--teal)">
-        HFT Tick-DB Vectorization (kdb+ / q)
+        High-Frequency Trading (HFT) Tick-DB (kdb+ / q)
       </text>
 
       <rect x="488" y="44" width="306" height="64" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
@@ -944,7 +983,7 @@ function ComposableStackAndHftSvg() {
 
       <rect x="488" y="118" width="306" height="80" rx="5" fill="var(--teal-soft)" stroke="var(--teal-border)" />
       <text x="500" y="136" fontSize="9" fontWeight="700" fill="var(--teal)">
-        Array-at-a-Time Predated Vector Ops:
+        Array-at-a-Time Vector Ops:
       </text>
       <text x="500" y="153" fontSize="8.8" fill="var(--text-secondary)">
         • In-memory temporal joins (asof aj, window wj)
@@ -1107,7 +1146,7 @@ export const joinsSortAndParallelismTopic: Topic = {
                     'Disk Input': 'P3..P7 remaining',
                     'RAM Frames (B=3)': '[P0, P1, P2] sorted in RAM',
                     'Sorted Runs': 'Run0 (3p)',
-                    'Cumulative I/O': '6 I/Os (3R + 3W)',
+                    'Cumulative I/O': '6 I/Os (3 Read + 3 Write)',
                   },
                 },
                 {
@@ -1198,7 +1237,7 @@ export const joinsSortAndParallelismTopic: Topic = {
                 {
                   label: 'Aggarwal–Vitter (CACM 1988) Lower Bound & Two-Pass Capacity',
                   tex: '\\text{I/O}_{\\text{merge}} = O\\!\\left(\\frac{N}{B}\\log_{M/B}\\frac{N}{B}\\right) \\;=\\; \\Omega\\!\\left(\\frac{N}{B}\\log_{M/B}\\frac{N}{B}\\right)_{\\text{Aggarwal–Vitter}}',
-                  note: 'External k-way merge sort is asymptotically OPTIMAL in the DAM model! For 2 passes (4(N/B) I/Os), N/B ≤ F(F−1): 8 MiB RAM (F=1,000 frames) sorts 8 GiB; 80 MiB sorts 800 GiB.',
+                  note: 'External k-way merge sort is asymptotically OPTIMAL in the DAM (Disk Access Machine, I/O-counting) model! For 2 passes (4(N/B) I/Os), N/B ≤ F(F−1): 8 MiB RAM (F=1,000 frames) sorts 8 GiB; 80 MiB sorts 800 GiB.',
                 },
               ]}
             />
@@ -1284,11 +1323,12 @@ export const joinsSortAndParallelismTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      When Index NLJ Wins (OLTP)
+                      When Index NLJ (INLJ) Wins (OLTP)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Joining 10 filtered orders against a 100M-row <code>Users</code> table via its primary-key B+Tree
-                      reads ~30 pages total — 100,000× faster than scanning all of <code>Users</code> for a hash join.
+                      For <strong>OLTP</strong> (fast indexed transactional lookups), joining 10 filtered orders against a
+                      100M-row <code>Users</code> table via its primary-key B+Tree reads ~30 pages total — 100,000×
+                      faster than scanning all of <code>Users</code> for a hash join.
                     </div>
                   </div>
                 </Fragment>
@@ -1448,8 +1488,8 @@ export const joinsSortAndParallelismTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.66rem' }}>
               <SortMergeJoinSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Deriving the 5(M+N) → 3(M+N) Shortcut
                     </div>
@@ -1462,8 +1502,8 @@ export const joinsSortAndParallelismTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       When Sort-Merge Beats Grace Hash Join
                     </div>
@@ -1481,12 +1521,13 @@ export const joinsSortAndParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle duplicate-key edge case in Sort-Merge Join: if <MathFormula tex="R" /> has{' '}
-                <MathFormula tex="d_R" /> tuples with key <code>3</code> and <MathFormula tex="S" /> has{' '}
-                <MathFormula tex="d_S" /> tuples with key <code>3</code>, the inner pointer on <MathFormula tex="S" />{' '}
-                must <strong>mark</strong> the first <code>3</code> and <strong>reset</strong> back to it for every{' '}
-                <code>3</code> in <MathFormula tex="R" /> (emitting all <MathFormula tex="d_R \cdot d_S" /> matching
-                pairs). In a pathological all-duplicate key column, even Sort-Merge degrades to{' '}
+                Walk through the two-pointer trace in the diagram above: scanning sorted{' '}
+                <code>R = [1, 3ₐ, 3_b, 5]</code> and <code>S = [2, 3ₓ, 3ᵧ, 4]</code> advances whichever pointer holds
+                the smaller key (<code>1 &lt; 2</code>, then <code>2 &lt; 3</code>). When both pointers meet on key{' '}
+                <code>3</code>, the inner pointer on <MathFormula tex="S" /> must <strong>mark</strong> the first{' '}
+                <code>3</code> and <strong>reset</strong> back to that mark for every additional <code>3</code> in{' '}
+                <MathFormula tex="R" /> — emitting all <MathFormula tex="d_R \cdot d_S = 2 \times 2 = 4" /> matching
+                pairs. In a pathological all-duplicate key column, even Sort-Merge degrades to{' '}
                 <MathFormula tex="O(|R| \cdot |S|)" /> comparisons (spilling if one duplicate group exceeds RAM).
               </p>
               <Callout kind="invariant" title="Combined Pass 1 Capacity Bound">
@@ -1579,13 +1620,27 @@ export const joinsSortAndParallelismTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the subtle tie-breaker between BNLJ (with <MathFormula tex="R" /> outer) and In-Memory Hash Join
-              when <MathFormula tex="M \le B - 2" />: both perform identical disk I/O (<MathFormula tex="M + N" />),
-              which is why production engines build an in-memory hash table over the <MathFormula tex="B - 2" /> outer
-              pages whenever the join predicate is equality — turning <MathFormula tex="O(|R| \cdot |S|)" /> CPU
-              comparisons into <MathFormula tex="O(|R| + |S|)" />!
-            </p>
+            <>
+              <p>
+                Walk through the buffer math for <MathFormula tex="M = 200, N = 5{,}000, B = 250" />: because the
+                smaller relation <MathFormula tex="R" /> fits completely inside <MathFormula tex="B - 2 = 248" /> buffer
+                frames, an In-Memory Hash Join builds the hash table on <MathFormula tex="R" /> in{' '}
+                <MathFormula tex="200" /> page reads and streams <MathFormula tex="S" /> once in{' '}
+                <MathFormula tex="5{,}000" /> reads — totaling <code>5,200</code> page I/Os with zero disk spills. By
+                contrast, Sort-Merge Join requires sorting both tables (<MathFormula tex="M + N = 5{,}200 > B" />),
+                costing <MathFormula tex="3(M + N) = 15{,}600" /> I/Os; putting larger <MathFormula tex="S" /> on the
+                outer loop of BNLJ forces <MathFormula tex="\lceil 5000 / 248 \rceil = 21" /> scans of{' '}
+                <MathFormula tex="R" /> (<MathFormula tex="5000 + 21 \times 200 = 9{,}200" /> I/Os); and building a Grace
+                Hash table on <MathFormula tex="S" /> unnecessarily spills to disk (<MathFormula tex="15{,}600" /> I/Os).
+              </p>
+              <p>
+                Notice the classic tie-breaker between BNLJ (with <MathFormula tex="R" /> outer) and In-Memory Hash Join
+                when <MathFormula tex="M \le B - 2" />: both perform identical disk I/O (<MathFormula tex="M + N" />),
+                which is why production engines build an in-memory hash table over the <MathFormula tex="B - 2" /> outer
+                pages whenever the join predicate is equality — turning <MathFormula tex="O(|R| \cdot |S|)" /> CPU
+                comparisons into <MathFormula tex="O(|R| + |S|)" />!
+              </p>
+            </>
           ),
         },
       ],
@@ -1650,7 +1705,8 @@ export const joinsSortAndParallelismTopic: Topic = {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>Open addressing</strong> stores entries directly in one flat array: on collision,{' '}
                       <strong>linear probing</strong> checks <code>slot+1, +2</code> in the same cache line.{' '}
-                      <strong>Robin Hood hashing</strong> swaps entries so probe distance stays tightly bounded.
+                      <strong>Robin Hood hashing</strong> swaps entries so probe distance <code>d</code> (PSL: probe
+                      sequence length) stays tightly bounded.
                     </div>
                   </div>
                 </Fragment>
@@ -1706,8 +1762,8 @@ export const joinsSortAndParallelismTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.66rem' }}>
               <RadixPartitioningSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Radix-Bit Clustering into L2 Cache
                     </div>
@@ -1718,8 +1774,8 @@ export const joinsSortAndParallelismTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       L1 dTLB Fan-Out Limit (64 Entries)
                     </div>
@@ -1786,8 +1842,8 @@ export const joinsSortAndParallelismTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.66rem' }}>
               <BloomFilterPushdownSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Zero False Negatives = 100% Exact Semantics
                     </div>
@@ -1797,8 +1853,8 @@ export const joinsSortAndParallelismTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Synergy with Columnar Storage (Parquet / DuckDB)
                     </div>
@@ -1892,8 +1948,8 @@ export const joinsSortAndParallelismTopic: Topic = {
                 footnote="Illustrative latency cliff when group-table state (~28 MB) exceeds PostgreSQL work_mem and spills partitions to temporary files."
               />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.78rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.78rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Hash Agg vs. Stream (Sort) Agg
                     </div>
@@ -1904,15 +1960,15 @@ export const joinsSortAndParallelismTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.78rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.78rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       The work_mem OOM Trap
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       PostgreSQL allocates <code>work_mem</code> <strong>per Sort/Hash node per worker</strong>, NOT per
                       server! Setting <code>work_mem = 2 GB</code> globally × 4 nodes × 50 queries ={' '}
-                      <strong>400 GB RAM → Linux OOM killer!</strong> Tune per-session for analytics instead.
+                      <strong>400 GB RAM → Linux OOM (Out-Of-Memory) killer!</strong> Tune per-session for analytics instead.
                     </div>
                   </div>
                 </Fragment>
@@ -1987,12 +2043,25 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
             />
           ),
           notes: (
-            <p>
-              PostgreSQL 13 introduced <code>hash_mem_multiplier</code> (originally defaulting to <code>1.0</code> in PG
-              13–14, then raised to default <code>2.0</code> in PG 15+), giving hash-based operators twice{' '}
-              <code>work_mem</code> of headroom relative to sort nodes while keeping global <code>work_mem</code>{' '}
-              conservative for high-concurrency OLTP pools.
-            </p>
+            <>
+              <p>
+                Read the <code>EXPLAIN (ANALYZE, BUFFERS)</code> counters line by line: <code>Hash Join</code> reports{' '}
+                <code>Batches: 1, Memory: 128kB</code>, confirming the small <code>campaigns</code> build table fit in
+                RAM with zero disk spills (eliminating option c). Meanwhile, <code>HashAggregate</code> reports{' '}
+                <code>Batches: 64, Disk Usage: 312MB</code> because millions of distinct <code>session_id</code> groups
+                blew past the 4 MB <code>work_mem</code> cap and spilled 64 temporary partition files to{' '}
+                <code>pgsql_tmp</code>.
+              </p>
+              <p>
+                Raising global <code>work_mem</code> to 1 GB (option a) on a 300-connection server risks multiplying 300
+                sessions × multiple hash/sort nodes past 64 GB RAM into a Linux OOM kill, and Block Nested Loop (option
+                d) is a join method, not an aggregation operator. Instead, scope <code>SET LOCAL work_mem</code> to the
+                reporting job (or add a pre-sorted index for Stream/GroupAggregate). Note also that PostgreSQL 13
+                introduced <code>hash_mem_multiplier</code> (defaulting to <code>1.0</code> in PG 13–14, then raised to{' '}
+                <code>2.0</code> in PG 15+), giving hash operators twice <code>work_mem</code> of headroom relative to
+                sort nodes while keeping global defaults safe for OLTP.
+              </p>
+            </>
           ),
         },
       ],
@@ -2065,10 +2134,11 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
                       NUMA First-Touch &amp; cgroup memory.high
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      NUMA local RAM is ~70 ns vs. ~140 ns remote: Linux <code>first-touch</code> pins pages to the
-                      init thread&apos;s socket unless workers init local morsels (or use{' '}
-                      <code>numactl --interleave=all</code>). Watch cgroup <code>memory.high</code> direct-reclaim
-                      throttling!
+                      <strong>NUMA</strong> (Non-Uniform Memory Access: multi-socket RAM where local memory is ~70 ns vs.
+                      ~140 ns remote): Linux <code>first-touch</code> pins pages to the init thread&apos;s socket unless
+                      workers init local morsels (or use <code>numactl --interleave=all</code>). Watch{' '}
+                      <strong>cgroup <code>memory.high</code></strong> (container soft RAM cap whose direct reclaim
+                      throttles threads)!
                     </div>
                   </div>
                 </Fragment>
@@ -2279,8 +2349,8 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.64rem' }}>
               <ComposableStackAndHftSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.8rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Composable Stack: Arrow · Substrait · DataFusion · Velox
                     </div>
@@ -2292,16 +2362,18 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.8rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       HFT Tick-DB Vectorization &amp; Pinned Execution (kdb+ / LMAX)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>kdb+ / q</strong> stores columns as contiguous mmap arrays so <code>asof</code> joins run
-                      in tight C vector loops; ultra-low-latency engines pin cores via <code>isolcpus</code>,{' '}
-                      <code>nohz_full</code> &amp; <code>mlockall()</code> and offload <code>fsync()</code> to an async{' '}
-                      <code>O_DIRECT</code> ring-buffer logger!
+                      <strong>kdb+ / q</strong> stores columns as contiguous memory-mapped arrays so <code>asof</code>{' '}
+                      joins run in tight C vector loops; ultra-low-latency <strong>HFT</strong> (High-Frequency
+                      Trading) engines isolate cores via Linux <code>isolcpus</code> / <code>nohz_full</code> (no
+                      scheduler/timer interrupts) &amp; <code>mlockall()</code> (no page faults), offloading{' '}
+                      <code>fsync()</code> to an async <code>O_DIRECT</code> (unbuffered) <strong>SPSC</strong>{' '}
+                      (Single-Producer Single-Consumer) ring-buffer logger!
                     </div>
                   </div>
                 </Fragment>
@@ -2333,8 +2405,8 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
                   threads isolate dedicated cores from the CFS scheduler (<code>isolcpus</code>), suppress kernel timer
                   interrupts (<code>nohz_full</code>), pin all memory against page faults (
                   <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code>), and strictly decouple <code>fsync()</code>{' '}
-                  durability from the pinned hot thread via a lock-free SPSC ring buffer drained by a separate async{' '}
-                  <code>O_DIRECT</code> logger thread.
+                  durability from the pinned hot thread via a lock-free SPSC (Single-Producer, Single-Consumer) ring
+                  buffer drained by a separate async <code>O_DIRECT</code> logger thread.
                 </li>
               </ul>
             </Callout>
@@ -2352,8 +2424,8 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                       1. GYO Acyclicity Test (Graham / Yu–Ozsoyoğlu)
                     </div>
@@ -2369,8 +2441,8 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                       2. Yannakakis 2-Pass Semijoin Reduction (VLDB 1981)
                     </div>
@@ -2391,9 +2463,9 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
               <Fragment index={2} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ padding: '0.45rem 0.68rem', fontSize: '0.76rem' }}>
                   <strong>Production Bridge:</strong> Exact Yannakakis semijoin sweeps inspire DuckDB/Umbra/Spark{' '}
-                  <strong>Dynamic Bloom-Filter Semi-Join Pushdowns</strong> (§8.2.2) and DuckDB&apos;s{' '}
-                  <code>PTX</code> / full-reducer extensions for star-schema queries — whereas <em>cyclic</em> queries
-                  that fail GYO require WCOJ (next slide)!
+                  <strong>Dynamic Bloom-Filter Semi-Join Pushdowns</strong> (§8.2.2) and{' '}
+                  <strong>Predicate Transfer / full-reducer</strong> extensions for star-schema queries — whereas{' '}
+                  <em>cyclic</em> queries that fail GYO require WCOJ (next slide)!
                 </div>
               </Fragment>
             </div>
@@ -2455,28 +2527,28 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.66rem' }}>
               <WcojTriangleSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Why Binary Joins Fail Cyclic Queries
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       For the triangle query <MathFormula tex="R(a,b) \bowtie S(b,c) \bowtie T(c,a)" /> over{' '}
                       <MathFormula tex="N" /> edges, the densest clique has <MathFormula tex="V \approx \sqrt{2N}" />{' '}
-                      vertices, yielding the <strong>AGM bound</strong> of at most{' '}
+                      vertices, yielding the <strong>Atserias–Grohe–Marx (AGM) bound</strong> of at most{' '}
                       <MathFormula tex="O(V^3) = O(N^{3/2})" /> triangles — yet any binary join first materializes up to{' '}
                       <MathFormula tex="\Theta(N^2)" /> doomed 2-hop paths!
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Variable-at-a-Time Nested Trie Intersection
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>Leapfrog Triejoin</strong> (Veldhuizen 2014) and <strong>Free Join</strong> (Wang et al.,
-                      SIGMOD 2023) index relations as nested attribute tries (e.g.,{' '}
+                      <strong>Leapfrog Triejoin (LFTJ, Veldhuizen 2014)</strong> and <strong>Free Join</strong> (Wang
+                      et al., SIGMOD 2023) index relations as nested attribute tries (e.g.,{' '}
                       <code>R[a] → sorted list of b</code>) and intersect one variable at a time across all tables,
                       matching <MathFormula tex="O(N^{3/2})" /> worst-case work!
                     </div>
@@ -2576,11 +2648,22 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
             />
           ),
           notes: (
-            <p>
-              Fine-grained dynamic morsel scheduling also protects against <em>OS jitter</em> and <em>co-resident noisy
-              neighbors</em>: if one physical core gets briefly preempted by an interrupt or background daemon, the
-              other 63 cores seamlessly absorb its unstarted morsels!
-            </p>
+            <>
+              <p>
+                Contrast the two execution patterns on this 64-core NUMA server: under static range partitioning
+                (Volcano <code>Exchange</code>), 58 cores finish the sparse 90% of the table in 0.2 s and sit idle at
+                the pipeline barrier while 6 cores churn for 4.5 s through the dense 10%. Under{' '}
+                <strong>Morsel-Driven Parallelism</strong>, splitting 1B rows into ~10,000 fine-grained morsels (~100K
+                rows each) lets those 58 faster cores dynamically steal remaining dense morsels (preferring NUMA-local
+                socket memory first, then cross-socket once local morsels drain) so all 64 cores finish together.
+              </p>
+              <p>
+                Notice why the distractors fail: pre-sorting 1B rows (option a) costs far more I/O than the scan itself;
+                running on 1 core (option c) abandons 98% of server compute; and WCOJ (option d) cures cyclic
+                multi-way join explosions, not single-table positional scan skew. Dynamic morsel stealing also absorbs
+                OS scheduler jitter and co-resident noisy-neighbor stalls seamlessly.
+              </p>
+            </>
           ),
         },
       ],

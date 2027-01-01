@@ -136,7 +136,7 @@ export const useRedAndBackpressureTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Start Top-Down with RED (Symptoms)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -269,6 +269,75 @@ export const useRedAndBackpressureTopic: Topic = {
               year: 2013,
             },
           ],
+        },
+        {
+          id: 'mg1-variance-worked-trace',
+          title: 'Worked M/G/1 Trace: Why Service-Time Variance Doubles Queue Wait',
+          subtitle:
+            'Plugging concrete numbers into Pollaczek–Khinchine (C_v² = 0 vs. 1 vs. 9) at fixed ρ = 70% utilization before designing admission caps',
+          tag: 'Mechanism · Worked Variance Math',
+          fragments: 2,
+          takeaway:
+            'At fixed ρ = 70% utilization and S = 10 ms, shifting from deterministic service (C_v² = 0) to a heavy GC tail (C_v² = 9) multiplies queue wait 10× (11.7 ms → 116.7 ms).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Worked Comparison at Fixed ρ = 0.70 (Mean Service Time S = 10 ms)
+                </div>
+                <MathFormula
+                  tex="W_q = S \cdot \frac{\rho}{1 - \rho} \cdot \left(\frac{1 + C_v^2}{2}\right) = 10\text{ ms} \cdot \frac{0.70}{0.30} \cdot \left(\frac{1 + C_v^2}{2}\right) = 23.33\text{ ms} \cdot \left(\frac{1 + C_v^2}{2}\right)"
+                  display
+                />
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. Deterministic vs. Exponential (C_v² = 0 vs. 1)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>M/D/1 (constant 10 ms, <MathFormula tex="C_v^2 = 0" />):</strong>{' '}
+                      <MathFormula tex="W_q = 23.33 \times 0.5 = 11.7\text{ ms}" />.{' '}
+                      <strong>M/M/1 (exponential, <MathFormula tex="C_v^2 = 1" />):</strong>{' '}
+                      <MathFormula tex="W_q = 23.33 \times 1.0 = 23.3\text{ ms}" /> (2× worse at identical CPU!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      2. Bimodal GC / Lock Tail (C_v² = 9)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>M/G/1 (<MathFormula tex="C_v^2 = 9" />):</strong>{' '}
+                      <MathFormula tex="W_q = 23.33 \times \frac{1 + 9}{2} = 116.7\text{ ms}" />! Even at{' '}
+                      <code>70%</code> CPU, high variance explodes queue wait <code>10×</code>—making bounded concurrency
+                      mandatory.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the three regimes in the Pollaczek–Khinchine formula above: notice that utilization{' '}
+                <MathFormula tex="\rho = 0.70" /> and mean service time <MathFormula tex="S = 10\text{ ms}" /> stay{' '}
+                <em>identical</em> across all three cases! What changes is purely the squared Coefficient of Variation{' '}
+                <MathFormula tex="C_v^2 = \sigma_S^2 / S^2" />: deterministic hardware work (<MathFormula tex="C_v^2 = 0" />)
+                cuts queue wait in half compared to <code>M/M/1</code>, whereas a heavy tail (<MathFormula tex="C_v^2 = 9" />)
+                multiplies queue wait by 5× above <code>M/M/1</code>.
+              </p>
+              <p>
+                This explains why Chapter 4 (taming GC pauses) and Chapter 5 (taming TCP/JSON stalls) directly improve
+                queue capacity in Chapter 6: lowering <MathFormula tex="C_v^2" /> lets you run higher safe utilization
+                without breaching SLOs!
+              </p>
+            </>
+          ),
+          terms: ['Saturation Knee'],
         },
       ],
     },
@@ -738,10 +807,21 @@ impl AdaptiveGate {
             />
           ),
           notes: (
-            <p>
-              Double-check the units in Little’s Law: <code>400 req/s × 0.025 s = 10</code> dimensionless in-flight
-              requests! Mixing milliseconds with seconds is the #1 calculation slip in production capacity reviews.
-            </p>
+            <>
+              <p>
+                <strong>Walk through the Little’s Law unit conversion carefully:</strong> Capacity{' '}
+                <MathFormula tex="\mu = 400\text{ req/s}" /> and SLO budget{' '}
+                <MathFormula tex="W_{\max} = 25\text{ ms} = 0.025\text{ s}" />, so{' '}
+                <MathFormula tex="L_{\max} = 400 \times 0.025 = 10" /> dimensionless in-flight requests! Mixing
+                milliseconds with seconds (computing <code>400 × 25 = 10,000</code>) is the #1 calculation slip in
+                production capacity reviews.
+              </p>
+              <p>
+                Notice why Options A, B, and D fail: longer timeouts + bigger FIFO buffers worsen zombie work (Option A);
+                400 permits yields <MathFormula tex="W = 400/400 = 1{,}000\text{ ms}" /> (40× over SLO, Option B); and
+                unbounded LIFO with 3× retries amplifies arrival pressure (Option D).
+              </p>
+            </>
           ),
         },
         {
@@ -783,11 +863,18 @@ impl AdaptiveGate {
             />
           ),
           notes: (
-            <p>
-              Notice how Option D ties together RED Duration, USE Utilization vs. Saturation, 64 B Mechanical Sympathy,
-              and microbenchmark experimental validity (a 1-thread test cannot measure multi-core cache-coherency
-              scaling!).
-            </p>
+            <>
+              <p>
+                <strong>Walk through both halves of the diagnosis:</strong> In production across 32 threads, incrementing
+                an unpadded shared counter triggers continuous cross-socket <strong>MESI RFO</strong> cache-line
+                invalidations—creating heavy USE Saturation and <code>180 ms</code> RED Duration P99 even though global
+                CPU Utilization sits at just <code>42%</code>!
+              </p>
+              <p>
+                Meanwhile, the 1-threaded microbenchmark never triggers cross-core cache-line bouncing, hiding the
+                contention completely. Options A, B, and C invert how THP, DCE, and 256-byte L1 LUTs behave in hardware.
+              </p>
+            </>
           ),
         },
       ],

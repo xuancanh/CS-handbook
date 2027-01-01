@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
 } from '@/primitives';
@@ -289,22 +290,22 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
                   {
                     label: '1. Pointwise Baseline Failure',
                     tex: '\\mathcal{L}_{\\text{MSE}} = \\sum_{i=1}^{N} (s_i - y_i)^2 \\quad \\text{(scale-bound, position-blind)}',
-                    note: 'Pointwise Mean Squared Error (MSE) assumes y in {0,1,2,3} has uniform spacing and weights rank 400 errors equally with rank 1.',
+                    note: 'Where N = candidate docs, s_i = model score, y_i in {0,1,2,3} = ground-truth grade. Assumes uniform grade spacing and weights rank-400 errors equally with rank-1.',
                   },
                   {
                     label: '2. Pairwise Preference Probability',
                     tex: 'P_{ij} = P(D_i \\succ D_j) = \\frac{1}{1 + e^{-\\sigma(s_i - s_j)}}',
-                    note: 'Given a labeled pair (y_i > y_j) from the same query, map score gap (s_i - s_j) via logistic sigmoid.',
+                    note: 'Where sigma > 0 = sigmoid slope and (s_i - s_j) = predicted score gap between labeled pair y_i > y_j from the same query.',
                   },
                   {
                     label: '3. RankNet Cross-Entropy Loss',
                     tex: 'C_{ij} = -\\bar{P}_{ij} \\log P_{ij} - (1 - \\bar{P}_{ij}) \\log(1 - P_{ij}) = \\log\\bigl(1 + e^{-\\sigma(s_i - s_j)}\\bigr)',
-                    note: 'For ground-truth preference P_bar_ij = 1, minimizing C_ij pushes s_i > s_j smoothly (cf. RankSVM hinge loss max(0, 1 - (s_i - s_j))).',
+                    note: 'Where P_bar_ij = 1 is target preference for y_i > y_j. Minimizing C_ij smoothly pushes s_i > s_j (cf. RankSVM hinge loss max(0, 1 - (s_i - s_j))).',
                   },
                   {
                     label: '4. Unweighted Pairwise Gradient',
                     tex: '\\frac{\\partial C_{ij}}{\\partial s_i} = \\frac{-\\sigma}{1 + e^{\\sigma(s_i - s_j)}} = -\\frac{\\partial C_{ij}}{\\partial s_j}',
-                    note: 'Clean pairwise push-pull! Yet notice: swapping rank 1 & 2 gets the exact same weight as swapping rank 49 & 50.',
+                    note: 'Clean push-pull gradient! Yet swapping ranks 1 & 2 gets the exact same weight as swapping ranks 49 & 50.',
                   },
                 ]}
               />
@@ -339,12 +340,23 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>RankSVM (Joachims 2002)</strong> uses a Support Vector Machine hinge loss{' '}
-                <code>max(0, 1 - (w^T x_i - w^T x_j))</code> over within-query pairs, whereas{' '}
-                <strong>RankNet (Burges et al. 2005)</strong> replaces the hinge with smooth cross-entropy so neural
-                networks or trees can optimize gradients cleanly. Both share the same fundamental limitation: pairwise
-                losses do not weight pairs by their impact on top-K list metrics like NDCG.
+                Walk through the 4 derivation steps and the two failure cards below them to understand why Learning-to-Rank
+                evolved from Pointwise → Pairwise → Listwise:
               </p>
+              <ul>
+                <li>
+                  <strong>Pointwise (Step 1 + Left Card):</strong> Training a regression model on{' '}
+                  <MathFormula tex="(s_i - y_i)^2" /> wastes tree splits predicting absolute score offsets across easy vs.
+                  hard queries—and treats an error at rank 400 identically to an error at rank 1.
+                </li>
+                <li>
+                  <strong>Pairwise RankSVM &amp; RankNet (Steps 2–4 + Right Card):</strong> Using within-query score
+                  differences <MathFormula tex="(s_i - s_j)" /> eliminates cross-query calibration noise (RankSVM uses
+                  hinge loss; RankNet uses smooth logistic cross-entropy). Yet unweighted pairs still care just as much
+                  about fixing ranks 50 vs. 51 as ranks 1 vs. 2—setting up LambdaMART&apos;s{' '}
+                  <MathFormula tex="|\Delta\text{NDCG}_{ij}|" /> breakthrough next!
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -380,12 +392,12 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
                   {
                     label: '1. Why NDCG Cannot Be Differentiated Directly',
                     tex: '\\text{NDCG}@K = \\frac{1}{\\text{IDCG}@K} \\sum_{r=1}^{K} \\frac{2^{y_r} - 1}{\\log_2(r + 1)}',
-                    note: 'Rank position r = 1 + sum_j 1_{s_j > s_i} is a piecewise-constant step function (normalized by Ideal Discounted Cumulative Gain IDCG@K): d(NDCG)/ds = 0 almost everywhere!',
+                    note: 'Where K = cutoff, r = rank, y_r = grade at rank r, and IDCG@K = ideal max DCG. Sorting makes r a step function of scores s, so d(NDCG)/ds = 0 almost everywhere!',
                   },
                   {
                     label: '2. LambdaRank / LambdaMART Pseudo-Gradient',
                     tex: '\\lambda_{ij} = \\frac{-\\sigma}{1 + e^{\\sigma(s_i - s_j)}} \\cdot |\\Delta\\text{NDCG}_{ij}|, \\qquad \\lambda_i = \\sum_{j: y_i > y_j} \\lambda_{ij} - \\sum_{j: y_j > y_i} \\lambda_{ji}',
-                    note: '|Delta NDCG_ij| is the exact NDCG change if documents i and j swapped ranks in the current sorted list.',
+                    note: 'Where |Delta NDCG_ij| = exact change in NDCG if docs i and j swapped ranks in the current sorted list, and lambda_i = net gradient on doc i.',
                   },
                   {
                     label: '3. Worked Calculation: (y=3@pos3 vs y=0@pos1)',
@@ -395,7 +407,7 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
                   {
                     label: '4. MART Second-Order Newton Leaf Value',
                     tex: 'h_{ij} = \\sigma^2 |\\Delta\\text{NDCG}_{ij}| \\rho_{ij}(1 - \\rho_{ij}), \\quad w_m = \\frac{-\\sum_{i \\in I_m} \\lambda_i}{\\sum_{i \\in I_m} h_i + \\gamma}',
-                    note: 'XGBoost / LightGBM fit each new regression tree directly to (-lambda_i) and refine leaf weights with second-order Hessian h_i!',
+                    note: 'Where rho_ij = 1/(1+e^{sigma(s_i-s_j)}), h_i = summed Hessian on doc i, I_m = docs in tree leaf m, gamma = L2 reg, and w_m = leaf output.',
                   },
                 ]}
               />
@@ -430,11 +442,24 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the genius of Burges, Ragno, &amp; Le (2006): in gradient descent, you never actually evaluate the
-                loss function to step parameters—you only need the <strong>gradient vector</strong>! By proving
-                empirically and theoretically that <span className="mono">λ_i</span> corresponds to a smooth implicit
-                upper-bound surrogate for NDCG, LambdaMART inherits the exact optimization target of IR evaluation.
+                Walk through the 4 derivation steps and the worked calculation (<MathFormula tex="0.394" /> vs.{' '}
+                <MathFormula tex="0.125" />) to see why LambdaMART dominates L1 tabular ranking:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Pseudo-Gradients Work (Steps 1–2):</strong> Gradient boosting never needs to evaluate the
+                  loss function directly—it only needs first derivatives (<MathFormula tex="\lambda_i" />) and second
+                  derivatives (<MathFormula tex="h_i" />). Multiplying each RankNet pair gradient by{' '}
+                  <MathFormula tex="|\Delta\text{NDCG}_{ij}|" /> forces the tree ensemble to chase swaps that actually
+                  move NDCG@K!
+                </li>
+                <li>
+                  <strong>Worked Verification (Step 3):</strong> Moving an exact gold doc (<MathFormula tex="y=3" />)
+                  from rank 3 up to rank 1 yields <MathFormula tex="|\Delta\text{NDCG}| = 0.394" />—a{' '}
+                  <strong>3.16×</strong> larger gradient than promoting a <MathFormula tex="y=2" /> doc from rank 2 to
+                  rank 1 (<MathFormula tex="0.125" />), and orders of magnitude larger than fixing rank 50 vs. 51!
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -745,12 +770,25 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Training-Serving Feature Skew</strong> is one of the sneakiest bugs in production LTR:
-                your model trains with offline <code>doc_ctr_7d = 0.18</code> computed from a batch Hive job, while the
-                live Redis feature store returns <code>0.0</code> on cold cache misses or computes a differently tokenized
-                BM25 score. Offline validation looks phenomenal while production A/B tests crash! Point-in-time serving
-                feature logging eliminates this discrepancy completely.
+                Walk through the 4-step deadline sequence in the diagram above to see how production search cascades stay
+                under an <code>80 ms</code> Service-Level Agreement (SLA) even during GPU traffic spikes:
               </p>
+              <ul>
+                <li>
+                  <strong>Point-in-Time Feature Logging (Step 2):</strong> Whenever L1 LambdaMART scores 1,000 candidates,
+                  it logs the <em>exact</em> serving-time feature vector to Kafka. Backfilling features later from a
+                  nightly database snapshot introduces <strong>Training-Serving Feature Skew</strong> (training on future
+                  clicks/BM25 values while live Redis misses return <code>0.0</code>). Monitor Population Stability
+                  Index (<code>PSI</code>—a distribution-shift score comparing live vs. training feature histograms) and
+                  alert if <code>PSI &gt; 0.1</code>.
+                </li>
+                <li>
+                  <strong>Deadline-Aware Circuit Breaking (Steps 3–4):</strong> Subtracting elapsed time leaves ~45 ms
+                  for the L2 Cross-Encoder GPU pool. During a traffic spike (queue &gt; 110 ms), the circuit breaker trips
+                  open and returns L1 LambdaMART&apos;s calibrated top-20 in <strong>35 ms</strong>—preserving availability
+                  with zero cascading retry storms!
+                </li>
+              </ul>
             </>
           ),
         },

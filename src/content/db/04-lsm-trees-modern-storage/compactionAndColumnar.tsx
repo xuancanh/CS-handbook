@@ -3,96 +3,63 @@ import { Callout } from '@/components/Callout';
 import { CheckQuestion, Derivation, Fragment, MathFormula, MetricChart } from '@/primitives';
 import { LsmCompactionLab } from './labs/LsmCompactionLab';
 
-function RumConjectureVisual() {
+function RumConjectureSvg() {
   return (
-    <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'stretch', flexWrap: 'wrap' }}>
-      <Fragment index={0} focusMode="highlight" style={{ flex: '1 1 360px' }}>
-        <div className="panel-box" style={{ height: '100%', padding: '0.45rem 0.6rem' }}>
-          <svg
-            viewBox="0 0 430 278"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="The RUM Conjecture triangle showing the fundamental tradeoff between Read, Update (Write), and Memory (Space) overhead across B+Trees, Leveled LSMs, and Size-Tiered LSMs"
-          >
-            <polygon
-              points="215,34 62,244 368,244"
-              fill="var(--bg-subtle)"
-              stroke="var(--border-strong)"
-              strokeWidth="2"
-            />
-            <circle cx="215" cy="34" r="10" fill="var(--accent)" />
-            <text x="215" y="18" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
-              LOW READ OVERHEAD (RA)
-            </text>
-            <circle cx="62" cy="244" r="10" fill="var(--ok)" />
-            <text x="86" y="268" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
-              LOW WRITE OVERHEAD (WA)
-            </text>
-            <circle cx="368" cy="244" r="10" fill="var(--purple)" />
-            <text x="342" y="268" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
-              LOW SPACE OVERHEAD (SA)
-            </text>
+    <svg
+      viewBox="0 0 430 296"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="The RUM Conjecture triangle showing the fundamental tradeoff between Read, Update (Write), and Memory (Space) overhead across B+Trees, Leveled LSMs, and Size-Tiered LSMs"
+    >
+      {/* Top On-Canvas Legend defining RUM, RA, WA, SA */}
+      <rect x="8" y="4" width="414" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="215" y="18.5" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-secondary)">
+        RUM: Read Amp (RA) · Update/Write Amp (WA) · Memory/Space Amp (SA)
+      </text>
 
-            <rect x="236" y="88" width="166" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-            <text x="319" y="107" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
-              B+Tree (InnoDB / PG)
-            </text>
-            <text x="319" y="123" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
-              Low RA · ~1.4× SA · HIGH WA
-            </text>
+      <polygon
+        points="215,52 62,258 368,258"
+        fill="var(--bg-subtle)"
+        stroke="var(--border-strong)"
+        strokeWidth="2"
+      />
+      <circle cx="215" cy="52" r="10" fill="var(--accent)" />
+      <text x="215" y="38" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+        LOW READ OVERHEAD (RA)
+      </text>
+      <circle cx="62" cy="258" r="10" fill="var(--ok)" />
+      <text x="86" y="282" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        LOW WRITE OVERHEAD (WA)
+      </text>
+      <circle cx="368" cy="258" r="10" fill="var(--purple)" />
+      <text x="342" y="282" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--purple)">
+        LOW SPACE OVERHEAD (SA)
+      </text>
 
-            <rect x="18" y="164" width="174" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-            <text x="105" y="183" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
-              Size-Tiered LSM (Cassandra)
-            </text>
-            <text x="105" y="199" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
-              LOW WA · Higher RA · ~2× SA
-            </text>
+      <rect x="236" y="106" width="166" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="319" y="125" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+        B+Tree (InnoDB / PG)
+      </text>
+      <text x="319" y="141" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        Low RA · ~1.4× SA · HIGH WA
+      </text>
 
-            <rect x="212" y="176" width="178" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-            <text x="301" y="195" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
-              Leveled LSM (RocksDB)
-            </text>
-            <text x="301" y="211" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
-              ~1.11× SA · Bounded RA · Mid WA
-            </text>
-          </svg>
-        </div>
-      </Fragment>
+      <rect x="18" y="182" width="174" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="105" y="201" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+        Size-Tiered LSM (Cassandra)
+      </text>
+      <text x="105" y="217" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        LOW WA · Higher RA · ~2× SA
+      </text>
 
-      <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-        <Fragment index={1} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)' }}>
-            <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
-              R — Read Amplification (RA)
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
-              Physical pages/bytes read per logical lookup. Adding Bloom filters &amp; compaction lowers RA at the cost of SA &amp; WA.
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={2} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)', background: 'var(--ok-soft)' }}>
-            <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
-              U — Update / Write Amplification (WA)
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
-              Physical bytes written per logical byte modified. Deferring sorting/merging lowers WA but increases RA and SA!
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={3} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--purple-border)', background: 'var(--purple-soft)' }}>
-            <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
-              M — Memory / Space Amplification (SA)
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
-              Total on-disk bytes (stale versions, tombstones, fragmentation) / live bytes. Eager compaction lowers SA (~1.1×) via higher WA.
-            </div>
-          </div>
-        </Fragment>
-      </div>
-    </div>
+      <rect x="212" y="194" width="178" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="301" y="213" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
+        Leveled LSM (RocksDB)
+      </text>
+      <text x="301" y="229" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        ~1.11× SA · Bounded RA · Mid WA
+      </text>
+    </svg>
   );
 }
 
@@ -200,8 +167,8 @@ function SizeTieredCompactionSvg() {
       <text x="592" y="229" fontSize="9" fontWeight="700" fill="var(--danger)">
         − High SA: ~2.0× (transient + stale)
       </text>
-      <text x="592" y="246" fontSize="8.2" fill="var(--text-muted)">
-        Used by Cassandra STCS, ScyllaDB, RocksDB Universal
+      <text x="592" y="246" fontSize="8" fill="var(--text-muted)">
+        Cassandra Size-Tiered (STCS), ScyllaDB, RocksDB Universal
       </text>
     </svg>
   );
@@ -211,7 +178,7 @@ function LeveledCompactionSvg() {
   const l3Labels = ['a–c', 'd–e', 'f–h', 'i–k', 'l–n', 'o–p', 'q–s', 't–u', 'v–w', 'x–z'];
   return (
     <svg
-      viewBox="0 0 860 298"
+      viewBox="0 0 860 326"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Leveled Compaction with 10x size ratio per level showing non-overlapping sorted runs in L1 through L3, 1.11x space amplification, and 10x merge rewrite cost"
@@ -223,96 +190,100 @@ function LeveledCompactionSvg() {
       </defs>
 
       {/* L0 */}
-      <rect x="16" y="14" width="546" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="28" y="40" fontSize="10" fontWeight="700" fill="var(--warn)">
-        L0 (~256 MiB · Overlapping)
+      <rect x="16" y="10" width="546" height="58" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="28" y="27" fontSize="9.8" fontWeight="700" fill="var(--warn)">
+        L0 (~256 MiB · Overlapping Flushed SSTables)
       </text>
-      {[210, 326, 442].map((x, i) => (
-        <g key={x}>
-          <rect x={x} y="23" width="106" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
-          <text x={x + 53} y="40" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
-            L0-{i + 1} [a..z]
+      {[
+        { x: 28, txt: 'L0-1 [a..z]' },
+        { x: 204, txt: 'L0-2 [a..z]' },
+        { x: 380, txt: 'L0-3 [a..z]' },
+      ].map((s) => (
+        <g key={s.txt}>
+          <rect x={s.x} y="35" width="168" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
+          <text x={s.x + 84} y="51" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+            {s.txt}
           </text>
         </g>
       ))}
 
       {/* L1 (256 MiB, Disjoint) */}
-      <rect x="16" y="70" width="546" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="28" y="98" fontSize="10" fontWeight="700" fill="var(--accent)">
-        L1 (256 MiB · Disjoint)
+      <rect x="16" y="78" width="546" height="60" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="28" y="96" fontSize="9.8" fontWeight="700" fill="var(--accent)">
+        L1 (256 MiB · Disjoint Sorted Runs)
       </text>
       {[
-        { x: 196, txt: '[a..f]', pick: false },
-        { x: 286, txt: '[g..m]', pick: true },
-        { x: 376, txt: '[n..s]', pick: false },
-        { x: 466, txt: '[t..z]', pick: false },
+        { x: 28, txt: '[a..f]', pick: false },
+        { x: 162, txt: '[g..m]', pick: true },
+        { x: 296, txt: '[n..s]', pick: false },
+        { x: 430, txt: '[t..z]', pick: false },
       ].map((s) => (
         <g key={s.txt}>
           <rect
             x={s.x}
-            y="80"
-            width="82"
-            height="28"
+            y="104"
+            width="120"
+            height="25"
             rx="4"
             fill={s.pick ? 'var(--purple-soft)' : 'var(--bg-elevated)'}
             stroke={s.pick ? 'var(--purple)' : 'var(--accent)'}
             strokeWidth={s.pick ? '2' : '1.2'}
           />
-          <text x={s.x + 41} y="98" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+          <text x={s.x + 60} y="120" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
             {s.txt}
           </text>
         </g>
       ))}
 
       {/* Merge fanout arrows from 1 L1 file [g..m] to overlapping L2 files */}
-      <path d="M 327 108 L 284 146" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
-      <path d="M 327 108 L 348 146" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
-      <path d="M 327 108 L 412 146" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
-      <rect x="358" y="121" width="194" height="20" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="455" y="135" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <path d="M 222 129 L 154 166" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
+      <path d="M 222 129 L 238 166" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
+      <path d="M 222 129 L 322 166" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#lcsArr)" />
+      <rect x="330" y="141" width="220" height="20" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="440" y="155" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         1 L1 file overlaps ~10 L2 files!
       </text>
 
       {/* L2 (2.56 GiB, Disjoint, 10x L1) */}
-      <rect x="16" y="148" width="546" height="50" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="28" y="177" fontSize="10" fontWeight="700" fill="var(--purple)">
-        L2 (2.56 GiB · 10× L1)
+      <rect x="16" y="168" width="546" height="62" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="28" y="186" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+        L2 (2.56 GiB · 10× L1 · Disjoint)
       </text>
       {[
-        { x: 184, txt: '[a..d]', hi: false },
-        { x: 244, txt: '[e..h]', hi: true },
-        { x: 304, txt: '[i..k]', hi: true },
-        { x: 364, txt: '[l..n]', hi: true },
-        { x: 424, txt: '[o..t]', hi: false },
-        { x: 484, txt: '[u..z]', hi: false },
+        { x: 28, txt: '[a..d]', hi: false },
+        { x: 114, txt: '[e..h]', hi: true },
+        { x: 200, txt: '[i..k]', hi: true },
+        { x: 286, txt: '[l..n]', hi: true },
+        { x: 372, txt: '[o..t]', hi: false },
+        { x: 458, txt: '[u..z]', hi: false },
       ].map((s) => (
         <g key={s.txt}>
           <rect
             x={s.x}
-            y="159"
-            width="54"
-            height="28"
+            y="194"
+            width="78"
+            height="26"
             rx="4"
             fill={s.hi ? 'var(--warn-soft)' : 'var(--bg-elevated)'}
             stroke={s.hi ? 'var(--warn)' : 'var(--purple)'}
             strokeWidth={s.hi ? '1.8' : '1.1'}
           />
-          <text x={s.x + 27} y="177" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
+          <text x={s.x + 39} y="211" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
             {s.txt}
           </text>
         </g>
       ))}
 
       {/* L3 (25.6 GiB, Disjoint, 10x L2) */}
-      <rect x="16" y="212" width="546" height="72" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="28" y="232" fontSize="10" fontWeight="700" fill="var(--teal)">
+      <rect x="16" y="242" width="546" height="72" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="28" y="262" fontSize="9.8" fontWeight="700" fill="var(--teal)">
         L3 (25.6 GiB · 10× L2 — Holds ~90% of Entire Database!)
       </text>
       {l3Labels.map((lbl, idx) => (
         <g key={lbl}>
           <rect
             x={28 + idx * 52}
-            y="241"
+            y="271"
             width="46"
             height="20"
             rx="3"
@@ -321,7 +292,7 @@ function LeveledCompactionSvg() {
           />
           <text
             x={51 + idx * 52}
-            y="254"
+            y="284"
             textAnchor="middle"
             fontSize="7.4"
             fontFamily="var(--font-mono)"
@@ -332,46 +303,46 @@ function LeveledCompactionSvg() {
           </text>
         </g>
       ))}
-      <text x="289" y="276" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
+      <text x="289" y="306" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
         Non-overlapping 64 MiB SSTables sorted across full keyspace
       </text>
 
       {/* Right Column: Geometric Series Math */}
-      <rect x="578" y="14" width="266" height="270" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="711" y="38" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="578" y="10" width="266" height="304" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="711" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Why RocksDB Uses T = 10
       </text>
 
-      <rect x="592" y="50" width="238" height="70" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="604" y="68" fontSize="9.4" fontWeight="700" fill="var(--ok)">
+      <rect x="592" y="52" width="238" height="76" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="604" y="72" fontSize="9.4" fontWeight="700" fill="var(--ok)">
         Tiny Space Amplification (~1.11×)
       </text>
-      <text x="604" y="86" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="604" y="92" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         SA ≤ 1 + 1/10 + 1/100 + … = 1.11×
       </text>
-      <text x="604" y="105" fontSize="8.3" fill="var(--text-secondary)">
+      <text x="604" y="112" fontSize="8.3" fill="var(--text-secondary)">
         All upper levels combined are ≤ 11% of Lmax!
       </text>
 
-      <rect x="592" y="128" width="238" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="604" y="146" fontSize="9.4" fontWeight="700" fill="var(--accent)">
+      <rect x="592" y="140" width="238" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="604" y="160" fontSize="9.4" fontWeight="700" fill="var(--accent)">
         Bounded Read Amplification
       </text>
-      <text x="604" y="164" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="604" y="180" fontSize="8.5" fill="var(--text-secondary)">
         Disjoint ranges ⇒ at most 1 SSTable per
       </text>
-      <text x="604" y="178" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="604" y="196" fontSize="8.5" fill="var(--text-secondary)">
         level L1..Lk (plus L0), pruned by Bloom!
       </text>
 
-      <rect x="592" y="198" width="238" height="60" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="604" y="216" fontSize="9.4" fontWeight="700" fill="var(--warn)">
+      <rect x="592" y="226" width="238" height="74" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="604" y="246" fontSize="9.4" fontWeight="700" fill="var(--warn)">
         Higher Write Amp (~10–30×)
       </text>
-      <text x="604" y="234" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="604" y="266" fontSize="8.5" fill="var(--text-secondary)">
         Promoting 1 file from Lᵢ → Lᵢ₊₁ rewrites
       </text>
-      <text x="604" y="248" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="604" y="282" fontSize="8.5" fill="var(--text-secondary)">
         ~T = 10 overlapping files per level.
       </text>
     </svg>
@@ -434,16 +405,16 @@ function L0WriteStallSvg() {
         36: FULL STOP!
       </text>
 
-      <text x="264" y="108" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="260" y="108" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ok)">
         trigger = 4:   start background L0 → L1 compaction
       </text>
-      <text x="264" y="126" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
-        slowdown = 20: throttle via delayed_write_rate (16 MB/s default, scales down)
+      <text x="260" y="126" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        slowdown = 20: throttle via delayed_write_rate (16 MB/s)
       </text>
-      <text x="264" y="144" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="260" y="144" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         stop = 36:     BLOCK ALL WRITES until L0 drains!
       </text>
-      <text x="264" y="161" fontSize="8.2" fill="var(--text-muted)">
+      <text x="260" y="161" fontSize="8.2" fill="var(--text-muted)">
         L0 → L1 is single-threaded by default because L0 files overlap!
       </text>
 
@@ -481,184 +452,112 @@ function L0WriteStallSvg() {
   );
 }
 
-function MonkeyLevelPyramidVisual() {
+function MonkeyLevelPyramidSvg() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-      <Fragment index={0} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.55rem 0.72rem' }}>
-          <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
-            10× Leveled LSM Pyramid: Why Flat 10 Bits/Key Wastes ~90% of Filter RAM
-          </div>
-          <svg
-            viewBox="0 0 820 112"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Monkey level-aware filter bit allocation across a 10x Leveled LSM pyramid showing 16 bits per key on L0-L4 and 5 to 6 bits per key on Lmax"
-          >
-            {[
-              {
-                y: 8,
-                lvl: 'L0–L4 (~1% of keys · 10M)',
-                barW: 48,
-                bits: '16 bits/key → ~0.01% FPR',
-                ram: '~20 MiB RAM',
-                tone: 'var(--ok)',
-                bg: 'var(--ok-soft)',
-                bd: 'var(--ok-border)',
-              },
-              {
-                y: 42,
-                lvl: 'L5 (~9% of keys · 90M)',
-                barW: 120,
-                bits: '10 bits/key (or Ribbon) → ~1% FPR',
-                ram: '~100 MiB RAM',
-                tone: 'var(--purple)',
-                bg: 'var(--purple-soft)',
-                bd: 'var(--purple-border)',
-              },
-              {
-                y: 76,
-                lvl: 'L6 / Lmax (~90% · 900M)',
-                barW: 265,
-                bits: '5–6 bits/key (or 0 if hit-heavy) → ~6% FPR',
-                ram: '~530 MiB RAM',
-                tone: 'var(--warn)',
-                bg: 'var(--warn-soft)',
-                bd: 'var(--warn-border)',
-              },
-            ].map((row) => (
-              <g key={row.lvl}>
-                <text x="8" y={row.y + 17} fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
-                  {row.lvl}
-                </text>
-                <rect x="206" y={row.y + 4} width={row.barW} height="18" rx="4" fill={row.tone} opacity="0.85" />
-                <rect x="492" y={row.y + 2} width="232" height="22" rx="4" fill={row.bg} stroke={row.bd} />
-                <text x="608" y={row.y + 17} textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill={row.tone}>
-                  {row.bits}
-                </text>
-                <text x="812" y={row.y + 17} textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text-muted)">
-                  {row.ram}
-                </text>
-              </g>
-            ))}
-          </svg>
-        </div>
-      </Fragment>
-
-      <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-        <Fragment index={1} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)' }}>
-            <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem', marginBottom: '0.18rem' }}>
-              Monkey Insight (Dayan et al., SIGMOD 2017)
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-              Since <MathFormula tex="L_{\max}" /> holds <MathFormula tex="\approx 90\%" /> of keys (via the{' '}
-              <MathFormula tex="T=10" /> geometric series), giving <MathFormula tex="L_0\text{–}L_4" /> 16 bits/key costs
-              only ~20 MiB and zeroes upper-level wasted I/Os, cutting total cluster filter RAM ~50%!
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={2} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--purple-border)' }}>
-            <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem', marginBottom: '0.18rem' }}>
-              RocksDB Hit-Heavy Trick: optimize_filters_for_hits
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-              When most lookups hit existing keys, RocksDB&apos;s <code>optimize_filters_for_hits = true</code> skips
-              filters on <MathFormula tex="L_{\max}" /> entirely — slashing filter RAM by <strong>~90%</strong> with
-              near-zero read penalty on hits!
-            </div>
-          </div>
-        </Fragment>
-      </div>
-    </div>
+    <svg
+      viewBox="0 0 820 114"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Monkey level-aware filter bit allocation across a 10x Leveled LSM pyramid showing 16 bits per entry on L0-L4 and 5 to 6 bits per entry on Lmax"
+    >
+      {[
+        {
+          y: 8,
+          lvl: 'L0–L4 (~1% of keys · 10M)',
+          barW: 48,
+          bits: '16 BPE (bits/key) → ~0.01% FPR',
+          ram: '~20 MiB RAM',
+          tone: 'var(--ok)',
+          bg: 'var(--ok-soft)',
+          bd: 'var(--ok-border)',
+        },
+        {
+          y: 42,
+          lvl: 'L5 (~9% of keys · 90M)',
+          barW: 112,
+          bits: '10 BPE (or Ribbon) → ~1% FPR',
+          ram: '~100 MiB RAM',
+          tone: 'var(--purple)',
+          bg: 'var(--purple-soft)',
+          bd: 'var(--purple-border)',
+        },
+        {
+          y: 76,
+          lvl: 'L6 / Lmax (~90% · 900M)',
+          barW: 236,
+          bits: '5–6 BPE (0 if hit-heavy) → ~6% FPR',
+          ram: '~530 MiB RAM',
+          tone: 'var(--warn)',
+          bg: 'var(--warn-soft)',
+          bd: 'var(--warn-border)',
+        },
+      ].map((row) => (
+        <g key={row.lvl}>
+          <text x="8" y={row.y + 17} fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+            {row.lvl}
+          </text>
+          <rect x="206" y={row.y + 4} width={row.barW} height="18" rx="4" fill={row.tone} opacity="0.85" />
+          <rect x="462" y={row.y + 2} width="264" height="22" rx="4" fill={row.bg} stroke={row.bd} />
+          <text x="594" y={row.y + 17} textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill={row.tone}>
+            {row.bits}
+          </text>
+          <text x="812" y={row.y + 17} textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text-muted)">
+            {row.ram}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 }
 
-function TombstoneStormsVisual() {
+function TombstoneStormsSvg() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-      <Fragment index={0} focusMode="highlight">
-        <svg
-          viewBox="0 0 860 132"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="Tombstone storm where scanning 500,000 deleted queue keys causes 10 second timeouts"
-        >
-          <rect x="10" y="6" width="840" height="120" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.6" />
-          <text x="26" y="28" fontSize="11" fontWeight="700" fill="var(--danger)">
-            1. THE TOMBSTONE STORM ANTI-PATTERN (Queue / Time-Series Point Deletes)
+    <svg
+      viewBox="0 0 860 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Tombstone storm where scanning 500,000 deleted queue keys causes 10 second timeouts"
+    >
+      <rect x="10" y="6" width="840" height="120" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.6" />
+      <text x="26" y="28" fontSize="11" fontWeight="700" fill="var(--danger)">
+        1. THE TOMBSTONE STORM ANTI-PATTERN (Queue / Time-Series Point Deletes)
+      </text>
+      <text x="26" y="46" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        Query: Seek(&quot;queue:000000&quot;) LIMIT 1   —   500,000 processed items were point-deleted!
+      </text>
+      {[
+        { x: 26, lbl: 'q:000001 †' },
+        { x: 136, lbl: 'q:000002 †' },
+        { x: 246, lbl: 'q:000003 †' },
+        { x: 356, lbl: '… 499,996 † …' },
+        { x: 494, lbl: 'q:500000 †' },
+      ].map((b) => (
+        <g key={b.lbl}>
+          <rect x={b.x} y="58" width={b.lbl.includes('…') ? 128 : 102} height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+          <text
+            x={b.x + (b.lbl.includes('…') ? 64 : 51)}
+            y="77"
+            textAnchor="middle"
+            fontSize="8.8"
+            fontFamily="var(--font-mono)"
+            fontWeight="700"
+            fill="var(--danger)"
+          >
+            {b.lbl}
           </text>
-          <text x="26" y="46" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
-            Query: Seek(&quot;queue:000000&quot;) LIMIT 1   —   500,000 processed items were point-deleted!
-          </text>
-          {[
-            { x: 26, lbl: 'q:000001 †' },
-            { x: 136, lbl: 'q:000002 †' },
-            { x: 246, lbl: 'q:000003 †' },
-            { x: 356, lbl: '… 499,996 † …' },
-            { x: 494, lbl: 'q:500000 †' },
-          ].map((b) => (
-            <g key={b.lbl}>
-              <rect x={b.x} y="58" width={b.lbl.includes('…') ? 128 : 102} height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-              <text
-                x={b.x + (b.lbl.includes('…') ? 64 : 51)}
-                y="77"
-                textAnchor="middle"
-                fontSize="8.8"
-                fontFamily="var(--font-mono)"
-                fontWeight="700"
-                fill="var(--danger)"
-              >
-                {b.lbl}
-              </text>
-            </g>
-          ))}
-          <rect x="608" y="58" width="124" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-          <text x="670" y="77" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-            q:500001 LIVE!
-          </text>
-          <text x="742" y="77" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-            10s TIMEOUT!
-          </text>
-          <text x="26" y="110" fontSize="9" fill="var(--text-secondary)">
-            Bloom filters CANNOT help range scans! The iterator decodes &amp; skips all 500,000 tombstones across SSTables to find 1 live row.
-          </text>
-        </svg>
-      </Fragment>
-
-      <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
-        <Fragment index={1} focusMode="highlight">
-          <div className="panel-box" style={{ borderColor: 'var(--ok-border)', background: 'var(--ok-soft)', padding: '0.55rem 0.72rem', height: '100%' }}>
-            <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
-              2. Fix A: Range Tombstones (DeleteRange)
-            </div>
-            <div className="mono" style={{ padding: '0.35rem 0.5rem', background: 'var(--bg-elevated)', border: '1px solid var(--ok)', borderRadius: 5, fontSize: '0.74rem', fontWeight: 700, color: 'var(--ok)', marginBottom: '0.35rem' }}>
-              DeleteRange([&quot;q:000000&quot;, &quot;q:500001&quot;)) → 1 record!
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-              Stored in a dedicated SSTable Range Deletion Block. Iterators jump directly to <code>q:500001</code> in{' '}
-              <MathFormula tex="O(1)" /> — zero point-tombstone scanning!
-            </div>
-          </div>
-        </Fragment>
-
-        <Fragment index={2} focusMode="highlight">
-          <div className="panel-box" style={{ borderColor: 'var(--purple-border)', background: 'var(--purple-soft)', padding: '0.55rem 0.72rem', height: '100%' }}>
-            <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
-              3. Fix B: FIFO / Time-Window Compaction (TWCS)
-            </div>
-            <div className="mono" style={{ padding: '0.35rem 0.5rem', background: 'var(--bg-elevated)', border: '1px solid var(--purple)', borderRadius: 5, fontSize: '0.73rem', fontWeight: 700, color: 'var(--purple)', marginBottom: '0.35rem' }}>
-              [Day 1 SST] (expired → unlink!)  [Day 2 SST]  [Day 3 SST]
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-              Group SSTables by time window. When TTL expires, <code>unlink()</code> the entire obsolete SSTable file —{' '}
-              <strong>0 tombstones and 0 compaction I/O</strong>!
-            </div>
-          </div>
-        </Fragment>
-      </div>
-    </div>
+        </g>
+      ))}
+      <rect x="608" y="58" width="124" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="670" y="77" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        q:500001 LIVE!
+      </text>
+      <text x="742" y="77" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        10s TIMEOUT!
+      </text>
+      <text x="26" y="110" fontSize="9" fill="var(--text-secondary)">
+        Bloom filters CANNOT help range scans! The iterator decodes &amp; skips all 500,000 tombstones across SSTables to find 1 live row.
+      </text>
+    </svg>
   );
 }
 
@@ -738,8 +637,8 @@ function WiscKeySvg() {
 
       {/* Append-Only vLog */}
       <rect x="634" y="54" width="194" height="148" rx="8" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="731" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--teal)">
-        Append-Only vLog / Blob
+      <text x="731" y="74" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)">
+        Append-Only Value Log (vLog)
       </text>
       <text x="731" y="90" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         Values written ONCE sequentially!
@@ -763,8 +662,8 @@ function WiscKeySvg() {
       <text x="600" y="230" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
         Compaction only sorts 24 B pointers (up to 10× lower WA; LSM often fits in RAM!)
       </text>
-      <text x="600" y="246" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
-        Background vLog GC scans tail, checks LSM for live pointers, re-appends live values &amp; frees dead space.
+      <text x="600" y="246" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        Background vLog Garbage Collection (GC) scans tail, checks LSM for live pointers &amp; re-appends live values.
       </text>
     </svg>
   );
@@ -878,285 +777,182 @@ function ColumnarFileAnatomySvg() {
   );
 }
 
-function ColumnarCompressionVisual() {
+function DictEncodingSvg() {
   return (
-    <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
-      <Fragment index={0} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.45rem 0.6rem' }}>
-          <svg
-            viewBox="0 0 410 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Dictionary Encoding mapping repeated country strings to 2-bit integer codes"
-          >
-            <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--accent)">
-              1. Dictionary Encoding (Low-Cardinality Strings)
-            </text>
-            <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Raw (5 × 16 B = 80 B):
-            </text>
-            <rect x="136" y="26" width="268" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-            <text x="270" y="37" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
-              &quot;US&quot; | &quot;US&quot; | &quot;DE&quot; | &quot;US&quot; | &quot;JP&quot;
-            </text>
-            <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
-              2-bit codes (10 bits!):
-            </text>
-            <rect x="136" y="52" width="88" height="16" rx="3" fill="var(--accent)" />
-            <text x="180" y="63" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              [0, 0, 1, 0, 2]
-            </text>
-            <rect x="230" y="52" width="174" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-            <text x="317" y="63" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--accent)">
-              Dict: {'{0:"US", 1:"DE", 2:"JP"}'}
-            </text>
-            <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
-              Maps repeated strings to compact integer IDs (2–8 bits/row).
-            </text>
-            <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--accent)">
-              Filter pushdown: region = &apos;JP&apos; becomes 1-cycle int compare (code == 2)!
-            </text>
-            <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Typical shrinkage: 5×–16× · Zero string-byte touches on filters
-            </text>
-          </svg>
-        </div>
-      </Fragment>
-
-      <Fragment index={1} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.45rem 0.6rem' }}>
-          <svg
-            viewBox="0 0 410 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Run-Length Encoding collapsing sorted repeated values into value and count pairs"
-          >
-            <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--ok)">
-              2. Run-Length Encoding (RLE — Sorted / Clustered)
-            </text>
-            <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Raw (10 entries):
-            </text>
-            <rect x="118" y="26" width="286" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-            <text x="261" y="37" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
-              0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 2 | 2
-            </text>
-            <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
-              RLE (3 runs!):
-            </text>
-            <rect x="118" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
-            <text x="162" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              (val=0, ×5)
-            </text>
-            <rect x="212" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
-            <text x="256" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              (val=1, ×3)
-            </text>
-            <rect x="306" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
-            <text x="350" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              (val=2, ×2)
-            </text>
-            <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
-              Collapses consecutive identical values into (value, count) pairs.
-            </text>
-            <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--ok)">
-              On sorted partition keys (country, date), 1M rows shrink to ~bytes!
-            </text>
-            <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Often cascaded right after Dictionary Encoding (Dict → RLE)
-            </text>
-          </svg>
-        </div>
-      </Fragment>
-
-      <Fragment index={2} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--warn-border)', padding: '0.45rem 0.6rem' }}>
-          <svg
-            viewBox="0 0 410 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Delta and Frame-of-Reference bit-packing encoding 64-bit timestamps into 2-bit deltas"
-          >
-            <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--warn)">
-              3. Delta + Frame-of-Reference (FOR) Bit-Packing
-            </text>
-            <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Raw 64-bit ints (192 bits):
-            </text>
-            <rect x="152" y="26" width="252" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-            <text x="278" y="37" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-              1700000100 | 1700000102 | 1700000105
-            </text>
-            <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
-              Base + 2-bit deltas:
-            </text>
-            <rect x="152" y="52" width="114" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-            <text x="209" y="63" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
-              base=1700000100
-            </text>
-            <rect x="272" y="52" width="80" height="16" rx="3" fill="var(--warn)" />
-            <text x="312" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              [00][10][11]
-            </text>
-            <text x="358" y="63" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
-              6 bits!
-            </text>
-            <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
-              Subtracts a block base (FOR) or prior value (Delta) &amp; packs exact bit width.
-            </text>
-            <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--warn)">
-              Branchless AVX2/NEON SIMD unpacks &gt;10B integers/sec per core!
-            </text>
-            <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              10×–30× shrinkage on timestamps, monotonic IDs &amp; narrow metrics
-            </text>
-          </svg>
-        </div>
-      </Fragment>
-
-      <Fragment index={3} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.45rem 0.6rem' }}>
-          <svg
-            viewBox="0 0 410 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="FSST Fast Static Symbol Table replacing frequent URL substrings with 1-byte L1 symbols"
-          >
-            <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--purple)">
-              4. FSST (Fast Static Symbol Table — VLDB 2020)
-            </text>
-            <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              High-card URL (32 B):
-            </text>
-            <rect x="132" y="26" width="272" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-            <text x="268" y="37" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-              &quot;https://api.acme.io/v2/users/881&quot;
-            </text>
-            <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--purple)">
-              1-byte L1 symbols:
-            </text>
-            <rect x="132" y="52" width="120" height="16" rx="3" fill="var(--purple)" />
-            <text x="192" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
-              [0x01][0x1A][&quot;881&quot;]
-            </text>
-            <rect x="258" y="52" width="146" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-            <text x="331" y="63" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
-              255-entry L1 table (1–8 B)
-            </text>
-            <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
-              When Dictionary fails (URLs, JSON, emails), FSST replaces hot substrings.
-            </text>
-            <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--purple)">
-              O(1) single-string random access (no full 64 KiB block decompression)!
-            </text>
-            <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              Standard in DuckDB &amp; Umbra; proposed for Apache Parquet (#531)
-            </text>
-          </svg>
-        </div>
-      </Fragment>
-    </div>
+    <svg
+      viewBox="0 0 410 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Dictionary Encoding mapping repeated country strings to 2-bit integer codes"
+    >
+      <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        1. Dictionary Encoding (Low-Cardinality Strings)
+      </text>
+      <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Raw (5 × 16 B = 80 B):
+      </text>
+      <rect x="136" y="26" width="268" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="270" y="37" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;US&quot; | &quot;US&quot; | &quot;DE&quot; | &quot;US&quot; | &quot;JP&quot;
+      </text>
+      <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+        2-bit codes (10 bits!):
+      </text>
+      <rect x="136" y="52" width="102" height="16" rx="3" fill="var(--accent)" />
+      <text x="187" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        [0, 0, 1, 0, 2]
+      </text>
+      <rect x="244" y="52" width="160" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="324" y="63" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Dict: {'{0:"US", 1:"DE", 2:"JP"}'}
+      </text>
+      <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
+        Maps repeated strings to compact integer IDs (2–8 bits/row).
+      </text>
+      <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--accent)">
+        Filter pushdown: region = &apos;JP&apos; becomes 1-cycle int compare (code == 2)!
+      </text>
+      <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Typical shrinkage: 5×–16× · Zero string-byte touches on filters
+      </text>
+    </svg>
   );
 }
 
-function ZoneMapsLateMaterializationVisual() {
+function RleEncodingSvg() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <div className="mono" style={{ padding: '0.42rem 0.65rem', borderRadius: 6, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', textAlign: 'center', fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)' }}>
-        SELECT SUM(price) FROM orders WHERE date &gt;= &apos;2026-06-01&apos; AND region = &apos;JP&apos;
-      </div>
-
-      <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'stretch', flexWrap: 'wrap' }}>
-        <Fragment index={0} focusMode="highlight" style={{ flex: '1 1 320px' }}>
-          <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--border-strong)' }}>
-            <div className="panel-box-title" style={{ fontSize: '0.82rem', marginBottom: '0.15rem' }}>
-              Stage 1: Zone Map (Min-Max) Pruning
-            </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
-              Read ONLY tiny Footer metadata before touching disk/S3!
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-              {[
-                { id: 'RG #1', minMax: 'date: [Jan 01 .. Mar 31]', skip: true },
-                { id: 'RG #2', minMax: 'date: [Apr 01 .. May 31]', skip: true },
-                { id: 'RG #3', minMax: 'date: [Jun 01 .. Aug 31]', skip: false },
-              ].map((rg) => (
-                <div
-                  key={rg.id}
-                  className="mono"
-                  style={{
-                    padding: '0.34rem 0.5rem',
-                    borderRadius: 6,
-                    fontSize: '0.73rem',
-                    background: rg.skip ? 'var(--bg-subtle)' : 'var(--ok-soft)',
-                    border: rg.skip ? '1px solid var(--border)' : '1.6px solid var(--ok)',
-                    opacity: rg.skip ? 0.72 : 1,
-                  }}
-                >
-                  <div style={{ fontWeight: 700, color: 'var(--text)' }}>
-                    {rg.id} — {rg.minMax}
-                  </div>
-                  <div style={{ fontWeight: 700, color: rg.skip ? 'var(--danger)' : 'var(--ok)' }}>
-                    {rg.skip ? 'SKIPPED (max < Jun 01 → 0 BYTES READ!)' : 'MATCHES → READ ONLY 3 OF 50 COLUMNS'}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Fragment>
-
-        <div style={{ flex: '1.35 1 410px', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <Fragment index={1} focusMode="highlight">
-            <div className="panel-box" style={{ padding: '0.52rem 0.68rem', borderColor: 'var(--purple-border)' }}>
-              <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.28rem' }}>
-                Stage 2A: Filter Compressed Vectors → Selection Vector (Inside RG #3)
-              </div>
-              <div className="lab-grid-2" style={{ gap: '0.45rem' }}>
-                <div style={{ padding: '0.4rem 0.52rem', borderRadius: 6, background: 'var(--purple-soft)', border: '1px solid var(--purple-border)' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--purple)' }}>
-                    1. Filter Compressed Columns
-                  </div>
-                  <div className="mono" style={{ fontSize: '0.71rem', color: 'var(--text)', marginTop: '0.18rem' }}>
-                    region Dict: &apos;JP&apos; ⇒ code == 2<br />
-                    date Delta: delta &gt;= 0
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
-                    Never decompress strings!
-                  </div>
-                </div>
-                <div style={{ padding: '0.4rem 0.52rem', borderRadius: 6, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--accent)' }}>
-                    2. Selection Vector (Row IDs)
-                  </div>
-                  <div className="mono" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)', marginTop: '0.2rem' }}>
-                    pos = [14, 892]
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
-                    Only 2 of 1,000,000 rows survived!
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Fragment>
-
-          <Fragment index={2} focusMode="highlight">
-            <div className="panel-box" style={{ padding: '0.52rem 0.68rem', borderColor: 'var(--ok)', background: 'var(--ok-soft)' }}>
-              <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
-                Stage 2B: Fetch ONLY Surviving Offsets from price Column (Late Stitch!)
-              </div>
-              <div className="mono" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text)' }}>
-                SUM(price[14], price[892]) — 47 unused cols &amp; 999,998 rows NEVER materialized!
-              </div>
-              <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.18rem' }}>
-                Early Materialization would have stitched 1M tuples up front — blowing out L2/L3 cache &amp; memory bandwidth.
-              </div>
-            </div>
-          </Fragment>
-        </div>
-      </div>
-    </div>
+    <svg
+      viewBox="0 0 410 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Run-Length Encoding collapsing sorted repeated values into value and count pairs"
+    >
+      <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        2. Run-Length Encoding (RLE — Sorted / Clustered)
+      </text>
+      <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Raw (10 entries):
+      </text>
+      <rect x="118" y="26" width="286" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="261" y="37" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        0 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 2 | 2
+      </text>
+      <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        RLE (3 runs!):
+      </text>
+      <rect x="118" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
+      <text x="162" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        (val=0, ×5)
+      </text>
+      <rect x="212" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
+      <text x="256" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        (val=1, ×3)
+      </text>
+      <rect x="306" y="52" width="88" height="16" rx="3" fill="var(--ok)" />
+      <text x="350" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        (val=2, ×2)
+      </text>
+      <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
+        Collapses consecutive identical values into (value, count) pairs.
+      </text>
+      <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--ok)">
+        On sorted partition keys (country, date), 1M rows shrink to ~bytes!
+      </text>
+      <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Often cascaded right after Dictionary Encoding (Dict → RLE)
+      </text>
+    </svg>
   );
 }
+
+function DeltaForEncodingSvg() {
+  return (
+    <svg
+      viewBox="0 0 410 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Delta and Frame-of-Reference bit-packing encoding 64-bit timestamps into 2-bit deltas"
+    >
+      <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--warn)">
+        3. Delta + Frame-of-Reference (FOR) Bit-Packing
+      </text>
+      <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Raw 64-bit ints (192 bits):
+      </text>
+      <rect x="152" y="26" width="252" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="278" y="37" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        1700000100 | 1700000102 | 1700000105
+      </text>
+      <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Base + 2-bit deltas:
+      </text>
+      <rect x="152" y="52" width="110" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="207" y="63" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+        base=1700000100
+      </text>
+      <rect x="268" y="52" width="88" height="16" rx="3" fill="var(--warn)" />
+      <text x="312" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        [00][10][11]
+      </text>
+      <text x="362" y="63" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+        6 bits!
+      </text>
+      <text x="6" y="90" fontSize="8.5" fill="var(--text-secondary)">
+        Subtracts block base (FOR) or prior value (Delta) &amp; packs exact bit width.
+      </text>
+      <text x="6" y="106" fontSize="8.1" fontWeight="700" fill="var(--warn)">
+        SIMD (Single Instruction, Multiple Data) unpacks &gt;10B ints/s per core!
+      </text>
+      <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        10×–30× shrinkage on timestamps, monotonic IDs &amp; narrow metrics
+      </text>
+    </svg>
+  );
+}
+
+function FsstEncodingSvg() {
+  return (
+    <svg
+      viewBox="0 0 410 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="FSST Fast Static Symbol Table replacing frequent URL substrings with 1-byte L1 symbols"
+    >
+      <text x="6" y="18" fontSize="10.4" fontWeight="700" fill="var(--purple)">
+        4. FSST (Fast Static Symbol Table — VLDB 2020)
+      </text>
+      <text x="6" y="37" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        High-card URL (32 B):
+      </text>
+      <rect x="132" y="26" width="272" height="16" rx="3" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="268" y="37" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;https://api.acme.io/v2/users/881&quot;
+      </text>
+      <text x="6" y="63" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--purple)">
+        1-byte L1 symbols:
+      </text>
+      <rect x="132" y="52" width="120" height="16" rx="3" fill="var(--purple)" />
+      <text x="192" y="63" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="#ffffff">
+        [0x01][0x1A][&quot;881&quot;]
+      </text>
+      <rect x="258" y="52" width="146" height="16" rx="3" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="331" y="63" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
+        255-entry L1 table (1–8 B)
+      </text>
+      <text x="6" y="90" fontSize="8.6" fill="var(--text-secondary)">
+        When Dictionary fails (URLs, JSON, emails), FSST replaces hot substrings.
+      </text>
+      <text x="6" y="106" fontSize="8.6" fontWeight="700" fill="var(--purple)">
+        O(1) single-string random access (no full 64 KiB block decompression)!
+      </text>
+      <text x="6" y="123" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Standard in DuckDB &amp; Umbra; proposed for Apache Parquet (#531)
+      </text>
+    </svg>
+  );
+}
+
+// Helper SVG components for Section 5.2.3 live inline in slide visuals below.
 
 export const compactionAndColumnarTopic: Topic = {
   id: 'compaction-and-columnar',
@@ -1200,7 +996,48 @@ export const compactionAndColumnarTopic: Topic = {
           fragments: 3,
           takeaway:
             'Under the External Memory (N, M, B) model, the RUM Conjecture & Brodal–Fagerberg (SODA 2003) Pareto bound prove every engine trades off Read, Update, and Space overhead—spanning B+Trees (ε=1) to B^ε-trees and LSMs (ε→0).',
-          visual: <RumConjectureVisual />,
+          visual: (
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'stretch', flexWrap: 'wrap' }}>
+              <Fragment index={0} focusMode="highlight" style={{ flex: '1 1 360px', minWidth: 0 }}>
+                <div className="panel-box" style={{ height: '100%', padding: '0.45rem 0.6rem', minWidth: 0 }}>
+                  <RumConjectureSvg />
+                </div>
+              </Fragment>
+
+              <div style={{ flex: '1 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
+                      R — Read Amplification (RA)
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      Physical pages/bytes read per logical lookup. Adding Bloom filters &amp; compaction lowers RA at the cost of SA &amp; WA.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)', background: 'var(--ok-soft)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
+                      U — Update / Write Amplification (WA)
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      Physical bytes written per logical byte modified. Deferring sorting/merging lowers WA but increases RA and SA!
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--purple-border)', background: 'var(--purple-soft)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
+                      M — Memory / Space Amplification (SA)
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      Total on-disk bytes (stale versions, tombstones, fragmentation) / live bytes. Eager compaction lowers SA (~1.1×) via higher WA.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           terms: [
             'RUM Conjecture',
             'External Memory model',
@@ -1300,8 +1137,8 @@ export const compactionAndColumnarTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <SizeTieredCompactionSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       Logarithmic Write Amp: <MathFormula tex="O(\log_T(N/M))" />
                     </div>
@@ -1310,13 +1147,13 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       50% Disk Headroom Rule (~2× Transient SA)
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                      Must keep old runs intact until the merged giant SSTable <code>fsync()</code>s — risking <code>ENOSPC</code> above 50% full!
+                      Must keep old runs intact until the merged giant SSTable <code>fsync()</code>s — risking <code>ENOSPC</code> (No Space Left) above 50% full!
                     </div>
                   </div>
                 </Fragment>
@@ -1370,8 +1207,8 @@ export const compactionAndColumnarTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <LeveledCompactionSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       ~90% in Lmax ⇒ ~1.11× Space Amp &amp; ≤1 File/Level
                     </div>
@@ -1380,8 +1217,8 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       Meta MyRocks: ~50% Flash Savings vs. InnoDB
                     </div>
@@ -1463,9 +1300,9 @@ export const compactionAndColumnarTopic: Topic = {
                   note: 'B+Trees sit at ε = 1 (fast point reads, unbuffered page rewrites); B^ε-trees (0 < ε < 1) buffer writes in internal nodes; LSM-trees approach ε → 0 (sequential block-amortized writes).',
                 },
                 {
-                  label: 'Size-Tiered Byte Flow (T = 4 tiers, N bytes ingested, MemTable M, Block B)',
-                  tex: '\\text{WA}_{\\text{STCS}} = O\\!\\left(\\log_T\\frac{N}{M}\\right) \\implies \\text{Amortized } I/O = O\\!\\left(\\frac{1}{B}\\log_T\\frac{N}{M}\\right) \\approx 5\\text{–}10\\times\\text{ WA}',
-                  note: 'Each byte is written once per tier across log_T(N/M) tiers without rewriting existing peers. Cheap on SSD writes, but up to T overlapping runs/tier inflate RA and transient SA (~2×).',
+                  label: 'Size-Tiered Byte Flow: Concrete 1 GiB Trace (16 × 64 MiB Flushes, T = 4)',
+                  tex: '\\text{1 GiB (T0)} + \\text{1 GiB (T1: 4×256M)} + \\text{1 GiB (T2: 1×1G)} = \\mathbf{3\\text{ GiB}} \\implies \\text{WA}_{\\text{STCS}} = \\mathbf{3.0\\times}\\;\\Big(O\\!\\left(\\log_T\\tfrac{N}{M}\\right)\\Big)',
+                  note: 'Flushing 1 GiB (16 × 64 MiB runs) with T = 4 writes each byte once per tier without rewriting existing peers. Across larger multi-tier datasets, STCS averages ~5–10× WA (at ~2× transient SA).',
                 },
                 {
                   label: 'Leveled Space Amplification Bound (Geometric Series, ratio T = 10)',
@@ -1473,9 +1310,9 @@ export const compactionAndColumnarTopic: Topic = {
                   note: 'With T = 10, all upper levels L0..L(k-1) combined never exceed 1/9 (11.1%) of bottommost Lmax — capping stale version overhead at ~11%.',
                 },
                 {
-                  label: 'Leveled Write Amp (Promoting 64 MiB into 10× Child Level + Min-Overlap Optimization)',
-                  tex: '\\text{WA}_{\\text{naive}} \\approx O\\!\\left(T\\log_T\\frac{N}{M}\\right) \\approx 32\\text{–}41\\times \\;\\xrightarrow{\\text{min-overlap + Dynamic Sizing}}\\; \\mathbf{15\\text{–}25\\times}',
-                  note: '1 file in Lᵢ overlaps ~T = 10 files in Lᵢ₊₁; picking the Lᵢ file with fewest overlapping children plus Dynamic Level Sizing cuts naive WA nearly in half.',
+                  label: 'Leveled Write Amp: Concrete 1 GiB Trace (10× Rewrite per Level, T = 10)',
+                  tex: '1\\text{ GiB} \\xrightarrow{\\text{L0}} 1\\text{ GiB} \\xrightarrow{\\text{L1 (2×)}} 2\\text{ GiB} \\xrightarrow{\\text{L2 (10×)}} 10\\text{ GiB} \\xrightarrow{\\text{L3 (10×)}} 10\\text{ GiB} \\implies \\text{WA} \\approx \\mathbf{23\\times} \\;(\\text{15–25× tuned})',
+                  note: 'Each 64 MiB SSTable promoted from Lᵢ into Lᵢ₊₁ overlaps ~T = 10 child files (~640 MiB rewritten). Picking the Lᵢ file with fewest overlapping children + Dynamic Level Sizing keeps production WA ~15–25× (vs. ~32–41× naive).',
                 },
                 {
                   label: 'Hybrid / Lazy Leveling (Dostoevsky, SIGMOD 2018): Tiered Upper + Leveled Lmax',
@@ -1528,7 +1365,45 @@ export const compactionAndColumnarTopic: Topic = {
           fragments: 2,
           takeaway:
             'Monkey (Dayan et al., SIGMOD 2017) allocates ~16 bits/key on tiny L0–L4 and fewer bits (or Ribbon filters) on 90%-sized Lmax, minimizing expected disk I/O per byte of RAM.',
-          visual: <MonkeyLevelPyramidVisual />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.55rem 0.72rem', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
+                    10× Leveled Pyramid: Why Flat 10 Bits/Entry (BPE) Wastes ~90% of Filter RAM (FPR = False-Positive Rate)
+                  </div>
+                  <MonkeyLevelPyramidSvg />
+                </div>
+              </Fragment>
+
+              <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.79rem', marginBottom: '0.18rem' }}>
+                      Monkey Insight (Dayan et al., SIGMOD 2017)
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                      Since <MathFormula tex="L_{\max}" /> holds <MathFormula tex="\approx 90\%" /> of keys (via the{' '}
+                      <MathFormula tex="T=10" /> geometric series), giving <MathFormula tex="L_0\text{–}L_4" /> 16 bits/key costs
+                      only ~20 MiB and zeroes upper-level wasted I/Os, cutting total cluster filter RAM ~50%!
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem', marginBottom: '0.18rem' }}>
+                      RocksDB Hit-Heavy Trick: optimize_filters_for_hits
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                      When most lookups hit existing keys, RocksDB&apos;s <code>optimize_filters_for_hits = true</code> skips
+                      filters on <MathFormula tex="L_{\max}" /> entirely — slashing filter RAM by <strong>~90%</strong> with
+                      near-zero read penalty on hits!
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           terms: ['Monkey filter allocation', 'Ribbon Filter', 'Read Amplification'],
           notes: (
             <>
@@ -1594,11 +1469,27 @@ export const compactionAndColumnarTopic: Topic = {
           ),
           terms: ['Monkey filter allocation', 'Ribbon Filter', 'Read Amplification'],
           notes: (
-            <p>
-              RocksDB explicitly exposes <code>optimize_filters_for_hits = true</code> for workloads where most point
-              lookups hit an existing key: it skips storing a filter on <code>Lmax</code> entirely, slashing total
-              filter memory by <strong>~90%</strong> because a hit in <code>Lmax</code> reads that single SSTable anyway.
-            </p>
+            <>
+              <p>
+                Walk through the 10× pyramid arithmetic: With 1 billion total keys across <code>L0–L6</code>,{' '}
+                <code>L6</code> (<code>Lmax</code>) holds ~900M keys (90%), <code>L5</code> holds ~90M (9%), and{' '}
+                <code>L0–L4</code> combined hold just ~10M keys (1%). Spending a flat 10 bits/key everywhere burns{' '}
+                <code>1.125 GiB</code> just on <code>L6</code> while still leaving 5+ upper levels at a 1% false-positive
+                rate. Under <strong>Monkey</strong>, keeping 14–16 bits/key on tiny <code>L0–L4</code> costs only ~20 MiB
+                total and drives upper-level false positives near 0%, freeing you to switch <code>L5</code> to Ribbon
+                filters (~7 BPE) and trim <code>L6</code> down to ~5 bits/key — hitting the ~650 MiB cap with the lowest
+                possible expected wasted disk I/O.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> uniform 5 bits/key spikes every single upper level to ~9%
+                FPR (~0.90 wasted reads across 10 candidate files!); <strong>(B)</strong> disables filters on tiny{' '}
+                <code>L0–L4</code>, forcing unconditional disk reads on all upper-level files just to save ~12 MiB; and{' '}
+                <strong>(D)</strong> pushes <MathFormula tex="k" /> from 7 to 20 at 10 bits/key, saturating the bit array
+                to ~86% ones and making FPR 5× worse without saving any RAM. For hit-heavy workloads, RocksDB&apos;s{' '}
+                <code>optimize_filters_for_hits = true</code> goes even further by omitting the <code>Lmax</code> filter
+                entirely (~90% RAM savings).
+              </p>
+            </>
           ),
         },
         {
@@ -1694,8 +1585,8 @@ export const compactionAndColumnarTopic: Topic = {
                 footnote="Apples-to-apples magnitudes for 100 B random key updates (excluding SSD FTL GC, which also favors LSM sequential writes). Large 4 KiB+ value separation (WiscKey) is compared in §5.2.2."
               />
               <div className="lab-grid-3" style={{ gap: '0.6rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%', minWidth: 0 }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--danger)' }}>
                       B+Tree (PG / InnoDB)
                     </div>
@@ -1705,8 +1596,8 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%', minWidth: 0 }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--purple)' }}>
                       Leveled LSM (RocksDB)
                     </div>
@@ -1716,8 +1607,8 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', height: '100%', minWidth: 0 }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ok)' }}>
                       Size-Tiered LSM (Cassandra)
                     </div>
@@ -1795,11 +1686,24 @@ export const compactionAndColumnarTopic: Topic = {
           ),
           terms: ['Size-Tiered Compaction', 'Leveled Compaction', 'ENOSPC', 'Space Amplification'],
           notes: (
-            <p>
-              This exact outage pattern is famous in Apache Cassandra operations: teams running STCS above 50% disk
-              utilization look healthy for weeks until the largest tier accumulates <code>min_threshold = 4</code>{' '}
-              multi-hundred-GB SSTables and triggers a single massive compaction that instantly fills the drive.
-            </p>
+            <>
+              <p>
+                This exact outage pattern is famous in Apache Cassandra and RocksDB Universal Compaction operations:
+                nodes running Size-Tiered Compaction Strategy (STCS) above 50% disk utilization appear healthy for weeks
+                until the largest tier accumulates 4 multi-hundred-GB SSTables. Because crash-safe compaction{' '}
+                <strong>cannot unlink</strong> the old input runs until the brand-new merged SSTable finishes streaming
+                and <code>fsync()</code>ing, disk demand spikes temporarily to ~2× (at 82% utilization, ~164% of disk!)
+                and immediately crashes with <code>ENOSPC</code>. Switching to <strong>Leveled Compaction</strong> caps
+                steady-state Space Amp at ~1.11× and merges only small 64 MiB overlapping groups incrementally.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> misdiagnoses Bloom filters (~1% of key size) as taking 50%
+                of SSD space; <strong>(C)</strong> increasing <code>write_buffer_size</code> to 4 GiB only delays
+                flushing and balloons crash-log replay time without preventing the largest-tier 2× merge spike; and{' '}
+                <strong>(D)</strong> running point <code>Delete(k)</code> appends new tombstone records to disk, pushing
+                an already-82%-full drive even closer to 100% until bottommost compaction runs!
+              </p>
+            </>
           ),
         },
       ],
@@ -1842,8 +1746,8 @@ export const compactionAndColumnarTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <L0WriteStallSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       RocksDB L0 Trigger Ladder (4 / 20 / 36)
                     </div>
@@ -1852,8 +1756,8 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       Diagnostics &amp; Mitigations
                     </div>
@@ -1929,7 +1833,45 @@ export const compactionAndColumnarTopic: Topic = {
           fragments: 2,
           takeaway:
             'Millions of point tombstones force range iterators to scan dead keys (causing multi-second timeouts); replace bulk deletes with O(1) Range Tombstones or TTL Time-Window Compaction.',
-          visual: <TombstoneStormsVisual />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <TombstoneStormsSvg />
+              </Fragment>
+
+              <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', background: 'var(--ok-soft)', padding: '0.55rem 0.72rem', height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
+                      2. Fix A: Range Tombstones (DeleteRange)
+                    </div>
+                    <div className="mono" style={{ padding: '0.35rem 0.5rem', background: 'var(--bg-elevated)', border: '1px solid var(--ok)', borderRadius: 5, fontSize: '0.74rem', fontWeight: 700, color: 'var(--ok)', marginBottom: '0.35rem' }}>
+                      DeleteRange([&quot;q:000000&quot;, &quot;q:500001&quot;)) → 1 record!
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                      Stored in a dedicated SSTable Range Deletion Block. Iterators jump directly to <code>q:500001</code> in{' '}
+                      <MathFormula tex="O(1)" /> — zero point-tombstone scanning!
+                    </div>
+                  </div>
+                </Fragment>
+
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', background: 'var(--purple-soft)', padding: '0.55rem 0.72rem', height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
+                      3. Fix B: First-In First-Out (FIFO) / Time-Window Compaction (TWCS)
+                    </div>
+                    <div className="mono" style={{ padding: '0.35rem 0.5rem', background: 'var(--bg-elevated)', border: '1px solid var(--purple)', borderRadius: 5, fontSize: '0.73rem', fontWeight: 700, color: 'var(--purple)', marginBottom: '0.35rem' }}>
+                      [Day 1 SST] (expired → unlink!)  [Day 2 SST]  [Day 3 SST]
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                      Group SSTables by time window. When Time-to-Live (TTL) expires, <code>unlink()</code> the entire obsolete SSTable file —{' '}
+                      <strong>0 tombstones and 0 compaction I/O</strong>!
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           terms: ['Tombstone Storm', 'Range Tombstone', 'DeleteRange', 'TWCS', 'FIFO Compaction'],
           notes: (
             <>
@@ -2115,11 +2057,27 @@ export const compactionAndColumnarTopic: Topic = {
           ),
           terms: ['BlobDB', 'WiscKey', 'DeleteRange', 'Tombstone Storm'],
           notes: (
-            <p>
-              Notice why option (B) is a classic interview trap: Bloom filters are built for exact point lookups{' '}
-              <code>Get(k)</code> (or exact prefixes), so they do <strong>nothing</strong> to rescue a range scan
-              crawling through a million consecutive tombstones!
-            </p>
+            <>
+              <p>
+                Deconstruct both Column Families to see why only <strong>(A)</strong> solves both incidents: In{' '}
+                <code>payloads</code>, each 16-byte key carries a 16 KiB JSON blob; under Leveled Compaction (~20–30×
+                WA), compaction spends &gt;99% of NVMe write bandwidth copying immutable 16 KiB values across{' '}
+                <code>L1–L4</code>. Enabling <strong>RocksDB BlobDB (WiscKey KV separation)</strong> writes blobs once
+                to append-only blob files and compacts only tiny ~24 B <code>(key → offset, size)</code> pointers,
+                cutting compaction bandwidth by ~10×. In <code>jobs</code>, point <code>Delete(k)</code> leaves millions
+                of unpurged tombstones at the front of the key range, forcing every <code>LIMIT 1</code> scan to decode
+                and skip them; <code>DeleteRange()</code> replaces millions of point markers with one{' '}
+                <MathFormula tex="O(1)" /> range tombstone (or FIFO/TWCS drops expired files cleanly).
+              </p>
+              <p>
+                Why the distractors fail: <strong>(B)</strong> is a classic trap — Bloom filters only accelerate point
+                lookups (or exact prefixes) and do <em>nothing</em> to skip tombstones during range scans or reduce blob
+                copying; <strong>(C)</strong> lowers <code>level0_stop_writes_trigger</code> to <code>4</code>, causing
+                constant immediate write stalls without fixing either bottleneck; and <strong>(D)</strong> disables
+                compaction altogether, letting <code>L0</code> files and tombstones accumulate until reads time out and
+                disks fill up.
+              </p>
+            </>
           ),
         },
       ],
@@ -2161,8 +2119,8 @@ export const compactionAndColumnarTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <ColumnarFileAnatomySvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       Row Groups + Column Chunks + Footer
                     </div>
@@ -2171,8 +2129,8 @@ export const compactionAndColumnarTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.78rem', marginBottom: '0.12rem' }}>
                       ClickHouse MergeTree = LSM + Columnar
                     </div>
@@ -2231,7 +2189,33 @@ export const compactionAndColumnarTopic: Topic = {
           fragments: 3,
           takeaway:
             'Type-homogeneous columns unlock Dictionary, RLE, Delta+Bit-Packing, FSST, and Gorilla time-series encodings that cut I/O 10× AND let analytical engines evaluate filters directly on compressed integers!',
-          visual: <ColumnarCompressionVisual />,
+          visual: (
+            <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.45rem 0.6rem', minWidth: 0 }}>
+                  <DictEncodingSvg />
+                </div>
+              </Fragment>
+
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.45rem 0.6rem', minWidth: 0 }}>
+                  <RleEncodingSvg />
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', padding: '0.45rem 0.6rem', minWidth: 0 }}>
+                  <DeltaForEncodingSvg />
+                </div>
+              </Fragment>
+
+              <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.45rem 0.6rem', minWidth: 0 }}>
+                  <FsstEncodingSvg />
+                </div>
+              </Fragment>
+            </div>
+          ),
           terms: ['Dictionary Encoding', 'Run-Length Encoding', 'RLE', 'Delta Bit-Packing', 'FSST', 'Gorilla Compression'],
           notes: (
             <>
@@ -2333,7 +2317,102 @@ export const compactionAndColumnarTopic: Topic = {
           fragments: 2,
           takeaway:
             'Zone Maps skip 95–99% of Row Groups using Footer min/max bounds (0 disk/S3 reads), while Late Materialization evaluates predicates on compressed columns and stitches only surviving positions.',
-          visual: <ZoneMapsLateMaterializationVisual />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="mono" style={{ padding: '0.42rem 0.65rem', borderRadius: 6, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', textAlign: 'center', fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)' }}>
+                SELECT SUM(price) FROM orders WHERE date &gt;= &apos;2026-06-01&apos; AND region = &apos;JP&apos;
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'stretch', flexWrap: 'wrap' }}>
+                <Fragment index={0} focusMode="highlight" style={{ flex: '1 1 320px', minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--border-strong)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ fontSize: '0.82rem', marginBottom: '0.15rem' }}>
+                      Stage 1: Zone Map (Min-Max) Pruning
+                    </div>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                      Read ONLY tiny Footer metadata before touching disk/S3!
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      {[
+                        { id: 'RG #1 (Row Group #1)', minMax: 'date: [Jan 01 .. Mar 31]', skip: true },
+                        { id: 'RG #2 (Row Group #2)', minMax: 'date: [Apr 01 .. May 31]', skip: true },
+                        { id: 'RG #3 (Row Group #3)', minMax: 'date: [Jun 01 .. Aug 31]', skip: false },
+                      ].map((rg) => (
+                        <div
+                          key={rg.id}
+                          className="mono"
+                          style={{
+                            padding: '0.34rem 0.5rem',
+                            borderRadius: 6,
+                            fontSize: '0.73rem',
+                            background: rg.skip ? 'var(--bg-subtle)' : 'var(--ok-soft)',
+                            border: rg.skip ? '1px solid var(--border)' : '1.6px solid var(--ok)',
+                            opacity: rg.skip ? 0.72 : 1,
+                          }}
+                        >
+                          <div style={{ fontWeight: 700, color: 'var(--text)' }}>
+                            {rg.id} — {rg.minMax}
+                          </div>
+                          <div style={{ fontWeight: 700, color: rg.skip ? 'var(--danger)' : 'var(--ok)' }}>
+                            {rg.skip ? 'SKIPPED (max < Jun 01 → 0 BYTES READ!)' : 'MATCHES → READ ONLY 3 OF 50 COLUMNS'}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Fragment>
+
+                <div style={{ flex: '1.35 1 410px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                    <div className="panel-box" style={{ padding: '0.52rem 0.68rem', borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                      <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.28rem' }}>
+                        Stage 2A: Filter Compressed Vectors → Selection Vector (Inside RG #3)
+                      </div>
+                      <div className="lab-grid-2" style={{ gap: '0.45rem' }}>
+                        <div style={{ padding: '0.4rem 0.52rem', borderRadius: 6, background: 'var(--purple-soft)', border: '1px solid var(--purple-border)', minWidth: 0 }}>
+                          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--purple)' }}>
+                            1. Filter Compressed Columns
+                          </div>
+                          <div className="mono" style={{ fontSize: '0.71rem', color: 'var(--text)', marginTop: '0.18rem' }}>
+                            region Dict: &apos;JP&apos; ⇒ code == 2<br />
+                            date Delta: delta &gt;= 0
+                          </div>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+                            Never decompress strings!
+                          </div>
+                        </div>
+                        <div style={{ padding: '0.4rem 0.52rem', borderRadius: 6, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', minWidth: 0 }}>
+                          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--accent)' }}>
+                            2. Selection Vector (Row IDs)
+                          </div>
+                          <div className="mono" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)', marginTop: '0.2rem' }}>
+                            pos = [14, 892]
+                          </div>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
+                            Only 2 of 1,000,000 rows survived!
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Fragment>
+
+                  <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                    <div className="panel-box" style={{ padding: '0.52rem 0.68rem', borderColor: 'var(--ok)', background: 'var(--ok-soft)', minWidth: 0 }}>
+                      <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
+                        Stage 2B: Fetch ONLY Surviving Offsets from price Column (Late Stitch!)
+                      </div>
+                      <div className="mono" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text)' }}>
+                        SUM(price[14], price[892]) — 47 unused cols &amp; 999,998 rows NEVER materialized!
+                      </div>
+                      <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.18rem' }}>
+                        Early Materialization would have stitched 1M tuples up front — blowing out L2/L3 cache &amp; memory bandwidth.
+                      </div>
+                    </div>
+                  </Fragment>
+                </div>
+              </div>
+            </div>
+          ),
           terms: ['Zone Map', 'Min-Max Pruning', 'Late Materialization', 'Selection Vector', 'Early Materialization'],
           notes: (
             <>
@@ -2421,12 +2500,27 @@ export const compactionAndColumnarTopic: Topic = {
           ),
           terms: ['Zone Map', 'Parquet Row Group', 'clustering order', 'column projection'],
           notes: (
-            <p>
-              In multi-dimensional analytical tables where analysts filter on <em>either</em> <code>event_date</code> or{' '}
-              <code>tenant_id</code>, modern lakehouse formats (Apache Iceberg, Delta Lake) use{' '}
-              <strong>Z-Order / Hilbert space-filling curves</strong> so Row Groups stay localized along multiple filter
-              columns simultaneously.
-            </p>
+            <>
+              <p>
+                Notice what <strong>already</strong> worked vs. what failed in this 10 TB Parquet query: column
+                projection skipped the 47 unused columns (including the 3 giant JSON payload columns), bringing the read
+                surface down from 10 TB to 1.8 TB. However, because the table is physically sorted by{' '}
+                <code>customer_id</code>, events from <code>2026-06-15</code> are scattered uniformly across{' '}
+                <em>every single Row Group</em>! As a result, every Row Group&apos;s Footer Zone Map reports{' '}
+                <code>[min = Jan 01, max = Dec 31]</code>, so <strong>0% of Row Groups can be skipped</strong>.
+                Re-sorting or partitioning by <code>(event_date, status)</code> clusters matching rows into &lt;1% of Row
+                Groups, unlocking &gt;99% Zone Map pruning AND dramatically tighter RLE/Delta compression.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> Parquet Footers natively track per-Row-Group min/max
+                stats for dates and numbers, and CSV would eliminate both column projection and encodings;{' '}
+                <strong>(C)</strong> disabling Dictionary and RLE encodings bloats S3/NVMe I/O by 5–10×; and{' '}
+                <strong>(D)</strong> Early Materialization would read and reconstruct all 50 columns (including JSON
+                blobs) up front, exploding I/O from 1.8 TB back to 10 TB! For queries that filter on multiple
+                independent columns, lakehouses (Iceberg, Delta Lake) use <strong>Z-Order / Hilbert curves</strong> to
+                preserve multi-dimensional locality.
+              </p>
+            </>
           ),
         },
       ],

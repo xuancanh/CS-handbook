@@ -106,14 +106,98 @@ function SevenStepLoopSvg() {
         strokeDasharray="5 3"
         markerEnd="url(#sysd05-arr-p)"
       />
-      <rect x="444" y="138" width="182" height="24" rx="12" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="535" y="154" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">
+      <rect x="430" y="138" width="210" height="24" rx="12" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="535" y="154" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         Bottleneck revises schema / topology
       </text>
 
       {/* Time budget strip */}
       <text x="18" y="182" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         45-min Review Budget: Steps 1–2 (6 min) · Steps 3–4 (9 min) · Step 5 (10 min) · Steps 6–7 (20 min)
+      </text>
+    </svg>
+  );
+}
+
+function SingleServerCeilingSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Progression from a single server handling 100 requests per second to hitting four physical bottlenecks at 50,000 requests per second: CPU/connection saturation, disk and memory limits, network egress bandwidth, and Single Point of Failure"
+    >
+      <defs>
+        <marker id="sysd05-s1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      {/* Left: Single Server Happy Path */}
+      <rect x="16" y="14" width="290" height="178" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="161" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
+        Day 1: One Machine Handles Everything
+      </text>
+      <text x="161" y="53" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        100 Requests/sec · 50 GB data · 10 ms P50
+      </text>
+      <rect x="34" y="68" width="254" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="161" y="89" textAnchor="middle" fontSize="9.4" fontWeight="600" fill="var(--text)">
+        Web App Process (16 cores, 64 GB RAM)
+      </text>
+      <rect x="34" y="110" width="254" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="161" y="131" textAnchor="middle" fontSize="9.4" fontWeight="600" fill="var(--text)">
+        Local Database on 1 NVMe SSD
+      </text>
+      <text x="161" y="172" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--ok)">
+        Simple, zero network hops, cheap!
+      </text>
+
+      {/* Arrow */}
+      <line x1="306" y1="103" x2="352" y2="103" stroke="var(--warn)" strokeWidth="2.2" markerEnd="url(#sysd05-s1-arr)" />
+      <text x="329" y="92" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        500× growth
+      </text>
+
+      {/* Right: Four Physical Ceilings at 50,000 RPS */}
+      <rect x="358" y="14" width="466" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
+      <text x="591" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
+        Day 365: Four Physical Walls at 50,000 RPS &amp; 10 TB
+      </text>
+      <text x="591" y="53" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        One box cannot scale compute, storage, bandwidth, and availability forever
+      </text>
+
+      <rect x="374" y="66" width="212" height="52" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="480" y="85" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--danger)">
+        1. CPU &amp; Socket Limit
+      </text>
+      <text x="480" y="102" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        16 cores + TLS saturate at ~5k RPS
+      </text>
+
+      <rect x="596" y="66" width="212" height="52" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="702" y="85" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--warn)">
+        2. RAM &amp; Disk I/O Wall
+      </text>
+      <text x="702" y="102" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        10 TB data spills out of 64 GB RAM
+      </text>
+
+      <rect x="374" y="126" width="212" height="52" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="480" y="145" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--purple)">
+        3. Network Card Ceiling
+      </text>
+      <text x="480" y="162" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        50k × 20 KB × 8 = 8 Gbps egress
+      </text>
+
+      <rect x="596" y="126" width="212" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="702" y="145" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--accent)">
+        4. Single Point of Failure
+      </text>
+      <text x="702" y="162" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        1 power/disk fault = 100% outage
       </text>
     </svg>
   );
@@ -233,10 +317,10 @@ function L4VsL7LoadBalancerSvg() {
 
       {/* Left: L4 Transport LB + DSR */}
       <rect x="14" y="12" width="398" height="194" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="30" y="34" fontSize="11.2" fontWeight="700" fill="var(--accent)">
-        A. Layer 4 (L4) Transport Load Balancer + Direct Server Return
+      <text x="28" y="34" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        A. Layer 4 (L4) Transport LB + Direct Server Return
       </text>
-      <text x="30" y="51" fontSize="9.2" fill="var(--text-muted)">
+      <text x="28" y="51" fontSize="9" fill="var(--text-muted)">
         Forwards TCP/UDP 5-tuple packets; no TLS termination or HTTP parsing
       </text>
 
@@ -272,8 +356,8 @@ function L4VsL7LoadBalancerSvg() {
         strokeDasharray="4 3"
         markerEnd="url(#sysd05-lb-ok)"
       />
-      <rect x="120" y="136" width="186" height="22" rx="11" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="213" y="151" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="102" y="136" width="222" height="22" rx="11" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="213" y="151" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
         Direct Server Return (bypasses L4 LB)
       </text>
 
@@ -320,7 +404,7 @@ function L4VsL7LoadBalancerSvg() {
         /v1/search
       </text>
 
-      <text x="444" y="168" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="442" y="168" fontSize="8.7" fill="var(--text-secondary)">
         Buffers slow mobile clients · Enforces rate limits, breakers &amp; firewall
       </text>
       <text x="444" y="186" fontSize="9.4" fill="var(--text-muted)">
@@ -462,6 +546,94 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
       ],
       slides: [
         {
+          id: 'single-server-bottleneck-and-vocabulary',
+          title: 'Why One Server Breaks: Physical Limits & Vocabulary Primer',
+          subtitle:
+            'Building system design from zero assumptions—starting from a single machine’s CPU, RAM, disk, and network ceilings',
+          tag: 'Concept · First Principles On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Every distributed architecture exists to overcome a physical limit on one box—compute speed, memory/disk capacity, network bandwidth, or Single Point of Failure risk.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <SingleServerCeilingSvg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Traffic &amp; Tail Latency Terms</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>DAU</strong> (Daily Active Users) drives <strong>RPS</strong> (Requests Per Second) or{' '}
+                      <strong>QPS</strong> (Queries Per Second): e.g., <code>1M requests/day ≈ 12 RPS</code>.{' '}
+                      <strong>P50</strong> is the median latency (50% faster); <strong>P99</strong> is the 99th
+                      percentile (99 of 100 calls beat it, 1 in 100 is slower).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Availability &amp; Recovery Targets</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Single Point of Failure (SPOF)</strong> is any component whose crash stops the whole
+                      app. <strong>RPO</strong> (Recovery Point Objective) is max tolerable data loss (e.g.,{' '}
+                      <code>0 s</code>); <strong>RTO</strong> (Recovery Time Objective) is max downtime to restore
+                      service (e.g., <code>30 s</code>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Safe Retries &amp; Overload Control
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      An operation is <strong>Idempotent</strong> if repeating the exact same request causes only one
+                      side effect (e.g., charging a card once on retry). <strong>Backpressure</strong> is signaling
+                      or rejecting excess callers early when queues fill up so latency stays bounded.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>How to read this diagram:</strong> Look at the left green box first. On Day 1, a startup runs
+                both its web application and its database on <em>one machine</em> (say, 16 CPU cores, 64 GB of RAM, and
+                one fast NVMe Solid-State Drive). At <code>100 RPS</code>, every request finishes in <code>10 ms</code>{' '}
+                with zero network hops between app and database.
+              </p>
+              <p>
+                Now follow the orange <code>500× growth</code> arrow to the right red panel (<code>50,000 RPS</code> and{' '}
+                <code>10 TB</code> of stored rows). Four independent physical walls break that single machine:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. CPU &amp; Socket Limit:</strong> TLS encryption and JSON parsing saturate 16 CPU cores
+                  around a few thousand RPS, leaving queued requests waiting.
+                </li>
+                <li>
+                  <strong>2. RAM &amp; Disk I/O Wall:</strong> Once active data outgrows 64 GB of RAM, reads spill onto
+                  disk, turning microsecond memory lookups into slower storage I/O.
+                </li>
+                <li>
+                  <strong>3. Network Card Ceiling:</strong> Sending <code>50,000 × 20 KB</code> per second equals{' '}
+                  <code>1 GB/s = 8 Gigabits/sec (Gbps)</code>—saturating a standard 10 Gbps network card.
+                </li>
+                <li>
+                  <strong>4. Single Point of Failure (SPOF):</strong> Even if traffic were low, one failed power supply
+                  or bad disk takes down 100% of users until repaired.
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Start Simple, Split Only When Numbers Force You">
+                Never add distributed databases, caches, or message queues out of habit. Keep the plain-English
+                vocabulary in the three cards below at hand—every box we add in this course exists strictly to break one
+                of these four physical ceilings.
+              </Callout>
+            </>
+          ),
+        },
+        {
           id: 'seven-step-loop-overview',
           title: 'The 7-Step Staff/Principal System Design Loop',
           subtitle:
@@ -510,34 +682,34 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           notes: (
             <>
               <p>
-                Junior engineers open a system design interview or RFC by drawing load balancers, Kafka, and Redis before
-                asking a single question. Staff and Principal engineers invert that: they treat architecture as a{' '}
-                <strong>constraint-satisfaction proof</strong>.
+                <strong>Guided walkthrough of the diagram above:</strong> Read the seven boxes from left to right as a
+                strict dependency chain—never draw Step 5 (Architecture boxes) until Steps 1–4 lock in the math:
               </p>
               <ul>
                 <li>
-                  <strong>Step 1 — Functional &amp; Non-Functional Requirements:</strong> Separate <em>what</em> users do
-                  (3–4 core user journeys) from <em>how well</em> the system performs (consistency, P99 latency,
-                  availability nines, durability, compliance/residency).
+                  <strong>Boxes 1–2 (Clarify FR &amp; NFR → Scale BOE):</strong> Separate <em>Functional Requirements</em>{' '}
+                  (3–4 core user actions) from <em>Non-Functional Requirements</em> (latency P99, consistency, RPO/RTO).
+                  Then run Back-of-the-Envelope (BOE) arithmetic to turn DAU into average/peak RPS, network Gbps, RAM,
+                  and 5-year disk bytes.
                 </li>
                 <li>
-                  <strong>Step 2 — Scale Back-of-the-Envelope (BOE):</strong> Convert Daily Active Users (DAU) into average
-                  and 3×–5× peak RPS, network egress (Gbps), RAM working set, and 5-year disk footprint.
+                  <strong>Boxes 3–4 (Core APIs → Data &amp; Access):</strong> Write exact HTTP/RPC endpoints and list
+                  every query pattern your database must answer <em>before</em> picking a database family.
                 </li>
                 <li>
-                  <strong>Steps 3 &amp; 4 — APIs &amp; Data Access Patterns:</strong> Write concrete endpoints/RPCs and
-                  the exact queries your storage tier must answer <em>before</em> picking PostgreSQL vs. DynamoDB vs.
-                  Elasticsearch.
+                  <strong>Box 5 (Architecture):</strong> Wire the minimal happy-path boxes (Edge LB → Stateless App →
+                  Cache/Database) that satisfy Steps 1–4.
                 </li>
                 <li>
-                  <strong>Steps 5, 6 &amp; 7 — Architecture, Deep Dives &amp; Failure Modes:</strong> Present a minimal
-                  happy path, then immediately probe where it breaks under 10× skew, network partitions, or region loss.
+                  <strong>Boxes 6–7 &amp; the Purple Feedback Loop:</strong> Spend ~45% of your review (the bottom time
+                  strip) probing hot keys, tail latency, SPOFs, and failovers. Notice the dashed purple arrow from{' '}
+                  <strong>Step 6 back to Step 4</strong>: if your deep dive uncovers a 200K write/s hot key, loop back
+                  and fix your partition key or topology rather than patching around a broken design.
                 </li>
               </ul>
-              <Callout kind="invariant" title="Backtrack When Bottlenecks Demand It">
-                Notice the dashed feedback arrow from Step 6 to Step 4: if your bottleneck analysis discovers a celebrity
-                celebrity-key write storm (e.g., 200K writes/sec on one partition), revise your Step 4 partition key
-                or Step 5 write-sharding rather than defending a broken diagram.
+              <Callout kind="invariant" title="Constraint-Satisfaction First">
+                Staff and Principal engineers treat system design as a quantitative proof: every cache, replica, or
+                queue in Box 5 must point back to a specific number in Box 2 or a query in Box 4.
               </Callout>
             </>
           ),
@@ -610,8 +782,8 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
                   state: {
                     'Primary Access': 'Exact point lookup: code → long_url, expires_at, tenant_id',
                     'Secondary Access': 'Tenant dashboard: WHERE tenant_id = ? ORDER BY created_at DESC',
-                    'Engine Choice': 'PostgreSQL (partitioned) OR DynamoDB + GSI for tenant listing',
-                    'Hot Read Layer': 'Redis cluster caching top 20% hot links (~40 GB fits easily in RAM)',
+                    'Engine Choice': 'PostgreSQL (relational SQL DB) OR DynamoDB (partitioned key-value DB + secondary index)',
+                    'Hot Read Layer': 'Redis (in-memory cache) holding top 20% hot links (~40 GB fits easily in RAM)',
                   },
                 },
                 {
@@ -619,9 +791,9 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
                   summary:
                     'Assemble the minimal happy path without premature microservices.',
                   state: {
-                    'Edge Path': 'GeoDNS → Anycast L4 LB → L7 Envoy → Stateless Go/Rust Redirector',
-                    'Read Hit Path': 'Redirector → Redis Cluster (0.6 ms) → HTTP 302 (no DB hit)',
-                    'Write Path': 'Redirector → KGS/Snowflake ID → Primary DB → Async Analytics Log',
+                    'Edge Path': 'GeoDNS → Anycast L4 LB → L7 Envoy proxy → Stateless Go/Rust Redirector',
+                    'Read Hit Path': 'Redirector → Redis Cache (0.6 ms) → HTTP 302 (no DB hit)',
+                    'Write Path': 'Redirector → 64-bit time-ordered ID (Snowflake) → Primary DB → Async Analytics Log',
                     'Cache Strategy': '95% Redis hit rate cuts DB read load from 34.7K → 1.7K RPS',
                   },
                 },
@@ -630,9 +802,9 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
                   summary:
                     'Probe the two classic failure points: viral hot links and ID collisions.',
                   state: {
-                    'Viral Celebrity Link': '1 link gets 50K RPS → Singleflight coalescing + L1 in-process cache',
-                    '404 Cache Penetration': 'Scanner bots hit nonexistent codes → Negative cache (TTL 60 s) + Bloom filter',
-                    'Code Generation': '64-bit Snowflake/KGS range leases in RAM avoid DB collision retries',
+                    'Viral Celebrity Link': '1 link gets 50K RPS → Singleflight (coalescing identical misses) + L1 local cache',
+                    '404 Cache Penetration': 'Scanner bots hit missing codes → Negative cache (TTL 60 s) + Bloom filter (compact bitset)',
+                    'Code Generation': '64-bit Snowflake/Key-Gen range leases in RAM avoid DB collision retries',
                     'Analytics Backpressure': 'Drop/sample click telemetry before degrading 302 redirect SLO',
                   },
                 },
@@ -642,7 +814,7 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
                     'Verify zero Single Points of Failure and clear recovery bounds.',
                   state: {
                     'Redis Shard Loss': 'Fail-open to DB with circuit-breaker + Singleflight cap (no stampede)',
-                    'Primary AZ Loss': 'Synchronous Multi-AZ standby promotes in &lt; 30 s (RPO = 0)',
+                    'Primary AZ Loss': 'Multi-AZ synchronous standby (copy in second datacenter zone) promotes in < 30 s (RPO = 0)',
                     'Bad Config / Poison': 'Canary 1% fleet + automated rollback on 5xx burn-rate spike',
                     'Observability': 'RED metrics (Rate, Errors, Duration P50/P99) per region + tenant',
                   },
@@ -653,10 +825,18 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly each step flows into the next. Because 5-year storage is only{' '}
-                <strong>1.8 TB</strong> and peak writes are <strong>~1,150 RPS</strong>, a single well-indexed
-                PostgreSQL primary with Multi-AZ synchronous standby + Redis cache handles the entire workload without
-                complex cross-shard distributed transactions!
+                <strong>Walking the 7-step trace above:</strong> Click through Steps 1–7 in the trace and notice how the
+                small arithmetic in <strong>Step 2</strong> drives every later choice. Because 5-year storage is only{' '}
+                <strong>1.8 TB</strong> and average writes are only <strong>~38 RPS</strong> (1,150 RPS peak), a single
+                PostgreSQL primary with a synchronous standby in another Availability Zone (for <code>RPO = 0</code>)
+                plus a Redis in-memory cache handles the entire workload—no complex cross-shard distributed transactions
+                needed!
+              </p>
+              <p>
+                In <strong>Step 6</strong>, we preview two protections you will build in depth later: <em>Singleflight</em>{' '}
+                (collapsing 50,000 identical cache misses into 1 DB query, Ch 4) and <em>Bloom filters</em> (a tiny RAM
+                bitset that rejects missing random codes without hitting disk). In <strong>Step 7</strong>, RED telemetry
+                tracks Rate, Errors, and Duration histograms per region.
               </p>
               <Callout kind="production" title="HTTP 301 vs. 302 for Link Shorteners">
                 HTTP <code>301 Moved Permanently</code> tells browsers and proxies to cache the redirect permanently and
@@ -707,11 +887,33 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           notes: (
             <>
               <p>
-                In Staff-level design reviews, saying <em>“We’ll add Redis and shard the database”</em> without showing
-                the arithmetic sounds speculative. Showing the inequality—e.g.,{' '}
-                <MathFormula tex="75\text{ ms RTT} > 30\text{ ms SLO}" /> or{' '}
-                <MathFormula tex="360\text{ GB} > 64\text{ GB RAM}" />—makes the architecture indisputable.
+                <strong>Walking the four constraint derivations:</strong> Step through each of the four formulas above to
+                see how raw numbers eliminate bad architectures mathematically:
               </p>
+              <ul>
+                <li>
+                  <strong>1. Speed of Light vs. Latency Target:</strong> Cross-Atlantic fiber Round-Trip Time (
+                  <MathFormula tex="\text{RTT} \approx 75\text{ ms}" />) already exceeds a{' '}
+                  <MathFormula tex="30\text{ ms}" /> P99 budget—proving no amount of faster backend code can satisfy
+                  European users from a US-East server alone; you <em>must</em> place Edge Points of Presence or regional
+                  read replicas near users.
+                </li>
+                <li>
+                  <strong>2. Durability (<MathFormula tex="\text{RPO} = 0" />):</strong> If a primary zone loses power
+                  before asynchronous logs finish copying, committed writes vanish. Zero data loss requires waiting for
+                  at least two failure domains to flush their Write-Ahead Log (WAL) via <code>fsync</code> before
+                  acknowledging the client.
+                </li>
+                <li>
+                  <strong>3. Working Set vs. RAM:</strong> Taking 20% of <code>1.8 TB</code> gives{' '}
+                  <code>360 GB</code> of hot links—too big for one 64 GB cache node, forcing a 6-shard cluster.
+                </li>
+                <li>
+                  <strong>4. Write IOPS Ceiling:</strong> A single B+Tree database handles ~20K–50K random disk{' '}
+                  <em>Input/Output Operations Per Second (IOPS)</em>, so 500K updates/sec forces horizontal sharding or
+                  an append-oriented engine.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -777,6 +979,25 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of the diagram above:</strong> Notice the two horizontal planes stacked top to
+                bottom:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Resolution Plane — Control Path):</strong> Before sending a single HTTP request, the
+                  client asks its <em>Recursive DNS Resolver</em> for your hostname, which queries your{' '}
+                  <em>GeoDNS / Authoritative Server</em> and caches the returned <strong>Anycast Virtual IP</strong>{' '}
+                  for <code>TTL = 30–300 s</code>.
+                </li>
+                <li>
+                  <strong>Panel B (Data Plane — Traffic Path):</strong> Because dozens of global edge datacenters announce
+                  that same Anycast IP over <strong>BGP (Border Gateway Protocol)</strong>, Internet routers send your
+                  packet to the physically nearest healthy <em>Point of Presence (PoP)</em> in 5–15 ms. On a cache
+                  miss, the PoP asks a regional <em>Origin Shield</em> (which collapses 200 simultaneous PoP misses into 1
+                  origin fetch) before reaching your Origin Load Balancer.
+                </li>
+              </ul>
               <p>
                 <strong>Pull vs. Push CDNs:</strong> Most web/API CDNs (Cloudflare, CloudFront, Fastly) operate as{' '}
                 <em>pull caches</em>—on a miss, the PoP fetches from Origin Shield/Origin and caches according to{' '}
@@ -849,6 +1070,24 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of Panels A &amp; B above:</strong> Compare the packet paths side by side:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (L4 Transport LB + Direct Server Return):</strong> The client sends packets to the L4
+                  Hash LB (e.g., Google Maglev or Linux IPVS), which hashes the 5-tuple and forwards raw packets to a
+                  Backend without decrypting TLS. Notice the dashed green return arrow: the Backend replies{' '}
+                  <em>directly</em> to the Client (DSR), bypassing the L4 LB completely so outbound video/file bytes
+                  never bottleneck the load balancer!
+                </li>
+                <li>
+                  <strong>Panel B (L7 Reverse Proxy / LB):</strong> Here, Envoy terminates the client’s TLS + HTTP
+                  connection, inspects the URL path (routing <code>/api/orders</code> vs. <code>/v1/search</code>), and
+                  forwards over a separate pooled internal connection. That extra hop buys slow-client buffering,
+                  rate-limiting, and auth enforcement.
+                </li>
+              </ul>
               <p>
                 <strong>Terminology clarity:</strong> A <em>Forward Proxy</em> sits beside the client (hiding the client
                 from the internet, e.g., corporate egress), whereas a <em>Reverse Proxy</em> sits in front of origin
@@ -945,6 +1184,14 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the 6-step sequence diagram:</strong> Steps 1–3 trace the <em>L4 Direct Server Return</em>{' '}
+                path: the client packet hits L4 LB (Step 1), bounces inside an IP-in-IP tunnel to the Backend in ~10 μs
+                (Step 2), and the 10 MB response streams directly back from Backend to Client with zero L4 LB egress
+                (Step 3). Steps 4–6 trace the <em>L7 Reverse Proxy</em> path: Envoy terminates TLS and buffers slow
+                mobile uploads (Step 4), reuses a pre-warmed internal connection to App (Step 5), and lets the App
+                worker finish in 2 ms while Envoy trickles bytes out to the slow client (Step 6).
+              </p>
               <p>
                 Notice why both modes exist in real systems: you use <strong>L4 DSR</strong> for raw packet throughput
                 and massive media egress (e.g., CDN edges and video streaming servers), and you use{' '}
@@ -1064,6 +1311,17 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Guided walkthrough of the 4-tier architecture diagram:</strong> Trace a request from left to
+                right: (1) the <strong>L7 LB</strong> sends traffic to any available pod in the{' '}
+                <strong>Stateless Application Tier</strong> (Pods 1..N hold only ephemeral request memory, so autoscalers
+                can kill or add pods freely). (2) To read user sessions or hot keys in under 1 ms, pods hit the{' '}
+                <strong>Distributed Cache (Redis)</strong> at top right. (3) For durable SQL reads and writes, pods
+                connect through a <strong>Connection Pooler (PgBouncer)</strong> at bottom center—multiplexing 10,000
+                app sockets down to ~200 database workers. (4) Finally, PgBouncer routes writes and critical reads to
+                the <strong>Primary DB</strong> and heavy feed reads to <strong>Read Replicas</strong> fed by the
+                dashed orange Write-Ahead Log (WAL) replication stream.
+              </p>
+              <p>
                 Notice the subtle architectural boundary: <em>“Stateless”</em> does not mean your system has no state—it
                 means state is consolidated into dedicated stateful tiers (Cache, Database, Object Store) where
                 replication, backup, and consistency protocols live, leaving compute nodes disposable.
@@ -1137,6 +1395,15 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the timeline step-by-step:</strong> At <strong>t = 0 ms</strong>, User A’s comment{' '}
+                <code>C1</code> commits on Primary at Write-Ahead Log Sequence Number (<code>LSN = 1042</code>), while
+                Read Replica 1 is 45 ms behind at <code>LSN = 1038</code>. At <strong>t = 12 ms</strong>, User A
+                refreshes the page and lands on Replica 1 (<code>LSN = 1039</code>)—<code>C1</code> is missing, so
+                User A thinks the post failed and hits Submit again! At <strong>t = 45 ms</strong>, the replica catches
+                up, too late to stop the duplicate. The bottom row shows the 3 production fixes (primary-pin cookie,
+                LSN watermark check, or routing critical views to Primary).
+              </p>
               <p>
                 Read Replicas scale <strong>read throughput</strong> linearly (e.g., 1 Primary + 5 Replicas = 5× read
                 capacity), <em>not</em> write throughput—because every replica still replays 100% of the Primary’s
@@ -1251,6 +1518,18 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Reading the Log₁₀ latency chart &amp; SOTA cards:</strong> Every horizontal bar jumps roughly{' '}
+                <strong>10×–100×</strong> over the previous tier: in-process memory takes <code>~0.1–1 μs</code>,
+                same-AZ Redis takes <code>~500 μs</code> (0.5 ms), an indexed NVMe database lookup takes{' '}
+                <code>~1–3 ms</code>, an edge CDN PoP takes <code>~12 ms</code>, Object Storage takes{' '}
+                <code>~50–100 ms</code>, and a cross-region WAN round trip takes <code>~75–120 ms</code>. Toggle the
+                chart between Log₁₀ and Linear to feel why one unnecessary cross-region call dwarfs 100 Redis lookups.
+                The three cards below show how 2024–2026 stacks shave each layer: <strong>eBPF/XDP</strong> bypasses
+                kernel socket overhead at L4, <strong>HTTP/3 over QUIC</strong> saves TLS/TCP round-trips at the edge,
+                and <strong>disaggregated storage</strong> (Aurora/Neon) lets replicas spin up in seconds without
+                copying disks.
+              </p>
               <Callout kind="pitfall" title="Health-Check Storms & Cascade Failures">
                 Never configure load balancer health checks (<code>GET /healthz</code>) to run deep{' '}
                 <code>SELECT 1</code> + downstream Redis/S3 probes every second from 50 L7 proxies! When the DB slows
@@ -1316,8 +1595,13 @@ export const designFrameworkAndBuildingBlocksTopic: Topic = {
           notes: (
             <>
               <p>
-                Option D is a classic production disaster: disabling WAL violates Durability (<code>D</code> in ACID),
-                guaranteeing silent database corruption on power loss.
+                <strong>Answer breakdown:</strong> Option C pairs both root causes with their exact fixes—a
+                transaction-mode pooler (<code>PgBouncer</code>) bounds PostgreSQL backend processes despite 400
+                autoscaled pods, and primary-pinning / LSN watermarks eliminate the 20 ms stale-replica window.
+                Option A makes autoscaling brittle (sticky pods) and adds more async replicas without fixing lag;
+                Option B picks a fuzzy text search engine instead of an ACID checkout store; and Option D is a classic
+                production disaster because disabling WAL violates Durability (<code>D</code> in ACID), guaranteeing
+                silent database corruption on power loss.
               </p>
             </>
           ),

@@ -23,79 +23,79 @@ function OptimizerPipelineSvg() {
       aria-label="Query optimizer pipeline transforming declarative SQL through logical rewrites, catalog statistics and cardinality estimation, and cost-based plan enumeration into an executable physical plan"
     >
       {/* Box 1: SQL */}
-      <rect x="8" y="24" width="124" height="68" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="70" y="48" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--text)">
+      <rect x="8" y="24" width="136" height="68" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="76" y="47" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--text)">
         Declarative SQL
       </text>
-      <text x="70" y="65" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
+      <text x="76" y="64" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)" className="mono">
         WHAT to fetch
       </text>
-      <text x="70" y="80" textAnchor="middle" fontSize="8.1" fill="var(--text-faint)">
-        Parse Tree (AST) → Algebra
+      <text x="76" y="79" textAnchor="middle" fontSize="7.6" fill="var(--text-faint)">
+        AST (Syntax) → Algebra
       </text>
 
       {/* Arrow 1 */}
-      <line x1="132" y1="58" x2="160" y2="58" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="162,58 155,54 155,62" fill="var(--accent)" />
+      <line x1="144" y1="58" x2="164" y2="58" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="166,58 159,54 159,62" fill="var(--accent)" />
 
       {/* Box 2: Logical Rewrites */}
-      <rect x="164" y="18" width="174" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="251" y="39" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--accent)">
+      <rect x="168" y="18" width="166" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="251" y="39" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--accent)">
         1. Logical Rewriter
       </text>
-      <text x="251" y="55" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="251" y="55" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Heuristic algebra rules
       </text>
-      <text x="251" y="70" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)" className="mono">
+      <text x="251" y="70" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)" className="mono">
         Pushdown · Decorrelate
       </text>
-      <text x="251" y="85" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+      <text x="251" y="85" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
         (Always-win simplifications)
       </text>
 
       {/* Arrow 2 */}
-      <line x1="338" y1="58" x2="366" y2="58" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="368,58 361,54 361,62" fill="var(--accent)" />
+      <line x1="334" y1="58" x2="354" y2="58" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="356,58 349,54 349,62" fill="var(--accent)" />
 
       {/* Box 3: Cost-Based Enumerator */}
-      <rect x="370" y="10" width="234" height="96" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="487" y="31" textAnchor="middle" fontSize="11.2" fontWeight="750" fill="var(--purple)">
+      <rect x="358" y="10" width="256" height="96" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="486" y="31" textAnchor="middle" fontSize="11.2" fontWeight="750" fill="var(--purple)">
         2. Cost-Based Plan Search
       </text>
-      <text x="487" y="47" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="486" y="47" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Enumerates join orders &amp; operators
       </text>
-      <rect x="384" y="56" width="98" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="433" y="72" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--text)">
+      <rect x="370" y="56" width="112" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="426" y="72" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--text)">
         Cardinality Est.
       </text>
-      <text x="433" y="86" textAnchor="middle" fontSize="8" fill="var(--text-muted)" className="mono">
+      <text x="426" y="86" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)" className="mono">
         Histograms / Stats
       </text>
-      <rect x="492" y="56" width="98" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="541" y="72" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--text)">
+      <rect x="490" y="56" width="112" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="546" y="72" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--text)">
         Cost Model
       </text>
-      <text x="541" y="86" textAnchor="middle" fontSize="8" fill="var(--text-muted)" className="mono">
+      <text x="546" y="86" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)" className="mono">
         I/O + CPU units
       </text>
 
       {/* Arrow 3 */}
-      <line x1="604" y1="58" x2="632" y2="58" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="634,58 627,54 627,62" fill="var(--ok)" />
+      <line x1="614" y1="58" x2="634" y2="58" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="636,58 629,54 629,62" fill="var(--ok)" />
 
       {/* Box 4: Physical Plan */}
-      <rect x="636" y="18" width="156" height="80" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="714" y="40" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--ok)">
+      <rect x="638" y="18" width="154" height="80" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="715" y="40" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--ok)">
         3. Physical Plan
       </text>
-      <text x="714" y="56" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="715" y="56" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         HOW to execute (Ch. 8)
       </text>
-      <text x="714" y="71" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)" className="mono">
+      <text x="715" y="71" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">
         HashJoin / IndexScan
       </text>
-      <text x="714" y="86" textAnchor="middle" fontSize="8.2" fill="var(--ok)" fontWeight="650">
+      <text x="715" y="86" textAnchor="middle" fontSize="8.2" fill="var(--ok)" fontWeight="650">
         2 ms vs. 2 hours!
       </text>
 
@@ -116,16 +116,16 @@ function ThreeTableJoinOrderSvg() {
     >
       {/* Left Panel: Bad Join Order */}
       <rect x="10" y="8" width="380" height="210" rx="10" fill="var(--bg-subtle)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="200" y="29" textAnchor="middle" fontSize="12" fontWeight="750" fill="var(--danger)">
+      <text x="200" y="29" textAnchor="middle" fontSize="11.8" fontWeight="750" fill="var(--danger)">
         Bad Order: (orders ⋈ lineitems) ⋈ vip_promo
       </text>
-      <text x="200" y="44" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+      <text x="200" y="44" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Joins two 10M-row tables (1:1 for clarity) BEFORE 100-row promo
       </text>
 
       {/* Top Join */}
-      <rect x="136" y="56" width="128" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="200" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)" className="mono">
+      <rect x="124" y="56" width="152" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="200" y="74" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--text)" className="mono">
         ⋈ (out: 100 rows)
       </text>
 
@@ -134,49 +134,49 @@ function ThreeTableJoinOrderSvg() {
       <line x1="232" y1="84" x2="310" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" />
 
       {/* Huge Intermediate Badge */}
-      <rect x="52" y="90" width="142" height="19" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="123" y="103" textAnchor="middle" fontSize="8.8" fontWeight="750" fill="var(--danger)" className="mono">
-        10,000,000 rows! (~800 MB)
+      <rect x="38" y="90" width="170" height="19" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="123" y="103" textAnchor="middle" fontSize="8.5" fontWeight="750" fill="var(--danger)" className="mono">
+        10M rows! (~800 MB)
       </text>
 
       {/* Mid Join */}
-      <rect x="56" y="114" width="132" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="122" y="132" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)" className="mono">
+      <rect x="38" y="114" width="168" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
+      <text x="122" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)" className="mono">
         ⋈ Hash Join (Spill!)
       </text>
 
       {/* Right leaf vip_promo */}
-      <rect x="256" y="114" width="118" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="315" y="132" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--ok)" className="mono">
+      <rect x="252" y="114" width="126" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="315" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)" className="mono">
         vip_promo (100)
       </text>
 
       {/* Bottom leaves */}
-      <line x1="94" y1="142" x2="72" y2="164" stroke="var(--danger)" strokeWidth="1.6" />
-      <line x1="150" y1="142" x2="178" y2="164" stroke="var(--danger)" strokeWidth="1.6" />
+      <line x1="94" y1="142" x2="74" y2="164" stroke="var(--danger)" strokeWidth="1.6" />
+      <line x1="150" y1="142" x2="192" y2="164" stroke="var(--danger)" strokeWidth="1.6" />
 
-      <rect x="22" y="164" width="104" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="74" y="181" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">orders (10M)</text>
+      <rect x="22" y="164" width="108" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="76" y="181" textAnchor="middle" fontSize="8.8" fill="var(--text)" className="mono">orders (10M)</text>
 
-      <rect x="134" y="164" width="110" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="189" y="181" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">lineitems (10M)</text>
+      <rect x="138" y="164" width="118" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="197" y="181" textAnchor="middle" fontSize="8.8" fill="var(--text)" className="mono">lineitems (10M)</text>
 
-      <text x="200" y="208" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
-        Total intermediate tuples materialized: 10,000,000 (disk spill, ~18 s)
+      <text x="200" y="208" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
+        Intermediate rows: 10,000,000 (disk spill, ~18 s)
       </text>
 
       {/* Right Panel: Good Join Order */}
       <rect x="410" y="8" width="380" height="210" rx="10" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="600" y="29" textAnchor="middle" fontSize="12" fontWeight="750" fill="var(--ok)">
+      <text x="600" y="29" textAnchor="middle" fontSize="11.8" fontWeight="750" fill="var(--ok)">
         Good Order: (vip_promo ⋈ orders) ⋈ lineitems
       </text>
-      <text x="600" y="44" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+      <text x="600" y="44" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Start with tiny selective table → intermediate stays 100 rows!
       </text>
 
       {/* Top Join */}
-      <rect x="536" y="56" width="128" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="600" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)" className="mono">
+      <rect x="524" y="56" width="152" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="600" y="74" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)" className="mono">
         ⋈ (out: 100 rows)
       </text>
 
@@ -185,35 +185,35 @@ function ThreeTableJoinOrderSvg() {
       <line x1="632" y1="84" x2="710" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" />
 
       {/* Tiny Intermediate Badge */}
-      <rect x="456" y="90" width="132" height="19" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="522" y="103" textAnchor="middle" fontSize="8.8" fontWeight="750" fill="var(--ok)" className="mono">
+      <rect x="442" y="90" width="160" height="19" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="522" y="103" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--ok)" className="mono">
         100 rows! (~8 KB L1)
       </text>
 
       {/* Mid Join */}
-      <rect x="456" y="114" width="132" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="522" y="132" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--accent)" className="mono">
+      <rect x="442" y="114" width="160" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="522" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)" className="mono">
         ⋈ Index Nested Loop
       </text>
 
       {/* Right leaf lineitems */}
-      <rect x="652" y="114" width="124" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="714" y="132" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">
+      <rect x="646" y="114" width="134" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="713" y="132" textAnchor="middle" fontSize="8.7" fill="var(--text)" className="mono">
         lineitems (10M idx)
       </text>
 
       {/* Bottom leaves */}
-      <line x1="494" y1="142" x2="474" y2="164" stroke="var(--ok)" strokeWidth="1.6" />
-      <line x1="550" y1="142" x2="578" y2="164" stroke="var(--accent)" strokeWidth="1.6" />
+      <line x1="494" y1="142" x2="476" y2="164" stroke="var(--ok)" strokeWidth="1.6" />
+      <line x1="550" y1="142" x2="586" y2="164" stroke="var(--accent)" strokeWidth="1.6" />
 
-      <rect x="420" y="164" width="110" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="475" y="181" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)" className="mono">vip_promo (100)</text>
+      <rect x="420" y="164" width="116" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="478" y="181" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--ok)" className="mono">vip_promo (100)</text>
 
-      <rect x="538" y="164" width="108" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="592" y="181" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">orders (10M idx)</text>
+      <rect x="544" y="164" width="124" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="606" y="181" textAnchor="middle" fontSize="8.7" fill="var(--text)" className="mono">orders (10M idx)</text>
 
-      <text x="600" y="208" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
-        Total intermediate tuples: 100 (100,000× less data, ~1.8 ms!)
+      <text x="600" y="208" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        Intermediate rows: 100 (100,000× less data, ~1.8 ms!)
       </text>
     </svg>
   );
@@ -232,42 +232,42 @@ function SubqueryDecorrelationSvg() {
       <text x="198" y="29" textAnchor="middle" fontSize="11.5" fontWeight="750" fill="var(--danger)">
         Naive Correlated Execution — O(N²)
       </text>
-      <text x="198" y="45" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
-        WHERE e.sal &gt; (SELECT AVG(sal) FROM emp d WHERE d.dept = e.dept)
+      <text x="198" y="45" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">
+        WHERE sal &gt; (SELECT AVG(sal) FROM emp d WHERE d.dept = e.dept)
       </text>
 
-      <rect x="34" y="58" width="136" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="102" y="77" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+      <rect x="28" y="58" width="136" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="96" y="77" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--text)">
         Outer: emp e
       </text>
-      <text x="102" y="93" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)" className="mono">
+      <text x="96" y="93" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)" className="mono">
         100,000 rows
       </text>
 
       {/* Loop arrow */}
-      <path d="M 170 76 L 214 76" stroke="var(--danger)" strokeWidth="2" />
-      <polygon points="216,76 209,72 209,80" fill="var(--danger)" />
-      <text x="193" y="69" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--danger)" className="mono">
+      <path d="M 164 76 L 204 76" stroke="var(--danger)" strokeWidth="2" />
+      <polygon points="206,76 199,72 199,80" fill="var(--danger)" />
+      <text x="185" y="69" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--danger)" className="mono">
         ×100k
       </text>
 
-      <rect x="218" y="58" width="146" height="46" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="291" y="76" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--danger)">
+      <rect x="208" y="58" width="164" height="46" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="290" y="76" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--danger)">
         SubPlan (PG loop node)
       </text>
-      <text x="291" y="93" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)" className="mono">
+      <text x="290" y="93" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)" className="mono">
         Re-scans emp d EACH row!
       </text>
 
-      <rect x="34" y="120" width="330" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="199" y="139" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--danger)">
-        100,000 outer rows × 100,000 inner rows = 10¹⁰ comparisons!
+      <rect x="24" y="120" width="348" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="198" y="139" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--danger)">
+        100k outer × 100k inner = 10¹⁰ row comparisons!
       </text>
-      <text x="199" y="156" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
-        Inner query depends on outer parameter e.dept → cannot run once
+      <text x="198" y="155" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+        Inner query uses outer e.dept → cannot run once
       </text>
-      <text x="199" y="170" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
-        Same trap occurs with correlated EXISTS / IN if not unnested
+      <text x="198" y="169" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Same trap hits correlated EXISTS / IN if not unnested
       </text>
 
       {/* Center arrow */}
@@ -280,12 +280,12 @@ function SubqueryDecorrelationSvg() {
       <text x="602" y="29" textAnchor="middle" fontSize="11.5" fontWeight="750" fill="var(--ok)">
         Decorrelated (Unnested) Plan — O(N)
       </text>
-      <text x="602" y="45" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
-        Rewrite as Group-By + Hash Join (or Semi-Join ⋉ for EXISTS)
+      <text x="602" y="45" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)" className="mono">
+        Rewrite as Group-By + Hash Join (or Semi-Join ⋉)
       </text>
 
-      <rect x="526" y="56" width="152" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="602" y="75" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)" className="mono">
+      <rect x="512" y="56" width="180" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="602" y="75" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)" className="mono">
         Hash Join (e.sal &gt; avg)
       </text>
 
@@ -293,26 +293,26 @@ function SubqueryDecorrelationSvg() {
       <line x1="642" y1="86" x2="694" y2="112" stroke="var(--teal)" strokeWidth="1.6" />
 
       <rect x="434" y="112" width="144" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="506" y="129" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">
+      <text x="506" y="129" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--text)">
         Seq Scan: emp e
       </text>
-      <text x="506" y="143" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)" className="mono">
+      <text x="506" y="143" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">
         1 single pass (100k)
       </text>
 
       <rect x="614" y="112" width="160" height="38" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="694" y="129" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--teal)">
+      <text x="694" y="129" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--teal)">
         HashAgg(dept → AVG)
       </text>
-      <text x="694" y="143" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)" className="mono">
+      <text x="694" y="143" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)" className="mono">
         1 pass → 50 dept buckets!
       </text>
 
-      <text x="602" y="172" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
-        2 linear scans + 50-entry hash probe = 200,000 ops (50,000× faster!)
+      <text x="602" y="171" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        2 passes + 50-entry hash = 200k ops (50,000× faster!)
       </text>
-      <text x="602" y="186" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
-        EXISTS/IN decorrelates to Semi-Join (⋉): stops at first match, zero row duplication
+      <text x="602" y="185" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        EXISTS/IN → Semi-Join (⋉): stops at first match, zero duplicates
       </text>
     </svg>
   );
@@ -331,8 +331,8 @@ function HistogramsComparisonSvg() {
       <text x="200" y="29" textAnchor="middle" fontSize="11.5" fontWeight="750" fill="var(--warn)">
         Equi-Width Histogram (Fixed Value Ranges)
       </text>
-      <text x="200" y="44" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Every bucket spans equal key width [0..25), [25..50), [50..75), [75..100]
+      <text x="200" y="44" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        Equal key ranges: [0..25), [25..50), [50..75), [75..100]
       </text>
 
       {/* Bars */}
@@ -340,7 +340,7 @@ function HistogramsComparisonSvg() {
       {/* Bucket 1: huge spike */}
       <rect x="46" y="60" width="72" height="86" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
       <text x="82" y="82" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--danger)" className="mono">85%</text>
-      <text x="82" y="96" textAnchor="middle" fontSize="8" fill="var(--danger)">Blind spot!</text>
+      <text x="82" y="96" textAnchor="middle" fontSize="7.6" fill="var(--danger)">Blind spot!</text>
       <text x="82" y="160" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)" className="mono">[0..25)</text>
 
       {/* Bucket 2 */}
@@ -358,50 +358,50 @@ function HistogramsComparisonSvg() {
       <text x="322" y="135" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)" className="mono">2%</text>
       <text x="322" y="160" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)" className="mono">[75..100]</text>
 
-      <text x="200" y="184" textAnchor="middle" fontSize="9" fill="var(--danger)" fontWeight="650">
+      <text x="200" y="184" textAnchor="middle" fontSize="8.8" fill="var(--danger)" fontWeight="650">
         85% of rows crammed into 1 coarse bucket → huge range errors!
       </text>
 
       {/* Right: Equi-Depth + MCV */}
       <rect x="410" y="8" width="380" height="190" rx="10" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="600" y="29" textAnchor="middle" fontSize="11.5" fontWeight="750" fill="var(--ok)">
-        Equi-Depth Histogram + MCV List (PostgreSQL)
+      <text x="600" y="29" textAnchor="middle" fontSize="11.2" fontWeight="750" fill="var(--ok)">
+        Equi-Depth Histogram + Most Common Values (MCV)
       </text>
-      <text x="600" y="44" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Pull out top-k Most Common Values first; split rest into equal-row buckets
+      <text x="600" y="44" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        Pull top-k MCVs first; split rest into equal-row buckets
       </text>
 
       {/* MCV Pill */}
-      <rect x="428" y="56" width="344" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="600" y="72" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)" className="mono">
-        MCV List: val=0 (38.2%), val=1 (14.5%) → exact point lookup!
+      <rect x="424" y="56" width="352" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="600" y="72" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--purple)" className="mono">
+        MCV List: val=0 (38.2%), val=1 (14.5%) → exact lookup!
       </text>
 
       {/* Equal-depth buckets of remaining rows */}
       <line x1="432" y1="146" x2="770" y2="146" stroke="var(--border-strong)" strokeWidth="1.5" />
 
       {/* Narrow dense bucket 1 */}
-      <rect x="440" y="96" width="38" height="50" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="459" y="124" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--ok)" className="mono">25%</text>
-      <text x="459" y="160" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">[2..6)</text>
+      <rect x="438" y="96" width="44" height="50" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="460" y="124" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="var(--ok)" className="mono">25%</text>
+      <text x="460" y="160" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)" className="mono">[2..6)</text>
 
       {/* Narrow dense bucket 2 */}
-      <rect x="484" y="96" width="52" height="50" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="510" y="124" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--ok)" className="mono">25%</text>
-      <text x="510" y="160" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">[6..14)</text>
+      <rect x="488" y="96" width="54" height="50" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="515" y="124" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--ok)" className="mono">25%</text>
+      <text x="515" y="160" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)" className="mono">[6..14)</text>
 
       {/* Medium bucket 3 */}
-      <rect x="542" y="96" width="84" height="50" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-      <text x="584" y="124" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--teal)" className="mono">25%</text>
-      <text x="584" y="160" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">[14..38)</text>
+      <rect x="548" y="96" width="84" height="50" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
+      <text x="590" y="124" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--teal)" className="mono">25%</text>
+      <text x="590" y="160" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)" className="mono">[14..38)</text>
 
       {/* Wide sparse bucket 4 */}
-      <rect x="632" y="96" width="132" height="50" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="698" y="124" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--accent)" className="mono">25%</text>
-      <text x="698" y="160" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)" className="mono">[38..100]</text>
+      <rect x="638" y="96" width="126" height="50" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="701" y="124" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--accent)" className="mono">25%</text>
+      <text x="701" y="160" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)" className="mono">[38..100]</text>
 
-      <text x="600" y="184" textAnchor="middle" fontSize="9" fill="var(--ok)" fontWeight="650">
-        High resolution where data is dense + HyperLogLog tracks NDV!
+      <text x="600" y="184" textAnchor="middle" fontSize="8.8" fill="var(--ok)" fontWeight="650">
+        Dense resolution + HyperLogLog tracks NDV (Distinct Values)!
       </text>
     </svg>
   );
@@ -426,65 +426,65 @@ function CascadesMemoSvg() {
 
       {/* Group 5 (Root: A ⋈ B ⋈ C) */}
       <rect x="26" y="54" width="356" height="56" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="38" y="70" fontSize="9.8" fontWeight="750" fill="var(--purple)" className="mono">
+      <text x="38" y="70" fontSize="9.6" fontWeight="750" fill="var(--purple)" className="mono">
         Group G5: {'{A, B, C}'}  —  Upper Bound = 142
       </text>
-      <text x="38" y="85" fontSize="8.8" fill="var(--text)" className="mono">
-        Logical:  (G4 ⋈ G3) | (G1 ⋈ G6)   [Transformations]
+      <text x="38" y="85" fontSize="8.5" fill="var(--text)" className="mono">
+        Logical:  (G4 ⋈ G3) | (G1 ⋈ G6)   [Transforms]
       </text>
-      <text x="38" y="100" fontSize="8.8" fontWeight="650" fill="var(--ok)" className="mono">
-        Physical: HashJoin(G4, G3)=142 ★  |  NLJ=980 ✗ (pruned!)
+      <text x="38" y="100" fontSize="8.3" fontWeight="650" fill="var(--ok)" className="mono">
+        Physical: HashJoin(G4, G3)=142 ★ | NestedLoop=980 ✗
       </text>
 
       {/* Group 4 (A ⋈ B) and Group 6 (B ⋈ C) */}
       <rect x="26" y="116" width="174" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="35" y="131" fontSize="9.2" fontWeight="750" fill="var(--accent)" className="mono">
+      <text x="38" y="131" fontSize="8.8" fontWeight="750" fill="var(--accent)" className="mono">
         G4: {'{A, B}'} (Best=48)
       </text>
-      <text x="35" y="145" fontSize="8.3" fill="var(--text)" className="mono">
+      <text x="38" y="145" fontSize="8" fill="var(--text)" className="mono">
         (G1 ⋈ G2) | (G2 ⋈ G1)
       </text>
-      <text x="35" y="158" fontSize="8.3" fill="var(--text-secondary)" className="mono">
+      <text x="38" y="158" fontSize="8" fill="var(--text-secondary)" className="mono">
         Phys: HashJoin = 48
       </text>
 
       <rect x="208" y="116" width="174" height="50" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="217" y="131" fontSize="9.2" fontWeight="750" fill="var(--teal)" className="mono">
+      <text x="220" y="131" fontSize="8.8" fontWeight="750" fill="var(--teal)" className="mono">
         G6: {'{B, C}'} (Best=64)
       </text>
-      <text x="217" y="145" fontSize="8.3" fill="var(--text)" className="mono">
+      <text x="220" y="145" fontSize="8" fill="var(--text)" className="mono">
         (G2 ⋈ G3) | (G3 ⋈ G2)
       </text>
-      <text x="217" y="158" fontSize="8.3" fill="var(--text-secondary)" className="mono">
+      <text x="220" y="158" fontSize="8" fill="var(--text-secondary)" className="mono">
         Phys: HashJoin = 64
       </text>
 
       {/* Group 1, 2, 3 */}
       <rect x="26" y="172" width="356" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="204" y="191" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--text-muted)" className="mono">
-        Base Groups:   G1: Scan(A)   ·   G2: Scan(B)   ·   G3: Scan(C)
+      <text x="204" y="191" textAnchor="middle" fontSize="8.4" fontWeight="650" fill="var(--text-muted)" className="mono">
+        Base: G1: Scan(A) · G2: Scan(B) · G3: Scan(C)
       </text>
 
       {/* Right Column: How Cascades Searches */}
-      <rect x="404" y="56" width="372" height="142" rx="7" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.5" />
-      <text x="418" y="75" fontSize="10.2" fontWeight="750" fill="var(--teal)">
+      <rect x="398" y="56" width="378" height="142" rx="7" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.5" />
+      <text x="412" y="75" fontSize="10.2" fontWeight="750" fill="var(--teal)">
         4 Core Cascades Mechanisms
       </text>
 
-      <text x="418" y="96" fontSize="9.1" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--accent)">1. Transformation Rules:</tspan> Logical → Logical (e.g., A ⋈ B → B ⋈ A).
+      <text x="412" y="96" fontSize="8.6" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--accent)">1. Transformation Rules:</tspan> Logical → Logical (A ⋈ B → B ⋈ A).
       </text>
-      <text x="418" y="116" fontSize="9.1" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--purple)">2. Implementation Rules:</tspan> Logical → Physical (Join → HashJoin / SMJ).
+      <text x="412" y="116" fontSize="8.6" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--purple)">2. Implementation Rules:</tspan> Logical → Physical (Join → Hash/SortMerge).
       </text>
-      <text x="418" y="136" fontSize="9.1" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--warn)">3. Physical Enforcers:</tspan> Inject Sort / Exchange to satisfy required order.
+      <text x="412" y="136" fontSize="8.6" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--warn)">3. Physical Enforcers:</tspan> Inject Sort / Exchange for required order.
       </text>
-      <text x="418" y="156" fontSize="9.1" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--ok)">4. Branch-and-Bound:</tspan> Abort exploring any subtree once partial cost ≥ best!
+      <text x="412" y="156" fontSize="8.6" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--ok)">4. Branch-and-Bound:</tspan> Prune subtree once partial cost ≥ best!
       </text>
-      <text x="418" y="182" fontSize="8.6" fill="var(--text-muted)" className="mono">
-        Used in: SQL Server · CockroachDB · Greenplum Orca · Apache Calcite
+      <text x="412" y="182" fontSize="8.2" fill="var(--text-muted)" className="mono">
+        SQL Server · CockroachDB · Greenplum Orca · Apache Calcite
       </text>
     </svg>
   );
@@ -521,13 +521,13 @@ function JoinTreeShapesSvg() {
       <circle cx="76" cy="106" r="10" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="76" y="110" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--accent)">⋈</text>
       {/* Leaves */}
-      <rect x="36" y="122" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="33" y="122" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="48" y="134" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">A</text>
-      <rect x="90" y="122" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="87" y="122" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="102" y="134" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">B</text>
-      <rect x="132" y="98" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="129" y="98" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="144" y="110" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">C</text>
-      <rect x="176" y="74" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="173" y="74" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="188" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">D</text>
       <text x="134" y="159" textAnchor="middle" fontSize="8.1" fill="var(--accent)" fontWeight="650">
         Pipelines cleanly; no right-subtree spool
@@ -553,13 +553,13 @@ function JoinTreeShapesSvg() {
       <text x="426" y="86" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--purple)">⋈</text>
       <circle cx="458" cy="106" r="10" fill="var(--purple-soft)" stroke="var(--purple)" />
       <text x="458" y="110" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--purple)">⋈</text>
-      <rect x="334" y="74" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="331" y="74" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="346" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">A</text>
-      <rect x="378" y="98" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="375" y="98" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="390" y="110" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">B</text>
-      <rect x="420" y="122" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="417" y="122" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="432" y="134" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">C</text>
-      <rect x="474" y="122" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="471" y="122" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="486" y="134" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">D</text>
       <text x="400" y="159" textAnchor="middle" fontSize="8.1" fill="var(--purple)" fontWeight="650">
         Holds all right-side hash tables at once
@@ -585,13 +585,13 @@ function JoinTreeShapesSvg() {
       <text x="612" y="96" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--ok)">⋈</text>
       <circle cx="720" cy="92" r="10" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="720" y="96" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--ok)">⋈</text>
-      <rect x="572" y="120" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="569" y="120" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="584" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">A</text>
-      <rect x="628" y="120" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="625" y="120" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="640" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">B</text>
-      <rect x="680" y="120" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="677" y="120" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="692" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">C</text>
-      <rect x="736" y="120" width="24" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="733" y="120" width="30" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="748" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--text)">D</text>
       <text x="666" y="159" textAnchor="middle" fontSize="8.1" fill="var(--ok)" fontWeight="650">
         Shrunk subtrees + parallel execution!
@@ -729,7 +729,7 @@ export const optimizationAndCostModelsTopic: Topic = {
               <OptimizerPipelineSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
+                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem', minWidth: 0 }}>
                     <div className="panel-box-title">Join Tree Combinatorial Explosion</div>
                     <MathFormula
                       tex="\text{All Bushy Trees}(N) = \frac{(2(N - 1))!}{(N - 1)!}"
@@ -740,7 +740,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                       <MathFormula tex="N!" /> permutations — before multiplying by scan &amp; join algorithms!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
+                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem', minWidth: 0 }}>
                     <div className="panel-box-title">Candidate Join Orders vs. Table Count N</div>
                     <div className="kv-list mono" style={{ fontSize: '0.79rem' }}>
                       <div className="kv-row">
@@ -775,11 +775,13 @@ export const optimizationAndCostModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every production SQL engine separates optimization into two conceptual layers:
-                (1) <strong>Logical Equivalence</strong>—rewriting relational algebra trees into
+                Imagine a 3-table SQL query that ran in 2 ms on Tuesday and suddenly times out after 2 hours on
+                Wednesday—without changing a single character of SQL. Because SQL is <em>declarative</em> (it states
+                what rows you want, never how to fetch them), every production SQL engine separates optimization into two
+                conceptual layers: (1) <strong>Logical Equivalence</strong>—rewriting relational algebra trees into
                 provably equivalent algebraic forms—and (2) <strong>Physical Costing &amp; Plan Enumeration</strong>—choosing
                 concrete access paths (Sequential Scan vs. B+Tree Index Scan) and join implementations
-                (Nested Loop, Hash Join, Sort-Merge Join) that minimize estimated I/O and CPU cost.
+                (Nested Loop, Hash Join, Sort-Merge Join) that minimize estimated I/O (Input/Output) and CPU cost.
               </p>
               <p>
                 Why is the search space so enormous? Because inner joins are both{' '}
@@ -793,7 +795,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                 Exhaustive brute-force enumeration is impossible past ~8 tables.
               </p>
               <Callout kind="invariant" title="Optimization Is a Cost-Benefit Trade-off">
-                Spending 500 ms searching for the globally optimal plan for a 2 ms OLTP point query is a net loss.
+                Spending 500 ms searching for the globally optimal plan for a 2 ms{' '}
+                <strong>Online Transaction Processing (OLTP)</strong> point query is a net loss.
                 Production optimizers balance <em>planning time</em> against <em>execution time</em>, using fast
                 heuristics first and bounded dynamic programming or branch-and-bound search second.
               </Callout>
@@ -803,18 +806,18 @@ export const optimizationAndCostModelsTopic: Topic = {
         },
         {
           id: 'query-equivalence-and-containment',
-          title: 'Foundations: Codd’s Theorem, Undecidability & CQ Containment',
+          title: 'Foundations: Codd’s Theorem, Undecidability & Conjunctive Query (CQ) Containment',
           subtitle:
-            'Why no optimizer can ever rewrite ALL equivalent SQL queries — and how Conjunctive Query Homomorphisms (Chandra–Merlin 1977) power practical rewrites.',
+            'Why no optimizer can ever rewrite ALL equivalent SQL queries — and how Conjunctive Query (CQ) Homomorphisms (Chandra–Merlin 1977) power practical rewrites.',
           tag: 'Formal Theory',
           fragments: 3,
           takeaway:
-            'By Codd’s Theorem + Trakhtenbrot’s Theorem, full SQL equivalence is undecidable; restricting to Conjunctive Queries (SPJ) makes equivalence decidable (NP-complete) via Chandra–Merlin homomorphisms.',
+            'By Codd’s Theorem + Trakhtenbrot’s Theorem, full SQL equivalence is undecidable; restricting to Conjunctive Queries (Select-Project-Join, SPJ) makes equivalence decidable (NP-complete) via Chandra–Merlin homomorphisms.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="lab-grid-3" style={{ gap: '0.52rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
                       1. Codd’s Theorem (1972)
                     </div>
@@ -826,8 +829,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
                       2. Equivalence Is Undecidable!
                     </div>
@@ -839,8 +842,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
                       3. Chandra–Merlin (STOC 1977)
                     </div>
@@ -934,7 +937,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                     },
                     {
                       label: 'Good: (vip_promo ⋈ orders) ⋈ lineitems',
-                      sublabel: '100-row promo drives indexed lookups → 8 KB in L1 cache',
+                      sublabel: '100-row promo drives indexed lookups → 8 KB in L1 CPU cache',
                       value: 100,
                       displayValue: '100 rows (100,000× less)',
                       tone: 'ok',
@@ -954,24 +957,36 @@ export const optimizationAndCostModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Consider a 3-way join: <code>orders</code> (10M rows), <code>lineitems</code> (10M rows,
-                matching 1:1 with orders for simplicity), and <code>vip_promo</code> (100 promotional order IDs).
-                Because join is associative, both <code>(orders ⋈ lineitems) ⋈ vip_promo</code> and{' '}
-                <code>(vip_promo ⋈ orders) ⋈ lineitems</code> produce the identical 100-row result.
+                Trace the exact byte and page math by hand! Consider a 3-way join across <code>orders</code>{' '}
+                (<MathFormula tex="10{,}000{,}000" /> rows), <code>lineitems</code> (<MathFormula tex="10{,}000{,}000" />{' '}
+                rows, matching 1:1 with <code>orders</code> for clarity), and <code>vip_promo</code> (
+                <MathFormula tex="100" /> promotional order IDs), with 80 bytes per tuple (~100 rows per 8 KiB page, so
+                10M rows = 100,000 pages ≈ <strong>800 MB</strong>) and <code>work_mem = 64 MB</code>. Because inner
+                joins are associative, both plans return the identical 100 rows, yet intermediate volume differs by{' '}
+                <strong>100,000×</strong>:
               </p>
-              <p>
-                In the bad order, the engine hashes 10M rows of <code>orders</code> (~800 MB), exceeds{' '}
-                <code>work_mem</code>, partitions to temporary disk files (Grace Hash Join, Chapter 8), probes all
-                10M <code>lineitems</code>, and finally discards 99.999% of the output when joining with{' '}
-                <code>vip_promo</code>. In the good order, 100 rows of <code>vip_promo</code> perform 100
-                B+Tree index probes into <code>orders</code> and 100 probes into <code>lineitems</code>—touching
-                only a few hundred pages total and finishing in under 2 milliseconds.
-              </p>
+              <ol>
+                <li>
+                  <strong>Bad order <code>(orders ⋈ lineitems) ⋈ vip_promo</code>:</strong> Join 1 hashes all{' '}
+                  <MathFormula tex="10{,}000{,}000" /> <code>orders</code> rows (~800 MB &gt; 64 MB{' '}
+                  <code>work_mem</code>), forcing a Grace Hash Join to spill 16 partitions to temporary disk (~3.2 GB
+                  temp write+read across both tables) and materialize <strong>10,000,000 intermediate rows</strong>. Join
+                  2 then probes <code>vip_promo</code> (100 rows) only to discard 9,999,900 rows (99.999% wasted work),
+                  taking ~18 s.
+                </li>
+                <li>
+                  <strong>Good order <code>(vip_promo ⋈ orders) ⋈ lineitems</code>:</strong> Join 1 reads the 100{' '}
+                  <code>vip_promo</code> rows (~8 KB, fits in L1 CPU cache) and executes 100 B+Tree index lookups into{' '}
+                  <code>orders</code> (~4 pages per probe = ~400 page reads), emitting just <strong>100 intermediate
+                  rows</strong>. Join 2 executes 100 B+Tree probes into <code>lineitems</code> (~400 page reads) and
+                  emits the same 100 final rows in ~1.8 ms!
+                </li>
+              </ol>
               <Callout kind="production" title="Watch Out for Join Order Barriers in SQL">
                 In PostgreSQL, <code>OUTER JOIN</code> (<code>LEFT/RIGHT/FULL</code>) restricts join reordering
                 because outer joins are generally <em>not</em> associative with inner joins. Likewise, writing
-                materialized CTEs (<code>WITH x AS MATERIALIZED (...)</code>) or volatile functions creates
-                optimization fences that prevent the planner from reordering across the boundary.
+                materialized <strong>Common Table Expressions (CTEs)</strong> (<code>WITH x AS MATERIALIZED (...)</code>)
+                or volatile functions creates optimization fences that prevent the planner from reordering across the boundary.
               </Callout>
             </>
           ),
@@ -989,42 +1004,42 @@ export const optimizationAndCostModelsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Predicate Pushdown (Split &amp; Push σ)
+                      1. Predicate Pushdown (Split &amp; Push <span style={{ textTransform: 'none' }}>σ</span>)
                     </div>
                     <MathFormula
                       tex="\sigma_{p_R \land p_S}(R \bowtie S) \;\longrightarrow\; \sigma_{p_R}(R) \bowtie \sigma_{p_S}(S)"
                       display
                     />
                     <p style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', margin: '0.3rem 0 0' }}>
-                      Split conjunctive <code>WHERE</code> clauses and push each filter down to its base table scan—turning a post-join discard into an early B+Tree index lookup.
+                      Split conjunctive <code>WHERE</code> filters (selection <MathFormula tex="\sigma" />) and push each predicate down to its base table scan—turning a post-join discard into an early B+Tree index lookup.
                     </p>
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      2. Projection Pushdown (Prune Columns Early π)
+                      2. Projection Pushdown (Prune Columns Early <span style={{ textTransform: 'none' }}>π</span>)
                     </div>
                     <MathFormula
                       tex="\pi_{a}(R(a,b,c) \bowtie_{b} S(b,d)) \;\longrightarrow\; \pi_{a}\!\big(\pi_{a,b}(R) \bowtie_{b} \pi_{b}(S)\big)"
                       display
                     />
                     <p style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', margin: '0.3rem 0 0' }}>
-                      Drop unused wide columns (like 4 KB JSON blobs) before sorting or hashing so 10× more tuples fit inside <code>work_mem</code> and columnar engines skip unread columns completely!
+                      Drop unused wide columns early (projection <MathFormula tex="\pi" />) before sorting or hashing so 10× more tuples fit inside <code>work_mem</code> and columnar engines skip unread columns!
                     </p>
                   </div>
                 </Fragment>
 
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       3. Constant Folding &amp; Expression Simplification
                     </div>
-                    <div className="mono" style={{ fontSize: '0.78rem', padding: '0.35rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem' }}>
+                    <div className="mono" style={{ fontSize: '0.78rem', padding: '0.35rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem', overflowX: 'auto' }}>
                       price &gt; 10 * 5 &nbsp;⇒&nbsp; price &gt; 50<br />
                       WHERE 1 = 0 AND ... &nbsp;⇒&nbsp; Result (0 rows, 0 I/O)
                     </div>
@@ -1034,12 +1049,12 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={4} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%' }}>
+                <Fragment index={4} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       4. Join Predicate Equivalence (Transitivity)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.78rem', padding: '0.35rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem' }}>
+                    <div className="mono" style={{ fontSize: '0.78rem', padding: '0.35rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem', overflowX: 'auto' }}>
                       A.id = B.id AND B.id = 42<br />
                       ⇒ infer A.id = 42 (Equivalence Class {'{A.id, B.id, 42}'})
                     </div>
@@ -1068,14 +1083,17 @@ export const optimizationAndCostModelsTopic: Topic = {
                   rejects NULLs, which actually converts the <code>LEFT JOIN</code> into an <code>INNER JOIN</code>!).
                 </li>
                 <li>
-                  <strong>Non-SARGable predicates:</strong> Wrapping an indexed column in a function like{' '}
-                  <code>WHERE YEAR(created_at) = 2026</code> or <code>WHERE price + 10 &gt; 50</code> blocks
-                  standard B+Tree range pushdown. Rewrite as <code>created_at &gt;= &apos;2026-01-01&apos; AND created_at &lt; &apos;2027-01-01&apos;</code> (or build a functional/expression index).
+                  <strong>Non-SARGable predicates:</strong> A predicate is <strong>SARGable (Search ARGument-able)</strong>{' '}
+                  only when the optimizer can translate it into a direct B+Tree range scan. Wrapping an indexed column in
+                  a function like <code>WHERE YEAR(created_at) = 2026</code> or <code>WHERE price + 10 &gt; 50</code>{' '}
+                  blocks standard B+Tree range pushdown. Rewrite as{' '}
+                  <code>created_at &gt;= &apos;2026-01-01&apos; AND created_at &lt; &apos;2027-01-01&apos;</code> (or
+                  build a functional/expression index).
                 </li>
                 <li>
-                  <strong>Expensive UDFs &amp; Security Barriers:</strong> Pushing a slow user-defined function
-                  or non-<code>LEAKPROOF</code> predicate below a cheaper filter or Row-Level Security (RLS) policy
-                  can hurt performance or leak protected data (see Section 9.2.2).
+                  <strong>Expensive UDFs &amp; Security Barriers:</strong> Pushing a slow{' '}
+                  <strong>User-Defined Function (UDF)</strong> or non-<code>LEAKPROOF</code> predicate below a cheaper
+                  filter or Row-Level Security (RLS) policy can hurt performance or leak protected data (see Section 9.2.2).
                 </li>
               </ul>
             </>
@@ -1144,7 +1162,7 @@ export const optimizationAndCostModelsTopic: Topic = {
               <SubqueryDecorrelationSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Semi-Join (⋉) &amp; Anti-Join (▷)
                     </div>
@@ -1155,7 +1173,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                       <code>NOT EXISTS</code> becomes an <strong>Anti-Join</strong>.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Production Pitfall: NOT IN + Nullable Column
                     </div>
@@ -1191,8 +1209,9 @@ export const optimizationAndCostModelsTopic: Topic = {
                 decorrelate restricted patterns such as <code>IN</code> / <code>EXISTS</code> (via Semi-Join)
                 and simple <code>ANY</code>/<code>ALL</code> predicates. When PostgreSQL cannot decorrelate a
                 correlated scalar aggregate, <code>EXPLAIN</code> displays a <code>SubPlan</code> node—an
-                immediate red flag for Principal Engineers to rewrite the query manually using a CTE or{' '}
-                <code>GROUP BY</code> join (or window function like <code>AVG(sal) OVER (PARTITION BY dept)</code>).
+                immediate red flag for Principal Engineers to rewrite the query manually using a{' '}
+                <strong>Common Table Expression (CTE)</strong> or <code>GROUP BY</code> join (or window function like{' '}
+                <code>AVG(sal) OVER (PARTITION BY dept)</code>).
               </p>
               <Callout kind="research" title="Unnesting Arbitrary Queries (Neumann & Kemper, BTW 2015)">
                 Thomas Neumann and Alfons Kemper showed that representing correlation explicitly as a{' '}
@@ -1246,15 +1265,20 @@ export const optimizationAndCostModelsTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="In SQL 3-valued logic, `x NOT IN (1, NULL)` evaluates to `x != 1 AND x != NULL`, which is `UNKNOWN` (falsy) for every row! Unless `orders.user_id` is proven `NOT NULL` (via a schema constraint or `WHERE o.user_id IS NOT NULL`), the optimizer cannot safely lower `NOT IN` to a standard Hash Anti-Join. Rewriting with `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)` guarantees exact anti-join semantics and unlocks an O(N) Hash Anti-Join."
+              explanation="In SQL 3-valued logic, x NOT IN (1, NULL) evaluates to x != 1 AND x != NULL, which is UNKNOWN (falsy) for every row! Unless orders.user_id is proven NOT NULL (via a schema constraint or WHERE o.user_id IS NOT NULL), the optimizer cannot safely lower NOT IN to a standard Hash Anti-Join. Rewriting with WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id) guarantees exact anti-join semantics and unlocks an O(N) Hash Anti-Join."
             />
           ),
           notes: (
             <p>
-              Always declare foreign key columns <code>NOT NULL</code> when domain logic permits, and prefer{' '}
-              <code>NOT EXISTS</code> over <code>NOT IN</code> in production SQL. Even if you know the column
-              currently contains no NULLs, the query optimizer can only apply transformations that are{' '}
-              <em>provably</em> semantics-preserving from catalog constraints!
+              Many engineers assume <code>NOT IN</code> and <code>NOT EXISTS</code> are purely syntactic alternatives—and
+              get blindsided when a table without a <code>NOT NULL</code> constraint silently turns a 15 ms query into
+              a 40-second quadratic <code>SubPlan</code> loop. Remember: a query optimizer can only apply algebraic
+              rewrites that are <em>100% semantics-preserving</em> under SQL&apos;s 3-valued logic (<code>TRUE</code>,{' '}
+              <code>FALSE</code>, <code>UNKNOWN</code>). Even if your application never writes <code>NULL</code> into{' '}
+              <code>orders.user_id</code>, unless the catalog declares <code>NOT NULL</code> (or the SQL adds{' '}
+              <code>WHERE o.user_id IS NOT NULL</code>), the planner must preserve the rule that a single{' '}
+              <code>NULL</code> collapses <code>NOT IN</code> to zero rows. Always declare non-null foreign keys{' '}
+              <code>NOT NULL</code> and default to <code>NOT EXISTS</code> in production SQL.
             </p>
           ),
         },
@@ -1305,7 +1329,7 @@ export const optimizationAndCostModelsTopic: Topic = {
               <HistogramsComparisonSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       MCV (Most Common Values)
                     </div>
@@ -1314,7 +1338,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                       <code>status=&apos;COMPLETED&apos;</code> = 82%). Eliminates point-lookup error on heavy-tailed (Zipfian) skewed columns.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Equi-Depth Histogram
                     </div>
@@ -1323,7 +1347,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                       <strong>equal row counts</strong> (e.g., 100 buckets of 1% each). Narrow where dense, wide where sparse.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       HyperLogLog (NDV)
                     </div>
@@ -1398,6 +1422,7 @@ export const optimizationAndCostModelsTopic: Topic = {
           visual: (
             <Derivation
               title="Textbook Selectivity & Join Cardinality Formulas (Selinger Cost Model)"
+              revealAllByDefault={false}
               steps={[
                 {
                   label: 'Equality Predicate (Non-MCV Value)',
@@ -1417,7 +1442,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                 {
                   label: 'Equi-Join Cardinality (Assuming Inclusion / Containment)',
                   tex: '|R \\bowtie_{R.A = S.B} S| = \\frac{|R| \\cdot |S|}{\\max\\big(\\text{NDV}(R.A),\\; \\text{NDV}(S.B)\\big)}',
-                  note: 'Assumes every key from the smaller-NDV side appears in the larger-NDV side (holds cleanly for FK → PK joins; breaks on filtered or disjoint sets).',
+                  note: 'Assumes every key from the smaller-NDV side appears in the larger-NDV side (holds cleanly for Foreign Key (FK) → Primary Key (PK) joins; breaks on filtered or disjoint sets).',
                 },
               ]}
             />
@@ -1460,12 +1485,12 @@ export const optimizationAndCostModelsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       1. Worked Selectivity (|orders| = 100k, 1,250 pg)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.74rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.4rem', lineHeight: 1.5 }}>
+                    <div className="mono" style={{ fontSize: '0.74rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.4rem', lineHeight: 1.5, overflowX: 'auto' }}>
                       MCV(status): OPEN=0.10, PAID=0.80 · NULL=0%<br />
                       Non-MCV mass = 1 - 0.90 = 0.10 across B=4 buckets (2.5% ea)<br />
                       amount buckets: [0..40), [40..100), [100..200), [200..800]
@@ -1479,7 +1504,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                         </span>
                       </div>
                       <div style={{ marginTop: '0.3rem' }}>
-                        <strong>FK→PK Join</strong> <code>orders(6,250) ⋈ customers(20k, PK)</code>:
+                        <strong>FK→PK Join</strong> (Foreign Key → Primary Key) <code>orders(6,250) ⋈ customers(20k, PK)</code>:
                         <br />
                         <span className="mono" style={{ color: 'var(--ok)', fontWeight: 700 }}>
                           6,250 × 20,000 / max(20,000, 20,000) = 6,250 rows
@@ -1489,8 +1514,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Abstract Cost Model vs. PostgreSQL Unitless Weights
                     </div>
@@ -1498,7 +1523,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                       tex="\text{Cost}_{\text{abs}} = \tau_{\text{seq}} N_{\text{seq}} + \tau_{\text{rand}} N_{\text{rand}} + \tau_{\text{cpu}} N_{\text{rows}} \;\xrightarrow{\div\,\tau_{\text{seq}}}\; \text{PG Cost}"
                       display
                     />
-                    <div className="mono" style={{ fontSize: '0.73rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginTop: '0.35rem', lineHeight: 1.48 }}>
+                    <div className="mono" style={{ fontSize: '0.73rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginTop: '0.35rem', lineHeight: 1.48, overflowX: 'auto' }}>
                       <strong>PG Normalized (unitless, 1.0 = 1 seq 8 KiB page):</strong><br />
                       seq_page_cost=1.0 · random_page_cost=4.0 · cpu_tuple_cost=0.01<br />
                       <strong>Seq Scan:</strong> 1,250×1.0 + 100k×0.0125 = <strong>2,500.00</strong><br />
@@ -1521,24 +1546,43 @@ export const optimizationAndCostModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>EXPLAIN</code> prints two numbers on every plan node: <code>cost=startup..total</code>.
-                For a streaming operator like <code>Seq Scan</code>, <code>startup_cost</code> is <code>0.00</code> because
-                it emits the first matching row on page 0. For a blocking operator like <code>Sort</code> or{' '}
-                <code>Hash</code>, <code>startup_cost</code> includes reading and sorting/hashing the entire child input
-                before row #1 can ever leave the node (crucial when <code>LIMIT 10</code> favors low startup cost!).
+                <strong>Hand-Trace Step 1 — Selectivity &amp; Join Cardinality:</strong> On <code>orders</code> (
+                <MathFormula tex="100{,}000" /> rows, <MathFormula tex="1{,}250" /> heap pages), MCVs absorb{' '}
+                <MathFormula tex="0.10 + 0.80 = 0.90" /> of the mass and <code>NULL = 0</code>, leaving{' '}
+                <MathFormula tex="1 - 0.90 = 0.10" /> spread across <MathFormula tex="B = 4" /> equi-depth buckets (
+                <MathFormula tex="2.5\%" /> each). For <code>amount &le; 150</code>, the first two buckets{' '}
+                <code>[0..40)</code> and <code>[40..100)</code> lie strictly below 150 (<MathFormula tex="2/4" />), and
+                150 sits halfway through <code>[100..200)</code> (<MathFormula tex="\frac{150-100}{200-100} = 0.5" /> of
+                bucket 3). Multiplying by the non-MCV mass yields{' '}
+                <MathFormula tex="s = (\frac{2}{4} + \frac{0.5}{4}) \times 0.10 = 0.625 \times 0.10 = 0.0625" />, or{' '}
+                <MathFormula tex="100{,}000 \times 0.0625 = 6{,}250" /> rows. Joining those 6,250 rows with{' '}
+                <code>customers</code> (<MathFormula tex="20{,}000" /> rows, primary key{' '}
+                <MathFormula tex="\text{NDV} = 20{,}000" />) produces{' '}
+                <MathFormula tex="\frac{6{,}250 \times 20{,}000}{\max(20{,}000,\, 20{,}000)} = 6{,}250" /> rows.
               </p>
               <p>
-                <strong>Separating Abstract Cost Models from PostgreSQL&apos;s Unitless Calibration:</strong> An abstract
-                optimizer cost model measures expected physical resource consumption:{' '}
-                <MathFormula tex="\text{Cost}_{\text{abs}} = \tau_{\text{seq}} N_{\text{seq}} + \tau_{\text{rand}} N_{\text{rand}} + \tau_{\text{cpu}} N_{\text{rows}} + \tau_{\text{net}} N_{\text{bytes}}" />{' '}
-                (in seconds or abstract work). PostgreSQL avoids fragile hardware-clock calibration by normalizing every
-                weight relative to a single sequential 8 KiB page read (<code>seq_page_cost = 1.0</code>), yielding
-                dimensionless constants: <code>random_page_cost = 4.0</code>, <code>cpu_tuple_cost = 0.01</code>,{' '}
-                <code>cpu_index_tuple_cost = 0.005</code>, and <code>cpu_operator_cost = 0.0025</code>. Notice how
-                lowering <code>random_page_cost</code> from spinning-disk <code>4.0</code> to NVMe SSD <code>1.1</code>{' '}
-                flips the 6,250-row scan from <code>2,560</code> (loses to Seq Scan) to <code>~760</code> (Index Scan
-                wins by 3×!).
+                <strong>Hand-Trace Step 2 — Unitless Cost Model Arithmetic:</strong> Notice how <code>EXPLAIN</code>{' '}
+                prints <code>cost=startup..total</code>: streaming operators like <code>Seq Scan</code> start at{' '}
+                <code>0.00</code>, while blocking operators like <code>Sort</code>/<code>Hash</code> include full child
+                setup in <code>startup_cost</code> (crucial for <code>LIMIT 10</code>). PostgreSQL normalizes an abstract
+                cost model <MathFormula tex="\tau_{\text{seq}} N_{\text{seq}} + \tau_{\text{rand}} N_{\text{rand}} + \tau_{\text{cpu}} N_{\text{rows}}" />{' '}
+                by dividing by 1 sequential 8 KiB page read (<code>seq_page_cost = 1.0</code>,{' '}
+                <code>random_page_cost = 4.0</code>, <code>cpu_tuple_cost = 0.01</code>,{' '}
+                <code>cpu_operator_cost = 0.0025</code>):
               </p>
+              <ul>
+                <li>
+                  <strong><code>Seq Scan</code>:</strong> <MathFormula tex="1{,}250 \times 1.0" /> (pages){' '}
+                  <MathFormula tex="+ 100{,}000 \times (0.01 + 0.0025) = 1{,}250 + 1{,}250 = \mathbf{2{,}500.00}" />.
+                </li>
+                <li>
+                  <strong><code>Index Scan</code> (~620 distinct random B+Tree + heap pages, 6,250 tuple checks):</strong>{' '}
+                  CPU work is <MathFormula tex="6{,}250 \times 0.0125 \approx 78" />. On spinning HDDs (
+                  <code>random_page_cost = 4.0</code>), <MathFormula tex="620 \times 4.0 + 78 \approx \mathbf{2{,}560}" />{' '}
+                  (loses to <code>Seq Scan</code> at 2,500!). On NVMe SSDs (<code>random_page_cost = 1.1</code>),{' '}
+                  <MathFormula tex="620 \times 1.1 + 78 \approx \mathbf{760}" /> (<code>Index Scan</code> wins by &gt;3×!).
+                </li>
+              </ul>
             </>
           ),
           terms: ['selectivity', 'cardinality estimation', 'cost model'],
@@ -1555,8 +1599,8 @@ export const optimizationAndCostModelsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-3">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       1. Uniformity Assumption
                     </div>
@@ -1570,8 +1614,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       2. Attribute Independence ★ (#1 Killer)
                     </div>
@@ -1586,8 +1630,8 @@ export const optimizationAndCostModelsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--purple-border)' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       3. Inclusion (Containment) Assumption
                     </div>
@@ -1626,9 +1670,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                 <strong>How PostgreSQL solves correlation: Extended Multivariate Statistics.</strong>
               </p>
               <pre style={{ fontSize: '0.8rem', overflowX: 'auto' }}>
-                {`CREATE STATISTICS orders_status_region_stats (dependencies, ndistinct, mcv)
-  ON status, region FROM orders;
-ANALYZE orders;`}
+                {'CREATE STATISTICS orders_status_region_stats (dependencies, ndistinct, mcv)\n  ON status, region FROM orders;\nANALYZE orders;'}
               </pre>
               <p>
                 PostgreSQL stores three optional multivariate summaries in <code>pg_statistic_ext_data</code>:
@@ -1735,13 +1777,18 @@ ANALYZE orders;`}
                 },
               ]}
               correctId="a"
-              explanation="With only single-column histograms, the optimizer invokes the Attribute Independence Assumption: P(JP ∧ JPY) = P(JP) × P(JPY) = 0.01 × 0.01 = 0.0001 ⇒ 10,000,000 × 0.0001 = 1,000 estimated rows. Because country → currency is a 100% functional dependency, actual rows = 10,000,000 × 0.01 = 100,000 (100× underestimate!). Creating extended multivariate statistics (`CREATE STATISTICS`) and running `ANALYZE` captures the joint distribution directly."
+              explanation="With only single-column histograms, the optimizer invokes the Attribute Independence Assumption: P(JP ∧ JPY) = P(JP) × P(JPY) = 0.01 × 0.01 = 0.0001 ⇒ 10,000,000 × 0.0001 = 1,000 estimated rows. Because country → currency is a 100% functional dependency, actual rows = 10,000,000 × 0.01 = 100,000 (100× underestimate!). Creating extended multivariate statistics (CREATE STATISTICS) and running ANALYZE captures the joint distribution directly."
             />
           ),
           notes: (
             <p>
-              Note that <code>CREATE STATISTICS</code> only defines the metadata object—you <strong>must</strong> run{' '}
-              <code>ANALYZE payments;</code> afterward to actually populate <code>pg_statistic_ext_data</code>!
+              A common production misconception is trying to fix a slow multi-column query by raising{' '}
+              <code>work_mem</code> or running <code>REINDEX</code>. Neither changes single-column statistics: 1-D
+              Equi-Depth histograms only record marginal distributions, forcing the planner to multiply{' '}
+              <MathFormula tex="P(\text{JP}) \times P(\text{JPY})" /> under the Attribute Independence Assumption.
+              Remember also that <code>CREATE STATISTICS</code> only registers the definition in{' '}
+              <code>pg_statistic_ext</code>—you <strong>must</strong> run <code>ANALYZE payments;</code> afterward to
+              actually sample the table and populate <code>pg_statistic_ext_data</code>!
             </p>
           ),
         },
@@ -1778,9 +1825,9 @@ ANALYZE orders;`}
       slides: [
         {
           id: 'system-r-bottom-up-dp',
-          title: 'System R Bottom-Up DP & Interesting Orders (Selinger 1979)',
+          title: 'System R Bottom-Up Dynamic Programming (DP) & Interesting Orders (Selinger 1979)',
           subtitle:
-            'Instead of re-solving sub-joins across N! trees, bottom-up Dynamic Programming caches the best plan for every subset S of tables — plus one plan per Interesting Order.',
+            'Instead of re-solving sub-joins across N! trees, bottom-up Dynamic Programming (DP) caches the best plan for every subset S of tables — plus one plan per Interesting Order.',
           tag: 'Bottom-Up DP',
           takeaway:
             'System R shrinks join search from factorial to O(N·2ᴺ) over left-deep trees — and retains slightly costlier sorted plans ("Interesting Orders") to avoid expensive downstream sorts.',
@@ -1842,7 +1889,7 @@ ANALYZE orders;`}
               />
               <div className="lab-banner">
                 <span style={{ fontSize: '0.81rem' }}>
-                  <strong>Principle of Optimality:</strong> An optimal plan for <code>{`{A,B,C}`}</code> must be built from optimal sub-plans for its subsets—so DP keys entries by <code>(Subset, Interesting Order)</code> so keeping sorted sub-plans never breaks optimality!
+                  <strong>Principle of Optimality:</strong> An optimal plan for <code>{'{A, B, C}'}</code> must be built from optimal sub-plans for its subsets—so DP keys entries by <code>(Subset, Interesting Order)</code> so keeping sorted sub-plans never breaks optimality!
                 </span>
               </div>
             </div>
@@ -1857,7 +1904,7 @@ ANALYZE orders;`}
               <ol>
                 <li>
                   <strong>Bottom-Up Dynamic Programming over Subsets:</strong> An optimal plan for a 4-table
-                  join <code>{`{A,B,C,D}`}</code> must be built from optimal sub-plans for smaller subsets (the{' '}
+                  join <code>{'{A, B, C, D}'}</code> must be built from optimal sub-plans for smaller subsets (the{' '}
                   <em>Principle of Optimality</em>). Caching the best plan per subset <MathFormula tex="S" /> avoids
                   redundant work across overlapping join permutations.
                 </li>
@@ -1903,7 +1950,7 @@ ANALYZE orders;`}
               <CascadesMemoSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Why Top-Down Beats Hardcoded Pipelines
                     </div>
@@ -1914,7 +1961,7 @@ ANALYZE orders;`}
                       implementations inside the same cost-driven Memo!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Branch-and-Bound Pruning
                     </div>
@@ -2003,7 +2050,7 @@ ANALYZE orders;`}
                     <td className="mono" style={{ padding: '0.3rem 0.5rem' }}>
                       O(N·2ᴺ) left-deep · O(3ᴺ) bushy
                     </td>
-                    <td className="mono" style={{ padding: '0.3rem 0.5rem' }}>Exponential; pruned by B&amp;B</td>
+                    <td className="mono" style={{ padding: '0.3rem 0.5rem' }}>Exponential; pruned by Branch-and-Bound</td>
                     <td className="mono" style={{ padding: '0.3rem 0.5rem' }}>Polynomial (fixed generations)</td>
                   </tr>
                   <tr>
@@ -2029,26 +2076,27 @@ ANALYZE orders;`}
 
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.25rem' }}>
                       PostgreSQL GEQO Caveat (geqo_threshold = 12)
                     </div>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.42 }}>
                       At ≥12 relations, PostgreSQL treats join order as a Traveling Salesman Problem via a genetic
-                      heuristic. Since PG 9.0, default <code>geqo_seed = 0.0</code> seeds a deterministic PRNG per
-                      query—so identical queries/stats repeat, yet minor <code>ANALYZE</code> or SQL changes can still
-                      flip plans without guaranteeing the global optimum!
+                      heuristic. Since PG 9.0, default <code>geqo_seed = 0.0</code> seeds a deterministic{' '}
+                      <strong>PRNG (pseudorandom number generator)</strong> per query—so identical queries/stats
+                      repeat, yet minor <code>ANALYZE</code> or SQL changes can still flip plans without guaranteeing
+                      the global optimum!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.25rem' }}>
                       Graph-Aware DP (DPccp) &amp; Collapse Limits
                     </div>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.42 }}>
-                      On sparse join graphs (chains/stars, not cliques), <strong>DPccp</strong> (Moerkotte &amp;
-                      Neumann, 2006) enumerates only connected subgraph pairs—handling 20+ tables exactly in
-                      milliseconds! In PostgreSQL, <code>join_collapse_limit</code> (default 8) also caps explicit{' '}
-                      <code>JOIN</code> reordering.
+                      On sparse join graphs (chains/stars, not cliques), <strong>DPccp (DP over Connected Subgraph
+                      Complement Pairs)</strong> (Moerkotte &amp; Neumann, 2006) enumerates only connected pairs—handling
+                      20+ tables exactly in milliseconds! In PostgreSQL, <code>join_collapse_limit</code> (default 8)
+                      also caps explicit <code>JOIN</code> reordering.
                     </p>
                   </div>
                 </div>
@@ -2057,7 +2105,7 @@ ANALYZE orders;`}
               <Fragment index={2}>
                 <div className="lab-banner" style={{ padding: '0.45rem 0.75rem' }}>
                   <span style={{ fontSize: '0.8rem' }}>
-                    <strong>Production Rule:</strong> If an ORM-generated 13-table report query flips from 50 ms to 45 s after a minor <code>ANALYZE</code> or SQL edit, raise <code>geqo_threshold</code> / <code>join_collapse_limit</code> (or tune <code>geqo_seed</code>) to escape a bad heuristic plan!
+                    <strong>Production Rule:</strong> If an <strong>ORM (Object-Relational Mapper)</strong>-generated 13-table report query flips from 50 ms to 45 s after a minor <code>ANALYZE</code> or SQL edit, raise <code>geqo_threshold</code> / <code>join_collapse_limit</code> (or tune <code>geqo_seed</code>) to escape a bad heuristic plan!
                   </span>
                 </div>
               </Fragment>
@@ -2175,10 +2223,16 @@ ANALYZE orders;`}
           ),
           notes: (
             <p>
-              In PostgreSQL&apos;s source code (<code>src/backend/optimizer/path/pathkeys.c</code>), Interesting
-              Orders are represented as <code>PathKey</code> lists, and <code>add_path()</code> only discards a
-              candidate path if another path dominates it on <em>all</em> dimensions: startup cost, total cost,
-              pathkeys (sort order), and parameterization.
+              A frequent misconception about Dynamic Programming in query optimization is assuming each subset{' '}
+              <code>S</code> keeps only a single cheapest plan—which seems natural until you notice it breaks the
+              Principle of Optimality whenever a downstream <code>Sort-Merge Join</code> or <code>ORDER BY</code> can
+              reuse pre-sorted rows. Retaining <code>IndexScan(A.k)</code> (cost 14) alongside{' '}
+              <code>SeqScan(A)</code> (cost 10) is not &ldquo;skipping pruning&rdquo; (option C) or Cascades
+              branch-and-bound (option D): it simply expands the DP key from <code>Subset</code> to{' '}
+              <code>(Subset, Interesting Order)</code>. In PostgreSQL&apos;s{' '}
+              <code>src/backend/optimizer/path/pathkeys.c</code>, Interesting Orders are tracked as{' '}
+              <code>PathKey</code> lists, and <code>add_path()</code> only discards a candidate path if another path
+              dominates it across startup cost, total cost, pathkeys, and parameterization.
             </p>
           ),
         },

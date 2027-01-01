@@ -250,8 +250,8 @@ function TypeVsChoiceShrinkingSvg() {
       <text x="436" y="32" fontSize="11.8" fontWeight="700" fill="var(--ok)">
         B. Choice-Sequence Shrinking (Hypothesis Conjecture)
       </text>
-      <text x="436" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Shrinks underlying PRNG byte stream; replays generator on every step
+      <text x="436" y="49" fontSize="9.1" fill="var(--text-muted)">
+        Shrinks PRNG byte stream; replays generator on each step
       </text>
 
       <rect x="436" y="64" width="166" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -461,6 +461,74 @@ export const propertyTestingAndShrinkingTopic: Topic = {
           ],
         },
         {
+          id: 'pbt-worked-roundtrip-python',
+          title: 'Worked Example: Catching a Codec Bug With Hypothesis Round-Trip & Shrinking',
+          subtitle: 'Hand-tracing how a 4-line property test uncovers an edge case missed by manual unit examples',
+          tag: 'Concept · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Stating decode(encode(text)) == text over generated strings immediately finds delimiter and multi-digit bugs—and shrinks them to the shortest failing string.',
+          visual: (
+            <CodeWalkthrough
+              title="Run-Length Codec Bug Caught & Shrunk by Python Hypothesis"
+              filename="test_rle_pbt.py"
+              language="python"
+              code={`from hypothesis import given, strategies as st
+
+def rle_encode(s: str) -> str:
+    # BUG: digit characters in input collide with run counts (e.g. "1a" -> "111a")!
+    ...
+
+def rle_decode(encoded: str) -> str:
+    ...
+
+# Manual unit tests PASS:
+assert rle_decode(rle_encode("aaabbc")) == "aaabbc"
+assert rle_decode(rle_encode("")) == ""
+
+# Property-Based Test FAILS & Hypothesis shrinks to s = "0":
+@given(st.text())
+def test_rle_round_trip(s: str):
+    assert rle_decode(rle_encode(s)) == s`}
+              steps={[
+                {
+                  title: '1. Hand-Picked Examples Test Only Letters',
+                  lines: [11, 12],
+                  tag: 'Blind Spot',
+                  explanation:
+                    'A developer testing "aaabbc" and "" assumes run-length encoding works—never noticing what happens when the raw string itself contains digits.',
+                },
+                {
+                  title: '2. Round-Trip Invariant Across All Strings',
+                  lines: [15, 16, 17],
+                  tag: 'Bijection Oracle',
+                  explanation:
+                    'Instead of hardcoding expected encoded formats, @given(st.text()) checks decode(encode(s)) == s for hundreds of generated Unicode, digit, and punctuation strings.',
+                },
+                {
+                  title: '3. Automatic Shrinking to Minimal Counterexample "0"',
+                  lines: [4, 15, 17],
+                  tag: '1-Minimal Witness',
+                  explanation:
+                    'Hypothesis hits a digit inside a noisy 40-character string (e.g., "x!9ab0"), shrinks away every irrelevant character, and hands you the 1-character minimal failing input s = "0"!',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through lines 10–17 carefully. Notice that the property test does <strong>not</strong> specify how{' '}
+                <code>rle_encode(&quot;aaabbc&quot;)</code> must format its intermediate string (such as{' '}
+                <code>&quot;3a2b1c&quot;</code> vs. <code>&quot;a3b2c1&quot;</code>): it only asserts the algebraic
+                contract <code>rle_decode(rle_encode(s)) == s</code>. When Hypothesis feeds a string containing digits,
+                the decoder misreads the literal digit as a repeat count—and the shrinker strips away noise until it
+                prints <code>Falsifying example: test_rle_round_trip(s=&apos;0&apos;)</code>.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'check-pbt-property-selection',
           title: 'Diagnostic Check: Choosing Non-Tautological Properties',
           subtitle: 'Predict → Observe → Explain',
@@ -591,18 +659,20 @@ TestKv = KvModelCheck.TestCase`}
           notes: (
             <>
               <p>
-                Notice how <code>RuleBasedStateMachine</code> generalizes single-input PBT to{' '}
-                <strong>stateful protocols and storage engines</strong>:
+                Step through <code>test_kv_stateful.py</code> line by line: lines 7–8 initialize the optimized{' '}
+                <code>CompactingKvStore</code> alongside a dead-simple Python <code>dict</code> acting as the ground-truth
+                specification. Lines 10–18 define two parameterized actions (<code>put</code> and <code>delete</code>)
+                that mutate both stores identically, and lines 20–23 assert after <em>every single step</em> that every
+                key in the oracle returns the exact same value from the store.
               </p>
               <ul>
                 <li>
-                  Unlike pure functions, databases, caches, and state machines hide bugs behind specific{' '}
-                  <em>interleavings of operations</em> (e.g., inserting a tombstone, triggering compaction, and
-                  re-inserting the same key).
+                  Unlike pure single-call PBT, stateful machines catch <em>multi-step interaction bugs</em> (for example,
+                  inserting a tombstone, triggering compaction, and re-inserting the same key).
                 </li>
                 <li>
-                  Hypothesis also supports <code>Bundle</code>s (passing keys/handles returned by earlier rules into
-                  subsequent rules) and <code>@precondition</code> guards—all automatically preserved during shrinking!
+                  Hypothesis also supports <code>Bundle</code>s (passing handles returned by earlier rules into later
+                  rules) and <code>@precondition</code> guards—all preserved automatically when shrinking failing traces!
                 </li>
               </ul>
             </>
@@ -819,19 +889,14 @@ TestKv = KvModelCheck.TestCase`}
           notes: (
             <>
               <p>
-                This derivation marks the exact engineering boundary between <strong>Property-Based Testing</strong> and{' '}
-                <strong>Coverage-Guided Fuzzing</strong> (Topic 4.2):
+                Walk through the 4-step Derivation above to see the exact mathematical cliff where blind random generation
+                fails: matching a single 4-byte magic header (<code>0x89504E47</code>) by uniform guessing succeeds with
+                probability <MathFormula tex="2^{-32}" />—about 1 in 4.29 billion attempts! Worse, a pass/fail oracle gives
+                zero gradient when an input matches 3 out of 4 bytes (<code>&quot;PNG&quot;</code>). Step 4 points to
+                the cure: instrumenting branch edges so matching even byte 1 saves that prefix into a corpus queue,
+                turning <MathFormula tex="2^{32}" /> guesses into roughly <MathFormula tex="4 \times 256 = 1{,}024" />{' '}
+                steps—the foundation of <strong>Coverage-Guided Fuzzing</strong> in Topic 4.2.
               </p>
-              <ul>
-                <li>
-                  PBT excels when you already know the input schema (Python dicts, ASTs, API calls) and want deep
-                  semantic oracles.
-                </li>
-                <li>
-                  When testing parsers, binary protocols, compilers, or C/C++/Rust decoders from raw bytes, pure random
-                  generation hits an exponential cliff unless guided by <strong>code-coverage instrumentation</strong>.
-                </li>
-              </ul>
             </>
           ),
         },

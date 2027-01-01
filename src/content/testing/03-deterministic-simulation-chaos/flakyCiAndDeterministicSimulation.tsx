@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
   StateTrace,
@@ -66,8 +67,8 @@ function FlakyCiCausesSvg() {
         CI: Re-run hides bug!
       </text>
 
-      <text x="208" y="201" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
-        Garbage Collection (GC) &amp; Network Time Protocol (NTP) shifts vanish on retry
+      <text x="208" y="201" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        GC pauses &amp; NTP clock shifts vanish on retry
       </text>
 
       {/* Right: Empirical Root Causes + Cost */}
@@ -405,6 +406,71 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           ],
         },
         {
+          id: 'fixing-async-wall-clock-code',
+          title: 'Worked Fix: Replacing sleep() With Causal Barriers & Virtual Clocks',
+          subtitle: 'Hand-tracing how event synchronization and paused async clocks eliminate timing flakes',
+          tag: 'Concept · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Replace arbitrary sleep() polls with explicit completion events (for single-process async work) or a deterministic virtual clock (for timer expiry tests).',
+          visual: (
+            <CodeWalkthrough
+              title="Flaky Wall-Clock Sleep vs. Causal Event Barrier & Virtual Clock"
+              filename="test_async_worker.py"
+              language="python"
+              code={`import asyncio
+
+# FLAKY: bets on background worker finishing inside 50 ms wall-clock time
+async def test_job_flaky(queue):
+    queue.push("invoice_42")
+    await asyncio.sleep(0.05)          # Fails under CI CPU throttling!
+    assert queue.status("invoice_42") == "DONE"
+
+# DETERMINISTIC FIX: wait on explicit causal completion barrier
+async def test_job_deterministic(queue):
+    done = asyncio.Event()
+    queue.on_complete("invoice_42", done.set)
+    queue.push("invoice_42")
+    await asyncio.wait_for(done.wait(), timeout=2.0)  # Returns in ~0.2 ms!
+    assert queue.status("invoice_42") == "DONE"`}
+              steps={[
+                {
+                  title: '1. Why sleep(0.05) Is a Two-Way Trap',
+                  lines: [4, 5, 6, 7],
+                  tag: 'Timing Coupling',
+                  explanation:
+                    'When the worker finishes in 1 ms, sleep(0.05) wastes 49 ms idle. When a noisy CI host stalls the worker for 65 ms, the assertion fails spuriously!',
+                },
+                {
+                  title: '2. Subscribe to an Explicit Causal Signal',
+                  lines: [10, 11, 12, 13],
+                  tag: 'Causal Barrier',
+                  explanation:
+                    'Attaching an asyncio.Event (or channel/condition variable) BEFORE pushing the job makes completion directly observable—no guessing execution duration.',
+                },
+                {
+                  title: '3. Fast on Green Runs, Resilient Under Load',
+                  lines: [14, 15],
+                  tag: 'Zero Flake',
+                  explanation:
+                    'done.wait() wakes up the exact microsecond the worker finishes (~0.2 ms), while the generous 2.0 s safeguard timeout prevents hanging forever if a real deadlock occurs.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Compare lines 6 and 14 closely: <code>asyncio.sleep(0.05)</code> couples correctness to wall-clock speed,
+                whereas <code>done.wait()</code> couples correctness to causal completion. When testing{' '}
+                <em>expiration</em> (e.g., proving a 30-minute lease expires), use a virtualized clock such as
+                Rust&apos;s <code>tokio::time::pause()</code> + <code>advance()</code>—or lift the entire protocol into
+                a <strong>Deterministic Simulation Testing (DST)</strong> loop as shown in Topic 6.1.2.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'check-flaky-ci-races',
           title: 'Diagnostic Check: Diagnosing & Eliminating Async CI Flakiness',
           subtitle: 'Predict → Observe → Explain',
@@ -688,10 +754,13 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>Time Dilation</strong> works in simulation: real CPUs experience GC pauses, VM live
-                migration freezes, or NTP slewing where one node&rsquo;s monotonic clock ticks at 0.3x or 3.0x rate
-                relative to peers. In DST, each simulated node reads <code>clock.now(node_id)</code> with a
-                PRNG-sampled drift multiplier, exposing broken leader-lease assumptions immediately.
+                Walk through the 4-step <code>StateTrace</code> above for seed <code>0x4E11_A002</code>: Step 1 starts
+                with 3 healthy replicas holding <code>CRC32C</code>-protected entries <code>#1..#10</code>. Step 2 injects
+                an asymmetric partition plus 3x <strong>Time Dilation</strong> on <code>N1</code> (modeling a VM live
+                migration freeze or GC pause where one node&apos;s clock runs slow relative to peers), verifying that
+                quorum view fencing blocks stale reads from <code>N1</code>. Step 3 crashes <code>N2</code> mid-write to
+                create an un-<code>fsync</code>&apos;d torn 8 KB WAL frame plus a sector <code>EIO</code>, and Step 4
+                confirms <code>N2</code> truncates the bad frame via checksum validation and repairs from quorum.
               </p>
             </>
           ),
@@ -778,10 +847,13 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-cluster black-box testing frameworks like <strong>Jepsen</strong> remain invaluable for testing
-                real Linux kernels, unmodified binaries, and third-party databases. However, when you own the state
-                machine, DST explores 3–4 orders of magnitude more failure trajectories overnight—and shrinks any
-                discovered bug down to a single 64-bit seed.
+                Follow the 3-step Derivation and logarithmic <code>MetricChart</code> above: a 2-minute distributed
+                fault scenario on real containers (<MathFormula tex="T_{\text{real}} = 120\text{ s}" />) spends almost
+                all its time sleeping through heartbeat intervals and lease timeouts. Because DST&apos;s priority queue
+                teleports virtual time straight to the next scheduled event, those 15,000 state-machine transitions
+                execute in ~6 ms of CPU time—a <MathFormula tex="20{,}000\times" /> speedup! Real-cluster black-box
+                frameworks like <strong>Jepsen</strong> remain essential for testing unmodified binaries on real Linux
+                kernels, while DST explores 3–4 orders of magnitude more fault seeds pre-merge.
               </p>
             </>
           ),

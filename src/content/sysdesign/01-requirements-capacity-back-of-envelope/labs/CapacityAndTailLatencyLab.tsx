@@ -565,7 +565,7 @@ export function CapacityAndTailLatencyLab() {
               <text x="83" y="125" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Parent API
               </text>
-              <text x="83" y="144" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+              <text x="83" y="144" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
                 Waits for ALL {fanoutK}
               </text>
 

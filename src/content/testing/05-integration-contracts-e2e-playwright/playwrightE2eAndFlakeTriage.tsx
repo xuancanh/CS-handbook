@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
 } from '@/primitives';
 import { ContractAndE2eFlakeLab } from './labs/ContractAndE2eFlakeLab';
 
@@ -380,10 +381,13 @@ export const playwrightE2eAndFlakeTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the striking parallel to Chapter 6 (Deterministic Simulation Testing): wall-clock{' '}
-                <code>sleep()</code> is always a guess about execution speed. Reliable browser tests synchronize on{' '}
-                <strong>observable Document Object Model (DOM) state and network readiness</strong>, never arbitrary
-                millisecond timers.
+                Trace the horizontal timeline in <code>SleepVsHydrationSvg</code> from left to right: at{' '}
+                <code>t=0 ms</code>, Server-Side Rendering (SSR) paints visible HTML buttons before JavaScript event
+                listeners finish attaching (<em>hydration</em>). On a fast developer laptop, hydration finishes by{' '}
+                <code>180 ms</code>, so a hardcoded <code>sleep(500)</code> passes. On a busy CI runner, hydration takes
+                until <code>t=680 ms</code> and a toast banner overlaps the button until <code>t=740 ms</code>—causing{' '}
+                <code>sleep(500)</code> to fire into a dead, covered DOM element! Reliable browser tests never guess with
+                wall-clock timers; they wait on observable Document Object Model (DOM) state and hit-test readiness.
               </p>
               <Callout kind="pitfall" title="Never Use click({ force: true }) to Silence Actionability">
                 Forcing a click bypasses Playwright&apos;s visibility and hit-test checks—making your test click right
@@ -446,10 +450,13 @@ export const playwrightE2eAndFlakeTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                This exponential bound explains why Staff engineers aggressively limit the size of the browser E2E
-                layer (the tip of the Test Pyramid) while simultaneously enforcing strict determinism inside every E2E
-                spec. Doubling <em>k</em> from 50 to 100 tests cuts clean pass probability quadratically unless{' '}
-                <em>p</em> is driven near zero.
+                Follow the four steps of the Derivation above from top to bottom. If each individual End-to-End (E2E)
+                test has only a <code>1%</code> flake rate (<code>p = 0.01</code>), a suite of{' '}
+                <code>k = 50</code> tests passes cleanly only{' '}
+                <MathFormula tex="0.99^{50} \approx 60.5\%" /> of the time—meaning nearly 4 out of 10 pull requests fail
+                falsely! Inverting the bound for a 98% reliable 100-test suite shows per-test flakiness must stay below{' '}
+                <code>0.02%</code> (2 in 10,000 runs), which explains why Staff engineers keep the browser E2E layer
+                small and enforce strict determinism on every spec.
               </p>
             </>
           ),
@@ -557,10 +564,17 @@ def test_isolated_checkout(browser: Browser, seeded_user_token: str):
           notes: (
             <>
               <p>
-                Two internals make Playwright radically faster and less flaky than legacy WebDriver architectures:
-                first, bidirectional <strong>CDP WebSockets</strong> eliminate synchronous HTTP polling round-trips per
-                command; second, <strong>2-frame stability + hit-test checks</strong> ensure clicks never land on an
-                element while a CSS transition or toast notification is moving across it.
+                Trace <code>PlaywrightActionabilitySvg</code> top to bottom. In the top row, one shared browser OS
+                process hosts isolated <code>BrowserContext</code> sandboxes (created in ~5–15 ms each with private
+                cookies and storage) controlled over a persistent <strong>Chrome DevTools Protocol (CDP)</strong>{' '}
+                WebSocket—avoiding slow 500 ms cold browser restarts and HTTP polling overhead.
+              </p>
+              <p>
+                In the bottom row, every <code>locator.click()</code> automatically runs a 6-step polling loop inside
+                the browser: checking that the element is Attached, Visible, Stable across two animation frames (
+                <code>rAF</code>), Receives pointer events (not covered by a modal/toast), Enabled, and Editable before
+                dispatching the click—paired with auto-retrying web-first assertions like{' '}
+                <code>expect(receipt).to_be_visible()</code>.
               </p>
             </>
           ),
@@ -735,10 +749,14 @@ def test_payment_retry_on_gateway_503(page: Page):
           notes: (
             <>
               <p>
-                Notice how Topic 3.1 and Topic 3.2 reinforce each other: if you mock first-party endpoints with{' '}
-                <code>HAR</code> files for ultra-fast frontend pull-request checks, validate those recorded{' '}
-                <code>HAR</code> interactions against your backend&apos;s <code>OpenAPI</code> or <code>Pact</code>{' '}
-                contracts so mock drift never escapes!
+                Follow the traffic split in <code>HarInterceptionSvg</code>: the browser page sends all network
+                requests through Playwright&apos;s <code>page.route()</code> interceptor. First-party API calls (
+                <code>/api/v1/**</code>) pass through via <code>route.continue_()</code> to your local ephemeral
+                Testcontainers backend so real database queries and serialization run end-to-end, while third-party
+                dependencies (like Stripe or analytics CDNs) replay deterministically from a recorded{' '}
+                <strong>HTTP Archive (HAR)</strong> file—shielding CI from external rate limits and outages. Pair any
+                first-party HAR mocks with OpenAPI or Pact contract validation (Topic 3.1) so stale recordings never
+                mask schema drift.
               </p>
             </>
           ),
@@ -809,9 +827,14 @@ def test_payment_retry_on_gateway_503(page: Page):
           notes: (
             <>
               <p>
-                A single <code>trace.zip</code> turns &ldquo;works on my machine&rdquo; guesswork into deterministic
-                post-mortem evidence. Even better, you can open any CI trace locally with{' '}
-                <code>npx playwright show-trace trace.zip</code> and inspect the exact DOM at the millisecond of failure.
+                Walk across the four synchronized panes of <code>TraceViewerAnatomySvg</code> when debugging a failing CI
+                artifact with <code>npx playwright show-trace trace.zip</code>: (1) scrub the{' '}
+                <strong>Timeline Filmstrip</strong> to see visually when overlays or spinners appear, (2) read the{' '}
+                <strong>Actionability Log</strong> to see the exact CSS element blocking pointer hit-tests, (3) inspect
+                interactive <strong>Before / Action / After DOM</strong> snapshots, and (4) check the{' '}
+                <strong>Network &amp; Console</strong> waterfall for unexpected <code>409</code>/<code>500</code> errors
+                from parallel worker collisions. Recording traces with <code>trace: &apos;on-first-retry&apos;</code>{' '}
+                keeps green CI builds overhead-free while capturing full forensics on every failure.
               </p>
             </>
           ),

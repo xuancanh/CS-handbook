@@ -258,11 +258,25 @@ export const distributedShardingAndOpsTopic: Topic = {
           notes: (
             <>
               <p>
-                Early academic distributed IR papers debated Term-Partitioned vs. Document-Partitioned indexing extensively.
-                For 1-term queries, Term-Partitioned touches 1 node instead of <MathFormula tex="S" />. Yet real queries
-                average 2–5 terms plus boolean filters (tenant, date, ACL), where shipping multi-megabyte posting lists
-                across switches destroys throughput and creates hot-shard meltdowns on Zipfian head terms.
+                Compare the two panels in the diagram above to see why virtually every modern search engine standardizes
+                on <strong>Document-Partitioned (Local) Sharding</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Term-Partitioned):</strong> Each node owns a slice of the alphabet (<code>a–g</code>,{' '}
+                  <code>h–p</code>, <code>q–z</code>). A 1-word query hits only 1 node, yet a 3-word query like{' '}
+                  <code>&quot;rust async runtime&quot;</code> must ship megabyte posting lists across the network to
+                  intersect them—and one node outage blinds an entire third of the vocabulary!
+                </li>
+                <li>
+                  <strong>Right Panel (Document-Partitioned):</strong> Each of the <MathFormula tex="S" /> shards holds
+                  a complete mini-index for <MathFormula tex="1/S" /> of the documents, so Block-Max WAND intersections
+                  stay 100% local in RAM and only top-<MathFormula tex="K" /> <code>(docID, score)</code> tuples cross
+                  the network. The trade-off is <strong>tail-latency amplification</strong>: if each shard has independent{' '}
+                  <MathFormula tex="p_{99} = 40\text{ ms}" />, fanning out across <MathFormula tex="S = 50" /> shards
+                  means <MathFormula tex="1 - 0.99^{50} \approx 39.5\%" /> of requests hit a slow shard!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Routing Key Trade-Off">
                 Default hash routing (<code>hash(doc_id) % S</code>) spreads documents and hot terms evenly across{' '}
                 <MathFormula tex="S" /> shards. Custom routing (e.g., <code>routing=tenant_id</code>) cuts fan-out to 1
@@ -352,12 +366,30 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Always remember: in Elasticsearch/OpenSearch, requesting <code>from=10000, size=10</code> across 20 shards
-              forces every shard to compute and transmit <code>10,010</code> top scores because the coordinator cannot
-              know how many of the first 10,000 global hits came from Shard 0 vs. Shard 19. Production deep scrolling
-              MUST use keyset cursor pagination (<code>search_after</code> + point-in-time snapshot).
-            </p>
+            <>
+              <p>
+                Walk through the 4-step sequence diagram and the deep-pagination state trace below it:
+              </p>
+              <ul>
+                <li>
+                  <strong>Phase 1 (<code>QUERY</code>):</strong> The Coordinator broadcasts the query to all{' '}
+                  <MathFormula tex="S=3" /> shards. Each shard runs Block-Max WAND locally and returns only its top-10{' '}
+                  <code>(docID, score)</code> tuples (30 lightweight pairs total, ~240 bytes) into an{' '}
+                  <MathFormula tex="O(SK \log K)" /> priority queue.
+                </li>
+                <li>
+                  <strong>Phase 2 (<code>FETCH</code>):</strong> Only after picking the 10 global winners does the
+                  Coordinator fetch heavy JSON <code>_source</code> payloads—saving <MathFormula tex="S\times" />{' '}
+                  network bandwidth!
+                </li>
+                <li>
+                  <strong>Why Deep Pagination Explodes (Bottom Trace):</strong> Requesting <code>from=10000, size=10</code>{' '}
+                  across 20 shards forces <em>every</em> shard to score and ship <code>10,010</code> hits (200,200 tuples
+                  total!) because the coordinator cannot predict how many winners sit on Shard 0 vs. Shard 19. Always
+                  use cursor pagination (<code>search_after</code> + point-in-time snapshot) for deep scrolling!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -402,12 +434,28 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Modern analytical search engines (OpenSearch, Elasticsearch, Tantivy/Quickwit, ClickHouse) combine
-              row-oriented <code>_source</code> (for Phase 2 <code>FETCH</code>), inverted indexes (for Phase 1 boolean
-              &amp; BM25 filtering), and columnar <code>doc_values</code> (for Phase 1 sorting and faceted{' '}
-              <code>terms</code> / <code>histogram</code> aggregations).
-            </p>
+            <>
+              <p>
+                Compare the two complementary indexes in the SVG above—they run side-by-side inside every Lucene/OpenSearch
+                segment:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (Inverted Index):</strong> Maps <code>term → [docIDs]</code>. Blazing fast for{' '}
+                  <em>filtering and scoring</em> (&quot;find docs containing <code>error</code>&quot;), yet terrible for
+                  sorting 10,000 matching hits by <code>price</code> because price values are scattered across dictionary
+                  keys!
+                </li>
+                <li>
+                  <strong>Right (Columnar <code>doc_values</code>):</strong> Maps <code>docID → value</code> as a dense
+                  column array (compressed with GCD + bit-packing). Given any matching <code>docID</code>, sorting or
+                  bucketed aggregations read its price in <MathFormula tex="O(1)" /> directly from the Linux kernel&apos;s
+                  OS <code>mmap</code> Page Cache (which maps disk files into free RAM with zero JVM heap GC!). Never
+                  enable legacy <code>fielddata: true</code> on analyzed text fields—that un-inverts the entire segment
+                  into JVM heap and causes multi-second GC freezes!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -492,17 +540,17 @@ export const distributedShardingAndOpsTopic: Topic = {
                   {
                     label: '1. Skewed Corpus Split (Tenant-Routed)',
                     tex: '\\text{Shard A}: df_A(\\text{k8s}) = 900/1000, \\quad \\text{Shard B}: df_B(\\text{k8s}) = 2/1000',
-                    note: 'Shard A hosts Kubernetes docs; Shard B hosts general app logs.',
+                    note: 'Where df_s = docs containing "k8s" on shard s out of N_s docs. Shard A hosts K8s docs; Shard B hosts general app logs.',
                   },
                   {
                     label: '2. Local QUERY_THEN_FETCH Scores',
                     tex: '\\text{IDF}_A = 0.106 \\; (\\text{tf}=5 \\Rightarrow 0.19) \\;\\;\\ll\\;\\; \\text{IDF}_B = 5.993 \\; (\\text{tf}=1 \\Rightarrow 5.99!)',
-                    note: 'A weak single-mention log on Shard B outscores a 5-hit K8s runbook on Shard A by 32x!',
+                    note: 'Because Shard B computes IDF locally from df_B=2, a weak single-mention log on Shard B outscores a 5-hit K8s runbook on Shard A by 32x!',
                   },
                   {
                     label: '3. DFS_QUERY_THEN_FETCH (+1 Pre-Scatter RTT)',
                     tex: 'DF_{\\text{global}} = \\sum_{s=1}^S df_s, \\quad \\text{avgdl}_{\\text{global}} = \\frac{\\sum L_s}{\\sum N_s} \\implies \\text{IDF}_{\\text{global}} = 0.796',
-                    note: 'Phase 0 gathers df_s and N_s; Phase 1 scores every shard with identical global IDF so tf=5 (1.41) beats tf=1 (0.80).',
+                    note: 'Here S = shard count and L_s = total tokens on shard s. Phase 0 gathers df_s and N_s; Phase 1 scores every shard with identical global IDF so tf=5 (1.41) beats tf=1 (0.80).',
                   },
                 ]}
               />
@@ -534,11 +582,19 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note also that <code>dfs_query_then_fetch</code> cannot rescue <em>single-shard routed queries</em> unless
-              the coordinator maintains global corpus statistics out-of-band, and its pre-scatter round trip adds one extra
-              network hop (~0.5–2 ms inside a datacenter, more across availability zones).
-            </p>
+            <>
+              <p>
+                Walk through the 3 derivation steps to see how shard-local statistics invert global rankings: under
+                default <code>query_then_fetch</code>, Shard A thinks <code>&quot;k8s&quot;</code> is a common stopword
+                (<MathFormula tex="\text{IDF}_A = 0.106" />), whereas Shard B treats <code>&quot;k8s&quot;</code> as
+                ultra-rare (<MathFormula tex="\text{IDF}_B = 5.993" />). Adding one fast pre-scatter round trip (
+                <code>dfs_query_then_fetch</code>) sums <MathFormula tex="\text{df}_s" /> and <MathFormula tex="N_s" />{' '}
+                across all <MathFormula tex="S" /> shards so every shard scores with identical{' '}
+                <MathFormula tex="\text{IDF}_{\text{global}}" /> and <MathFormula tex="\text{avgdl}_{\text{global}}" />.
+                Remember that single-shard routed queries still see only 1 shard unless global stats are maintained out
+                of band.
+              </p>
+            </>
           ),
         },
         {
@@ -609,11 +665,27 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Elasticsearch/OpenSearch enabled Adaptive Replica Selection (inspired by C3 / Dean &amp; Barroso) by default
-              starting in 7.x/1.x. Notice why hedging at <MathFormula tex="p_{95}" /> works: 95% of requests finish before
-              the timer fires, adding at most 5% duplicate work while eliminating 99% of single-replica stalls!
-            </p>
+            <>
+              <p>
+                Look at the dramatic tail-latency drop across the three bars above (a <strong>10×</strong> cut from{' '}
+                <code>420 ms</code> to <code>42 ms p99.9</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>Adaptive Replica Selection (ARS):</strong> Every shard typically has 1 primary + 1–2 replica
+                  copies on different hosts. Instead of blind round-robin, ARS scores each replica using its recent
+                  Exponentially Weighted Moving Average (<code>EWMA</code>) latency and current in-flight queue depth{' '}
+                  <MathFormula tex="q_r" />—steering queries away from nodes busy with JVM GC or segment merges.
+                </li>
+                <li>
+                  <strong>Hedged Requests at <MathFormula tex="t_{\text{hedge}} = p_{95}" />:</strong> Waiting{' '}
+                  <MathFormula tex="p_{95}" /> (~15 ms) before sending a duplicate backup read means 95% of normal
+                  queries finish before hedging ever triggers (at most +5% extra QPS), while eliminating 99% of single-node
+                  brownout stalls. Always gate hedging behind a token-bucket cap so cluster-wide overloads never cause
+                  retry storms!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -760,17 +832,17 @@ export const distributedShardingAndOpsTopic: Topic = {
                   {
                     label: '1. Compressed OOPs Ceiling',
                     tex: '2^{32} \\text{ object slots} \\times 8\\text{-byte alignment} = 32\\text{ GB max addressable heap}',
-                    note: 'Above ~31 GB (-Xmx31g), JVM disables 4-byte Compressed Ordinary Object Pointers and falls back to 8-byte pointers—shrinking usable object capacity!',
+                    note: 'Compressed Ordinary Object Pointers (OOPs) encode 64-bit JVM object references into 32-bit offsets (8B-aligned). Above ~31 GB (-Xmx31g), JVM falls back to 8-byte pointers—wasting heap!',
                   },
                   {
                     label: '2. 50% RAM Split Rule',
                     tex: '\\text{Heap} = \\min(0.5 \\times \\text{RAM},\\; 30\\text{–}31\\text{ GB}) = 30\\text{ GB}, \\quad \\text{OS Page Cache} = 34\\text{ GB}',
-                    note: 'Never use -Xmx48g on a 64 GB box: it breaks Compressed OOPs AND leaves only 16 GB for kernel mmap buffers.',
+                    note: 'OS Page Cache = free host RAM used by the Linux kernel to cache disk pages in memory. Never use -Xmx48g on 64 GB: it breaks Compressed OOPs AND starves page cache.',
                   },
                   {
                     label: '3. What Lives Where',
                     tex: '\\text{JVM Heap} \\leftarrow \\text{WAND heaps, segment metadata, filters}; \\quad \\text{OS mmap} \\leftarrow .\\text{tim}, .\\text{doc}, .\\text{dvd}',
-                    note: 'Lucene MMapDirectory reads compressed postings and columnar doc_values straight from kernel page cache with zero JVM Garbage Collection!',
+                    note: 'Lucene MMapDirectory maps disk files directly into virtual memory so the kernel serves compressed postings (.doc), term blocks (.tim), and doc_values (.dvd) with zero JVM GC!',
                   },
                 ]}
               />
@@ -781,9 +853,9 @@ export const distributedShardingAndOpsTopic: Topic = {
                       Always Lock Heap &amp; Disable Swap
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Set <code>-Xms30g -Xmx30g</code> identically so heap never resizes at runtime, and disable Linux
-                      swap (<code>swapoff -a</code> / <code>bootstrap.memory_lock: true</code>)—swapping JVM pages during
-                      GC triggers 30-second node heartbeat timeouts and false cluster split-brains!
+                      Set <code>-Xms30g -Xmx30g</code> identically so heap never resizes, and disable Linux swap (moving
+                      RAM pages to disk, via <code>swapoff -a</code> / <code>bootstrap.memory_lock: true</code>)—swapping
+                      JVM pages during Garbage Collection causes 30-second heartbeat stalls and cluster split-brains!
                     </p>
                   </div>
                 </Fragment>
@@ -803,11 +875,26 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that Rust/C++ search engines (Tantivy, Quickwit, Vespa C++ core) have no JVM heap or GC at all—so
-              they still rely heavily on the exact same OS <code>mmap</code> Page Cache principle for <code>.doc</code>,{' '}
-              <code>.tim</code>, and columnar fast-fields, just without the 31 GB pointer cliff.
-            </p>
+            <>
+              <p>
+                Walk through the 3 capacity steps above—this counterintuitive rule (&quot;do NOT give the search process
+                more than ~30–31 GB of JVM heap&quot;) is one of the highest-impact Staff lessons in search operations:
+              </p>
+              <ul>
+                <li>
+                  <strong>Compressed OOPs Cliff (~31 GB):</strong> Below ~31 GB (exact threshold ~31.5 GB depending on
+                  JVM flags), Java encodes object pointers in 4 bytes instead of 8 bytes. Crossing 32 GB bloats every
+                  pointer in memory and drops usable capacity until heap exceeds ~48 GB!
+                </li>
+                <li>
+                  <strong>OS <code>mmap</code> Page Cache:</strong> Lucene&apos;s <code>MMapDirectory</code> leaves
+                  postings (<code>.doc</code>), term tables (<code>.tim</code>), and columnar{' '}
+                  <code>doc_values</code> (<code>.dvd</code>) off-heap in the Linux kernel&apos;s page cache. Rust/C++
+                  engines (Tantivy, Quickwit, Vespa) have no JVM GC cliff, yet rely on the exact same OS{' '}
+                  <code>mmap</code> Page Cache sizing!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -829,9 +916,11 @@ export const distributedShardingAndOpsTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       Every shard opens 15–35 segments, each holding FST tips, norms, live-doc bitsets, and translog
-                      buffers in JVM heap (~2–10 MB per shard) plus multiple <code>mmap</code> Virtual Memory Areas
-                      (VMAs). Creating 3,000 daily 50 MB shards consumes gigabytes of heap AND exhausts Linux&apos;s default{' '}
-                      <code>vm.max_map_count = 65530</code>—crashing merges with <code>OutOfMemoryError: Map failed</code>!
+                      buffers in JVM heap (~2–10 MB per shard) plus multiple <code>mmap</code>{' '}
+                      <strong>Virtual Memory Areas (VMAs)</strong>—kernel tracking entries for each mapped address
+                      region. Creating 3,000 tiny 50 MB daily shards wastes gigabytes of heap AND exhausts Linux&apos;s
+                      default <code>vm.max_map_count = 65530</code> VMA cap, crashing merges with{' '}
+                      <code>OutOfMemoryError: Map failed</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -859,11 +948,27 @@ export const distributedShardingAndOpsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In Kubernetes environments, containers share the host Linux kernel&apos;s <code>vm.max_map_count</code>—so
-              setting it inside Dockerfile fails unless applied via privileged initContainer or node-level{' '}
-              <code>sysctl</code>!
-            </p>
+            <>
+              <p>
+                Walk through the two failure mechanisms on this slide—both stem from ignoring kernel virtual-memory
+                limits or query-time memory bounds:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. <code>vm.max_map_count</code> &amp; Oversharding:</strong> Each memory-mapped segment file
+                  creates a Virtual Memory Area (VMA) entry inside the Linux kernel. Thousands of tiny daily shards
+                  multiply open segments beyond Linux&apos;s default <code>65,530</code> VMA ceiling, throwing{' '}
+                  <code>Map failed</code> even when plenty of physical RAM is free! In Kubernetes, containers inherit the
+                  host kernel&apos;s <code>vm.max_map_count</code>, so configure <code>sysctl -w vm.max_map_count=262144</code>{' '}
+                  via a privileged initContainer or node DaemonSet.
+                </li>
+                <li>
+                  <strong>2. Circuit Breakers:</strong> Always keep Parent (95%) and Fielddata (40%) circuit breakers
+                  armed so a single runaway aggregation receives a fast HTTP <code>429</code> rejection instead of
+                  triggering a cluster-wide JVM Out-of-Memory crash.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -908,10 +1013,25 @@ export const distributedShardingAndOpsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Pair these live checks with continuous Prometheus metrics on JVM old-gen GC pause duration,{' '}
-              <code>search_fetch</code> vs. <code>search_query</code> time, and segment merge throttling rates.
-            </p>
+            <>
+              <p>
+                Keep these four CLI diagnostics handy during any 3 AM search latency or OOM incident:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (<code>sysctl vm.max_map_count</code> &amp; <code>_cat/shards</code>):</strong>{' '}
+                  Confirm the Linux kernel allows at least <code>262,144</code> memory-mapped regions and verify no
+                  hundreds of tiny sub-100 MB shards are bloating heap and scatter-gather fan-out.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (<code>_nodes/stats</code> &amp; <code>vmstat 1 5</code>):</strong> Correlate
+                  circuit-breaker trips and climbing <code>fielddata_mb</code> (indicating an aggregation on analyzed
+                  text instead of <code>keyword doc_values</code>) with kernel <code>vmstat</code> major page faults
+                  and disk block reads (<code>bi</code>)—proving immediately whether OS <code>mmap</code> Page Cache is
+                  too small for the hot working set.
+                </li>
+              </ul>
+            </>
           ),
         },
         {

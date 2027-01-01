@@ -379,11 +379,27 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>uuid_map.setdefault(val, f&quot;&lt;UUID_...&gt;&quot;)</code> is strictly stronger
-                than blindly replacing every UUID with <code>&quot;&lt;UUID&gt;&quot;</code>: if two fields in the
-                payload are supposed to reference the <em>same</em> entity ID, preserving <code>&lt;UUID_1&gt;</code>{' '}
-                vs. <code>&lt;UUID_2&gt;</code> still catches broken foreign-key wiring!
+                Walk through the three sanitization steps in <code>canonical_snapshot.py</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Canonical Key Ordering (lines 10–14):</strong> Recursively sorts dictionary keys so random
+                  hash-map insertion orders (like Rust <code>SipHash</code> or Python salted hashes) never flip JSON
+                  lines between runs.
+                </li>
+                <li>
+                  <strong>IEEE 754 Float Cleanup (lines 15–18):</strong> Collapses negative zero (<code>-0.0</code>) to{' '}
+                  <code>0.0</code> and rounds floats to 6 decimal places to absorb tiny cross-CPU math-library
+                  differences between x86-64 laptops and ARM64 CI runners.
+                </li>
+                <li>
+                  <strong>Relation-Preserving Scrubbing (lines 19–22):</strong> Notice how{' '}
+                  <code>uuid_map.setdefault(val, ...)</code> maps distinct UUIDs to{' '}
+                  <code>&lt;UUID_1&gt;</code>, <code>&lt;UUID_2&gt;</code> consistently—so if two fields must refer to
+                  the <em>same</em> entity ID, replacing one with a different UUID still fails the snapshot diff! Pair
+                  this with <code>LC_ALL=C</code> and normalized <code>\n</code> line endings.
+                </li>
+              </ol>
             </>
           ),
           references: [

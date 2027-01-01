@@ -170,8 +170,8 @@ function DbmsFourPillarsSvg() {
       <text x="410" y="227" fontSize="11" fontWeight="700" fill="var(--text)">
         Ch 11–12: Lakehouses, Vectors &amp; Specialized Engines
       </text>
-      <text x="410" y="244" fontSize="10" fill="var(--text-secondary)">
-        Cloud OLAP, Iceberg, HNSW/DiskANN · TSDB, Graph, Spatial, SQLite &amp; Redis
+      <text x="410" y="244" fontSize="9.6" fill="var(--text-secondary)">
+        Cloud OLAP, Iceberg, Vector Search · Time-Series, Graph, Spatial, SQLite &amp; Redis
       </text>
 
       {/* Arrows down to Hardware */}
@@ -491,7 +491,7 @@ export const whyDatabasesExistTopic: Topic = {
                       <strong>uncommitted</strong> intermediate edits or clobber one another with a Lost Update.
                     </p>
                     <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--purple)' }}>
-                      Fine-grained row locks &amp; MVCC · Ch 6
+                      Fine-grained row locks &amp; Multi-Version Concurrency Control (MVCC) · Ch 6
                     </div>
                   </div>
                 </Fragment>
@@ -660,7 +660,7 @@ export const whyDatabasesExistTopic: Topic = {
                 Every mechanism across Chapters 3–11 traces straight back to this latency hierarchy: caching hot
                 8 KiB pages in a Buffer Pool (Ch 3), wide shallow B+Trees needing only 3–4 reads for 100M rows
                 (Ch 4), turning random writes into sequential appends via LSM-Trees &amp; WAL (Ch 5 &amp; Ch 7),
-                overlapping network RTTs (`~250 µs`) in distributed consensus/NewSQL (Ch 10), and pruning petabyte
+                overlapping network round-trip times (<code>~250 µs</code>) in distributed consensus/NewSQL (Ch 10), and pruning petabyte
                 columnar files on cloud object storage &amp; vector indexes (Ch 11).
               </Callout>
             </>
@@ -748,11 +748,12 @@ export const whyDatabasesExistTopic: Topic = {
           terms: ['ACID', 'Durability', 'OS Page Cache', 'fsync()', 'Write-Ahead Log (WAL)'],
           notes: (
             <p>
-              Even real in-memory databases (like Redis configured with AOF <code>appendfsync always</code>) must
+              Even real in-memory databases (like Redis configured with an append-only file <code>appendfsync always</code>) must
               pair RAM structures with an <code>fsync()</code>-flushed Write-Ahead Log to avoid a multi-second
-              data-loss window (Recovery Point Objective &gt; 0). Atomic temp-file + <code>fsync()</code> +{' '}
-              <code>rename()</code> solves torn snapshots, but never recovers mutations that happened in RAM
-              between snapshots.
+              data-loss window (a nonzero <strong>Recovery Point Objective (RPO)</strong> — the maximum time window of
+              committed writes a crash can lose). Atomic temp-file + <code>fsync()</code> +{' '}
+              <code>rename()</code> prevents half-written torn JSON snapshots on disk, but never recovers mutations
+              that happened in volatile RAM between 30-second dumps.
             </p>
           ),
         },

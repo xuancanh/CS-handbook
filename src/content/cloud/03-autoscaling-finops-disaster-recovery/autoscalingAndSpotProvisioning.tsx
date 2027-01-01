@@ -35,76 +35,76 @@ function HpaControlLoopSvg() {
       </text>
 
       {/* Box 1: kubelet + cAdvisor */}
-      <rect x="26" y="54" width="174" height="106" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="113" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="24" y="54" width="170" height="106" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="109" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         1. kubelet / cAdvisor
       </text>
-      <text x="113" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="109" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         Container CPU window
       </text>
-      <rect x="38" y="110" width="150" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="113" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="36" y="110" width="146" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="109" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         Scrape lag: 15s–60s
       </text>
 
       {/* Connector 1 -> 2 */}
-      <line x1="200" y1="107" x2="236" y2="107" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#c3-hpa-arr)" />
+      <line x1="194" y1="107" x2="226" y2="107" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#c3-hpa-arr)" />
 
       {/* Box 2: Metrics Server */}
-      <rect x="242" y="54" width="166" height="106" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <text x="325" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="232" y="54" width="164" height="106" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <text x="314" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         2. Metrics Server
       </text>
-      <text x="325" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="314" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         metrics.k8s.io memory
       </text>
-      <rect x="254" y="110" width="142" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="325" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="244" y="110" width="140" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="314" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Sync period: 15s
       </text>
 
       {/* Connector 2 -> 3 */}
-      <line x1="408" y1="107" x2="444" y2="107" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#c3-hpa-arr)" />
+      <line x1="396" y1="107" x2="428" y2="107" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#c3-hpa-arr)" />
 
       {/* Box 3: HPA Controller */}
-      <rect x="450" y="54" width="186" height="106" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="543" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="434" y="54" width="190" height="106" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="529" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         3. HPA Controller
       </text>
-      <text x="543" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="529" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         10% tolerance + 300s window
       </text>
-      <rect x="462" y="110" width="162" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="543" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="110" width="166" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="529" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ceil[R * (cur / target)]
       </text>
 
       {/* Connector 3 -> 4 */}
-      <line x1="636" y1="107" x2="672" y2="107" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#c3-hpa-ok)" />
+      <line x1="624" y1="107" x2="660" y2="107" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#c3-hpa-ok)" />
 
       {/* Box 4: ReplicaSet / Pods */}
-      <rect x="678" y="54" width="136" height="106" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="746" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="666" y="54" width="150" height="106" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="741" y="76" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         4. ReplicaSet
       </text>
-      <text x="746" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="741" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         Image pull + warmup
       </text>
-      <rect x="690" y="110" width="112" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="746" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="678" y="110" width="126" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="741" y="132" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Cold start: 20–90s
       </text>
 
       {/* Feedback return arrow */}
       <path
-        d="M 746 160 L 746 196 L 113 196 L 113 166"
+        d="M 741 160 L 741 196 L 109 196 L 109 166"
         fill="none"
         stroke="var(--danger)"
         strokeWidth="1.8"
         strokeDasharray="5 3"
         markerEnd="url(#c3-hpa-warn)"
       />
-      <rect x="242" y="183" width="356" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <rect x="195" y="183" width="450" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
       <text x="420" y="199" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Total Loop Lag = Scrape (30s) + Sync (15s) + Cold Start (45s) ≈ 90s
       </text>
@@ -174,9 +174,9 @@ function CaVsKarpenterSvg() {
 
       {[
         { x: 28, w: 150, t: 'Pending Pods', s: '2x 3 vCPU / 4 GiB' },
-        { x: 218, w: 186, t: 'Karpenter Watch', s: 'Batches Pods in 1s–10s' },
-        { x: 444, w: 176, t: 'EC2 Fleet::Create', s: 'Picks cheapest fit of 40+' },
-        { x: 660, w: 152, t: 'c6i.2xlarge (8C/16G)', s: '90%+ density · Spot ready' },
+        { x: 218, w: 182, t: 'Karpenter Watch', s: 'Batches Pods in 1s–10s' },
+        { x: 438, w: 174, t: 'EC2 Fleet::Create', s: 'Picks cheapest fit of 40+' },
+        { x: 650, w: 164, t: 'c6i.2xlarge (8C/16G)', s: '90%+ density · Spot ready' },
       ].map((box, idx, arr) => {
         const next = arr[idx + 1];
         return (
@@ -239,13 +239,50 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'hpa-feedback-loop-and-lag',
           title: 'Horizontal Pod Autoscaler (HPA): Feedback Loop, Lag & Oscillation',
           subtitle:
-            'Why Central Processing Unit (CPU) polling via Container Advisor (cAdvisor), Metrics Server 15-second sync intervals, and container cold starts create control-loop phase lag',
+            'Why metric scrape lag, 15-second sync intervals, and container cold starts make reactive CPU autoscaling overshoot bursty traffic',
           tag: 'Concept · Feedback Control',
           fragments: 2,
           takeaway:
             'HPA is a discrete feedback controller whose total actuation delay equals scrape lag + sync period + container warmup—making unbuffered CPU scaling overshoot bursty traffic.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title">Key Terms Before We Begin (Plain-English Primer)</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                    gap: '0.35rem 0.9rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div>
+                    <strong>HPA (Horizontal Pod Autoscaler):</strong> Controller that adds or removes Pod replicas based
+                    on CPU, memory, or custom metrics.
+                  </div>
+                  <div>
+                    <strong>VPA (Vertical Pod Autoscaler):</strong> Controller that resizes a single Pod’s CPU and
+                    memory requests/limits up or down.
+                  </div>
+                  <div>
+                    <strong>KEDA (Kubernetes Event-driven Autoscaling):</strong> Add-on that scales Pods{' '}
+                    <code>0 → N</code> directly from queue depth or event streams before CPU climbs.
+                  </div>
+                  <div>
+                    <strong>cAdvisor (Container Advisor):</strong> Built-in <code>kubelet</code> agent that samples
+                    per-container CPU and memory usage from Linux cgroups.
+                  </div>
+                  <div>
+                    <strong>stabilizationWindowSeconds:</strong> Lookback cooldown (default <code>300s</code> on
+                    scale-down) holding the peak recent recommendation to prevent thrashing.
+                  </div>
+                  <div>
+                    <strong>Cold Start:</strong> Startup delay after scheduling a Pod (image pull, runtime init, cache
+                    warmup, and passing <code>readinessProbe</code>) before it serves traffic.
+                  </div>
+                </div>
+              </div>
               <HpaControlLoopSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -277,19 +314,36 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Treat the Kubernetes <strong>Horizontal Pod Autoscaler (HPA)</strong> as a sampled-data feedback loop,
-                not an instantaneous switch:
+                Walk left-to-right across the four boxes in the diagram above to see why Kubernetes{' '}
+                <strong>HPA</strong> behaves like a sampled-data feedback controller rather than an instant switch:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Actuation latency:</strong> Pulling container images, initializing a Java Virtual Machine (JVM)
-                  or machine-learning weights, and passing <code>readinessProbe</code> often takes 20–90 seconds.
+                  <strong>Box 1 (kubelet / cAdvisor):</strong> <code>cAdvisor</code> reads container CPU ticks from Linux
+                  cgroups and exposes rolling windows that already trail live request bursts by <code>15–60s</code>.
                 </li>
                 <li>
-                  <strong>CPU-as-proxy flaw:</strong> Downstream lock contention or database stalls lower Pod CPU while
-                  request latency explodes—making CPU-only HPA shrink replicas during an outage!
+                  <strong>Box 2 (Metrics Server):</strong> <code>metrics-server</code> scrapes nodes and refreshes{' '}
+                  <code>metrics.k8s.io</code> in memory every <code>15s</code>.
                 </li>
-              </ul>
+                <li>
+                  <strong>Box 3 (HPA Controller):</strong> Every sync tick, HPA compares current usage to target, skips
+                  small swings inside the <strong>±10% deadband</strong> (Fragment 1), and applies{' '}
+                  <code>stabilizationWindowSeconds: 300</code> on scale-down (Fragment 2) so transient dips do not kill
+                  warm Pods.
+                </li>
+                <li>
+                  <strong>Box 4 &amp; Dashed Return Loop (ReplicaSet Cold Start):</strong> Even after HPA raises{' '}
+                  <code>desiredReplicas</code>, pulling container images, initializing a JVM or ML runtime, and passing{' '}
+                  <code>readinessProbe</code> adds <code>20–90s</code> of <strong>Cold Start</strong>—giving a total
+                  closed-loop lag around <code>90s</code>.
+                </li>
+              </ol>
+              <p>
+                <strong>CPU-as-proxy flaw:</strong> If a downstream database stalls or locks up, threads block waiting on
+                I/O, Pod CPU drops toward zero, and latency explodes—meaning CPU-only HPA can actually{' '}
+                <em>scale down</em> replicas during an outage.
+              </p>
               <Callout kind="invariant" title="Asymmetric Hysteresis Principle">
                 Scale out rapidly to protect tail latency; scale in conservatively over a multi-minute{' '}
                 <code>stabilizationWindowSeconds</code> so transient troughs do not trigger Pod eviction thrashing.
@@ -309,7 +363,7 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'hpa-scale-formula-and-hysteresis',
           title: 'Horizontal Pod Autoscaler (HPA) Control Law & Unready Pod Skew',
           subtitle:
-            'Deriving desiredReplicas, the ±10% deadband threshold, and why unready warming Pods inflate Ready-Pod Central Processing Unit (CPU) averages',
+            'Deriving desiredReplicas, the 10% tolerance deadband, and why booting Pods skew Ready-Pod CPU averages',
           tag: 'Concept · Mathematical Model',
           fragments: 0,
           takeaway:
@@ -322,22 +376,22 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
                 {
                   label: 'Proportional Replica Ratio',
                   tex: 'R_{\\text{desired}} = \\left\\lceil R_{\\text{current}} \\times \\frac{\\bar{m}_{\\text{current}}}{m_{\\text{target}}} \\right\\rceil',
-                  note: 'HPA computes the ratio of current average pod metric m_current to desired target m_target (e.g., 85% / 50% = 1.7x) and rounds up with ceil().',
+                  note: 'Where R_desired is the new target replica count, R_current is current replicas, m_bar_current is the observed average Pod metric (e.g., 85% CPU), and m_target is the desired setpoint (e.g., 50%). HPA rounds up with ceil().',
                 },
                 {
                   label: '10% Tolerance Deadband',
                   tex: '\\left| \\frac{\\bar{m}_{\\text{current}}}{m_{\\text{target}}} - 1 \\right| \\le 0.10 \\implies \\Delta R = 0',
-                  note: 'If the ratio sits inside [0.90, 1.10], HPA suppresses scaling completely—preventing single-replica jitter from metric noise.',
+                  note: 'Here Delta R is the replica change and 0.10 is the default 10% tolerance. Whenever m_bar_current / m_target stays inside [0.90, 1.10], HPA suppresses scaling to ignore noisy single-core spikes.',
                 },
                 {
                   label: 'Unready Pod Denominator Skew',
                   tex: '\\bar{m}_{\\text{ready}} = \\frac{\\sum_{i \\in \\text{Ready}} m_i}{|\\text{Ready}|} \\quad (\\text{new booting Pods } \\notin \\text{Ready})',
-                  note: 'Pods still booting (or failing readiness) are excluded from the Ready average during scale-up; existing Ready Pods stay at 95% CPU for 60s, causing loop 2 and 3 to request extra replicas!',
+                  note: 'Here m_bar_ready is the metric mean computed strictly over Ready Pods, m_i is Pod i’s usage, and |Ready| is the count of Ready Pods. New booting Pods are excluded while warming up, so existing Ready Pods stay near 95% CPU and trigger repeated over-scaling.',
                 },
                 {
                   label: 'cpu-initialization-period Guard',
                   tex: 't_{\\text{age}} < \\text{cpu-init-period (5m)} \\;\\land\\; \\neg\\text{Ready} \\implies \\text{ignored on scale-up}',
-                  note: 'Tuning --horizontal-pod-autoscaler-cpu-initialization-period and readiness delay stops runtime startup CPU spikes from inflating scale-up calculations.',
+                  note: 'Where t_age is seconds since Pod creation, cpu-init-period is --horizontal-pod-autoscaler-cpu-initialization-period (default 5m), and not-Ready means readinessProbe has not passed. This stops startup JIT/compile CPU spikes from inflating scale-up ratios.',
                 },
               ]}
             />
@@ -345,12 +399,31 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 3’s subtle feedback trap: when 4 Ready Pods are saturated at <code>95%</code> CPU and HPA adds
-                4 new Pods that take 60 seconds to become Ready, the Kubernetes Service still sends all incoming traffic
-                to the original 4 Pods. Fifteen seconds later, HPA inspects the Ready Pods again, still sees{' '}
-                <code>95%</code>, and schedules even more replicas unless bounded by <code>behavior.scaleUp.policies</code>{' '}
-                (rate-limiting max Pods added per minute).
+                Trace the four derivation steps above with concrete numbers to see how cold-start overshoot happens:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Proportional Ratio):</strong> Suppose <code>R_current = 4</code> Ready Pods sit at{' '}
+                  <code>95%</code> CPU against a <code>50%</code> target. HPA computes{' '}
+                  <code>ceil(4 × 95 / 50) = ceil(7.6) = 8</code> replicas and creates 4 new Pods.
+                </li>
+                <li>
+                  <strong>Step 2 (10% Deadband):</strong> If load later wobbles between <code>45%</code> and{' '}
+                  <code>55%</code> (ratio <code>0.90–1.10</code>), <code>ΔR = 0</code> keeps replica count steady.
+                </li>
+                <li>
+                  <strong>Step 3 (Denominator Skew Trap):</strong> While the 4 new Pods take 60 seconds to warm up, they
+                  are <code>NotReady</code>, so Kubernetes Services route 100% of traffic to the original 4 Pods—keeping{' '}
+                  <code>|Ready| = 4</code> and <code>m_bar_ready = 95%</code>. Fifteen seconds later, HPA computes{' '}
+                  <code>ceil(8 × 95 / 50)</code> or keeps adding replicas unless capped by{' '}
+                  <code>behavior.scaleUp.policies</code> (rate-limiting max Pods added per minute).
+                </li>
+                <li>
+                  <strong>Step 4 (Init Guard):</strong> Excluding unready Pods younger than{' '}
+                  <code>cpu-init-period</code> ensures container boot spikes do not trigger extra scale-out waves once
+                  new replicas finally become Ready.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Missing Startup Probes">
                 Without a <code>startupProbe</code>, a slow container startup can trigger premature{' '}
                 <code>livenessProbe</code> kills, creating a <code>CrashLoopBackOff</code> cycle that permanently starves
@@ -371,7 +444,7 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'vpa-inplace-resize-and-keda',
           title: 'Vertical Pod Autoscaler (VPA) In-Place Resize & Event-Driven KEDA',
           subtitle:
-            'Kubernetes Event-driven Autoscaling (KEDA) for Amazon Simple Queue Service (SQS) lag scaling and VPA In-Place Pod Resize (Kubernetes Enhancement Proposal 1287) for Central Processing Unit (CPU) and Random Access Memory (RAM)',
+            'Scaling 0-to-N from queue depth with KEDA and resizing Pod CPU live without restarts using Kubernetes In-Place Resize',
           tag: 'Concept · Vertical & Event-Driven',
           fragments: 0,
           takeaway:
@@ -438,21 +511,33 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Horizontal and vertical scaling solve orthogonal dimensions:
+                Step through the four states of the trace above to see how horizontal event scaling and vertical
+                in-place resizing complement one another:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>KEDA (Feed-Forward):</strong> Polls external event sources (Amazon SQS, Apache Kafka consumer
-                  lag, Prometheus queries) and acts as a Kubernetes External Metrics adapter driving HPA from{' '}
-                  <code>0 → N</code> before worker CPU ever climbs.
+                  <strong>Step 1 (Idle Baseline):</strong> Standard HPA cannot scale a Deployment down to zero because
+                  zero Pods emit zero CPU metrics. <strong>KEDA</strong> bridges that gap by polling external queues
+                  while holding replicas at <code>0</code>.
                 </li>
                 <li>
-                  <strong>VPA + KEP-1287 In-Place Resize:</strong> Traditional VPA had to evict and recreate Pods via an
-                  Admission Webhook to apply new CPU/RAM requests—disrupting long-lived connections or caches. In-Place
-                  Pod Vertical Scaling lets <code>kubelet</code> rewrite <code>cgroup</code> CPU quotas live when{' '}
-                  <code>resizePolicy</code> is <code>NotRequired</code>.
+                  <strong>Step 2 (KEDA 0→N Wakeup):</strong> As soon as 1,200 messages hit Amazon SQS, KEDA’s
+                  <code>ScaledObject</code> acts as a Kubernetes External Metrics adapter and activates 6 Pods in 5
+                  seconds—<strong>feed-forward scaling</strong> before worker CPU ever climbs.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 (VPA In-Place CPU):</strong> Legacy VPA had to evict and recreate Pods to apply new
+                  requests, severing open connections. With <strong>KEP-1287 In-Place Pod Resize</strong> and{' '}
+                  <code>resizePolicy: NotRequired</code>, <code>kubelet</code> updates Linux <code>cgroup cpu.max</code>{' '}
+                  from <code>50000 100000</code> (0.5 cores) to <code>150000 100000</code> (1.5 cores) with zero
+                  process restart.
+                </li>
+                <li>
+                  <strong>Step 4 (Memory / Heap Catch):</strong> Unlike CPU bandwidth, language runtimes like the JVM
+                  size heap pools at startup (<code>-Xmx</code>) and rarely release or expand them smoothly on live
+                  cgroup edits—so memory resizes still configure <code>RestartContainer</code> to avoid OOM kills.
+                </li>
+              </ol>
               <Callout kind="production" title="Never Pair HPA & VPA on the Same CPU Metric">
                 Running HPA (CPU target) and VPA (Auto CPU) on the same Deployment creates a destructive tug-of-war:
                 VPA raises CPU requests, percentage utilization drops, and HPA immediately scales replicas down—until VPA
@@ -519,9 +604,34 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                A clean production pattern is <strong>Multidimensional Pod Autoscaling</strong>: scale horizontally via{' '}
+                Walk through the HPA utilization formula <code>CPU% = actual_usage / CPU_request</code> to evaluate each
+                option in the question above:
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Correct:</strong> Suppose a Pod consumes <code>450m</code> CPU with a <code>500m</code>{' '}
+                  request (<code>90%</code> utilization, above the <code>60%</code> target). When VPA raises the request
+                  to <code>1000m</code> while traffic stays constant, HPA suddenly computes <code>450m / 1000m = 45%</code>
+                  —below <code>60%</code>—and scales replicas <em>down</em>. Fewer Pods then absorb the same traffic,
+                  CPU spikes again, and the oscillation repeats indefinitely.
+                </li>
+                <li>
+                  <strong>(b) False:</strong> HPA only updates the workload controller’s <code>replicas</code> field; it
+                  never edits container <code>resources.limits.memory</code> or Linux cgroup memory bounds.
+                </li>
+                <li>
+                  <strong>(c) False:</strong> <code>cAdvisor</code> scrapes container cgroups by Pod UID/cgroup path
+                  regardless of readiness probes, and VPA mutates resource requests rather than probe endpoints.
+                </li>
+                <li>
+                  <strong>(d) False:</strong> KEDA is not even deployed in this scenario, and KEDA creates/drives an HPA
+                  object rather than deleting it.
+                </li>
+              </ul>
+              <p>
+                <strong>Production fix (Multidimensional Autoscaling):</strong> Scale horizontally via{' '}
                 <code>KEDA</code> or Requests-Per-Second (RPS) custom metrics, and either run <code>VPA</code> in{' '}
-                <code>Off</code> (recommendation-only) mode or manage only Memory via <code>VPA</code>.
+                <code>Off</code> (recommendation-only) mode or restrict <code>VPA</code> to Memory only.
               </p>
             </>
           ),
@@ -548,13 +658,42 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'ca-vs-karpenter-jit-binpacking',
           title: 'Cluster Autoscaler (CA) vs. Karpenter Just-In-Time (JIT) Bin-Packing',
           subtitle:
-            'Why homogeneous Auto Scaling Groups (ASGs) strand Virtual Central Processing Unit (vCPU) and Random Access Memory (RAM) while Karpenter calls the Amazon Elastic Compute Cloud (EC2) Fleet Application Programming Interface (API) directly',
+            'Why rigid Auto Scaling Groups strand CPU and memory while Karpenter packs pending Pods directly onto optimal cloud instances',
           tag: 'Mechanism · Node Provisioning',
           fragments: 2,
           takeaway:
             'Cluster Autoscaler scales rigid pre-defined Node Groups through polling indirection, whereas Karpenter inspects Pending Pod constraints directly and bin-packs heterogeneous instances in ~35s.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title">Key Terms for Node Provisioning</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: '0.35rem 0.9rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div>
+                    <strong>ASG (Auto Scaling Group):</strong> Cloud VM pool stamped from a fixed instance template
+                    (all nodes share one CPU/RAM shape).
+                  </div>
+                  <div>
+                    <strong>Karpenter:</strong> Open-source Kubernetes node provisioner that watches unschedulable Pods
+                    and calls cloud fleet APIs directly.
+                  </div>
+                  <div>
+                    <strong>JIT (Just-In-Time) Bin-Packing:</strong> Choosing the tightest, cheapest mix of VM shapes
+                    to fit pending Pods in real time.
+                  </div>
+                  <div>
+                    <strong>Spot Instance:</strong> Spare cloud compute sold at up to ~70% off On-Demand, subject to
+                    reclamation on a 2-minute notice.
+                  </div>
+                </div>
+              </div>
               <CaVsKarpenterSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -587,11 +726,24 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the architectural simplification: Cluster Autoscaler simulates scheduling against static cloud
-                autoscaling groups, increments an ASG counter, and waits for the ASG controller to launch a VM. Karpenter
-                is both scheduler-aware and cloud-API-direct—cutting cold node join times roughly in half while supporting
-                Spot instance diversification across dozens of instance families automatically.
+                Compare Row A and Row B in the diagram above to see why Karpenter cuts both provisioning latency and
+                wasted cloud spend:
               </p>
+              <ol>
+                <li>
+                  <strong>Row A (Cluster Autoscaler + ASG Indirection):</strong> Two pending Pods each need{' '}
+                  <code>3 vCPU / 4 GiB</code> (<code>6 vCPU / 8 GiB</code> total). Cluster Autoscaler polls every 10s,
+                  simulates scheduling against static <code>ASG</code> templates, increments the ASG desired count, and
+                  launches a fixed <code>m5.2xlarge (8C/32G)</code>—stranding <strong>24 GiB RAM</strong> unused in ~60–120s.
+                </li>
+                <li>
+                  <strong>Row B (Karpenter JIT + Consolidation):</strong> Karpenter watches <code>Pending</code> Pods
+                  in real time, batches them over a 1–10s window, solves a knapsack bin-packing constraint across 40+
+                  instance types, and calls <code>EC2 Fleet::Create</code> directly for a right-sized{' '}
+                  <code>c6i.2xlarge (8C/16G)</code>—reaching &gt;90% packing density in ~30–40s while diversifying Spot
+                  pools automatically.
+                </li>
+              </ol>
               <Callout kind="production" title="Karpenter Disruption Budgets">
                 Just as Pods use <code>PodDisruptionBudget</code>, Karpenter <code>NodePool.spec.disruption.budgets</code>{' '}
                 caps how many nodes consolidation or drift-replacement can drain concurrently (e.g.,{' '}
@@ -612,89 +764,133 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'spot-2min-reclaim-and-drain-race',
           title: 'Amazon EC2 Spot 2-Minute Interruption & Graceful Drain Sequence',
           subtitle:
-            'Coordinating Amazon Elastic Compute Cloud (EC2) Instance Metadata Service (IMDS) warnings, Node Termination Handler (NTH), PodDisruptionBudgets (PDBs), Elastic Load Balancer (ELB) draining, EndpointSlice updates, and SIGTERM',
+            'Coordinating 120-second Spot reclaim warnings, load balancer draining, EndpointSlice updates, and preStop hooks for zero-drop shutdowns',
           tag: 'Mechanism · Spot Lifecycle',
           fragments: 0,
           takeaway:
             'EC2 Spot gives a hard 120-second deadline (not extendable by PDBs); zero-drop drains require preStop sleep so EndpointSlice + ELB deregister before the Pod closes its socket.',
           visual: (
-            <SequenceDiagram
-              title="120-Second Spot Reclaim & Parallel Deregistration Race"
-              actors={[
-                { id: 'ec2', label: 'EC2 / IMDS', sublabel: 'Hypervisor + Simple Queue (SQS)' },
-                { id: 'karp', label: 'Karpenter / NTH', sublabel: 'Node Controller' },
-                { id: 'api', label: 'API + ELB', sublabel: 'EndpointSlice / Load Balancer' },
-                { id: 'klt', label: 'kubelet + Pod', sublabel: 'preStop + SIGTERM' },
-              ]}
-              steps={[
-                {
-                  from: 'ec2',
-                  to: 'karp',
-                  label: '1. Spot Interruption Notice (t = -120s)',
-                  cost: 'Hard 2m clock',
-                  detail:
-                    'Cloud emits EC2 Spot Instance Interruption Warning via IMDS (/latest/meta-data/spot/instance-action) and EventBridge/SQS. Optional Rebalance Recommendation may arrive minutes earlier.',
-                },
-                {
-                  from: 'karp',
-                  to: 'api',
-                  label: '2. Cordon Dying Node + Launch Replacement',
-                  cost: '~35s boot',
-                  detail:
-                    'Karpenter marks the Spot Node Unschedulable (cordon) and immediately provisions a replacement node from a diverse fallback instance pool.',
-                },
-                {
-                  from: 'karp',
-                  to: 'klt',
-                  label: '3. Eviction API -> Set Pod deletionTimestamp',
-                  detail:
-                    'Controller evicts Pods respecting PodDisruptionBudget for voluntary drains (though Spot itself will still terminate at t = 0s regardless of PDB!).',
-                },
-                {
-                  from: 'api',
-                  to: 'api',
-                  label: '4a. Async EndpointSlice + ELB Target Drain',
-                  cost: '3s–10s lag',
-                  kind: 'return',
-                  detail:
-                    'EndpointSlice controller removes Pod IP and signals kube-proxy / Cilium eBPF / AWS ELB to stop sending new requests—happening asynchronously in parallel with Pod shutdown.',
-                },
-                {
-                  from: 'klt',
-                  to: 'klt',
-                  label: '4b. Trap without preStop -> 502 Bad Gateway!',
-                  kind: 'fault',
-                  detail:
-                    'If kubelet sends SIGTERM immediately and the app exits in 50ms, in-flight ELB/kube-proxy traffic still arrives for 3–8 seconds and hits connection refused (HTTP 502).',
-                },
-                {
-                  from: 'klt',
-                  to: 'ec2',
-                  label: '5. Fix: preStop sleep 10s + gracePeriod <= 90s',
-                  cost: 'Zero-drop',
-                  detail:
-                    'preStop sleeps 10s keeping the listening socket open while EndpointSlice/ELB drain completes; app drains active requests on SIGTERM and exits well before the t = 0s SIGKILL/instance stop.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem' }}>
+                <div className="panel-box-title">Key Drain &amp; Spot Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: '0.35rem 0.9rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div>
+                    <strong>IMDS (Instance Metadata Service):</strong> Local VM endpoint (<code>169.254.169.254</code>)
+                    where AWS posts the 2-minute Spot interruption notice.
+                  </div>
+                  <div>
+                    <strong>NTH (Node Termination Handler):</strong> Daemon/controller (or built-in Karpenter handler)
+                    that watches Spot warnings and cordons/drains the dying node.
+                  </div>
+                  <div>
+                    <strong>PDB (PodDisruptionBudget):</strong> Policy limiting how many Pods may be evicted{' '}
+                    <em>voluntarily</em> at once (cannot stop involuntary cloud Spot reclaims).
+                  </div>
+                  <div>
+                    <strong>EndpointSlice:</strong> Kubernetes API object tracking healthy Pod IPs for a Service,
+                    watched by <code>kube-proxy</code>, Cilium eBPF, and load balancers.
+                  </div>
+                </div>
+              </div>
+              <SequenceDiagram
+                title="120-Second Spot Reclaim & Parallel Deregistration Race"
+                actors={[
+                  { id: 'ec2', label: 'EC2 / IMDS', sublabel: 'Hypervisor + Simple Queue (SQS)' },
+                  { id: 'karp', label: 'Karpenter / NTH', sublabel: 'Node Controller' },
+                  { id: 'api', label: 'API + ELB', sublabel: 'EndpointSlice / Load Balancer' },
+                  { id: 'klt', label: 'kubelet + Pod', sublabel: 'preStop + SIGTERM' },
+                ]}
+                steps={[
+                  {
+                    from: 'ec2',
+                    to: 'karp',
+                    label: '1. Spot Interruption Notice (t = -120s)',
+                    cost: 'Hard 2m clock',
+                    detail:
+                      'Cloud emits EC2 Spot Instance Interruption Warning via IMDS (/latest/meta-data/spot/instance-action) and EventBridge/SQS. Optional Rebalance Recommendation may arrive minutes earlier.',
+                  },
+                  {
+                    from: 'karp',
+                    to: 'api',
+                    label: '2. Cordon Dying Node + Launch Replacement',
+                    cost: '~35s boot',
+                    detail:
+                      'Karpenter marks the Spot Node Unschedulable (cordon) and immediately provisions a replacement node from a diverse fallback instance pool.',
+                  },
+                  {
+                    from: 'karp',
+                    to: 'klt',
+                    label: '3. Eviction API -> Set Pod deletionTimestamp',
+                    detail:
+                      'Controller evicts Pods respecting PodDisruptionBudget for voluntary drains (though Spot itself will still terminate at t = 0s regardless of PDB!).',
+                  },
+                  {
+                    from: 'api',
+                    to: 'api',
+                    label: '4a. Async EndpointSlice + ELB Target Drain',
+                    cost: '3s–10s lag',
+                    kind: 'return',
+                    detail:
+                      'EndpointSlice controller removes Pod IP and signals kube-proxy / Cilium eBPF / AWS ELB to stop sending new requests—happening asynchronously in parallel with Pod shutdown.',
+                  },
+                  {
+                    from: 'klt',
+                    to: 'klt',
+                    label: '4b. Trap without preStop -> 502 Bad Gateway!',
+                    kind: 'fault',
+                    detail:
+                      'If kubelet sends SIGTERM immediately and the app exits in 50ms, in-flight ELB/kube-proxy traffic still arrives for 3–8 seconds and hits connection refused (HTTP 502).',
+                  },
+                  {
+                    from: 'klt',
+                    to: 'ec2',
+                    label: '5. Fix: preStop sleep 10s + gracePeriod <= 90s',
+                    cost: 'Zero-drop',
+                    detail:
+                      'preStop sleeps 10s keeping the listening socket open while EndpointSlice/ELB drain completes; app drains active requests on SIGTERM and exits well before the t = 0s SIGKILL/instance stop.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Two non-obvious truths govern production Spot clusters:
+                Follow the five timeline steps in the sequence diagram above—the critical insight is that{' '}
+                <strong>Steps 4a and 4b race in parallel</strong>:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Asynchrony of shutdown vs. routing:</strong> Kubernetes runs{' '}
-                  <code>EndpointSlice</code> removal and Pod container <code>SIGTERM</code> in parallel—not sequentially.
-                  A <code>lifecycle.preStop</code> hook (<code>sleep 10</code>) bridges the control-plane propagation gap.
+                  <strong>Step 1 (t = -120s):</strong> AWS posts a Spot Interruption Notice on <code>IMDS</code> and
+                  EventBridge/SQS. That 2-minute countdown is hard and non-negotiable.
                 </li>
                 <li>
-                  <strong><code>terminationGracePeriodSeconds</code> ceiling:</strong> Keep grace periods ≤ <code>90s</code>{' '}
-                  for Spot workloads so Pods finish flushing buffers before the hypervisor pulls power at{' '}
-                  <code>120s</code>.
+                  <strong>Steps 2–3 (Cordon &amp; Eviction):</strong> Karpenter / NTH marks the node{' '}
+                  <code>Unschedulable</code> (so no new Pods land on it), launches a replacement VM (~35s), and sets{' '}
+                  <code>deletionTimestamp</code> on each Pod.
                 </li>
-              </ul>
+                <li>
+                  <strong>Steps 4a vs. 4b (The 502 Race):</strong> As soon as <code>deletionTimestamp</code> is set,{' '}
+                  <code>EndpointSlice</code> removal + ELB deregistration (4a, taking <code>3–10s</code> across load
+                  balancer targets and <code>kube-proxy</code> iptables/eBPF maps) happen <em>concurrently</em> with{' '}
+                  <code>kubelet</code> stopping the container (4b). If the app exits on <code>SIGTERM</code> in 50ms,
+                  packets still routed during that 3–8s window hit a closed port and return <code>HTTP 502</code>.
+                </li>
+                <li>
+                  <strong>Step 5 (Zero-Drop Fix):</strong> Adding <code>lifecycle.preStop: sleep 10</code> delays{' '}
+                  <code>SIGTERM</code> so the listening socket stays open until routing converges, while keeping{' '}
+                  <code>terminationGracePeriodSeconds &lt;= 90</code> guarantees clean exit before the{' '}
+                  <code>120s</code> VM power-off.
+                </li>
+              </ol>
             </>
           ),
           terms: ['EC2 Spot Interruption Notice', 'EndpointSlice Drain Race', 'PodDisruptionBudget (PDB)'],
@@ -710,7 +906,7 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'pdb-deadlocks-and-topology-spread',
           title: 'PodDisruptionBudget (PDB) Deadlocks & Topology Spread Costs',
           subtitle:
-            'How misconfigured PDBs freeze node upgrades and consolidation, and comparing Availability Zone (AZ) resilience vs. bin-packing efficiency',
+            'How zero-slack disruption budgets freeze cluster upgrades and how cross-zone spread constraints trade packing density for resilience',
           tag: 'Mechanism · Guardrails & Packing',
           fragments: 0,
           takeaway:
@@ -756,22 +952,31 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic production anti-patterns cause fleet stalls:
+                Read the four bars in the chart above from top to bottom as an operational checklist for fleet velocity:
               </p>
               <ol>
                 <li>
-                  <strong>Zero-budget PDBs:</strong> Setting <code>maxUnavailable: 0</code> or{' '}
-                  <code>minAvailable: 100%</code> (or <code>minAvailable: 1</code> on a 1-replica Deployment) causes the
-                  Eviction API to return <code>429 Too Many Requests</code> forever—halting security patching and
-                  Karpenter consolidation.
+                  <strong>Bar 1 (Safe PDB + preStop, 18s):</strong> Allowing <code>maxUnavailable: 1</code> (or{' '}
+                  <code>25%</code>) lets the Eviction API drain one Pod at a time while <code>preStop</code> prevents
+                  dropped requests—enabling automated security patching and node consolidation.
                 </li>
                 <li>
-                  <strong>Topology Spread vs. Packing:</strong> Requiring strict{' '}
-                  <code>topologySpreadConstraints</code> (<code>maxSkew: 1</code> across 3 AZs with{' '}
-                  <code>DoNotSchedule</code>) forces Pods across zones—excellent for AZ fault tolerance, but increases
-                  node fragmentation if traffic is tiny or cross-AZ RPCs are chatty.
+                  <strong>Bars 2 vs. 3 (Karpenter 35s / 91% vs. CA 95s / 64%):</strong> Direct cloud fleet selection
+                  nearly triples provisioning speed and raises resource packing efficiency from ~64% to ~91%.
+                </li>
+                <li>
+                  <strong>Bar 4 (Zero-Budget PDB Deadlock, 429):</strong> Setting <code>maxUnavailable: 0</code> or{' '}
+                  <code>minAvailable: 100%</code> (or <code>minAvailable: 1</code> on a 1-replica Deployment) forces the
+                  Eviction API to reject drains with <code>429 Too Many Requests</code> forever—halting cluster upgrades
+                  while providing zero defense against involuntary Spot reclaims or OOM kills.
                 </li>
               </ol>
+              <p>
+                <strong>Topology Spread vs. Packing:</strong> Requiring strict{' '}
+                <code>topologySpreadConstraints</code> (<code>maxSkew: 1</code> across 3 Availability Zones with{' '}
+                <code>DoNotSchedule</code>) guarantees zone resilience, but prevents Karpenter from consolidating tiny
+                services onto fewer nodes and increases cross-zone network hops if traffic is chatty.
+              </p>
             </>
           ),
           terms: ['PodDisruptionBudget (PDB)'],
@@ -824,9 +1029,36 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how two subtle bugs were hidden in that manifest: the missing <code>preStop</code> hook caused the
-                502s during Spot reclaims, <em>and</em> <code>minAvailable: 10</code> on a 10-replica Deployment will also
-                block voluntary Karpenter consolidation and Kubernetes node upgrades!
+                Trace the 120-second Spot drain timeline to evaluate every choice in this diagnostic check:
+              </p>
+              <ul>
+                <li>
+                  <strong>(b) Correct:</strong> Because there is no <code>preStop</code> hook, <code>kubelet</code> sends{' '}
+                  <code>SIGTERM</code> to the container at the exact same moment the control plane begins removing the
+                  Pod’s IP from <code>EndpointSlice</code> and deregistering it from the Elastic Load Balancer (ELB).
+                  The process exits in milliseconds while ELB and <code>kube-proxy</code> still forward packets for 3–8
+                  seconds—producing <code>HTTP 502 Bad Gateway</code> errors. Adding <code>preStop: sleep 10</code>{' '}
+                  closes that race window.
+                </li>
+                <li>
+                  <strong>(a) False:</strong> A <code>PodDisruptionBudget</code> only governs <em>voluntary</em> Eviction
+                  API calls (like <code>kubectl drain</code> or Karpenter consolidation). When AWS reclaims a Spot VM,
+                  it is an <em>involuntary</em> termination—AWS powers off the instance at 120s regardless of PDBs.
+                </li>
+                <li>
+                  <strong>(c) False:</strong> On Spot interruption notice, Karpenter immediately cordons (marks{' '}
+                  <code>Unschedulable</code>) and taints the dying node so <code>kube-scheduler</code> stops placing
+                  new Pods onto it.
+                </li>
+                <li>
+                  <strong>(d) False:</strong> Kubernetes <code>terminationGracePeriodSeconds</code> cannot override or
+                  extend EC2’s hard 2-minute hypervisor reclamation timer.
+                </li>
+              </ul>
+              <p>
+                <strong>Hidden second bug:</strong> Although <code>minAvailable: 10</code> on a 10-replica Deployment did
+                not prevent the Spot reclaim, it <em>will</em> deadlock voluntary Karpenter consolidation and Kubernetes
+                node upgrades with <code>429 Too Many Requests</code>!
               </p>
             </>
           ),

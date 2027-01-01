@@ -170,29 +170,29 @@ function BTreeVsLsmInternalsSvg() {
 
       {/* Right: LSM-Tree (RocksDB / Cassandra) */}
       <rect x="428" y="10" width="398" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.7" />
-      <text x="444" y="32" fontSize="11" fontWeight="700" fill="var(--purple)">
+      <text x="442" y="32" fontSize="11" fontWeight="700" fill="var(--purple)">
         B. Log-Structured Merge-tree (LSM-Tree)
       </text>
-      <text x="444" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="442" y="48" fontSize="8.6" fill="var(--text-muted)">
         Append-only MemTable + Commit Log → immutable Sorted String Tables (SSTables)
       </text>
 
       {/* Write path: Commit Log + MemTable */}
-      <rect x="444" y="60" width="134" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="511" y="79" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">
+      <rect x="444" y="60" width="130" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="509" y="79" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">
         1. Commit Log
       </text>
-      <text x="511" y="94" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="509" y="94" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         Crash safety append
       </text>
 
-      <line x1="578" y1="82" x2="618" y2="82" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#sysd05-eng-p)" />
+      <line x1="574" y1="82" x2="606" y2="82" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#sysd05-eng-p)" />
 
-      <rect x="624" y="60" width="186" height="44" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="717" y="79" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text)">
+      <rect x="612" y="60" width="202" height="44" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="713" y="79" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--text)">
         2. MemTable (Memory SkipList)
       </text>
-      <text x="717" y="94" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="713" y="94" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         In-memory sorted writes (0 random I/O)
       </text>
 
@@ -338,6 +338,88 @@ export const storageEngineSelectionMatrixTopic: Topic = {
       ],
       slides: [
         {
+          id: 'why-storage-choice-dictates-tradeoffs',
+          title: 'Why Storage Choice Dictates Latency & Consistency: A Vocabulary Primer',
+          subtitle:
+            'Understanding why updating a 100-byte row in place vs. appending to a log vs. keeping it in RAM forces physical trade-offs',
+          tag: 'Concept · Storage First Principles',
+          fragments: 3,
+          takeaway:
+            'How a database lays out bytes on SSD or RAM dictates whether reads are fast, writes absorb bursts, or stale reads happen during replication.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Concrete Motivating Puzzle: Saving 100 Bytes in Three Physical Ways
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Suppose your app updates a <strong>100-byte</strong> record <strong>50,000 times/sec</strong>. If you
+                  edit a sorted 8,192-byte disk page in place (<strong>B+Tree</strong>), every 100-byte change rewrites
+                  8,192 bytes (82× disk traffic!), keeping reads fast (<code>1–3 ms</code>) while saturating SSD
+                  writes. If you append sequentially to memory and flush sorted files (<strong>LSM-tree</strong>), writes
+                  fly, but reads may check multiple files. If you store everything in <strong>RAM</strong> (Redis), both
+                  take microseconds—at ~100× the $/GB cost!
+                </p>
+              </div>
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Disk Layout &amp; Durability Terms</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Write-Ahead Log (WAL)</strong> records every mutation sequentially before modifying data
+                      pages so crashes never lose commits. A <strong>B+Tree</strong> keeps sorted 8 KB pages for fast
+                      lookups; an <strong>LSM-tree</strong> (Log-Structured Merge-tree) buffers writes in RAM and flushes
+                      immutable sorted files called <strong>SSTables</strong> (Sorted String Tables).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Amplification Ratios (WAF/RAF/SAF)</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>WAF</strong> (Write Amplification Factor) = disk bytes written ÷ logical app bytes.{' '}
+                      <strong>RAF</strong> (Read Amplification) = bytes/files checked per lookup. <strong>SAF</strong>{' '}
+                      (Space Amplification) = disk footprint ÷ live data size.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. ACID &amp; PACELC Guarantees
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>ACID</strong> means <em>Atomicity</em> (all-or-nothing), <em>Consistency</em> (rules
+                      hold), <em>Isolation</em> (concurrent txns don’t corrupt each other), <em>Durability</em>{' '}
+                      (survives crash). <strong>PACELC</strong> states: on network <strong>P</strong>artition trade{' '}
+                      <strong>A</strong>vailability vs. <strong>C</strong>onsistency; <strong>E</strong>lse in normal
+                      runs trade <strong>L</strong>atency vs. <strong>C</strong>onsistency.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Why start here before picking a database?</strong> Many engineers memorize brand names
+                (“PostgreSQL for users, Cassandra for logs, Redis for cache”) without understanding <em>why</em> those
+                engines behave differently under load. Every database difference boils down to two physical choices: how
+                it lays out bytes on disk/RAM (B+Tree vs. LSM-tree vs. RAM hash), and whether it waits for replicas
+                before saying “OK” (Latency vs. Consistency).
+              </p>
+              <p>
+                Walk through the 100-byte puzzle at the top first: notice that rewriting an 8,192-byte page for a
+                100-byte change creates <strong>82× Write Amplification</strong>, whereas keeping data only in RAM
+                eliminates disk seeks at steep dollar cost. The three vocabulary cards introduce the exact terms—WAL,
+                B+Tree, LSM-tree/SSTable, WAF/RAF/SAF, ACID, and PACELC—that the RUM Triangle on the next slide maps
+                visually.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'access-patterns-rum-overview',
           title: 'Access Patterns & The Read, Update, Memory (RUM) Conjecture',
           subtitle:
@@ -387,10 +469,23 @@ export const storageEngineSelectionMatrixTopic: Topic = {
           notes: (
             <>
               <p>
-                Athanassoulis et al. (EDBT 2016) formalized what systems builders observed for decades as the{' '}
-                <strong>RUM Conjecture</strong>: designing an access method lets you optimize at most{' '}
-                <strong>two of the three</strong> overheads—Read Overhead (RO), Update/Write Overhead (UO), or
-                Memory/Storage Overhead (MO)—at the expense of the third.
+                <strong>Guided walkthrough of the diagram above:</strong> Start with the triangle on the left. Its three
+                corners represent the three costs you want to shrink: <strong>Low Read Overhead (R)</strong> at the top,{' '}
+                <strong>Low Update / Write Amplification (U)</strong> at bottom-left, and{' '}
+                <strong>Low Memory / Space Amplification (M)</strong> at bottom-right. Notice where each engine dot
+                sits: <em>B+Tree</em> sits between R and M (great reads and compact space, pays update cost);{' '}
+                <em>LSM-Tree</em> sits between U and M (fast sequential writes and compact space, pays multi-file read
+                cost); <em>Memory Hash</em> sits between R and U (microsecond reads and writes, pays high RAM cost).
+              </p>
+              <p>
+                Now read the right panel top-to-bottom: <strong>PACELC</strong> extends CAP beyond network splits (
+                <code>If Partition: A vs. C</code>) to everyday healthy traffic (<code>Else Normal: L vs. C</code>)—so
+                even with zero failures, synchronous replication adds round-trip latency while async reads risk
+                staleness.
+              </p>
+              <p>
+                Athanassoulis et al. (EDBT 2016) formalized the <strong>RUM Conjecture</strong>: designing an access
+                method lets you optimize at most <strong>two of the three</strong> overheads at the expense of the third.
               </p>
               <Callout kind="invariant" title="PACELC Completes CAP">
                 While CAP only talks about network partitions (<code>P</code>), Daniel Abadi’s{' '}
@@ -531,6 +626,16 @@ export const storageEngineSelectionMatrixTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of Panels A &amp; B above:</strong> Look at <strong>Panel A (B+Tree)</strong>{' '}
+                first: every write first appends sequentially to the <strong>WAL</strong> for crash safety, then modifies
+                the target 8 KB leaf page inside the RAM Buffer Pool; later, dirty pages flush back to disk via random
+                I/O, and inserting too many keys into <code>[51..99]</code> forces a page split. Now trace{' '}
+                <strong>Panel B (LSM-Tree)</strong>: writes append to a <strong>Commit Log</strong> and insert into an
+                in-memory sorted <strong>MemTable</strong> (zero random disk I/O!). When the MemTable reaches 64 MB, it
+                flushes sequentially to immutable <strong>L0 SSTables</strong> paired with RAM <strong>Bloom Filters</strong>,
+                which background compaction periodically merges down into disjoint <strong>L1–Lk</strong> levels.
+              </p>
               <p>
                 <strong>Rule of thumb on engine mechanics:</strong> Never use an LSM-tree Wide-Column store (Cassandra)
                 as a FIFO job queue with heavy <code>INSERT</code> + <code>DELETE</code> churn! Every delete leaves
@@ -958,6 +1063,15 @@ CREATE TABLE device_events_by_month (
           visual: <StorageDecisionTreeSvg />,
           notes: (
             <>
+              <p>
+                <strong>Guided walkthrough of the Decision Tree above:</strong> Start at the left root box (<em>Workload
+                Access</em> from Step 4 queries) and follow the four branches top-to-bottom: (1) immutable large blobs →{' '}
+                <strong>Object Store (S3/GCS)</strong>; (2) typo-tolerant text, vector embeddings, or timestamped metrics
+                → <strong>Search Engine</strong> or <strong>Time-Series DB</strong>; (3) multi-row ACID transactions,
+                joins, and unique checks → <strong>Relational OLTP</strong>; (4) massive partitioned key/slice/document
+                scale with fixed access patterns → <strong>Key-Value</strong>, <strong>Wide-Column</strong>, or{' '}
+                <strong>Document</strong> store.
+              </p>
               <Callout kind="pitfall" title="4 Classic Storage Anti-Patterns">
                 <ul>
                   <li>

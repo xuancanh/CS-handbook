@@ -358,11 +358,28 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Always normalize URLs <em>before</em> inserting into the URL-Seen structure—otherwise{' '}
-              <code>http://SITE.com/</code>, <code>http://site.com:80/index.html</code>, and{' '}
-              <code>http://site.com/#top</code> consume three separate HTTP round-trips and three duplicate index entries.
-            </p>
+            <>
+              <p>
+                Follow the closed loop in the diagram above left-to-right to see how a web crawler turns an unbounded
+                graph of hyperlinks into a finite, deduplicated feed for indexing:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1–2 (Frontier → Async DNS &amp; HTTP):</strong> The <strong>URL Frontier</strong> holds
+                  candidate URLs sorted by priority and per-host politeness timers. Workers resolve hostnames via a
+                  non-blocking DNS cache, respect <code>/robots.txt</code>, and download HTML over TLS.
+                </li>
+                <li>
+                  <strong>Stage 3–4 (Parse, Dedup &amp; Canonicalize):</strong> After extracting body text and out-links,{' '}
+                  <code>SimHash</code> filters out near-duplicate mirror pages, while the <strong>URL-Seen</strong>{' '}
+                  filter checks a RAM Bloom filter + SSD store so already-visited pages never re-enter the queue. Always
+                  canonicalize URLs (lowercase host, strip <code>:80</code>, <code>#frag</code>, and{' '}
+                  <code>utm_*</code>) <em>before</em> checking URL-Seen—otherwise{' '}
+                  <code>http://SITE.com/</code>, <code>http://site.com:80/index.html</code>, and{' '}
+                  <code>http://site.com/#top</code> waste 3× HTTP fetches and 3× index entries!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -425,11 +442,31 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Soft-404s & Unbounded Facets">
-              Many e-commerce sites return <code>HTTP 200 OK</code> with a custom &quot;No items match&quot; template on
-              arbitrary filter combinations instead of <code>404/410</code>. Always pair URL-depth caps with{' '}
-              <code>SimHash</code> template detection to quarantine soft-404 traps automatically.
-            </Callout>
+            <>
+              <p>
+                Read the top card and the two side-by-side panels above as your crawler&apos;s survival rules on the live
+                open web:
+              </p>
+              <ul>
+                <li>
+                  <strong>Politeness &amp; Bandwidth Savings (Top Card):</strong> Under <code>RFC 9309</code>, fetch{' '}
+                  <code>/robots.txt</code> once per host (caching for up to 24 hours) and obey longest-prefix{' '}
+                  <code>Allow</code>/<code>Disallow</code> rules plus <code>Crawl-delay</code>. For recrawls, send{' '}
+                  <code>If-Modified-Since</code> / <code>If-None-Match</code> (<code>ETag</code>) headers so unchanged
+                  pages return lightweight <code>304 Not Modified</code> responses with zero body transfer.
+                </li>
+                <li>
+                  <strong>Stopping Infinite Traps (Bottom Panels):</strong> Dynamic calendars, session tokens, and
+                  faceted product filters generate billions of virtual URLs. Enforce per-host path depth caps (
+                  <code>&lt;= 8</code> segments), max query-parameter cardinality, and cycle detection (<code>/a/b/a/b</code>).
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Soft-404s & Unbounded Facets">
+                Many e-commerce sites return <code>HTTP 200 OK</code> with a custom &quot;No items match&quot; template on
+                arbitrary filter combinations instead of <code>404/410</code>. Always pair URL-depth caps with{' '}
+                <code>SimHash</code> template detection to quarantine soft-404 traps automatically.
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -547,11 +584,27 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Heydon &amp; Najork (1999) sized Mercator&apos;s Back Queues at roughly <code>3 × num_worker_threads</code>:
-              each non-empty Back Queue holds URLs for exactly one host, and whenever a Back Queue empties, the Router
-              refills it by drawing biased-randomly from Front Queues <code>F₁..F_k</code> until a new host is found.
-            </p>
+            <>
+              <p>
+                Trace the Mercator URL Frontier diagram left-to-right to understand why a two-stage queue design solves
+                both crawl priority and host politeness simultaneously:
+              </p>
+              <ul>
+                <li>
+                  <strong>Front Queues (<code>F₁..F_k</code> — Priority):</strong> Newly discovered URLs are scored by
+                  PageRank authority or freshness and placed into priority lanes (<code>F1</code> news/hubs down to{' '}
+                  <code>F3</code> deep archive).
+                </li>
+                <li>
+                  <strong>Router → Back Queues (<code>B₁..B_m</code> — Politeness) → Min-Heap:</strong> Heydon &amp;
+                  Najork (1999) sized Back Queues at roughly <code>3 × num_worker_threads</code>, enforcing a strict
+                  invariant: <em>each Back Queue holds URLs for exactly one host</em>. A Min-Heap orders Back Queues by{' '}
+                  <code>t_next</code> (earliest polite fetch time). When a worker pops <code>B2 [docs.org]</code> with{' '}
+                  <code>t_next = NOW</code>, slow hosts like <code>B1 [news.example]</code> (<code>5.4s</code>) sit
+                  peacefully in the heap without blocking any worker thread!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -582,22 +635,22 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
                     {
                       label: 'Represent document as w-shingle set',
                       tex: 'S_w(D) = \\{\\text{contiguous } w\\text{-token windows in } D\\}, \\quad J(A, B) = \\frac{|S(A) \\cap S(B)|}{|S(A) \\cup S(B)|}',
-                      note: 'Typical web dedup uses w = 5..9 word shingles (or byte/char n-grams) so word order matters locally.',
+                      note: 'Where w = shingle window length (typically 5..9 words), S_w(D) = shingle set of doc D, and J(A,B) = Jaccard overlap.',
                     },
                     {
                       label: 'Define MinHash under random permutation',
                       tex: 'h_{\\pi}(S) = \\arg\\min_{x \\in S} \\pi(x), \\quad \\pi: U \\xrightarrow{\\text{uniform}} \\{1,\\dots,|U|\\}',
-                      note: 'In practice, replace explicit permutations with k independent universal hash functions h_1..h_k.',
+                      note: 'Where pi is a random bijection over universe U; in practice, replace permutations with k independent universal hash functions h_1..h_k.',
                     },
                     {
                       label: 'Compute exact collision probability',
                       tex: '\\Pr\\!\\left[h_{\\pi}(A) = h_{\\pi}(B)\\right] = \\Pr\\!\\left[\\arg\\min_{x \\in A \\cup B} \\pi(x) \\in A \\cap B\\right] = \\frac{|A \\cap B|}{|A \\cup B|} = J(A, B)',
-                      note: 'Every element in the union A ∪ B is equally likely to achieve the minimum under a uniform permutation π.',
+                      note: 'Every element in union A U B is equally likely to be the minimum under uniform pi, so collision prob equals exact Jaccard J(A,B)!',
                     },
                     {
                       label: 'k-signature variance bound',
                       tex: '\\hat{J}_k(A, B) = \\frac{1}{k}\\sum_{i=1}^k \\mathbf{1}[h_i(A) = h_i(B)], \\quad \\mathrm{Var}(\\hat{J}_k) = \\frac{J(1 - J)}{k}',
-                      note: 'With k = 128 hashes (512 bytes at 32 bits/hash), standard error is <= 1/(2 sqrt(128)) ≈ 0.044.',
+                      note: 'Where k = signature size. With k = 128 hashes (512 B at 32 bits/hash), standard error is <= 1/(2 sqrt(128)) ≈ 0.044.',
                     },
                   ]}
                 />
@@ -618,12 +671,27 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Highlight the core distinction: cryptographic hashes (<code>SHA-256</code>) maximize{' '}
-              <em>diffusion/avalanche</em> (1 bit change in input flips ~50% of output bits), whereas{' '}
-              <code>LSH</code> families like <strong>MinHash</strong> and <strong>SimHash</strong> intentionally
-              preserve <em>collision probability proportional to similarity</em>.
-            </p>
+            <>
+              <p>
+                Compare the two panels in the SVG and trace the 4-step proof below it to see why near-duplicate detection
+                uses completely different math than cryptographic hashing:
+              </p>
+              <ul>
+                <li>
+                  <strong>Cryptographic <code>SHA-256</code> vs. Locality-Sensitive Hashing (<code>LSH</code>):</strong>{' '}
+                  <code>SHA-256</code> is engineered for <em>avalanche diffusion</em>—changing <code>2025</code> to{' '}
+                  <code>2026</code> flips ~50% of bits, erasing similarity. By contrast, <strong>MinHash</strong>{' '}
+                  hashes contiguous <MathFormula tex="w" />-word shingles and takes the minimum hash value per permutation.
+                </li>
+                <li>
+                  <strong>Why Broder&apos;s Theorem Holds:</strong> Look at Step 3: whichever element in{' '}
+                  <MathFormula tex="A \cup B" /> happens to land smallest under random permutation <MathFormula tex="\pi" />{' '}
+                  determines whether <MathFormula tex="h_\pi(A) = h_\pi(B)" />. That happens if and only if the smallest
+                  element belongs to <MathFormula tex="A \cap B" />, which occurs with exact probability{' '}
+                  <MathFormula tex="|A \cap B| / |A \cup B| = J(A, B)" />!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -764,11 +832,12 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Random Hyperplane Rounding</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      For each weighted token <code>(t, w_t)</code> (e.g., Inverse Document Frequency (IDF) weight),
-                      compute a 64-bit hash <code>h(t)</code>. Add <code>+w_t</code> to accumulator <code>V[i]</code>{' '}
-                      if bit <code>i</code> is 1, else <code>-w_t</code>. Final bit <code>i</code> is{' '}
+                      For each weighted token <code>(t, w_t)</code> (e.g., IDF weight <MathFormula tex="w_t" />), compute
+                      a 64-bit hash <code>h(t)</code>. Add <code>+w_t</code> to accumulator <code>V[i]</code> if bit{' '}
+                      <code>i</code> is 1, else <code>-w_t</code>. Final bit <code>i</code> is{' '}
                       <code>1[V[i] &gt; 0]</code>. Charikar proved{' '}
-                      <MathFormula tex="\Pr[\text{bit}_i(A) = \text{bit}_i(B)] = 1 - \theta(A,B)/\pi" />!
+                      <MathFormula tex="\Pr[\text{bit}_i(A) = \text{bit}_i(B)] = 1 - \theta(A,B)/\pi" /> (where{' '}
+                      <MathFormula tex="\theta(A,B)" /> is the angle between vectors <MathFormula tex="A, B" />)!
                     </p>
                   </div>
                 </Fragment>
@@ -790,12 +859,27 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Great Staff-level nuance: <code>4 × 16-bit</code> tables cleanly teach the Pigeonhole Principle for{' '}
-              <code>k &lt;= 3</code>, while Manku, Jain &amp; Das Sarma (2007) generalized it to <code>b</code> blocks
-              matching <code>b - k</code> blocks simultaneously so the prefix key is <code>32+</code> bits wide at Google
-              scale (8B+ documents).
-            </p>
+            <>
+              <p>
+                Examine the 64-bit <code>BitField</code> diagram above and notice how two clever ideas combine to make
+                web-scale deduplication fit in RAM:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Signed Hyperplane Rounding (8 Bytes/Doc):</strong> Unlike MinHash (512 bytes/doc), Charikar
+                  SimHash turns a document&apos;s weighted tokens into just <strong>64 bits (8 bytes)</strong>. Two
+                  near-identical documents sharing ~95% of weighted tokens differ in at most <code>k ≤ 3</code> bit
+                  positions (Hamming distance <MathFormula tex="\le 3" />).
+                </li>
+                <li>
+                  <strong>2. Pigeonhole Block Lookup:</strong> Partitioning 64 bits into 4 × 16-bit slices (<code>B3, B2,
+                  B1, B0</code>) guarantees that if at most 3 bits flip anywhere in the 64-bit fingerprint, at least one
+                  16-bit block has <em>zero flips</em> and matches identically in its table! At Google scale (8B+ docs),
+                  Manku, Jain &amp; Das Sarma (2007) generalize this to <code>b</code> blocks matching{' '}
+                  <code>b - k</code> blocks simultaneously so lookup prefixes are 32+ bits wide (~1.8 candidates/probe).
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -866,11 +950,28 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             />
           ),
           notes: (
-            <Callout kind="invariant" title="Always Verify Short Documents">
-              SimHash loses precision on ultra-short snippets (&lt; 25 tokens) where a single weighted token dominates all
-              64 accumulators. Production pipelines skip SimHash (or fall back to exact/MinHash matching) below a minimum
-              token-count floor.
-            </Callout>
+            <>
+              <p>
+                Walk through the 5 highlighted steps of <code>simhash_dedup.py</code> above:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–3 (<code>simhash64</code>):</strong> Accumulate each token&apos;s weight{' '}
+                  <code>+weight</code> or <code>-weight</code> across 64 dimensions depending on its 64-bit hash bits,
+                  then round positive sums to <code>1</code> and negative sums to <code>0</code>.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (<code>PigeonholeSimHashIndex</code>):</strong> Split the 64-bit fingerprint into four
+                  16-bit keys (shifts 48, 32, 16, 0), probe all 4 hash buckets, and verify{' '}
+                  <code>(fp ^ cand).bit_count() &lt;= 3</code> in 1–3 CPU cycles using hardware <code>POPCNT</code>!
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Always Verify Short Documents">
+                SimHash loses precision on ultra-short snippets (&lt; 25 tokens) where a single weighted token dominates all
+                64 accumulators. Production pipelines skip SimHash (or fall back to exact/MinHash matching) below a minimum
+                token-count floor.
+              </Callout>
+            </>
           ),
         },
         {
@@ -957,11 +1058,30 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="production" title="Staff Diagnostics: Bounded Everything">
-              Every crawler network call must enforce four separate caps: connect timeout (e.g. 3 s), TLS handshake
-              timeout (5 s), first-byte timeout (10 s), total body read timeout (30 s), and max payload size (e.g.
-              5–10 MB) so a single 2 GB binary archive or malicious tarpit never wedges a worker pool.
-            </Callout>
+            <>
+              <p>
+                Study the logarithmic bar chart and the two capacity cards above—this is exact back-of-the-envelope
+                Staff sizing for a 10-billion-page crawler:
+              </p>
+              <ul>
+                <li>
+                  <strong>Memory &amp; Storage Span (Log₁₀ Chart):</strong> Raw HTML (<code>500 TB</code>) shrinks 12.5×
+                  with Zstandard plaintext extraction (<code>40 TB</code>). Meanwhile, storing 10B URLs as raw strings
+                  takes <code>800 GB</code> vs. just <code>12.5 GB</code> for a 10-bit/URL Bloom filter, and 64-bit
+                  SimHash deduplication fits in <code>80 GB</code>!
+                </li>
+                <li>
+                  <strong>Concurrency Math (Little&apos;s Law):</strong> Sustaining 3,858 pages/s with 300 ms average
+                  Round-Trip Time (RTT) requires <MathFormula tex="3{,}858 \times 0.30 \approx 1{,}157" /> simultaneous
+                  in-flight TCP sockets—using asynchronous event loops so blocked hosts never stall healthy workers.
+                </li>
+              </ul>
+              <Callout kind="production" title="Staff Diagnostics: Bounded Everything">
+                Every crawler network call must enforce four separate caps: connect timeout (e.g. 3 s), TLS handshake
+                timeout (5 s), first-byte timeout (10 s), total body read timeout (30 s), and max payload size (e.g.
+                5–10 MB) so a single 2 GB binary archive or malicious tarpit never wedges a worker pool.
+              </Callout>
+            </>
           ),
         },
         {

@@ -4,6 +4,7 @@ import {
   CheckQuestion,
   CodeWalkthrough,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
   StateTrace,
@@ -65,7 +66,7 @@ function SqliteRollbackVsWalSvg() {
       {/* Right: WAL + -shm */}
       <rect x="418" y="8" width="394" height="190" rx="9" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="615" y="27" textAnchor="middle" fontSize="10.2" fontWeight="750" fill="var(--ok)">
-        2. Write-Ahead Log (WAL + -shm Hash Index)
+        2. Write-Ahead Log (WAL) + -shm Hash Index
       </text>
       <text x="615" y="41" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
         New pages appended sequentially to -wal; .db stays clean!
@@ -95,7 +96,7 @@ function SqliteRollbackVsWalSvg() {
 
       <rect x="432" y="120" width="366" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="615" y="140" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text)">
-        Checkpoint: copies committed frames from -wal → app.db (every ~1,000 pages)
+        Checkpoint: flushes -wal frames → app.db (~1,000 pages)
       </text>
 
       <text x="615" y="170" textAnchor="middle" fontSize="7.8" fill="var(--ok)" fontWeight="650">
@@ -149,8 +150,8 @@ function RedisEpollAndCowSvg() {
 
       {/* Right: fork() COW & AOF */}
       <rect x="418" y="8" width="394" height="186" rx="9" fill="var(--bg-subtle)" stroke="var(--warn-border)" strokeWidth="1.5" />
-      <text x="615" y="27" textAnchor="middle" fontSize="10.2" fontWeight="750" fill="var(--warn)">
-        2. RDB fork() Copy-on-Write &amp; AOF Fsync Trade-offs
+      <text x="615" y="27" textAnchor="middle" fontSize="10" fontWeight="750" fill="var(--warn)">
+        2. RDB Snapshot fork() COW &amp; AOF Fsync
       </text>
 
       <rect x="432" y="40" width="174" height="72" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
@@ -164,7 +165,7 @@ function RedisEpollAndCowSvg() {
         SET mutates Page B → COW!
       </text>
       <text x="519" y="103" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
-        Allocates new 4 KiB (or 2 MiB!)
+        Copies 4 KiB (or 2 MiB THP!)
       </text>
 
       <rect x="622" y="40" width="176" height="72" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
@@ -183,13 +184,13 @@ function RedisEpollAndCowSvg() {
 
       <rect x="432" y="122" width="366" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="444" y="139" fontSize="7.8" fontWeight="700" fill="var(--text)">
-        AOF Persistence (appendfsync):
+        AOF (Append-Only File) Persistence (appendfsync):
       </text>
       <text x="444" y="155" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        always (0 loss, slow disk) · everysec (≤1s loss, default) · no (OS flush)
+        always (0 loss, slow) · everysec (≤1s, default) · no (OS flush)
       </text>
       <text x="444" y="170" fontSize="7.4" fill="var(--danger)" fontWeight="650">
-        Cliff: 100% write churn during BGSAVE = 2× RAM usage → OOMKilled!
+        Cliff: 100% write churn during BGSAVE = 2× RAM → OOMKilled!
       </text>
     </svg>
   );
@@ -237,37 +238,41 @@ export const embeddedAndInMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <MetricChart
-                title="Point-Lookup Latency Budget: Function Call vs. RAM RPC vs. Disk OLTP"
+                title="Point-Lookup Latency Budget: Function Call vs. RAM RPC (Remote Procedure Call) vs. Disk OLTP"
                 defaultScale="log"
                 items={[
                   { label: 'SQLite In-Process (Warm Cache)', sublabel: 'Direct C function call inside app RAM', value: 3, displayValue: '~3 µs (0 network hops)', tone: 'ok' },
-                  { label: 'Redis / Valkey (Same-AZ TCP)', sublabel: '1× loop/VPC RTT + pure RAM dict lookup', value: 120, displayValue: '~120 µs (sub-ms)', tone: 'accent' },
+                  { label: 'Redis / Valkey (Same-AZ TCP)', sublabel: '1× VPC RTT (Round-Trip Time) + pure RAM dict lookup', value: 120, displayValue: '~120 µs (sub-ms)', tone: 'accent' },
                   { label: 'PostgreSQL (Same-AZ TCP, Warm)', sublabel: 'TCP + parser + MVCC + buffer pool', value: 450, displayValue: '~450 µs', tone: 'purple' },
                   { label: 'PostgreSQL (Cold NVMe Read)', sublabel: 'Random 8 KiB SSD read + TCP', value: 900, displayValue: '~900 µs+', tone: 'warn' },
                 ]}
               />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      SQLite: Why 1,000 Queries in 1 Request Are Fast!
+                      SQLite: Embedded Single-File ACID (Zero Network Hops)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Remember the N+1 query disaster in client-server Postgres (500 × 0.5 ms = 250 ms)? Because SQLite
-                      is compiled directly into your binary, 500 small queries take ~1.5 ms total—making single-node
-                      edge apps, mobile devices, and desktop software blazingly responsive!
+                      Compiled into your app binary, 500 small queries take ~1.5 ms instead of 250 ms over TCP! Uses{' '}
+                      <strong>WAL</strong> (Write-Ahead Log) + <code>-shm</code> (shared-memory <code>wal-index</code>),{' '}
+                      <strong>PRAGMA</strong> runtime settings, and a swappable <strong>VFS</strong> (Virtual File
+                      System) for full local <strong>ACID</strong> (Atomicity, Consistency, Isolation, Durability).
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Redis / Valkey: Why Single-Threaded Beats Multi-Core Locks
+                      Redis / Valkey: Lock-Free RAM &amp; Non-Blocking epoll I/O
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      For sub-microsecond RAM structures (hash tables, skiplists, HyperLogLogs), acquiring pthread
-                      mutexes and bouncing CPU cache lines across cores costs more than executing the command! One
-                      pinned event loop avoids all lock contention and makes multi-key Lua/<code>MULTI</code> ops atomic.
+                      One thread drains 10k+ sockets via Linux <code>epoll</code> (non-blocking kernel{' '}
+                      <strong>I/O</strong> [Input/Output] readiness), avoiding mutexes! Persistence uses{' '}
+                      <strong>AOF</strong> (Append-Only File) logs and <strong>BGSAVE</strong> (Background Save){' '}
+                      <strong>RDB</strong> (Redis Database) snapshots via OS <code>fork()</code>{' '}
+                      <strong>COW</strong> (Copy-on-Write)—vulnerable to <strong>THP</strong> (Transparent Huge
+                      Pages) <strong>OOM</strong> (Out-of-Memory) cliffs.
                     </p>
                   </div>
                 </Fragment>
@@ -277,11 +282,15 @@ export const embeddedAndInMemoryTopic: Topic = {
           terms: ['Embedded Database', 'In-Process SQL', 'N+1 Latency', 'Single-Threaded Event Loop'],
           notes: (
             <p>
-              Think carefully about the 2×2 matrix of <strong>Process Boundary</strong> (In-Process vs. Networked) and{' '}
-              <strong>Primary Medium</strong> (Disk-Backed B-Tree vs. Pure RAM). <strong>SQLite</strong> occupies
-              (In-Process + Single-File Disk ACID), whereas <strong>Redis/Valkey</strong> occupies (Networked Shared
-              Cache/State + Pure RAM). Neither replaces distributed NewSQL when you need multi-region active-active writes—but
-              for their target quadrants, both beat general OLTP servers by an order of magnitude!
+              Walk through the latency chart above by imagining a web endpoint that executes 200 small lookups per HTTP
+              request. Over client-server PostgreSQL in the same Availability Zone (AZ), 200 sequential round-trips at
+              ~450 µs each burn 90 ms just waiting on TCP packets and query parsing—the classic <strong>N+1 query
+              trap</strong>. SQLite collapses those 200 round-trips into direct C library calls (~3 µs each = 0.6 ms total)
+              while preserving full single-file ACID. Conversely, Redis/Valkey keeps the network boundary for shared
+              cross-service state (sessions, rate limiters, leaderboards) while deleting disk I/O and cross-core mutex
+              contention via a single pinned <code>epoll</code> thread. Think of this as a 2×2 matrix of{' '}
+              <strong>Process Boundary</strong> (In-Process vs. Networked) × <strong>Primary Medium</strong>{' '}
+              (Disk B-Tree vs. Pure RAM).
             </p>
           ),
         },
@@ -298,7 +307,7 @@ export const embeddedAndInMemoryTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <SqliteRollbackVsWalSvg />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Single-File B-Tree + 100-Byte Header
@@ -315,17 +324,17 @@ export const embeddedAndInMemoryTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      How <code>-shm</code> (wal-index) Enables Snapshot Reads
+                      How <code style={{ textTransform: 'none' }}>-shm</code> (wal-index) Enables Snapshot Reads
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      When a reader starts, it captures the current <code>mxFrame</code> from <code>-shm</code>. To read
-                      page <code>P</code>, it probes the <code>-shm</code> hash table for the highest frame{' '}
-                      <code>≤ mxFrame</code> containing <code>P</code>; if found, it reads from <code>-wal</code>, else
-                      from main <code>.db</code>! Every page read stays 100% isolated from concurrent appends above{' '}
-                      <code>mxFrame</code>.
+                      Using OS <code>mmap</code> (memory-mapped file I/O), a reader captures the current{' '}
+                      <code>mxFrame</code> from <code>-shm</code> at transaction start. To read page <code>P</code>, it
+                      probes the <code>-shm</code> hash table for the highest frame <code>≤ mxFrame</code> containing{' '}
+                      <code>P</code>; if found, it reads from <code>-wal</code>, else from main <code>.db</code>! Every
+                      page read stays 100% isolated from concurrent appends above <code>mxFrame</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -364,19 +373,21 @@ export const embeddedAndInMemoryTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <RedisEpollAndCowSvg />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Internal Encodings Save 5× RAM
+                      How <code style={{ textTransform: 'none' }}>epoll</code> + Compact Encodings Work
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      Redis does not blindly allocate linked lists of 64-bit pointers: small hashes, lists, and sorted
-                      sets pack contiguously into cache-friendly <code>listpack</code> byte arrays before promoting to
-                      incremental-rehash <code>dict</code> or probabilistic <code>skiplist</code> structures!
+                      Linux <code>epoll_wait()</code> sleeps until active non-blocking sockets have data ready—so 1 thread
+                      handles 10k+ connections in <MathFormula tex="O(\text{active})" /> time parsing{' '}
+                      <strong>RESP</strong> (Redis Serialization Protocol). Small hashes/sorted sets pack into{' '}
+                      <code>listpack</code> byte arrays (5× less RAM than pointer nodes) before promoting to{' '}
+                      <code>dict</code> or <code>skiplist</code>!
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       AOF Rewrite + Redis 7+ Multi-Part AOF
@@ -394,13 +405,27 @@ export const embeddedAndInMemoryTopic: Topic = {
           ),
           terms: ['epoll', 'RDB', 'BGSAVE', 'AOF', 'appendfsync', 'listpack', 'Multi-Part AOF'],
           notes: (
-            <p>
-              Why does <code>BGSAVE</code> work at all without locking keys? Because POSIX <code>fork()</code> clones
-              the parent process&apos;s virtual page tables in milliseconds (marking all PTEs read-only). As the parent
-              continues serving live writes, any untouched 4 KiB page stays shared in physical RAM; any mutated page
-              triggers a hardware page fault where the kernel copies just that 4 KiB page for the parent while the child
-              keeps reading the frozen snapshot!
-            </p>
+            <>
+              <p>
+                <strong>Self-Contained OS Primer — 1. Non-Blocking <code>epoll</code> Reactor:</strong> A classic
+                blocking server spawns one thread per client socket, burning megabytes of stack RAM and context-switch
+                overhead. Instead, Redis marks every TCP socket <code>O_NONBLOCK</code> and registers them in a kernel{' '}
+                <code>epoll</code> interest list. A single call to <code>epoll_wait()</code> blocks in the kernel until
+                one or more sockets actually have readable RESP bytes in their kernel receive buffer, returning{' '}
+                <em>only</em> the active subset—so scanning 10,000 idle sockets takes <MathFormula tex="O(1)" />{' '}
+                work, and commands run sequentially with zero mutex locks.
+              </p>
+              <p>
+                <strong>2. OS <code>fork()</code> Copy-on-Write (COW):</strong> When <code>BGSAVE</code> runs, POSIX{' '}
+                <code>fork()</code> does <em>not</em> copy 16 GB of RAM. It clones only the parent&apos;s virtual Page
+                Table Entries (PTEs) in milliseconds and marks every shared physical page <strong>read-only</strong> in
+                hardware. Whenever the parent writes a key, the CPU raises a minor page fault; the kernel allocates one
+                fresh page, copies the untouched snapshot page into it for the parent, and leaves the child streaming the
+                frozen pre-fault page to <code>dump.rdb</code>. With standard <strong>4 KiB</strong> pages, one write
+                copies 4 KiB; with <strong>2 MiB Transparent Huge Pages (THP)</strong>, that same tiny write copies an
+                entire 2 MiB block (<strong>512× amplification</strong>)!
+              </p>
+            </>
           ),
         },
         {
@@ -439,9 +464,14 @@ export const embeddedAndInMemoryTopic: Topic = {
           ),
           notes: (
             <p>
-              Even legacy <code>DELETE</code> rollback mode over NFS frequently suffers corruption because advisory
-              POSIX <code>fcntl()</code> lock implementations vary wildly across network filesystems. Never place live
-              SQLite databases on NFS/SMB/EFS!
+              This is one of the most expensive production misconceptions in cloud deployments: developers see that
+              SQLite supports multiple processes in WAL mode and assume putting the <code>.db</code> file on shared
+              network storage (AWS EFS, NFS, or SMB) lets multiple Kubernetes pods share it. In reality,{' '}
+              <code>-shm</code> relies on host-local <code>mmap</code> shared memory so processes running on the{' '}
+              <em>same</em> Linux kernel see coherent page-table updates and <code>mxFrame</code> watermarks. Even
+              switching back to legacy <code>DELETE</code> rollback mode fails on network mounts because advisory POSIX{' '}
+              <code>fcntl()</code> locks break across stale NFS caches. Use a single node + Litestream/libSQL for read
+              replicas, or move to PostgreSQL when multiple hosts must write!
             </p>
           ),
         },
@@ -517,19 +547,20 @@ export const embeddedAndInMemoryTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Fix: <code>BEGIN IMMEDIATE</code> + <code>busy_timeout</code>
+                      Fix: <code style={{ textTransform: 'none' }}>BEGIN IMMEDIATE</code> +{' '}
+                      <code style={{ textTransform: 'none' }}>busy_timeout</code>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       <code>BEGIN IMMEDIATE</code> acquires the write lock <em>before</em> taking a snapshot! Now a
-                      second writer cleanly sleeps up to <code>PRAGMA busy_timeout = 5000</code> (5s) and retries—zero
-                      instant upgrade aborts!
+                      second writer cleanly sleeps up to <code>PRAGMA busy_timeout = 5000</code> (5s SQLite{' '}
+                      <strong>PRAGMA</strong> configuration directive) and retries—zero instant upgrade aborts!
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Trap 2: Long-Reader WAL Checkpoint Starvation
@@ -547,11 +578,16 @@ export const embeddedAndInMemoryTopic: Topic = {
           terms: ['SQLITE_BUSY', 'BEGIN DEFERRED', 'BEGIN IMMEDIATE', 'busy_timeout', 'WAL Starvation'],
           notes: (
             <p>
-              This <code>BEGIN DEFERRED</code> trap is the #1 bug in Rails, Django, Go, and Node.js SQLite deployments:
-              ORMs default to lazy <code>BEGIN</code>, take a read inside a transaction, then attempt an{' '}
-              <code>UPDATE</code>—and developers are baffled why <code>busy_timeout = 10000</code> returned{' '}
-              <code>SQLITE_BUSY</code> in <strong>0.01 milliseconds</strong>! Always configure your driver/ORM to
-              issue <code>BEGIN IMMEDIATE</code> for write transactions.
+              Walk through the sequence diagram above carefully to understand why <code>PRAGMA busy_timeout</code>{' '}
+              appears &ldquo;broken&rdquo; under lazy <code>BEGIN DEFERRED</code>. When both <code>Tx-1</code> and{' '}
+              <code>Tx-2</code> start with a <code>SELECT</code>, both pin Snapshot Isolation at <code>mxFrame=10</code>.
+              Once <code>Tx-2</code> writes and commits frame <code>11</code>, <code>Tx-1</code>&apos;s snapshot is now
+              stale—waiting 5 seconds cannot turn frame 10 into frame 11 without breaking serializability! Therefore,
+              SQLite immediately aborts <code>Tx-1</code>&apos;s upgrade with <code>SQLITE_BUSY</code> in 0.01 ms. Issuing{' '}
+              <code>BEGIN IMMEDIATE</code> acquires the single writer lock upfront before reading, letting{' '}
+              <code>busy_timeout</code> queue writers cleanly. Meanwhile, always bound read transaction lifetimes so a
+              stale <code>read_mark</code> in <code>-shm</code> never blocks WAL checkpoints from truncating{' '}
+              <code>-wal</code>.
             </p>
           ),
         },
@@ -572,7 +608,7 @@ export const embeddedAndInMemoryTopic: Topic = {
                 steps={[
                   {
                     label: 'T=00:00 Steady State',
-                    summary: 'used_memory = 15.2 GB; RSS = 16.0 GB on 24 GB host (8 GB free!).',
+                    summary: 'used_memory = 15.2 GB; RSS (Resident Set Size) = 16.0 GB on 24 GB host (8 GB free!).',
                     status: 'ok',
                     state: {
                       'Parent RSS': '16.0 GB',
@@ -582,7 +618,7 @@ export const embeddedAndInMemoryTopic: Topic = {
                   },
                   {
                     label: 'T=03:00 BGSAVE fork() Starts',
-                    summary: 'Background RDB snapshot forks child; PTEs marked read-only.',
+                    summary: 'Background RDB snapshot forks child; PTEs (Page Table Entries) marked read-only.',
                     status: 'normal',
                     state: {
                       'Parent RSS': '16.0 GB (shared PTEs)',
@@ -613,7 +649,7 @@ export const embeddedAndInMemoryTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Why Transparent Huge Pages (THP) Are Lethal
@@ -625,10 +661,10 @@ export const embeddedAndInMemoryTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Why <code>vm.overcommit_memory = 1</code> Matters
+                      Why <code style={{ textTransform: 'none' }}>vm.overcommit_memory = 1</code> Matters
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       With Linux default <code>overcommit_memory=0</code>, <code>fork()</code> refuses immediately if
@@ -644,9 +680,14 @@ export const embeddedAndInMemoryTopic: Topic = {
           terms: ['Copy-on-Write', 'BGSAVE', 'Transparent Huge Pages', 'vm.overcommit_memory', 'rdb_last_cow_size'],
           notes: (
             <p>
-              Another subtle trigger: <code>repl-diskless-sync</code> replication full-resyncs <em>also</em> call{' '}
-              <code>fork()</code>! If a replica reconnects during peak traffic and requests a full sync while a local
-              <code>BGSAVE</code> is queued, COW pressure spikes right when your cluster is already degraded.
+              Trace the numbers in the postmortem table above: at steady state, the 16 GB Redis RSS (Resident Set Size)
+              leaves 8 GB of free RAM—which looks safe until <code>BGSAVE</code> forks at 3 AM. When a batch job
+              mutates just 8% of scattered keys under Linux <code>THP=always</code>, virtually every 2 MiB hugepage
+              contains at least one modified key, triggering 512× COW amplification (+9.6 GB Private Dirty → 25.6 GB
+              &gt; 24 GB → Linux OOM killer terminates Redis!). Also watch for a subtle secondary trigger:{' '}
+              <code>repl-diskless-sync</code> replication full-resyncs <em>also</em> call <code>fork()</code>! If a
+              replica drops and reconnects during peak traffic while a local <code>BGSAVE</code> is running, COW memory
+              can double right when your cluster is already degraded.
             </p>
           ),
         },
@@ -662,7 +703,7 @@ export const embeddedAndInMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Valkey 8.0 (Linux Foundation, 2024)
@@ -681,7 +722,7 @@ export const embeddedAndInMemoryTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Edge &amp; Cloud SQLite: Litestream vs. libSQL / Turso
@@ -690,32 +731,37 @@ export const embeddedAndInMemoryTopic: Topic = {
                       <li>
                         <strong>Litestream (Ben Johnson):</strong> Sidecar holds a read lock on <code>-wal</code>,
                         tails newly committed frames, LZ4-compresses them, and ships snapshots/WAL segments continuously to
-                        S3/R2 for 1-second RPO disaster recovery!
+                        S3/R2 for 1-second <strong>RPO</strong> (Recovery Point Objective) disaster recovery!
                       </li>
                       <li>
                         <strong>libSQL / Turso:</strong> Open-contribution SQLite fork adding <strong>Embedded
                         Replicas</strong> (local file synced from primary in background → 0 ms local reads!),{' '}
-                        <strong>Virtual WAL / VFS</strong> over object storage, and experimental page-level optimistic{' '}
-                        <code>BEGIN CONCURRENT</code>!
+                        <strong>Virtual WAL / VFS</strong> (Virtual File System) over object storage, and experimental
+                        page-level optimistic <code>BEGIN CONCURRENT</code>!
                       </li>
                     </ul>
                   </div>
                 </Fragment>
               </div>
               <Callout kind="research" title="Why Virtual VFS (e.g., LiteFS / libSQL / D1) Redefines Edge Architecture">
-                By intercepting SQLite&apos;s VFS/WAL interface (`sqlite3_vfs` / `sqlite3_wal_methods`), modern platforms
-                keep zero-network local read latency next to application compute while shipping WAL page frames over HTTP
-                or object storage—combining CDN read speeds with durable relational SQL!
+                By intercepting SQLite&apos;s VFS/WAL interface (<code>sqlite3_vfs</code> /{' '}
+                <code>sqlite3_wal_methods</code>), modern platforms keep zero-network local read latency next to
+                application compute while shipping WAL page frames over HTTP or object storage—combining CDN read
+                speeds with durable relational SQL!
               </Callout>
             </div>
           ),
           terms: ['Valkey 8.0', 'Multi-Threaded I/O', 'Litestream', 'libSQL', 'Turso', 'Embedded Replica', 'sqlite3_vfs'],
           notes: (
             <p>
-              Note an important architectural boundary: Litestream provides <strong>single-primary asynchronous
-              disaster recovery</strong> (not multi-master active-active writes), and Turso embedded replicas route
-              writes to the primary while serving local reads at microsecond latency. If you need multi-region active
-              writers with strict serializability, use Chapter 10&apos;s Spanner/CockroachDB!
+              Compare how both 2024–2026 innovations preserve their core single-writer/single-executor invariants while
+              breaking historical ceilings. <strong>Valkey 8.0</strong> scales to 1M+ RPS on a single machine by
+              offloading expensive TLS handshakes and RESP parsing to worker threads while keeping dictionary/skiplist
+              mutations on one atomic main thread—so Lua scripts and <code>MULTI/EXEC</code> remain race-free. On the
+              SQLite side, remember the architectural boundary: <strong>Litestream</strong> provides single-primary
+              asynchronous disaster recovery (not multi-master active-active writes), and <strong>Turso</strong>{' '}
+              embedded replicas forward writes to the primary while serving local reads in microseconds. If you need
+              multi-region active writers with strict serializability, use Chapter 10&apos;s Spanner/CockroachDB!
             </p>
           ),
         },
@@ -755,9 +801,13 @@ export const embeddedAndInMemoryTopic: Topic = {
           ),
           notes: (
             <p>
-              In Redis/Valkey <code>INFO persistence</code> and <code>INFO memory</code>, always alert on{' '}
-              <code>rdb_last_cow_size</code> and <code>aof_last_cow_size</code>! Seeing <code>rdb_last_cow_size</code>{' '}
-              approach <code>used_memory</code> is your early warning before the OOM killer strikes.
+              Why does a seemingly modest 10% write rate destroy an 18 GB Redis node on a 24 GB VM? Because a single{' '}
+              <code>2 MiB</code> Transparent Huge Page holds thousands of small keys—if even one key inside a 2 MiB
+              hugepage is modified during the 90-second <code>BGSAVE</code> window, the kernel copies the entire 2 MiB
+              page! Thus 10% key churn easily dirties 95–100% of hugepages (+18 GB COW = 36 GB &gt; 24 GB). In{' '}
+              <code>INFO persistence</code> and <code>INFO memory</code>, always alert on <code>rdb_last_cow_size</code>{' '}
+              and <code>aof_last_cow_size</code>: seeing COW bytes climb toward <code>used_memory</code> is your early
+              warning before the Linux OOM killer strikes!
             </p>
           ),
         },
@@ -784,48 +834,50 @@ export const embeddedAndInMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <CodeWalkthrough
-                    title="Production SQLite Connection Pragmas"
-                    filename="sqlite_init.sql"
-                    language="sql"
-                    code={`PRAGMA journal_mode = WAL;
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <CodeWalkthrough
+                      title="Production SQLite Connection Pragmas"
+                      filename="sqlite_init.sql"
+                      language="sql"
+                      code={`PRAGMA journal_mode = WAL;
 PRAGMA synchronous = NORMAL;
 PRAGMA busy_timeout = 5000;
 PRAGMA cache_size = -64000;
 PRAGMA temp_store = MEMORY;
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE; -- for write txns!`}
-                    steps={[
-                      {
-                        title: 'Enable WAL Mode',
-                        lines: [1],
-                        tag: 'Concurrency',
-                        explanation: 'Allows concurrent readers + 1 writer; set once persistently (idempotent on reconnect).',
-                      },
-                      {
-                        title: 'NORMAL Sync in WAL',
-                        lines: [2],
-                        tag: '10× Faster',
-                        explanation: 'In WAL mode, NORMAL fsyncs only on checkpoint, never losing committed transactions on app crash (only power loss of uncheckpointed tail).',
-                      },
-                      {
-                        title: 'Wait + 64 MiB Cache + FKs',
-                        lines: [3, 4, 5, 6],
-                        tag: 'Per-Conn',
-                        explanation: 'MUST run on EVERY opened connection: 5s lock wait, 64 MiB page cache (-KB), RAM temp tables, and FK enforcement.',
-                      },
-                      {
-                        title: 'Serialize Writes Upfront',
-                        lines: [7],
-                        tag: 'Deadlock-Free',
-                        explanation: 'Prevents DEFERRED read-to-write upgrade aborts by acquiring the write lock before taking a snapshot.',
-                      },
-                    ]}
-                  />
+                      steps={[
+                        {
+                          title: 'Enable WAL Mode',
+                          lines: [1],
+                          tag: 'Concurrency',
+                          explanation: 'Allows concurrent readers + 1 writer; set once persistently (idempotent on reconnect).',
+                        },
+                        {
+                          title: 'NORMAL Sync in WAL',
+                          lines: [2],
+                          tag: '10× Faster',
+                          explanation: 'In WAL mode, NORMAL fsyncs only on checkpoint, never losing committed transactions on app crash (only power loss of uncheckpointed tail).',
+                        },
+                        {
+                          title: 'Wait + 64 MiB Cache + FKs',
+                          lines: [3, 4, 5, 6],
+                          tag: 'Per-Conn',
+                          explanation: 'MUST run on EVERY opened connection: 5s lock wait, 64 MiB page cache (-KB), RAM temp tables, and FK enforcement.',
+                        },
+                        {
+                          title: 'Serialize Writes Upfront',
+                          lines: [7],
+                          tag: 'Deadlock-Free',
+                          explanation: 'Prevents DEFERRED read-to-write upgrade aborts by acquiring the write lock before taking a snapshot.',
+                        },
+                      ]}
+                    />
+                  </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.55rem 0.7rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Redis / Valkey COW OOM Postmortem Checklist
@@ -851,10 +903,14 @@ BEGIN IMMEDIATE; -- for write txns!`}
           terms: ['PRAGMA synchronous=NORMAL', 'PRAGMA cache_size', 'PRAGMA foreign_keys', 'rdb_last_cow_size'],
           notes: (
             <p>
-              Note a subtle SQLite detail: <code>PRAGMA journal_mode = WAL</code> is persisted inside the database file
-              header, whereas <code>busy_timeout</code>, <code>synchronous</code>, <code>cache_size</code>, and{' '}
-              <code>foreign_keys</code> are <strong>per-connection session settings</strong>! Forgetting to run them on
-              every pooled connection is one of the most common SQLite production bugs.
+              Walk through <code>sqlite_init.sql</code> line by line and note which settings stick vs. reset: only{' '}
+              <code>PRAGMA journal_mode = WAL</code> is persisted inside the database file header, whereas{' '}
+              <code>busy_timeout</code>, <code>synchronous</code>, <code>cache_size</code> (negative means KiB, so{' '}
+              <code>-64000</code> = 64 MiB), <code>temp_store</code>, and <code>foreign_keys</code> are{' '}
+              <strong>per-connection session settings</strong>! Forgetting to run them inside your connection pool&apos;s{' '}
+              <code>onConnect</code> callback silently leaves new pooled connections with a 0 ms lock timeout and foreign
+              keys disabled. On the Redis/Valkey side, always verify kernel THP shows <code>[never]</code> and{' '}
+              <code>vm.overcommit_memory = 1</code> in boot user-data before traffic hits production.
             </p>
           ),
         },
@@ -870,10 +926,14 @@ BEGIN IMMEDIATE; -- for write txns!`}
           terms: ['Gorilla DoD', 'SQLite WAL Checkpoint', 'BEGIN IMMEDIATE', 'Redis COW'],
           notes: (
             <p>
-              Try all three tabs inside the lab: (1) toggle <code>pod_uid</code> in TSDB to watch Head RAM explode 100×;
-              (2) pin Long Reader <code>Tx-R1</code> in SQLite WAL and attempt <code>Checkpoint (TRUNCATE)</code> or{' '}
-              <code>BEGIN DEFERRED</code> writes; (3) enable <code>THP = always</code> at 25% write churn in Redis to see
-              2 MiB hugepage amplification breach the 24 GB RAM ceiling!
+              Run all three experiments inside the interactive lab above to cement each invariant visually: (1) In{' '}
+              <strong>TSDB Gorilla &amp; Cardinality</strong>, compare regular 60s scrapes (1-bit DoD + 1-bit zero XOR)
+              against jittery floats, then toggle <code>pod_uid</code> to watch Head + postings RAM jump 100× from 15 MB
+              to 1.52 GB; (2) In <strong>SQLite WAL &amp; Busy</strong>, try writing under <code>BEGIN DEFERRED</code>{' '}
+              to trigger the instant upgrade fault, switch to <code>BEGIN IMMEDIATE</code>, and pin Long Reader{' '}
+              <code>Tx-R1</code> before running <code>Checkpoint (TRUNCATE)</code> to observe stranded <code>-wal</code>{' '}
+              frames; (3) In <strong>Redis BGSAVE COW</strong>, enable <code>THP = always</code> at just 25% write
+              churn to watch 2 MiB hugepage amplification breach the 24 GB VM RAM ceiling!
             </p>
           ),
         },

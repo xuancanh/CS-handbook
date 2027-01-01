@@ -8,6 +8,106 @@ import {
   SequenceDiagram,
 } from '@/primitives';
 
+function WorkedTwoRequestSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 176"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Two-request worked HTTP caching trace: Request 1 from Tokyo misses the local Point of Presence and crosses the ocean to Virginia Origin in 220 ms, saving a copy for 60 seconds; Request 2 hits the Tokyo Point of Presence in 14 ms with zero origin load"
+    >
+      <defs>
+        <marker id="ch3-w2-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+        <marker id="ch3-w2-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="800" height="160" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="29" fontSize="11.3" fontWeight="700" fill="var(--text)">
+        Worked 2-Request Example: Fetching /pricing From Tokyo (Origin in Virginia, max-age=60)
+      </text>
+
+      {/* Row 1: Request 1 Cold Miss */}
+      <rect x="24" y="44" width="134" height="46" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="91" y="63" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Req #1 (t = 0 s)
+      </text>
+      <text x="91" y="79" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Tokyo User (Cold)
+      </text>
+
+      <line x1="162" y1="67" x2="210" y2="67" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#ch3-w2-warn)" />
+
+      <rect x="216" y="44" width="174" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="303" y="63" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Tokyo POP: MISS
+      </text>
+      <text x="303" y="79" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        No copy saved yet
+      </text>
+
+      <line x1="394" y1="67" x2="466" y2="67" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#ch3-w2-warn)" />
+      <text x="430" y="59" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Pacific RTT
+      </text>
+
+      <rect x="472" y="44" width="188" height="46" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="566" y="63" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Virginia Origin + DB
+      </text>
+      <text x="566" y="79" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Cache-Control: max-age=60
+      </text>
+
+      <rect x="674" y="48" width="120" height="38" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="734" y="65" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        220 ms TTFB
+      </text>
+      <text x="734" y="79" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Saved at Tokyo POP
+      </text>
+
+      {/* Row 2: Request 2 Warm Hit */}
+      <rect x="24" y="106" width="134" height="46" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="91" y="125" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Req #2 (t = 18 s)
+      </text>
+      <text x="91" y="141" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Tokyo User (Warm)
+      </text>
+
+      <line x1="162" y1="129" x2="210" y2="129" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ch3-w2-ok)" />
+
+      <rect x="216" y="106" width="236" height="46" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="334" y="125" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Tokyo POP: FRESH HIT (age 18s &lt;= 60s)
+      </text>
+      <text x="334" y="141" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Served locally — 0 Pacific crossings!
+      </text>
+
+      <rect x="472" y="106" width="188" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" strokeDasharray="4 3" />
+      <text x="566" y="125" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Virginia Origin: IDLE
+      </text>
+      <text x="566" y="141" textAnchor="middle" fontSize="8.8" fill="var(--text-faint)">
+        0 DB queries used
+      </text>
+
+      <rect x="674" y="110" width="120" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="734" y="127" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        14 ms TTFB
+      </text>
+      <text x="734" y="141" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        15x faster!
+      </text>
+    </svg>
+  );
+}
+
 function CacheTopologySvg() {
   const tiers = [
     {
@@ -197,33 +297,33 @@ function VaryAndShieldSvg() {
         Cache Key = (Method, URL, Accept-Encoding, User-Agent)
       </text>
 
-      <rect x="28" y="64" width="144" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="100" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="26" y="64" width="160" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="106" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Chrome/131.0.1 → Miss
       </text>
 
-      <rect x="28" y="100" width="144" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="100" y="118" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="26" y="100" width="160" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="106" y="118" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Safari/18.1.2 → Miss
       </text>
 
-      <rect x="28" y="136" width="144" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="100" y="154" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="26" y="136" width="160" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="106" y="154" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Bot / WebView → Miss
       </text>
 
-      <line x1="176" y1="78" x2="232" y2="108" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
-      <line x1="176" y1="114" x2="232" y2="114" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
-      <line x1="176" y1="150" x2="232" y2="120" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
+      <line x1="190" y1="78" x2="236" y2="108" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
+      <line x1="190" y1="114" x2="236" y2="114" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
+      <line x1="190" y1="150" x2="236" y2="120" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#ch3-vs-bad)" />
 
-      <rect x="238" y="76" width="146" height="76" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="311" y="99" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+      <rect x="242" y="76" width="142" height="76" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="313" y="99" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
         LRU Churn +
       </text>
-      <text x="311" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+      <text x="313" y="115" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
         ~0% Hit Ratio
       </text>
-      <text x="311" y="135" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="313" y="135" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         1,000s of keys/URL
       </text>
 
@@ -240,46 +340,46 @@ function VaryAndShieldSvg() {
         200 Edge POPs funnel misses through 1 Shield POP
       </text>
 
-      <rect x="436" y="64" width="96" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="484" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="434" y="64" width="112" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="490" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Tokyo POP
       </text>
 
-      <rect x="436" y="100" width="96" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="484" y="118" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="434" y="100" width="112" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="490" y="118" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Frankfurt POP
       </text>
 
-      <rect x="436" y="136" width="96" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="484" y="154" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="434" y="136" width="112" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="490" y="154" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Dallas POP
       </text>
 
-      <line x1="536" y1="78" x2="574" y2="106" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
-      <line x1="536" y1="114" x2="574" y2="114" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
-      <line x1="536" y1="150" x2="574" y2="122" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
+      <line x1="550" y1="78" x2="580" y2="106" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
+      <line x1="550" y1="114" x2="580" y2="114" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
+      <line x1="550" y1="150" x2="580" y2="122" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ch3-vs-arr)" />
 
-      <rect x="580" y="72" width="102" height="84" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="631" y="96" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+      <rect x="584" y="72" width="102" height="84" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="635" y="96" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
         Origin Shield
       </text>
-      <text x="631" y="113" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="635" y="113" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         In-flight lock
       </text>
-      <text x="631" y="128" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="635" y="128" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         200 → 1 req
       </text>
-      <text x="631" y="143" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+      <text x="635" y="143" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Singleflight
       </text>
 
-      <line x1="684" y1="114" x2="710" y2="114" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ch3-vs-arr)" />
+      <line x1="688" y1="114" x2="712" y2="114" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ch3-vs-arr)" />
 
-      <rect x="716" y="84" width="76" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="754" y="109" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <rect x="716" y="84" width="78" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="755" y="109" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Origin
       </text>
-      <text x="754" y="125" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="755" y="125" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         1 DB hit
       </text>
 
@@ -314,6 +414,119 @@ export const httpCachingAndCdnShieldingTopic: Topic = {
         'Content Delivery Network (CDN)',
       ],
       slides: [
+        {
+          id: 'why-http-caching-exists',
+          title: 'Why HTTP Caching Exists: Eliminating Cross-Ocean Round Trips',
+          subtitle:
+            'A zero-jargon worked 2-request trace and core vocabulary primer before diving into cache tiers and directives',
+          tag: 'On-Ramp · Worked Example',
+          fragments: 2,
+          takeaway:
+            'Every uncached request pays physical speed-of-light travel time plus Origin server work; saving safe copies near users turns 220 ms ocean crossings into 14 ms local hits.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <WorkedTwoRequestSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Network &amp; Performance Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <li>
+                        <strong>Content Delivery Network (CDN) &amp; Point of Presence (POP):</strong> A global fleet
+                        of edge proxy servers; each regional data center (Tokyo, Frankfurt, Dallas) is a <strong>POP</strong>{' '}
+                        physically close to users.
+                      </li>
+                      <li>
+                        <strong>Round-Trip Time (RTT) &amp; Time to First Byte (TTFB):</strong> <strong>RTT</strong> is
+                        one packet trip to a server and back; <strong>TTFB</strong> is total wait from request start until
+                        the first response byte arrives.
+                      </li>
+                      <li>
+                        <strong>Largest Contentful Paint (LCP):</strong> When the page’s main hero image or headline
+                        finishes painting (slow TTFB directly delays LCP).
+                      </li>
+                      <li>
+                        <strong>Queries Per Second (QPS):</strong> How many requests arrive per second at your CDN or
+                        Origin database.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Freshness, Validation &amp; Safety Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <li>
+                        <strong>Time to Live (TTL):</strong> Countdown timer (in seconds, e.g., <code>max-age=60</code>)
+                        saying how long a cached response stays fresh.
+                      </li>
+                      <li>
+                        <strong>Entity Tag (ETag):</strong> A short version fingerprint (like <code>&quot;v42-9a1b0c&quot;</code>)
+                        used to ask the server “did this file change?” without re-downloading unchanged bytes.
+                      </li>
+                      <li>
+                        <strong>stale-while-revalidate (SWR):</strong> Serves an expired copy immediately while quietly
+                        fetching a fresh copy in the background.
+                      </li>
+                      <li>
+                        <strong>Personally Identifiable Information (PII) &amp; Back/Forward Cache (bfcache):</strong>{' '}
+                        <strong>PII</strong> is private user data (emails, tokens) that must never be shared on a CDN;{' '}
+                        <strong>bfcache</strong> is the browser’s instant in-memory snapshot for Back/Forward navigation.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Start with the physical problem in the diagram above. Suppose your application server and database run
+                in Virginia (<code>us-east</code>), and a user in Tokyo requests <code>/pricing</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Request #1 (Cold Miss, t = 0 s):</strong> The Tokyo Edge <strong>Point of Presence (POP)</strong>{' '}
+                  has no cached copy yet, so it forwards the request across the Pacific Ocean to Virginia. Including TCP,
+                  TLS, ocean fiber latency, and database work, the user waits <strong>220 ms</strong> for{' '}
+                  <strong>TTFB</strong>. Virginia attaches <code>Cache-Control: public, max-age=60</code>, telling the
+                  Tokyo POP it may reuse this copy for 60 seconds.
+                </li>
+                <li>
+                  <strong>Request #2 (Warm Hit, t = 18 s):</strong> Eighteen seconds later, a second Tokyo user asks for{' '}
+                  <code>/pricing</code>. Because the stored copy’s age (18 s) is within its <strong>TTL</strong> (60 s),
+                  the Tokyo POP answers directly in <strong>14 ms</strong>—15x faster, with zero ocean crossing and zero
+                  Origin database load!
+                </li>
+              </ol>
+              <p>
+                Every caching mechanism in Topic 6.1 builds directly on this trade-off: keep safe public responses close
+                to users (high hit ratio, low TTFB/LCP, low Origin QPS) while ensuring private PII stays isolated and
+                stale data refreshes cleanly.
+              </p>
+            </>
+          ),
+          terms: [
+            'Content Delivery Network (CDN)',
+            'Point of Presence (POP)',
+            'Time to First Byte (TTFB)',
+            'Time to Live (TTL)',
+            'Entity Tag (ETag)',
+          ],
+          references: [
+            {
+              label: 'RFC 9111: HTTP Caching Overview',
+              authors: 'Fielding, R., Nottingham, M., & Reschke, J.',
+              venue: 'IETF Standards Track',
+              year: 2022,
+            },
+          ],
+        },
         {
           id: 'http-cache-tier-topology',
           title: 'Multi-Tier HTTP Cache Topology: Browser, Edge CDN & Origin Shield',
@@ -368,9 +581,34 @@ export const httpCachingAndCdnShieldingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how HTTP caching directly governs <strong>Time to First Byte (TTFB)</strong>, which accounts for
-                roughly 40% of poor <strong>Largest Contentful Paint (LCP)</strong> budgets in field telemetry. Serving
-                HTML or critical API data from a warm Edge POP avoids cross-ocean TCP/TLS handshakes and database queries.
+                Walk left-to-right across the four tiers in <code>CacheTopologySvg</code> to trace what happens on a
+                cache miss cascade:
+              </p>
+              <ol>
+                <li>
+                  <strong>Tier 1 — Browser Cache (~0–1 ms RTT):</strong> Lives in per-tab memory and local disk. It is a{' '}
+                  <em>private</em> cache isolated to one user, making it safe for personalized responses marked{' '}
+                  <code>Cache-Control: private</code>.
+                </li>
+                <li>
+                  <strong>Tier 2 — Edge CDN POP (~10–25 ms RTT):</strong> Regional proxy nodes (Tokyo, Frankfurt, Dallas)
+                  terminate TLS close to users. Because one cached object here serves millions of visitors, only{' '}
+                  <code>public</code> or <code>s-maxage</code> responses belong here—never user PII.
+                </li>
+                <li>
+                  <strong>Tier 3 — Origin Shield (~35–60 ms RTT):</strong> When a <strong>TTL</strong> expires across
+                  200 POPs simultaneously, the Shield acts as a single central funnel that collapses duplicate misses into
+                  one upstream fetch.
+                </li>
+                <li>
+                  <strong>Tier 4 — Origin Server (~120–450 ms TTFB):</strong> Your application server and SQL/object
+                  store. Protecting this tier from repetitive reads is the core reason multi-tier caching exists.
+                </li>
+              </ol>
+              <p>
+                In field telemetry, <strong>TTFB</strong> often consumes roughly 40% of poor{' '}
+                <strong>Largest Contentful Paint (LCP)</strong> budgets—serving HTML or critical API data from Tier 1 or
+                Tier 2 eliminates cross-ocean handshakes and database bottlenecks.
               </p>
               <Callout kind="pitfall" title="Personalized Data on a Shared CDN">
                 By RFC 9111, shared caches MUST NOT store responses containing an <code>Authorization</code> header unless
@@ -507,11 +745,34 @@ export const httpCachingAndCdnShieldingTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle RFC 9111 rule: cache freshness lifetime is compared against the response’s current{' '}
-                <code>Age</code>. If a CDN POP cached a <code>max-age=300</code> asset 200 seconds ago, it forwards{' '}
-                <code>Age: 200</code> to the browser, so the browser considers it fresh for only the remaining{' '}
-                <code>100</code> seconds!
+                Read the 6 rows of the directive matrix as answers to two distinct questions: <em>“Can this tier store
+                the bytes?”</em> and <em>“Must it check with Origin before reusing them?”</em>
               </p>
+              <ul>
+                <li>
+                  <strong>Freshness countdown with <code>Age</code>:</strong> RFC 9111 compares{' '}
+                  <code>max-age</code> (or <code>s-maxage</code> on shared caches) against the response’s{' '}
+                  <code>Age</code> header. If a CDN POP cached a <code>max-age=300</code> asset 200 seconds ago, it
+                  forwards <code>Age: 200</code> to the browser—so the browser treats the entry as fresh for only the
+                  remaining <code>100</code> seconds.
+                </li>
+                <li>
+                  <strong><code>s-maxage</code> vs. <code>max-age</code>:</strong> Setting{' '}
+                  <code>public, max-age=0, s-maxage=3600</code> tells browsers to check the Edge POP on every visit
+                  (<code>max-age=0</code>) while letting the CDN serve instant hits for 1 hour until you purge it via API.
+                </li>
+                <li>
+                  <strong><code>immutable</code> stops F5 reload storms:</strong> Normal page reloads force browsers to
+                  send <code>If-None-Match</code> checks even for fresh files. Adding <code>immutable</code> guarantees
+                  a content-hashed URL will never change, skipping those <code>304</code> round-trips completely.
+                </li>
+                <li>
+                  <strong><code>no-cache</code> vs. <code>no-store</code>:</strong> Despite its name,{' '}
+                  <code>no-cache</code> <em>does</em> store bytes—it just requires conditional revalidation first. Only{' '}
+                  <code>no-store</code> forbids disk/proxy persistence (use it for tokens/PII, and avoid overusing it on
+                  public HTML because it can inhibit <code>bfcache</code> in older browsers).
+                </li>
+              </ul>
               <Callout kind="invariant" title="max-age=0, must-revalidate vs. no-cache">
                 For an HTML entrypoint, <code>Cache-Control: no-cache</code> and{' '}
                 <code>Cache-Control: max-age=0, must-revalidate</code> both force conditional revalidation before
@@ -623,9 +884,29 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           notes: (
             <>
               <p>
-                Two-tier content-hashed caching is the single highest-leverage caching invariant in modern web
-                engineering: mutable pointer (<code>index.html</code>, short/revalidated TTL) → immutable content
-                (hashed <code>.js</code>/<code>.css</code>/<code>.woff2</code>, 1-year <code>immutable</code>).
+                Walk through the three <code>curl -sI</code> examples in <code>CodeWalkthrough</code>—together they form
+                the standard production caching split:
+              </p>
+              <ol>
+                <li>
+                  <strong>Mutable HTML manifest (<code>/index.html</code>):</strong> Uses{' '}
+                  <code>max-age=0, s-maxage=60, stale-while-revalidate=300</code> plus an <code>ETag</code>. Every
+                  browser navigation checks for a new deploy right away, while the CDN Edge absorbs traffic bursts.
+                </li>
+                <li>
+                  <strong>Content-addressed JS/CSS (<code>/assets/app.8f3c1a.js</code>):</strong> Uses{' '}
+                  <code>public, max-age=31536000, immutable</code>. Because any code edit changes the hash in the
+                  filename, this URL can stay cached for a full year (31,536,000 s) with zero staleness risk.
+                </li>
+                <li>
+                  <strong>Authenticated endpoint (<code>/me</code>):</strong> Uses <code>private, no-store</code> so
+                  PII and tokens never touch CDN memory or local disk caches.
+                </li>
+              </ol>
+              <p>
+                Watch the two rolling-deploy failure modes below the code block: deleting old hashed chunks too early
+                breaks returning tabs with <code>ChunkLoadError</code>, while putting <code>immutable</code> on unhashed
+                URLs like <code>/app.js</code> traps users on buggy code until they wipe browser storage.
               </p>
             </>
           ),
@@ -644,11 +925,12 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           title: 'Diagnostic Check: Cache-Control Directive Semantics',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 6.1.1',
+          fragments: 0,
           takeaway:
             'no-cache allows storage with mandatory revalidation, s-maxage overrides max-age only on shared caches, and immutable prevents reload revalidation.',
           visual: (
             <CheckQuestion
-              scenario={`An origin returns Cache-Control: public, max-age=10, s-maxage=3600 with ETag: "v1" for /pricing. At t = 25 s, a returning user navigates to /pricing through a CDN POP that cached the response at t = 0 s.`}
+              scenario='An origin returns Cache-Control: public, max-age=10, s-maxage=3600 with ETag: "v1" for /pricing. At t = 25 s, a returning user navigates to /pricing through a CDN POP that cached the response at t = 0 s.'
               prompt="How do the browser cache and the CDN POP treat this response at t = 25 s?"
               options={[
                 {
@@ -673,7 +955,7 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
                 },
               ]}
               correctId="b"
-              explanation={`In RFC 9111, max-age applies to private (browser) caches unless overridden by s-maxage on shared caches (CDN POPs). At t = 25 s, the browser's 10 s freshness expired, so it sends a conditional GET (with If-None-Match: "v1") to the CDN POP. Because the CDN's s-maxage=3600 is still fresh, the CDN responds directly (304 Not Modified or 200) without touching the Origin Server.`}
+              explanation='In RFC 9111, max-age applies to private (browser) caches unless overridden by s-maxage on shared caches (CDN POPs). At t = 25 s, the browser’s 10 s freshness expired, so it sends a conditional GET (with If-None-Match: "v1") to the CDN POP. Because the CDN’s s-maxage=3600 is still fresh, the CDN responds directly (304 Not Modified or 200) without touching the Origin Server.'
             />
           ),
           notes: (
@@ -787,10 +1069,35 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           notes: (
             <>
               <p>
-                A notorious CDN gotcha: some CDNs automatically downgrade strong ETags to weak <code>W/&quot;...&quot;</code>{' '}
-                when applying on-the-fly Brotli/Gzip compression. If your client uses <code>If-Match</code> for
-                optimistic write concurrency (lost-update prevention), weak comparison fails RFC 9110 strong comparison
-                and returns <code>412 Precondition Failed</code>!
+                Trace the four steps of the <code>SequenceDiagram</code> to see how conditional validation saves
+                bandwidth after a TTL expires:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Local Expiry Check):</strong> At 75 s, the cached 420 KB bundle is older than{' '}
+                  <code>max-age=60</code>. The browser keeps the stale bytes and extracts its saved{' '}
+                  <code>ETag: &quot;9f82a&quot;</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Conditional GET):</strong> The browser sends <code>If-None-Match: &quot;9f82a&quot;</code>{' '}
+                  (~18 ms RTT to Edge/Origin), asking “only resend the file if the version changed.”
+                </li>
+                <li>
+                  <strong>Step 3 (304 Not Modified):</strong> When the ETag still matches, the server sends headers only
+                  (~400 B, 0 body bytes), resets the TTL for another 60 s, and avoids re-transmitting 420 KB.
+                </li>
+                <li>
+                  <strong>Step 4 (200 OK Fallback):</strong> Only if the asset changed (e.g., ETag <code>&quot;b10c4&quot;</code>)
+                  does the server return a full <code>200 OK</code> with the new 420 KB body.
+                </li>
+              </ol>
+              <p>
+                <strong>Strong vs. Weak ETag gotcha:</strong> Strong ETags (<code>&quot;9f82a&quot;</code>) guarantee
+                byte-for-byte identity (required for <code>206 Partial Content</code> byte-range resumes and{' '}
+                <code>If-Match</code> optimistic write locks). Some CDNs automatically downgrade strong ETags to weak{' '}
+                <code>W/&quot;...&quot;</code> when compressing responses on the fly—which still works for{' '}
+                <code>GET</code> <code>304</code> checks, but fails RFC 9110 strong <code>If-Match</code> checks with{' '}
+                <code>412 Precondition Failed</code>!
               </p>
             </>
           ),
@@ -845,8 +1152,9 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       The first user after <code>max-age</code> receives the stale entry immediately and triggers the
-                      background refresh. Therefore, never use <code>SWR</code> where strict linearizability is required
-                      (e.g., bank balance after transfer)—use it for feeds, catalogs, and SSR shells!
+                      background refresh. Therefore, never use <code>SWR</code> where <strong>strict linearizability</strong>{' '}
+                      is required (where every read must see the very latest completed write immediately, such as a bank
+                      balance after a transfer)—use it for feeds, catalogs, and Server-Side Rendered (SSR) HTML page shells!
                     </p>
                   </div>
                 </Fragment>
@@ -868,9 +1176,31 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           notes: (
             <>
               <p>
-                Notice how <code>stale-while-revalidate</code> also pairs seamlessly with{' '}
-                <strong>Core Web Vitals (CWV)</strong>: eliminating cold-miss TTFB spikes keeps p75 <code>LCP</code>{' '}
-                well below the 2.5 s threshold even on periodic cache rollover boundaries.
+                Walk through the three timeline zones in <code>SwrTimelineSvg</code> and then check the{' '}
+                <code>Derivation</code> math below it:
+              </p>
+              <ol>
+                <li>
+                  <strong>0s &le; age &le; 60s (FRESH):</strong> Requests return in ~12 ms directly from cache with zero
+                  Origin traffic.
+                </li>
+                <li>
+                  <strong>60s &lt; age &le; 360s (STALE-WHILE-REVALIDATE):</strong> Even though <code>max-age=60</code>{' '}
+                  expired, the triggering client <em>still</em> receives the cached copy in ~12 ms while the cache fires
+                  one asynchronous background fetch so the <em>next</em> client gets a refreshed <code>age=0</code> copy.
+                </li>
+                <li>
+                  <strong>age &gt; 360s (EXPIRED):</strong> Only if no request arrived during the 300 s SWR window does
+                  a client block on a synchronous Origin fetch—and if Origin returns a <code>5xx</code> error,{' '}
+                  <code>stale-if-error=86400</code> keeps serving the stale copy for up to 24 hours.
+                </li>
+              </ol>
+              <p>
+                In the <code>Derivation</code>, notice why SWR transforms tail latency: without SWR, expired requests
+                stall on full <code>L_origin</code> (e.g., 350 ms). With SWR active across <code>[0, T + W]</code>,
+                100% of users observe <code>L_hit = 12 ms</code>, and at 1,000 client QPS (with <code>T = 60 s</code>),
+                Origin sees at most ~<code>1/60 &approx; 0.017 QPS</code>—eliminating cold-miss <strong>TTFB</strong>{' '}
+                spikes and keeping p75 <strong>LCP</strong> safely under 2.5 s.
               </p>
             </>
           ),
@@ -930,7 +1260,9 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Without a shield, 200 regional POPs expiring at once fire 200 simultaneous Origin queries. An{' '}
                       <strong>Origin Shield</strong> centralizes POP misses and uses <strong>Request Collapsing</strong>{' '}
-                      (singleflight mutex per cache key) so only <strong>1</strong> request hits Origin!
+                      via a <strong>singleflight mutex</strong> (a per-key in-flight lock that merges concurrent identical
+                      cache-miss requests into one Origin fetch and shares the resulting response across all waiting
+                      callers) so only <strong>1</strong> request hits Origin!
                     </p>
                   </div>
                 </Fragment>
@@ -939,6 +1271,25 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           ),
           notes: (
             <>
+              <p>
+                Compare Side A and Side B of <code>VaryAndShieldSvg</code> side by side:
+              </p>
+              <ol>
+                <li>
+                  <strong>Side A — High-Cardinality <code>Vary</code> Fragmentation:</strong> A shared cache looks up
+                  entries using <code>(Method, URL, ...Vary headers)</code>. Listing <code>User-Agent</code> or{' '}
+                  <code>Cookie</code> creates thousands of distinct keys for one URL (Chrome 131, Safari 18, Bots all
+                  miss independently), thrashing Least Recently Used (LRU) memory and driving hit rates near 0%. Fix it
+                  by limiting <code>Vary</code> to <code>Accept-Encoding</code> (just <code>br</code>/<code>gzip</code>)
+                  or normalizing device classes at the Edge.
+                </li>
+                <li>
+                  <strong>Side B — Origin Shield + Request Collapsing:</strong> Even with a clean cache key, a global
+                  TTL expiry across Tokyo, Frankfurt, and Dallas POPs would otherwise stampede your Origin database.
+                  Routing POP misses through one <strong>Origin Shield</strong> lets an in-flight singleflight lock
+                  coalesce 200 identical misses into <strong>1</strong> Origin DB hit.
+                </li>
+              </ol>
               <Callout kind="production" title="Be Careful Collapsing Non-Cacheable Responses">
                 If Request #1 enters a collapsed-forwarding queue and the Origin returns{' '}
                 <code>Cache-Control: private, no-store</code> or <code>Set-Cookie</code>, the Edge Shield must abort
@@ -968,11 +1319,12 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           title: 'Diagnostic Check: Vary Fragmentation & Origin Shielding',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 6.1.2',
+          fragments: 0,
           takeaway:
             'High-cardinality Vary headers shatter cache hit ratio; normalizing keys at the Edge and enabling Origin Shield collapsing protects Origin databases from stampedes.',
           visual: (
             <CheckQuestion
-              scenario="An engineering team deploys `Cache-Control: public, s-maxage=3600` on their SSR product page, yet CDN hit ratio hovers at 3% and every traffic spike saturates the Origin PostgreSQL cluster."
+              scenario="An engineering team deploys Cache-Control: public, s-maxage=3600 on their SSR product page, yet CDN hit ratio hovers at 3% and every traffic spike saturates the Origin PostgreSQL cluster."
               prompt="Which root cause and remediation pair best explains and fixes BOTH symptoms?"
               options={[
                 {
@@ -1005,7 +1357,8 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
               <p>
                 Always inspect response headers with <code>curl -sI</code> and check CDN cache-key analytics after
                 deploying any middleware (many frameworks implicitly inject <code>Vary: Accept-Encoding, User-Agent</code>{' '}
-                or <code>Vary: RSC, Next-Router-State-Tree</code>—verify how your CDN handles each header!).
+                or <code>Vary: RSC, Next-Router-State-Tree</code> where RSC stands for React Server Components—verify how
+                your CDN handles each header!).
               </p>
             </>
           ),

@@ -49,8 +49,8 @@ function NextGenLakehouseAndAiSvg() {
       <text x="138" y="154" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--accent)">
         v3 Upgrades (2025):
       </text>
-      <text x="138" y="169" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
-        Roaring Deletion Vectors · Shredded VARIANT · _row_id
+      <text x="138" y="169" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+        Deletion Vectors · Shredded VARIANT · _row_id
       </text>
 
       {/* Col 2: DuckLake SQL Metadata */}
@@ -92,8 +92,8 @@ function NextGenLakehouseAndAiSvg() {
       <text x="682" y="70" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--ok)">
         Lance O(1) Offset Index / Vortex SIMD
       </text>
-      <text x="682" y="86" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        100× faster random takes (no 128 MB decode!)
+      <text x="682" y="86" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        100× faster takes (no 128 MB decode!)
       </text>
       <path d="M 682 98 L 682 114" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#lk10_arr)" />
       <rect x="568" y="116" width="228" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
@@ -181,8 +181,8 @@ function CoupledVsDecoupledSvg() {
       <text x="602" y="74" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--purple)">
         ETL Cluster (XL)
       </text>
-      <text x="602" y="89" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">
-        16 nodes · Suspend 0$
+      <text x="602" y="89" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)" className="mono">
+        16 nodes · $0 idle
       </text>
 
       <rect x="670" y="56" width="106" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
@@ -206,8 +206,8 @@ function CoupledVsDecoupledSvg() {
       <text x="602" y="147" textAnchor="middle" fontSize="10.2" fontWeight="750" fill="var(--ok)">
         Shared Object Storage (S3 / GCS / Azure Blob)
       </text>
-      <text x="602" y="164" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)" className="mono">
-        11 nines durability · ~$23/TB/mo · Exabyte scale · Immutable Columnar Files
+      <text x="602" y="164" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)" className="mono">
+        11 nines · ~$23/TB/mo · Immutable Columnar Files
       </text>
 
       <text x="601" y="194" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--ok)">
@@ -304,10 +304,10 @@ function BigQueryDremelSvg() {
 
       <rect x="18" y="49" width="298" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="26" y="65" fontSize="8" fill="var(--text)" className="mono">
-        {`Doc1: { items: [ {tags:["a","b"]}, {tags:[]} ] }`}
+        {'Doc1: { items: [ {tags:["a","b"]}, {tags:[]} ] }'}
       </text>
       <text x="26" y="82" fontSize="8" fill="var(--text)" className="mono">
-        {`Doc2: { items: [] }   (empty parent array!)`}
+        {'Doc2: { items: [] }   (empty parent array!)'}
       </text>
 
       <rect x="18" y="101" width="298" height="94" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
@@ -521,7 +521,7 @@ function DataSwampVsLakehouseSvg() {
 function IcebergTreeSvg() {
   return (
     <svg
-      viewBox="0 0 800 186"
+      viewBox="0 0 800 198"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 800, margin: '0 auto' }}
       role="img"
       aria-label="Apache Iceberg 4-layer metadata hierarchy showing Catalog CAS pointer, metadata.json, Manifest List level-1 pruning, Manifest Files level-2 zone map pruning, and Parquet files"
@@ -625,9 +625,12 @@ function IcebergTreeSvg() {
       </text>
 
       {/* Footer note */}
-      <rect x="10" y="146" width="780" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="400" y="166" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
-        <tspan fontWeight="700" fill="var(--teal)">Why Apache Avro for Manifests?</tspan> Avro is a compact row-oriented binary format with embedded schema — ideal for fast sequential full-file reads during query planning (unlike verbose JSON or columnar Parquet footer overhead on tiny files).
+      <rect x="10" y="146" width="780" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="400" y="164" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+        <tspan fontWeight="700" fill="var(--teal)">Why Apache Avro for Manifests?</tspan> Avro is a compact row-oriented binary format with embedded schema — ideal for fast
+      </text>
+      <text x="400" y="179" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+        sequential full-file reads during query planning (unlike verbose JSON or columnar Parquet footer overhead on tiny files).
       </text>
     </svg>
   );
@@ -761,8 +764,8 @@ function ZOrderClusteringSvg() {
       <text x="582" y="27" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--ok)">
         2D Z-Order (Morton) Bit-Interleaving: 4×4 Worked Grid
       </text>
-      <text x="582" y="42" textAnchor="middle" fontSize="8" fill="var(--text-muted)" className="mono">
-        Interleave bits: z = (dt₁, tid₁, dt₀, tid₀) · e.g. (dt=2 [10₂], tid=3 [11₂]) → 1101₂ = 13
+      <text x="582" y="42" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)" className="mono">
+        Bits z=(dt₁,tid₁,dt₀,tid₀): (dt=2 [10₂], tid=3 [11₂]) → 1101₂ = 13
       </text>
 
       {/* 4x4 Grid (cells 0..15) */}
@@ -839,8 +842,8 @@ function ZOrderClusteringSvg() {
         tid=3 hits only 50% (95% at 1K files!)
       </text>
 
-      <text x="582" y="178" textAnchor="middle" fontSize="7.8" fontWeight="650" fill="var(--ok)">
-        Hilbert curves eliminate Morton&apos;s long diagonal Z-jumps (e.g., 3→4, 7→8) for even tighter 2D locality!
+      <text x="582" y="178" textAnchor="middle" fontSize="7.4" fontWeight="650" fill="var(--ok)">
+        Hilbert curves eliminate Morton&apos;s diagonal Z-jumps (e.g., 3→4, 7→8) for tighter 2D locality!
       </text>
     </svg>
   );
@@ -909,19 +912,22 @@ export const warehousesAndLakehousesTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">1. Coupled Capacity Trap</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In classic <strong>MPP (Massively Parallel Processing)</strong> appliances (Teradata, Netezza, Redshift classic), each node owns fixed local disk shards. Doubling cold history doubles your CPU bill!
+                      In classic <strong>OLAP (Online Analytical Processing)</strong> appliances using{' '}
+                      <strong>MPP (Massively Parallel Processing)</strong> (Teradata, Netezza, Redshift classic), each
+                      node owns fixed local disk shards. Doubling cold history doubles your CPU bill!
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">2. Workload Interference</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      A heavy nightly <strong>ETL (Extract, Transform, Load)</strong> backfill saturates local disk IOPS and CPU, starving executive <strong>BI (Business Intelligence)</strong> dashboards sharing the same cluster.
+                      A heavy nightly <strong>ETL (Extract, Transform, Load)</strong> backfill saturates local disk IOPS and CPU, starving executive <strong>BI (Business Intelligence)</strong> dashboards and <strong>ML (Machine Learning)</strong> jobs sharing the same cluster.
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">3. Cloud Object Storage Shift</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Object Storage (S3/GCS)</strong> offers elastic exabyte capacity, 99.999999999% durability, and huge aggregate read bandwidth across stateless compute fleets.
+                      <strong>Object Storage</strong> — <strong>S3 (Amazon Simple Storage Service)</strong> and{' '}
+                      <strong>GCS (Google Cloud Storage)</strong> — offers elastic exabyte capacity, 99.999999999% durability, and huge aggregate read bandwidth across stateless compute fleets.
                     </div>
                   </div>
                 </div>
@@ -929,7 +935,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner lab-banner--ok">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Key Trade-off:</strong> Object storage has high per-request latency (30–80 ms <strong>TTFB — Time To First Byte</strong>) and is <em>immutable</em> (no in-place byte overwrites) — so cloud warehouses rely on large columnar blobs, aggressive metadata pruning, and local NVMe caching.
+                    <strong>Key Trade-off:</strong> Object storage has high per-request latency (30–80 ms <strong>TTFB — Time To First Byte</strong>) and is <em>immutable</em> (no in-place byte overwrites) — so cloud warehouses rely on large columnar blobs, aggressive metadata pruning, and local <strong>NVMe SSD (Non-Volatile Memory Express Solid-State Drive)</strong> caching.
                   </span>
                 </div>
               </Fragment>
@@ -974,7 +980,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <SnowflakeArchitectureSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title">Consistent-Hash NVMe SSD Cache</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       S3 reads cost 30–80 ms, so each <strong>Virtual Warehouse (VW)</strong> node caches hot columnar
@@ -983,7 +989,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                       <MathFormula tex="1/N" /> of cached files remap!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title">Zero-Copy Cloning &amp; Time Travel</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Because <strong>Micro-Partitions</strong> (50–500 MB uncompressed columnar PAX blobs) are{' '}
@@ -997,7 +1003,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Cloud Services Brain:</strong> Stores per-micro-partition min/max/NDV metadata in a distributed transactional KV store (FoundationDB), pruning 99%+ of S3 files before a single compute node wakes up!
+                    <strong>Cloud Services Brain:</strong> Manages <strong>ACID (Atomicity, Consistency, Isolation, Durability)</strong> transactions and stores per-micro-partition min/max/<strong>NDV (Number of Distinct Values)</strong> metadata in a distributed transactional KV store (FoundationDB), pruning 99%+ of S3 files before a single compute node wakes up!
                   </span>
                 </div>
               </Fragment>
@@ -1064,7 +1070,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <BigQueryDremelSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Nested Columnar Shredding (Capacitor / Parquet)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Every nested leaf value stores two tiny integers alongside it: <strong>Repetition Level (<MathFormula tex="r" />)</strong>{' '}
@@ -1072,7 +1078,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                       (how many optional ancestors are non-NULL). This exact algorithm became <strong>Apache Parquet</strong>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Disaggregated Shuffle-as-a-Service</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Instead of shuffling join data on compute-node local disks, BigQuery writes intermediate shuffle
@@ -1293,7 +1299,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               </div>
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Why Vendor Lock-In Sparked the Lakehouse</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Proprietary cloud warehouses keep data inside closed formats (Snowflake micro-partitions, BigQuery
@@ -1301,7 +1307,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                       <strong>data egress &amp; duplication</strong>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Bridge to Section 11.1.2</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Can we get Snowflake&apos;s ACID transactions, Time Travel, and partition pruning directly on{' '}
@@ -1375,8 +1381,18 @@ export const warehousesAndLakehousesTopic: Topic = {
             <>
               <p>
                 Notice how two foundational CS primitives—<strong>Copy-on-Write (CoW) immutable blobs</strong> and{' '}
-                <strong>Consistent Hashing</strong>—combine to solve both operational agility (instant staging clones)
-                and S3 latency masking (warm NVMe caches during elastic autoscaling).
+                <strong>Consistent Hashing</strong>—combine to solve both operational agility and S3 latency masking.
+                For <code>CREATE DATABASE staging CLONE prod</code>, Option (b) is exact: Cloud Services duplicates only
+                the FoundationDB metadata pointers to the 30 million immutable micro-partitions on S3 (&lt;1 s, $0 extra
+                data copies), billing new storage only when <code>staging</code> mutates rows and writes new files—unlike
+                Option (a)&apos;s physical S3 byte copy, Option (c)&apos;s read-only <code>VIEW</code>, or Option (d)&apos;s
+                impossible 500 TB RAM claim.
+              </p>
+              <p>
+                On the compute scaling half, growing an 8-node Virtual Warehouse to 9 nodes under consistent hashing by
+                file ID moves only ~1/9th (~11%) of cached micro-partitions to the new node, preserving ~89% of warm
+                local NVMe SSD hit rates—whereas Option (c)&apos;s naive <code>file_id % 9</code> modulo re-mapping
+                would invalidate ~89% of every node&apos;s cache simultaneously!
               </p>
             </>
           ),
@@ -1433,7 +1449,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <DataSwampVsLakehouseSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">The S3 LIST Planning Disaster</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       In <strong>Hive-style partitioning</strong>, the directory tree <em>is</em> the table definition.
@@ -1442,10 +1458,10 @@ export const warehousesAndLakehousesTopic: Topic = {
                       Parquet files exist!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Why GDPR Broke Append-Only Lakes</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Under GDPR &quot;Right to Be Forgotten,&quot; deleting 1 user&apos;s events scattered across 365 daily
+                      Under <strong>GDPR (General Data Protection Regulation)</strong> &quot;Right to Be Forgotten,&quot; deleting 1 user&apos;s events scattered across 365 daily
                       partitions required a non-atomic read-filter-overwrite of hundreds of gigabytes — risking partial
                       table corruption if the job failed halfway!
                     </div>
@@ -1455,7 +1471,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner lab-banner--ok">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>The Lakehouse Thesis (Armbrust et al., CIDR 2021):</strong> Keep cheap, open Parquet files on S3, and add a thin transactional metadata log/tree on top to provide full warehouse ACID semantics directly on object storage.
+                    <strong>The Lakehouse Thesis (Armbrust et al., CIDR 2021):</strong> Keep cheap, open Parquet files on S3, and add an atomic <strong>Catalog CAS (Compare-And-Swap)</strong> metadata tree for <strong>ACID (Atomicity, Consistency, Isolation, Durability)</strong>, <strong>MVCC (Multi-Version Concurrency Control)</strong> snapshots, <strong>CDC (Change Data Capture)</strong> streams, and tiny <strong>MoR (Merge-on-Read)</strong> deletes.
                   </span>
                 </div>
               </Fragment>
@@ -1507,7 +1523,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <IcebergTreeSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.6rem 0.82rem' }}>
                     <div className="panel-box-title">Hidden Partitioning (No Analyst Footguns!)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       In Hive, users had to query a separate string column <code>WHERE dt=&apos;2025-03-01&apos;</code>;
@@ -1515,7 +1531,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                       Iceberg defines transforms like <code>days(event_ts)</code> in metadata and derives partition predicates automatically.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.6rem 0.82rem' }}>
                     <div className="panel-box-title">Partition Evolution (Zero Petabyte Rewrites!)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Traffic grew 10×? Switch partitioning from <code>month(ts)</code> to <code>day(ts)</code> via an
@@ -1699,7 +1715,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.8rem' }}>
-                    <strong>Iceberg v3 Convergence:</strong> Stores <strong>Roaring bitmaps</strong> (hybrid 16-bit container bitsets compressing sparse/dense row IDs) inside <strong>Puffin</strong> sidecar binary files — giving O(1) bitmasking during scans!
+                    <strong>Iceberg v3 Convergence:</strong> Stores <strong>Roaring bitmaps</strong> (hybrid 16-bit container bitsets compressing sparse/dense row IDs) inside <strong>Puffin</strong> sidecar binary files — giving O(1) <strong>SIMD (Single Instruction, Multiple Data)</strong> bitmasking during scans!
                   </span>
                 </div>
               </Fragment>
@@ -1819,10 +1835,19 @@ export const warehousesAndLakehousesTopic: Topic = {
           notes: (
             <>
               <p>
-                This is why real production Iceberg tables pair <strong>MoR</strong> on the streaming ingestion/GDPR path
-                with an automated <strong>async compaction service</strong> (e.g., Spark <code>rewrite_data_files</code>,
-                AWS S3 Tables auto-compaction, or Tabular/Polaris maintenance) that folds delete files on a cadence tuned
-                to query SLA budgets.
+                Walk the numbers to see why Option (b) is the only physically sound answer: under{' '}
+                <strong>Copy-on-Write (CoW)</strong>, deleting 500 scattered rows across 500 separate 512 MB Parquet
+                files forces rewriting <MathFormula tex="500 \times 512\text{ MB} = 256\text{ GB}" /> every single minute!
+                Switching to <strong>Merge-on-Read (MoR)</strong> emits tiny ~4 KB Positional Delete Files instead—a
+                &gt;10,000× reduction in write amplification because S3 objects are strictly immutable (ruling out Option
+                (a)&apos;s in-place byte edit, Option (c)&apos;s unrelated CAS claim, and Option (d)&apos;s Hive{' '}
+                <code>LIST</code> claim).
+              </p>
+              <p>
+                However, MoR shifts work to query time: every reader must anti-join uncompacted delete files against base
+                Parquet rows. That is why production Lakehouses pair MoR ingestion with an automated{' '}
+                <strong>async compaction service</strong> (Spark <code>rewrite_data_files</code>, S3 Tables
+                auto-compaction, or Apache Polaris maintenance) tuned to read-SLA budgets.
               </p>
             </>
           ),
@@ -1878,7 +1903,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Fragment index={1}>
                 <Derivation
                   title="Why 100 KB Streaming Files Crush S3 Throughput (10 GB Scan)"
-                  revealAllByDefault
+                  revealAllByDefault={false}
                   steps={[
                     {
                       label: '100,000 tiny 100 KB Parquet files (Uncompacted)',
@@ -2076,7 +2101,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">S3 Conditional Writes (If-None-Match / If-Match)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Modern S3/GCS <strong>Conditional PUTs</strong> provide native single-object CAS with zero DynamoDB
@@ -2087,7 +2112,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                       </span>
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Tiered Caching, Prefix Limits &amp; Egress Traps</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       S3 enforces <strong>3,500 PUT/s &amp; 5,500 GET/s</strong> per prefix before returning{' '}
@@ -2195,8 +2220,8 @@ export const warehousesAndLakehousesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Apache Iceberg (.files / .manifests / .snapshots)
                     </div>
@@ -2215,8 +2240,8 @@ export const warehousesAndLakehousesTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. ClickHouse system.parts &amp; Granule Pruning Check
                     </div>
@@ -2251,9 +2276,19 @@ export const warehousesAndLakehousesTopic: Topic = {
           notes: (
             <>
               <p>
-                Iceberg metadata tables (<code>.files</code>, <code>.manifests</code>, <code>.snapshots</code>,{' '}
-                <code>.history</code>) are queryable directly in Spark SQL, Trino, and DuckDB without scanning any
-                Parquet data files—making them your fastest 3 AM lens into planning-time blowups.
+                Walk the two triage panels in order when a 3 AM alert fires: in <strong>Panel 1 (Iceberg)</strong>,
+                querying <code>.files</code> and <code>.manifests</code> inspects metadata in Spark SQL, Trino, or DuckDB
+                without touching Parquet data blobs. Seeing <code>content = 0</code> (data files) with{' '}
+                <code>avg_mb &lt; 10</code> exposes the Small-File Problem, while high <code>content IN (1, 2)</code>{' '}
+                (positional/equality delete files) proves MoR anti-join debt; run <code>rewrite_data_files</code>, then{' '}
+                <code>rewrite_manifests</code>, then <code>expire_snapshots</code>.
+              </p>
+              <p>
+                In <strong>Panel 2 (ClickHouse)</strong>, <code>system.parts WHERE active</code> tracks MergeTree
+                partition part counts—if <code>active_parts</code> climbs toward <code>150–300</code>,{' '}
+                <code>Code: 252 (Too many parts)</code> write rejections are imminent, so immediately enable{' '}
+                <code>async_insert = 1</code> and check <code>system.merges</code> plus{' '}
+                <code>EXPLAIN indexes=1, actions=1</code> to verify sparse granule pruning.
               </p>
               <Callout kind="production" title="Watch Iceberg .snapshots Accumulation">
                 Run <code>SELECT count(*), min(committed_at) FROM prod.orders.snapshots;</code> alongside{' '}
@@ -2300,10 +2335,19 @@ export const warehousesAndLakehousesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that even for <code>SELECT COUNT(*)</code>, Iceberg can often answer straight from manifest
-                record-count metadata <em>if</em> there are no uncompacted delete files and manifests are compact—yet
-                parsing 130,000 unmerged manifest files still hammers S3 with 130,000 GET requests! Compaction + Manifest
-                Rewriting solves both data-plane and metadata-plane amplification.
+                Think carefully about why <code>expire_snapshots</code> did almost nothing in this scenario: 3 months of
+                1-minute Flink commits generated ~130,000 tiny kilobyte-sized Parquet files and fragmented manifests that
+                all belong to the <strong>latest active snapshot</strong>! Because <code>expire_snapshots</code> only
+                garbage-collects files unreferenced by any surviving snapshot, it cannot merge or remove live tiny files
+                (ruling out Option (a)&apos;s Hive <code>LIST</code> claim, Option (c)&apos;s Z-Order guess, and Option
+                (d)&apos;s backwards 10 KB chunk claim).
+              </p>
+              <p>
+                Notice also that even for <code>SELECT COUNT(*)</code>, Iceberg can answer from manifest record-count
+                metadata only when there are no uncompacted delete files—and parsing 130,000 tiny manifest files still
+                hammers S3 with 130,000 GETs. The fix is always the strict sequence: (1) <code>rewrite_data_files</code>{' '}
+                (bin-pack to ~80 clean 256 MB files), (2) <code>rewrite_manifests</code>, and (3){' '}
+                <code>expire_snapshots</code> to reclaim S3 space.
               </p>
             </>
           ),

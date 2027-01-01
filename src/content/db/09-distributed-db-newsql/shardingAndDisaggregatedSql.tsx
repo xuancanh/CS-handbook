@@ -86,10 +86,10 @@ function PatroniFencingAndK8sSvg() {
       ].map((r) => (
         <g key={r.t}>
           <rect x="502" y={r.y} width="294" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-          <text x="512" y={r.y + 13} fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+          <text x="514" y={r.y + 13} fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
             {r.t}
           </text>
-          <text x="512" y={r.y + 24} fontSize="7.9" fill="var(--text-secondary)">
+          <text x="514" y={r.y + 24} fontSize="7.9" fill="var(--text-secondary)">
             {r.d}
           </text>
         </g>
@@ -306,14 +306,14 @@ function RangeVsHashSvg() {
       ))}
 
       <rect x="22" y="142" width="354" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="34" y="159" fontSize="8.7" fontWeight="700" fill="var(--ok)">
-        ✓ Fast Range Scan: WHERE id BETWEEN 2600 AND 3100 → hits ONLY Range 2
+      <text x="34" y="159" fontSize="8.1" fontWeight="700" fill="var(--ok)">
+        ✓ Fast Range Scan: WHERE id BETWEEN 2600..3100 → Range 2 only
       </text>
-      <text x="34" y="177" fontSize="8.7" fontWeight="700" fill="var(--danger)">
-        ✗ Hotspot Trap: Monotonic SERIAL / timestamp inserts hammer Range 3!
+      <text x="34" y="176" fontSize="8.1" fontWeight="700" fill="var(--danger)">
+        ✗ Hotspot Trap: Monotonic SERIAL/timestamp writes hit Range 3!
       </text>
-      <text x="34" y="191" fontSize="8" fill="var(--text-muted)">
-        Fix: UUIDv4, hash-sharded prefix (hash(id)%16, id), or composite (tenant_id, ts).
+      <text x="34" y="191" fontSize="7.6" fill="var(--text-muted)">
+        Fix: UUIDv4, hash prefix (hash(id)%16, id), or (tenant_id, ts).
       </text>
 
       {/* Right: Hash Partitioning */}
@@ -354,14 +354,14 @@ function RangeVsHashSvg() {
       ))}
 
       <rect x="424" y="142" width="354" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="436" y="159" fontSize="8.7" fontWeight="700" fill="var(--ok)">
-        ✓ Uniform Write Spread: Sequential keys distribute evenly across all N shards
+      <text x="436" y="159" fontSize="8.1" fontWeight="700" fill="var(--ok)">
+        ✓ Uniform Spread: Sequential keys distribute evenly across shards
       </text>
-      <text x="436" y="177" fontSize="8.4" fontWeight="700" fill="var(--danger)">
-        ✗ Broken Range Scans: BETWEEN 2600..3100 → Scatter-Gather (queries ALL shards)
+      <text x="436" y="176" fontSize="8.0" fontWeight="700" fill="var(--danger)">
+        ✗ Broken Range Scans: BETWEEN 2600..3100 → queries ALL shards!
       </text>
-      <text x="436" y="191" fontSize="8" fill="var(--text-muted)">
-        Rebalancing Trap: naive mod N moves ~100% keys on resize (Consistent Hashing fixes next!)
+      <text x="436" y="191" fontSize="7.6" fill="var(--text-muted)">
+        Rebalance Trap: mod N moves ~100% keys (Consistent Hashing next!)
       </text>
     </svg>
   );
@@ -467,22 +467,22 @@ function ConsistentHashRingSvg() {
 
       {/* Explanation panel on right of ring */}
       <rect x="578" y="56" width="200" height="106" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="588" y="74" fontSize="8.4" fontWeight="750" fill="var(--ok)">
+      <text x="590" y="74" fontSize="8.4" fontWeight="750" fill="var(--ok)">
         Adding Node D (3 → 4 nodes):
       </text>
-      <text x="588" y="91" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="590" y="91" fontSize="7.8" fill="var(--text-secondary)">
         • D₁ only steals arc (B₁..D₁] from C₁
       </text>
-      <text x="588" y="106" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="590" y="106" fontSize="7.8" fill="var(--text-secondary)">
         • A, B, C keep 75% of keys untouched!
       </text>
-      <text x="588" y="124" fontSize="7.8" fontWeight="700" fill="var(--accent)">
+      <text x="590" y="124" fontSize="7.8" fontWeight="700" fill="var(--accent)">
         Why Virtual Nodes (vnodes)?
       </text>
-      <text x="588" y="139" fontSize="7.5" fill="var(--text-muted)">
+      <text x="590" y="139" fontSize="7.5" fill="var(--text-muted)">
         100+ vnodes/server smooth random
       </text>
-      <text x="588" y="152" fontSize="7.5" fill="var(--text-muted)">
+      <text x="590" y="152" fontSize="7.5" fill="var(--text-muted)">
         arc gaps → even RAM/CPU balance!
       </text>
       <text x="578" y="185" textAnchor="middle" fontSize="8.3" fontWeight="750" fill="var(--ok)" className="mono">
@@ -513,16 +513,16 @@ function RaftQuorumElectionSvg() {
       ].map((n) => (
         <g key={n.name}>
           <rect x="22" y={n.y} width="354" height="36" rx="6" fill="var(--bg-elevated)" stroke={`var(--${n.tone})`} />
-          <text x="32" y={n.y + 15} fontSize="8.4" fontWeight="750" fill={`var(--${n.tone})`}>
+          <text x="34" y={n.y + 15} fontSize="8.4" fontWeight="750" fill={`var(--${n.tone})`}>
             {n.name}
           </text>
-          <text x="32" y={n.y + 29} fontSize="8" fill="var(--text)" className="mono">
+          <text x="34" y={n.y + 29} fontSize="8" fill="var(--text)" className="mono">
             Log: {n.log}
           </text>
         </g>
       ))}
       <text x="199" y="182" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--accent)" className="mono">
-        Quorum {`{N1, N2}`} fsyncs x=5 → client ACK! N3 missed it.
+        Quorum {'{N1, N2}'} fsyncs x=5 → client ACK! N3 missed it.
       </text>
 
       {/* Right: N1 Crashes -> Term 2 Election */}
@@ -532,26 +532,26 @@ function RaftQuorumElectionSvg() {
       </text>
 
       <rect x="424" y="40" width="354" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="4 2" />
-      <text x="434" y="55" fontSize="8.4" fontWeight="750" fill="var(--danger)">
+      <text x="436" y="55" fontSize="8.4" fontWeight="750" fill="var(--danger)">
         N1 (OFFLINE / CRASHED)
       </text>
-      <text x="434" y="69" fontSize="7.8" fill="var(--text-muted)" className="mono">
+      <text x="436" y="69" fontSize="7.8" fill="var(--text-muted)" className="mono">
         Cannot vote; Term 1 lease expires → N2 &amp; N3 start Term 2
       </text>
 
       <rect x="424" y="86" width="354" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="434" y="101" fontSize="8.4" fontWeight="750" fill="var(--ok)">
+      <text x="436" y="101" fontSize="8.4" fontWeight="750" fill="var(--ok)">
         N2 Candidate (idx=3, term=1) → WINS TERM 2! ★
       </text>
-      <text x="434" y="115" fontSize="7.8" fill="var(--text)" className="mono">
+      <text x="436" y="115" fontSize="7.8" fill="var(--text)" className="mono">
         N3 grants vote to N2 (N2 log idx 3 ≥ N3 idx 2) → x=5 preserved!
       </text>
 
       <rect x="424" y="132" width="354" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="434" y="147" fontSize="8.4" fontWeight="750" fill="var(--warn)">
+      <text x="436" y="147" fontSize="8.4" fontWeight="750" fill="var(--warn)">
         If Stale N3 (idx=2) Runs First → REJECTED by N2!
       </text>
-      <text x="434" y="161" fontSize="7.8" fill="var(--text-secondary)" className="mono">
+      <text x="436" y="161" fontSize="7.8" fill="var(--text-secondary)" className="mono">
         Log Matching Rule: N2 denies RequestVote because idx 2 &lt; 3!
       </text>
 
@@ -663,7 +663,7 @@ function ColocatedShardsSvg() {
       aria-label="Co-located sharding by tenant_id keeping users and orders joins 100 percent local on a single shard with partition pruning"
     >
       {/* Query Router */}
-      <rect x="210" y="8" width="380" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="185" y="8" width="430" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="400" y="25" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--accent)" className="mono">
         SELECT * FROM users u JOIN orders o USING (tenant_id, user_id)
       </text>
@@ -755,8 +755,11 @@ function BroadcastVsShuffleSvg() {
         </g>
       ))}
 
-      <text x="199" y="172" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--ok)" className="mono">
-        Network Bytes = (P − 1)·|R| = 15 × 10 MB = 150 MB!
+      <text x="199" y="165" textAnchor="middle" fontSize="8.3" fontWeight="750" fill="var(--ok)" className="mono">
+        Net Bytes = (P − 1)·|R| = 15 × 10 MB = 150 MB
+      </text>
+      <text x="199" y="179" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+        (R copied to all shards; 10 GB S stays local!)
       </text>
 
       {/* Right: Shuffle / Repartition Join */}
@@ -810,8 +813,11 @@ function BroadcastVsShuffleSvg() {
         </g>
       ))}
 
-      <text x="601" y="172" textAnchor="middle" fontSize="8.8" fontWeight="750" fill="var(--purple)" className="mono">
-        Network Bytes = ((P−1)/P)·(|R|+|S|) ≈ 11.25 GB (vs. 30 GB Broadcast → Shuffle wins 2.7×!)
+      <text x="601" y="165" textAnchor="middle" fontSize="8.3" fontWeight="750" fill="var(--purple)" className="mono">
+        Net Bytes = ((P−1)/P)·(|R|+|S|) ≈ 11.25 GB
+      </text>
+      <text x="601" y="179" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--purple)">
+        (vs. 30 GB Broadcast → Shuffle wins 2.7×!)
       </text>
     </svg>
   );
@@ -833,8 +839,8 @@ function ClosedTimestampTimelineSvg() {
       {/* Time Axis */}
       <line x1="42" y1="68" x2="758" y2="68" stroke="var(--border-strong)" strokeWidth="2" />
       <rect x="42" y="54" width="440" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="262" y="72" textAnchor="middle" fontSize="8.8" fontWeight="750" fill="var(--ok)" className="mono">
-        t ≤ t_closed = 7.0 s (IMMUTABLE: Leaseholder promises ZERO future commits here!)
+      <text x="262" y="72" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--ok)" className="mono">
+        t ≤ t_closed = 7.0 s (IMMUTABLE: ZERO future commits allowed!)
       </text>
 
       <rect x="488" y="54" width="270" height="28" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
@@ -917,8 +923,8 @@ function GeoPartitioningSvg() {
         eu-central-1 (Frankfurt) — EU Rows Domiciled Here
       </text>
       <rect x="434" y="82" width="328" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="598" y="98" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--text)" className="mono">
-        Range ['eu-central', 0001..9999]  ★ Raft Leaseholder + Voters
+      <text x="598" y="98" textAnchor="middle" fontSize="8.0" fontWeight="700" fill="var(--text)" className="mono">
+        Range ['eu-central', 0001..9999] ★ Leaseholder + Voters
       </text>
       <text x="598" y="112" textAnchor="middle" fontSize="8" fill="var(--ok)" className="mono">
         EU User Read/Write = 2–4 ms (stays inside EU!)
@@ -998,6 +1004,16 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
             'Do not shard prematurely — a single tuned PostgreSQL box handles millions of users, but write serialization, dataset size, blast radius, and speed-of-light latency eventually force distribution.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ padding: '0.45rem 0.72rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Key Terms:</strong> <strong>NVMe</strong> (Non-Volatile Memory Express fast local SSD) ·{' '}
+                  <strong>TPS</strong> (Transactions Per Second) · <strong>WAL</strong> (Write-Ahead Log) ·{' '}
+                  <strong>IOPS</strong> (I/O Operations Per Second) · <strong>MVCC</strong> (Multi-Version Concurrency
+                  Control) · <strong>AZ</strong> (Availability Zone: isolated datacenter fault domain) ·{' '}
+                  <strong>RTT</strong> (network Round-Trip Time) · <strong>ACID</strong> (Atomicity, Consistency,
+                  Isolation, Durability)
+                </div>
+              </div>
               <MetricChart
                 title="Physical Latency & Throughput Ceilings on One Server vs. Global Users"
                 defaultScale="log"
@@ -1011,14 +1027,14 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   },
                   {
                     label: 'NVMe WAL fsync (Group Commit)',
-                    sublabel: 'Single serialized WAL stream ceiling',
+                    sublabel: 'Single serialized Write-Ahead Log stream ceiling',
                     value: 0.25,
                     displayValue: '0.25 ms',
                     tone: 'accent',
                   },
                   {
                     label: 'Same-Region Cross-AZ Quorum',
-                    sublabel: 'Multi-AZ durability RTT',
+                    sublabel: 'Multi-Availability-Zone durability RTT',
                     value: 2,
                     displayValue: '2 ms',
                     tone: 'teal',
@@ -1253,7 +1269,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
                     <div className="panel-box-title">Defeating Sequential Hotspots in Range DBs</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong>Bad PK:</strong> <code>id BIGSERIAL</code> or <code>created_at</code> (100% writes hit right tail).<br />
+                      <strong>Bad Primary Key (PK):</strong> <code>id BIGSERIAL</code> or <code>created_at</code> (100% writes hit right tail).<br />
                       <strong>Good PKs:</strong> <code>UUIDv4</code>, <strong>Hash-Sharded Index</strong>{' '}
                       <code>(hash(id) % 16, id)</code> (CockroachDB), or composite <code>(tenant_id, created_at)</code>{' '}
                       (spreads across tenants while keeping each tenant’s time-series contiguous!).
@@ -1325,17 +1341,17 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <ConsistentHashRingSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Why Naive <code>hash(key) % N</code> Breaks on Scale-Out
+                      Why Naive <code style={{ textTransform: 'none' }}>hash(key) % N</code> Breaks on Scale-Out
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Changing <MathFormula tex="N = 3 \to 4" /> changes the modulo divisor for nearly every key,
                       forcing a <strong>~75%–100% bulk data migration</strong> across the cluster—saturating NICs
-                      and NVMe drives right when traffic is already high!
+                      (network interface cards) and NVMe drives right when traffic is already high!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Virtual Nodes (vnodes) Fix Ring Hotspots
                     </div>
@@ -1428,6 +1444,8 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.82rem' }}>
+                    <strong>Raft &amp; Paxos in One Sentence:</strong> Leader-based majority consensus protocols that
+                    turn a fragile single-server WAL into a fault-tolerant <strong>Replicated State Machine</strong>.{' '}
                     <strong>Quorum Overlap Formula:</strong>{' '}
                     <MathFormula tex="Q = \lfloor N/2 \rfloor + 1 \implies Q + Q > N" />. For <MathFormula tex="N=3" />{' '}
                     (<MathFormula tex="Q=2" />), surviving 1 crash guarantees the new Term’s leader (<strong>N2</strong> above)
@@ -1438,13 +1456,13 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <Fragment index={3}>
                 <div className="lab-banner lab-banner--warn">
                   <span style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
-                    <strong>FLP Impossibility (1985) &amp; Partial Synchrony (DLS 1988):</strong> Fischer–Lynch–Paterson
-                    proved no deterministic consensus protocol guarantees both <em>Safety</em> and <em>Liveness</em> in a
-                    purely asynchronous network with even 1 crash failure. Raft &amp; Paxos preserve <strong>Safety
-                    unconditionally</strong> (never corrupting state), and achieve <strong>Liveness</strong> under{' '}
-                    <strong>Partial Synchrony</strong> (after an unknown Global Stabilization Time{' '}
-                    <MathFormula tex="\text{GST}" />, message delays stay bounded by <MathFormula tex="\Delta" /> so
-                    randomized election timeouts let one leader win).
+                    <strong>FLP Impossibility (1985) &amp; Partial Synchrony (DLS — Dwork–Lynch–Stockmeyer 1988):</strong>{' '}
+                    Fischer–Lynch–Paterson proved no deterministic consensus protocol guarantees both <em>Safety</em> and{' '}
+                    <em>Liveness</em> in a purely asynchronous network with even 1 crash failure. Raft &amp; Paxos
+                    preserve <strong>Safety unconditionally</strong> (never corrupting state), and achieve{' '}
+                    <strong>Liveness</strong> under <strong>Partial Synchrony</strong> (after an unknown Global
+                    Stabilization Time <MathFormula tex="\text{GST}" />, message delays stay bounded by{' '}
+                    <MathFormula tex="\Delta" /> so randomized election timeouts let one leader win).
                   </span>
                 </div>
               </Fragment>
@@ -1455,7 +1473,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <p>
                 This chapter does not assume you have studied Distributed Systems separately, so let’s trace{' '}
                 <strong>Raft</strong> (Ongaro &amp; Ousterhout, USENIX ATC 2014) and{' '}
-                <strong>Paxos</strong> (Lamport, 2001) on a 3-node shard <code>{`{N1, N2, N3}`}</code>:
+                <strong>Paxos</strong> (Lamport, 2001) on a 3-node shard <code>{'{N1, N2, N3}'}</code>:
               </p>
               <ol>
                 <li>
@@ -1535,7 +1553,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <MultiRaftConsensusSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Formal Linearizability (Herlihy &amp; Wing, 1990)
                     </div>
@@ -1546,7 +1564,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       <strong>Locality</strong> means per-object linearizability composes globally—for single keys!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Multi-Raft / Multi-Paxos Scaling
                     </div>
@@ -1643,7 +1661,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                     to: 'shardA',
                     label: 'Phase 1: PREPARE (A -= 100)',
                     detail:
-                      'Coordinator asks Shard A to validate constraints, acquire 2PL locks, and fsync a durable PREPARE record to its WAL.',
+                      'Coordinator asks Shard A to validate constraints, acquire 2PL (Two-Phase Locking) locks, and fsync a durable PREPARE record to its WAL.',
                     cost: '1 RTT',
                   },
                   {
@@ -1774,17 +1792,17 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, padding: '0.55rem 0.72rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
-                      1. Why Skeen’s 3PC (1981) Fails Partitions
+                      1. Why Skeen’s Three-Phase Commit (3PC, 1981) Fails Partitions
                     </div>
                     <div className="mono" style={{ fontSize: '0.7rem', background: 'var(--bg-code)', padding: '0.35rem 0.48rem', borderRadius: 5, marginBottom: '0.28rem', lineHeight: 1.48 }}>
                       Prepare → PreCommit (ACK!) → DoCommit<br />
-                      Partition splits {`{PreCommitted}`} vs {`{Prepared}`}!
+                      Partition splits {'{PreCommitted}'} vs {'{Prepared}'}!
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      3PC adds a <code>PreCommit</code> round so survivors can elect a new coordinator and commit if
+                      Three-Phase Commit (<strong>3PC</strong>) adds a <code>PreCommit</code> round so survivors can elect a new coordinator and commit if
                       anyone reached <code>PreCommit</code>. Fatal flaw: under a real <strong>network partition</strong>{' '}
                       (asynchronous FLP world), one side can time out and <code>ABORT</code> while the other side
                       reached <code>PreCommit</code> and <code>COMMIT</code>s — violating atomicity!
@@ -1792,8 +1810,8 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                       2. Gray &amp; Lamport: Paxos Commit (TODS 2006)
                     </div>
@@ -1805,7 +1823,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       Instead of 1 volatile coordinator, run one <MathFormula tex="2F+1" /> Paxos instance per
                       resource manager (voting <code>Prepared</code> vs. <code>Aborted</code>). Classic 2PC is just the
                       degenerate <MathFormula tex="F=0" /> case! Fast Paxos Commit piggybacks Phase 1a for{' '}
-                      <strong>zero extra WAN RTTs</strong> vs. 2PC in the common case.
+                      <strong>zero extra WAN (Wide-Area Network) RTTs</strong> vs. 2PC in the common case.
                     </div>
                   </div>
                 </Fragment>
@@ -1862,14 +1880,14 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           subtitle:
             'Formalizing exactly which distributed database operations require 2PC/Raft consensus — and which converge safely with zero coordination.',
           tag: 'Coordination Theory',
-          fragments: 3,
+          fragments: 2,
           takeaway:
             'CALM proves coordination is avoidable iff a program is monotonic; Bailis’s I-Confluence characterizes when concurrent invariant-safe transactions can commit locally and merge without 2PC.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.52rem' }}>
               <div className="lab-grid-2" style={{ gap: '0.52rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
                       1. The CALM Theorem (Hellerstein, PODS 2010 / CACM 2020)
                     </div>
@@ -1885,8 +1903,8 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
                       2. Invariant Confluence (Bailis et al., PVLDB 2014)
                     </div>
@@ -1897,7 +1915,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       <MathFormula tex="S_1 \sqcup S_2" /> also satisfies <MathFormula tex="\mathcal{I}" />!
                     </div>
                     <div className="mono" style={{ fontSize: '0.7rem', background: 'var(--bg-code)', padding: '0.32rem 0.45rem', borderRadius: 5, marginTop: '0.28rem' }}>
-                      ✓ I-Confluent (0 coord): FK check with append-only IDs<br />
+                      ✓ I-Confluent (0 coord): Foreign Key (FK) with append-only IDs<br />
                       ✗ NOT I-Confluent (needs 2PC/Raft): bal ≥ 0, UNIQUE username!
                     </div>
                   </div>
@@ -1909,7 +1927,8 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   <strong>Engineering Payoff:</strong> Rather than putting <em>everything</em> behind slow global
                   consensus or abandoning safety for naive eventual consistency, use <strong>CALM / I-Confluence</strong>{' '}
                   to isolate the tiny non-monotonic core (<code>UNIQUE</code>, inventory decrement, balance{' '}
-                  <code>&ge; 0</code>) behind consensus while running monotonic appends/CRDTs coordination-free!
+                  <code>&ge; 0</code>) behind consensus while running monotonic appends and{' '}
+                  <strong>CRDTs (Conflict-Free Replicated Data Types)</strong> coordination-free!
                 </div>
               </Fragment>
             </div>
@@ -1975,28 +1994,31 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <PatroniFencingAndK8sSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.5rem 0.72rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.5rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
-                      K8s Operators &amp; Cloud Checkpoints
+                      Kubernetes (K8s) Operators, PVCs &amp; EBS Traps
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-                      <strong>CloudNativePG</strong> &amp; <strong>Vitess</strong> encode failover into K8s control
-                      loops. Always set <code>terminationGracePeriodSeconds &gt; checkpoint_timeout</code> and guard{' '}
+                      <strong>CloudNativePG</strong> &amp; <strong>Vitess</strong> run each shard inside a{' '}
+                      <strong>Kubernetes (K8s)</strong> Pod bound to a <strong>PVC (PersistentVolumeClaim)</strong>{' '}
+                      backed by <strong>Amazon EBS (Elastic Block Store)</strong>. Always set{' '}
+                      <code>terminationGracePeriodSeconds &gt; checkpoint_timeout</code> and guard{' '}
                       <code>livenessProbe</code> against checkpoint I/O stalls!
                     </div>
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.5rem 0.72rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.5rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.79rem', marginBottom: '0.15rem' }}>
                       Git-Style Branching: Neon CoW vs. Dolt Prolly Trees
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-                      <strong>Neon</strong> creates instant zero-copy branches via CoW PageServer LSN pointers;{' '}
-                      <strong>Dolt</strong> stores MySQL tables in content-addressed Merkle <strong>Prolly Trees</strong>{' '}
-                      for true SQL <code>diff</code>, <code>branch</code> &amp; 3-way <code>merge</code>.
+                      <strong>Neon</strong> creates instant zero-copy branches via <strong>CoW (Copy-on-Write)</strong>{' '}
+                      PageServer <strong>LSN (Log Sequence Number)</strong> pointers; <strong>Dolt</strong> stores
+                      MySQL tables in content-addressed Merkle <strong>Prolly Trees</strong> for true SQL{' '}
+                      <code>diff</code>, <code>branch</code> &amp; 3-way <code>merge</code>.
                     </div>
                   </div>
                 </Fragment>
@@ -2141,11 +2163,32 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
-                This classic impossibility result (Skeen 1981 / Gray 1978) is why 3-Phase Commit (3PC) still fails
-                under asynchronous network partitions—and why real NewSQL systems (Spanner, CockroachDB, TiKV)
-                instead make every 2PC participant and coordinator a fault-tolerant <strong>Multi-Raft / Multi-Paxos
-                group</strong>.
+                Notice why this ambiguity cannot be resolved by peer-to-peer gossip between Shard A and Shard B: once a
+                participant writes <code>PREPARED</code> to its WAL and votes <code>YES</code>, it has surrendered the
+                right to unilaterally decide the outcome. From Shard A and Shard B’s perspective, two completely
+                opposite global realities look identical:
               </p>
+              <ul>
+                <li>
+                  <strong>Reality 1 (Committed):</strong> The Coordinator received both <code>YES</code> votes, wrote{' '}
+                  <code>COMMIT</code> to its local WAL, sent an ACK to the client (or told another gateway), and lost
+                  power before sending <code>COMMIT</code> to A and B. If A and B abort, $100 disappears or clients see
+                  acknowledged writes vanish.
+                </li>
+                <li>
+                  <strong>Reality 2 (Aborted):</strong> One <code>YES</code> packet was delayed past the Coordinator’s
+                  timeout, so the Coordinator wrote <code>ABORT</code> to its local WAL and died before broadcasting
+                  <code>ABORT</code>. If A and B commit anyway, they violate atomicity!
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Why Replicating the Coordinator via Consensus Solves Blocking">
+                As Jim Gray and Leslie Lamport proved in <em>Paxos Commit</em> (TODS 2006), Skeen’s 3-Phase Commit
+                (3PC) still splits under asynchronous network partitions. Real NewSQL systems (Spanner, CockroachDB,
+                TiKV) instead replicate every participant <em>and</em> the Transaction Coordinator record inside{' '}
+                <strong>Multi-Raft / Multi-Paxos quorum groups</strong>—so if one Coordinator server crashes, a
+                surviving replica in its consensus group holds the durable decision and completes Phase 2 in
+                milliseconds!
+              </Callout>
             </>
           ),
         },
@@ -2193,7 +2236,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <ColocatedShardsSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title">1. Partition Pruning (Predicate Routing)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       If the query filters on the shard key (<code>WHERE tenant_id = 42</code>), the router sends
@@ -2202,7 +2245,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       <strong>slowest</strong> of all <MathFormula tex="P" /> shards!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title">2. Co-Located Shards (Zero-Shuffle Joins)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       In multi-tenant SaaS (Citus, Vitess, Spanner <strong>Interleaved Tables</strong>), sharding{' '}
@@ -2279,7 +2322,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <BroadcastVsShuffleSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title">Quantitative Crossover Math (P Shards)</div>
                     <MathFormula
                       tex="\text{Broadcast wins iff } (P - 1)|R| < \frac{P - 1}{P}(|R| + |S|) \iff |R| < \frac{|S|}{P - 1}"
@@ -2291,7 +2334,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       as long as <MathFormula tex="|R|" /> fits in each shard’s RAM hash table!).
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title">Optimization: Distributed Semi-Join (Bloom Filter)</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       What if <MathFormula tex="R" /> is 500 MB (wide rows) but only 1% of <MathFormula tex="S" />{' '}
@@ -2308,7 +2351,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                     <strong>Connection to Chapter 9 (Cardinality Estimation):</strong> Just like single-node Nested
                     Loop vs. Hash Join, if the distributed optimizer underestimates <MathFormula tex="|R|" /> as 5 MB
                     when it is actually 5 GB, choosing a <strong>Broadcast Join</strong> blasts 75 GB across the
-                    network and OOM-kills every worker node!
+                    network and OOM-kills (Out-Of-Memory) every worker node!
                   </span>
                 </div>
               </Fragment>
@@ -2373,7 +2416,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <ClosedTimestampTimelineSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Strong Local Reads via Leader Leases (0 RTT)
                     </div>
@@ -2384,7 +2427,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       local RAM/disk in <strong>0 network RTTs</strong>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Global &lt;2 ms Follower Reads via Closed Timestamps
                     </div>
@@ -2455,7 +2498,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           id: 'geo-partitioning-multi-region',
           title: 'Geo-Partitioning & Multi-Region Latency Physics',
           subtitle:
-            'How global NewSQL databases achieve 2 ms local reads/writes AND strict GDPR data residency inside a single globally serializable SQL database.',
+            'How global NewSQL databases achieve 2 ms local reads/writes AND strict GDPR (EU General Data Protection Regulation) data residency inside a single globally serializable SQL database.',
           tag: 'Multi-Region',
           fragments: 2,
           takeaway:
@@ -2581,6 +2624,15 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
+                Notice how cleanly the crossover formula predicts the winner: Broadcast beats Shuffle whenever{' '}
+                <MathFormula tex="|R| < \frac{|S|}{P - 1}" />. With <MathFormula tex="P = 20" /> shards and{' '}
+                <MathFormula tex="|S| = 20\text{ GB}" />, the crossover threshold is{' '}
+                <MathFormula tex="20\text{ GB} / 19 \approx 1.05\text{ GB}" />. Because{' '}
+                <code>promo_campaigns</code> is only 8 MB (more than 130× below the threshold), broadcasting it moves
+                just <MathFormula tex="19 \times 8\text{ MB} = 152\text{ MB}" /> instead of shuffling{' '}
+                <MathFormula tex="(19/20) \times 20.008\text{ GB} \approx 19.01\text{ GB}" />.
+              </p>
+              <p>
                 Combining a <strong>Broadcast Join</strong> with <strong>Two-Stage Distributed Aggregation</strong>{' '}
                 (local partial <code>GROUP BY</code> on each shard followed by a final merge aggregation at the
                 gateway) is the bread-and-butter plan shape in distributed SQL and{' '}
@@ -2589,6 +2641,12 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                 local SSD/RAM—only 152 MB of <code>promo_campaigns</code> plus a few kilobytes of partial sums ever
                 traverse the network!
               </p>
+              <Callout kind="pitfall" title="Watch the Two Failure Modes of Broadcast Joins">
+                First, if stale table statistics cause the planner to mis-estimate a 5 GB table as 8 MB, broadcasting
+                it triggers cluster-wide Out-Of-Memory (OOM) crashes. Second, if <code>promo_campaigns</code> grows
+                wide (e.g., 800 MB) and only 1% of <code>orders</code> matches, switch to a{' '}
+                <strong>Distributed Semi-Join</strong> (send a 1 MB Bloom filter of keys first) before shipping rows.
+              </Callout>
             </>
           ),
         },
@@ -2632,12 +2690,32 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>Closed-Timestamp Follower Reads</strong> and{' '}
-                <strong>GLOBAL Tables</strong> compose: if 5 seconds of staleness is fine (catalogs, configs), use a
-                Follower Read at <MathFormula tex="t_{\text{closed}}" /> with zero write penalty. If reads must see
-                zero-staleness fresh writes in every region (feature flags, currency rates), mark the table{' '}
-                <code>LOCALITY GLOBAL</code> and pay the small write-latency bump once per rare update.
+                Why does a <strong>Closed-Timestamp Follower Read</strong> solve this cleanly where naive async read
+                replicas fail? Every Raft Leaseholder in <code>us-east-1</code> continuously advances a{' '}
+                <MathFormula tex="t_{\text{closed}}" /> watermark (~3 seconds behind wall time) and guarantees never to
+                accept future writes at timestamps <MathFormula tex="\le t_{\text{closed}}" />. When the Tokyo
+                non-voting Raft Learner has applied the Raft log past <MathFormula tex="t_{\text{closed}}" />, it holds
+                the exact, complete MVCC state of all tables as of <MathFormula tex="t_{\text{closed}}" />—so a
+                transactional join across <code>product_catalog</code> and <code>pricing</code> never observes torn
+                half-committed updates!
               </p>
+              <p>
+                Notice how cleanly <strong>Closed-Timestamp Follower Reads</strong> and{' '}
+                <strong>GLOBAL Tables</strong> compose:
+              </p>
+              <ul>
+                <li>
+                  <strong>5-second staleness acceptable (catalogs, configs, leaderboards):</strong> Place non-voting
+                  Learners in each edge region and query <code>AS OF SYSTEM TIME</code> at{' '}
+                  <MathFormula tex="t_{\text{closed}}" /> for ~1.5 ms local reads with zero write-latency penalty in
+                  <code>us-east-1</code>.
+                </li>
+                <li>
+                  <strong>Zero-staleness fresh reads required everywhere (feature flags, FX rates):</strong> Mark the
+                  table <code>LOCALITY GLOBAL</code> (CockroachDB): rare writes wait slightly longer across the
+                  uncertainty window so every regional Learner serves fresh local reads in ~2 ms.
+                </li>
+              </ul>
             </>
           ),
         },

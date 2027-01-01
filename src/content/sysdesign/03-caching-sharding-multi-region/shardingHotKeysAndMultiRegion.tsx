@@ -4,10 +4,165 @@ import {
   CheckQuestion,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
 } from '@/primitives';
 import { MultiRegionFailoverLab } from './labs/MultiRegionFailoverLab';
+
+function ConsistentHashRingSvg() {
+  // 4-node ring on [0, 2^32 - 1] (4.29B) with 3 keys + inserting N4
+  const cx = 636;
+  const cy = 148;
+  const r = 82;
+
+  const angleToXY = (deg: number, radius = r) => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return {
+      x: cx + radius * Math.cos(rad),
+      y: cy + radius * Math.sin(rad),
+    };
+  };
+
+  const nodes = [
+    { label: 'N0 @ 1.0B', deg: 84, color: 'var(--accent)', bg: 'var(--accent-soft)' },
+    { label: 'N1 @ 2.0B', deg: 168, color: 'var(--teal)', bg: 'var(--teal-soft)' },
+    { label: 'N2 @ 3.0B', deg: 252, color: 'var(--ok)', bg: 'var(--ok-soft)' },
+    { label: 'N3 @ 4.0B', deg: 336, color: 'var(--purple)', bg: 'var(--purple-soft)' },
+  ];
+
+  const keys = [
+    { label: 'k1 (0.4B) → N0', deg: 34, tone: 'var(--accent)' },
+    { label: 'k2 (1.6B) → N1', deg: 134, tone: 'var(--teal)' },
+    { label: 'k3 (2.7B) → N2', deg: 226, tone: 'var(--ok)' },
+  ];
+
+  const newNode = angleToXY(201);
+
+  return (
+    <svg
+      viewBox="0 0 840 282"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison of naive hash(key) modulo N remapping versus a 4-node consistent hashing ring on 0 to 2^32 minus 1"
+    >
+      {/* Left Panel: Naive Modulo Breakdown */}
+      <rect x="14" y="12" width="388" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
+      <rect x="14" y="12" width="388" height="32" rx="10" fill="var(--danger-soft)" />
+      <text x="208" y="33" textAnchor="middle" fontSize="11.1" fontWeight="700" fill="var(--danger)">
+        A. Naive Modulo: hash(key) mod N (3 → 4 Nodes)
+      </text>
+
+      <text x="28" y="64" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Worked Trace for 3 Sample Keys:
+      </text>
+
+      {[
+        { k: 'k1 (hash = 10)', m3: '10 % 3 = Node 1', m4: '10 % 4 = Node 2', moved: true },
+        { k: 'k2 (hash = 14)', m3: '14 % 3 = Node 2', m4: '14 % 4 = Node 2', moved: false },
+        { k: 'k3 (hash = 21)', m3: '21 % 3 = Node 0', m4: '21 % 4 = Node 1', moved: true },
+      ].map((row, idx) => {
+        const y = 76 + idx * 46;
+        return (
+          <g key={row.k}>
+            <rect
+              x="28"
+              y={y}
+              width="360"
+              height="38"
+              rx="6"
+              fill={row.moved ? 'var(--danger-soft)' : 'var(--ok-soft)'}
+              stroke={row.moved ? 'var(--danger-border)' : 'var(--ok-border)'}
+            />
+            <text x="38" y={y + 15} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {row.k}
+            </text>
+            <text x="38" y={y + 30} fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              N=3: {row.m3}  →  N=4: {row.m4}
+            </text>
+            <text
+              x="378"
+              y={y + 23}
+              textAnchor="end"
+              fontSize="8.9"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={row.moved ? 'var(--danger)' : 'var(--ok)'}
+            >
+              {row.moved ? 'MOVED ✗' : 'STAYED ✓'}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="28" y="218" width="360" height="38" rx="6" fill="var(--bg-subtle)" stroke="var(--danger-border)" />
+      <text x="208" y="234" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        2/3 keys moved (at N=10→11, 10/11 = 90.9% miss!)
+      </text>
+      <text x="208" y="249" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
+        Changing N alters almost every key&rsquo;s divisor output
+      </text>
+
+      {/* Right Panel: [0, 2^32 - 1] Ring */}
+      <rect x="418" y="12" width="408" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <rect x="418" y="12" width="408" height="32" rx="10" fill="var(--ok-soft)" />
+      <text x="622" y="33" textAnchor="middle" fontSize="11.1" fontWeight="700" fill="var(--ok)">
+        B. Consistent Hashing Ring [0, 2³² − 1] (4 Nodes, 3 Keys)
+      </text>
+
+      {/* Circular Ring */}
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--border-strong)" strokeWidth="3" />
+      <text x={cx} y={cy - r - 12} textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        0 / 2³²−1 (wrap)
+      </text>
+      <text x={cx} y={cy - 4} textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">
+        Clockwise Walk
+      </text>
+      <text x={cx} y={cy + 11} textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+        Key owns first node ≥ hash(k)
+      </text>
+
+      {/* Physical Nodes */}
+      {nodes.map((n) => {
+        const pt = angleToXY(n.deg);
+        const lbl = angleToXY(n.deg, r + 32);
+        return (
+          <g key={n.label}>
+            <circle cx={pt.x} cy={pt.y} r="7.5" fill={n.bg} stroke={n.color} strokeWidth="2.2" />
+            <text x={lbl.x} y={lbl.y + 3} textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill={n.color}>
+              {n.label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* 3 Keys */}
+      {keys.map((k) => {
+        const pt = angleToXY(k.deg);
+        const lbl = angleToXY(k.deg, r - 24);
+        return (
+          <g key={k.label}>
+            <rect x={pt.x - 4} y={pt.y - 4} width="8" height="8" rx="1.5" fill={k.tone} />
+            <text x={lbl.x} y={lbl.y} textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill={k.tone}>
+              {k.label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Optional New Node N4 */}
+      <circle cx={newNode.x} cy={newNode.y} r="6.5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" strokeDasharray="3 2" />
+      <text x={newNode.x - 54} y={newNode.y + 18} textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        +N4 @ 2.4B (steals only (2.0B, 2.4B])
+      </text>
+
+      <rect x="432" y="234" width="380" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="622" y="250" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Adding N4 leaves k1, k2, and k3 untouched — only ~1/N keys move!
+      </text>
+    </svg>
+  );
+}
 
 function CelebrityHotKeySvg() {
   return (
@@ -277,6 +432,100 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
       terms: ['Consistent Hashing', 'Virtual Nodes (vnodes)', 'Range Sharding', 'Scatter–Gather'],
       slides: [
         {
+          id: 'sharding-consistent-hashing-ring',
+          title: 'Horizontal Sharding & Consistent Hashing Ring (Vocabulary Primer)',
+          subtitle:
+            'Naive hash(key) mod N remaps almost every key on resize; Consistent Hashing maps nodes and keys onto a circular [0, 2^32 - 1] ring',
+          tag: 'Foundation · Hash Ring',
+          fragments: 2,
+          takeaway:
+            'Consistent Hashing places servers and keys on a [0, 2^32 - 1] ring so adding or removing 1 node only moves ~1/N of keys, while Virtual Nodes (vnodes) shrink load standard deviation σ by 1/sqrt(V).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <ConsistentHashRingSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Sharding &amp; Ring Vocabulary (Plain English)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Shard / Partition:</strong> An independent horizontal slice of data (1 of <code>N</code>{' '}
+                        database or cache nodes) storing a disjoint subset of keys.
+                      </li>
+                      <li>
+                        <strong>Consistent Hashing:</strong> Hashing both servers and keys onto a circular integer ring{' '}
+                        <code>[0, 2³² − 1]</code> (approx. <code>0..4.29B</code>). Each key walks clockwise to the
+                        first server it meets—so adding <code>N4 @ 2.4B</code> only steals keys in{' '}
+                        <code>(2.0B, 2.4B]</code> from <code>N2</code>, leaving <code>k1, k2, k3</code> untouched!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Virtual Nodes &amp; Load Balance Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Virtual Nodes (vnodes):</strong> Giving each physical server <code>V = 100–256</code>{' '}
+                        distinct token positions around the ring instead of 1 position, interleaving small arc slices
+                        from every server.
+                      </li>
+                      <li>
+                        <strong>Variance (<MathFormula tex={String.raw`\sigma^2`} />) &amp; Standard Deviation (<MathFormula tex={String.raw`\sigma`} />):</strong>{' '}
+                        Measures how unevenly keys or RAM spread across nodes. With <code>V</code> vnodes per server,
+                        standard deviation <MathFormula tex={String.raw`\sigma`} /> drops by{' '}
+                        <MathFormula tex={String.raw`1/\sqrt{V}`} /> (e.g., <code>256</code> vnodes cuts imbalance{' '}
+                        <code>16×</code>!).
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through both panels of the diagram to see why naive modulo hashing fails in elastic clusters:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel A (<code>hash(key) mod N</code>):</strong> With <code>N = 3</code> nodes, keys with
+                  hashes <code>10, 14, 21</code> land on Nodes <code>1, 2, 0</code>. Adding a 4th server changes the
+                  divisor to <code>N = 4</code>, shifting them to <code>2, 2, 1</code>—<code>2 out of 3</code> keys
+                  move immediately. At <code>N = 10 → 11</code>, <code>10/11 = 90.9%</code> of cache keys miss at once!
+                </li>
+                <li>
+                  <strong>Panel B (<code>[0, 2³² − 1]</code> Ring):</strong> Place 4 nodes at <code>1.0B, 2.0B, 3.0B, 4.0B</code>.
+                  Key <code>k1 @ 0.4B</code> walks clockwise to <code>N0</code>; <code>k2 @ 1.6B</code> walks to{' '}
+                  <code>N1</code>; <code>k3 @ 2.7B</code> walks to <code>N2</code>. Inserting <code>N4 @ 2.4B</code>{' '}
+                  only reassigns keys in <code>(2.0B, 2.4B]</code> from <code>N2</code> to <code>N4</code>—leaving{' '}
+                  <code>k1, k2, k3</code> completely undisturbed.
+                </li>
+              </ol>
+              <p>
+                With only 1 token per physical node, random hash placement still leaves uneven arc lengths (some nodes
+                own 2× more keys). Splitting each server into <code>100–256</code> <strong>vnodes</strong> averages out
+                arc lengths and shrinks load standard deviation <code>σ</code> by <code>1/√V</code>.
+              </p>
+            </>
+          ),
+          terms: ['Shard / Partition', 'Consistent Hashing', 'Virtual Nodes (vnodes)', 'Standard Deviation (σ)'],
+          references: [
+            {
+              label: 'Consistent Hashing and Random Trees',
+              authors: 'David Karger et al.',
+              venue: 'ACM STOC',
+              year: 1997,
+              note: 'Original ring hashing formulation proving O(1/N) key movement.',
+            },
+          ],
+        },
+        {
           id: 'range-vs-hash-consistent-hashing',
           title: 'Range vs. Hash Sharding & Consistent Hashing with Virtual Nodes',
           subtitle:
@@ -284,9 +533,20 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           tag: 'Concept · Partitioning',
           fragments: 2,
           takeaway:
-            'Consistent Hashing with 100–256 Virtual Nodes (vnodes) per physical server limits key movement to ~1/(N+1) on resize and shrinks load standard deviation by 1/sqrt(V), while Range Sharding preserves ordered scans at the risk of hot tails.',
+            'Consistent Hashing with 100–256 Virtual Nodes (vnodes) per physical server limits key movement to ~1/(N+1) on resize and shrinks load standard deviation σ by 1/sqrt(V), while Range Sharding preserves ordered scans at the risk of hot tails.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.55rem 0.8rem', borderLeft: '4px solid var(--teal)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Before Reading the Chart:</strong>{' '}
+                <strong>Virtual Nodes (vnodes)</strong> assign <code>V</code> ring positions (e.g., <code>256</code>) to
+                each physical machine instead of 1; <strong>Load Standard Deviation (σ, sigma)</strong> measures the
+                key/RAM skew across machines, shrinking by{' '}
+                <MathFormula tex={String.raw`1/\sqrt{V}`} /> (at <code>V = 256</code>, skew drops{' '}
+                <code>16×</code>!).
+              </div>
               <MetricChart
                 title="Keys Relocated When Scaling 10 Nodes → 11 Nodes (Lower Is Better)"
                 defaultScale="linear"
@@ -325,9 +585,11 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="slide-card">
-                    <div className="slide-card-title">Consistent Hashing + Vnodes</div>
-                    <p style={{ margin: 0, fontSize: '0.84rem' }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Consistent Hashing + Vnodes
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       Place each physical node at <code>V = 100–256</code> hashed positions on a <code>[0, 2³²−1]</code>{' '}
                       ring. Adding an 11th server steals tiny slices evenly from all 10 existing peers rather than
                       overloading a single neighbor—critical for Redis/Memcache clusters and Dynamo-style stores.
@@ -335,10 +597,12 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="slide-card">
-                    <div className="slide-card-title">Range Sharding &amp; Append Hotspots</div>
-                    <p style={{ margin: 0, fontSize: '0.84rem' }}>
-                      Range partitioning (e.g. Spanner, HBase) keeps keys sorted on disk so{' '}
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      Range Sharding &amp; Append Hotspots
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Range partitioning (e.g., Spanner, HBase) keeps keys sorted on disk so{' '}
                       <code>WHERE ts BETWEEN t1 AND t2</code> hits 1–2 shards. Beware monotonically increasing keys like{' '}
                       <code>created_at</code>: all new inserts land on the rightmost shard!
                     </p>
@@ -350,10 +614,31 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, systems like Apache Cassandra and Amazon Dynamo combine <strong>Consistent Hashing</strong>{' '}
-                with <strong>vnodes</strong> so rebalancing or replacing a failed node streams small segments from many
-                healthy peers in parallel rather than hammering a single adjacent host.
+                Walk through all four rows in the <code>MetricChart</code> from top to bottom:
               </p>
+              <ol>
+                <li>
+                  <strong>Naive Modulo (<code>90.9% moved</code>):</strong> Resizing <code>10 → 11</code> nodes flips
+                  almost every key&rsquo;s <code>hash(k) % N</code> bucket, causing a cluster-wide cache miss storm and
+                  massive backfill traffic.
+                </li>
+                <li>
+                  <strong>Consistent Hash with 1 Token/Node (<code>9.1%</code>, high skew):</strong> Key movement drops
+                  tenfold to <code>1/11 = 9.1%</code>, but random placement leaves huge arc disparities (<code>±40%</code>{' '}
+                  RAM skew) and forces one neighbor to stream all data when recovering a dead node.
+                </li>
+                <li>
+                  <strong>Consistent Hash with 256 Vnodes/Node (<code>9.1%</code>, uniform):</strong> Same optimal{' '}
+                  <code>9.1%</code> movement, while load standard deviation <code>σ</code> shrinks by{' '}
+                  <code>1/√256 = 16×</code>. Heterogeneous hosts can simply hold proportional vnodes (e.g., a 2× RAM
+                  server owns 512 vnodes), and node recovery streams small segments from many peers in parallel.
+                </li>
+                <li>
+                  <strong>Range Sharding (<code>~4.5%</code> local split):</strong> Splits a single overloaded key range
+                  in half and keeps keys sorted for fast <code>ORDER BY</code> or range scans—at the cost of write
+                  hotspots on monotonic keys like timestamps or auto-increment IDs.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Consistent Hashing', 'Virtual Nodes (vnodes)', 'Range Sharding'],
@@ -389,7 +674,7 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
                 { id: 'api', label: 'Orders API', sublabel: 'Gateway' },
                 { id: 'router', label: 'Shard Router', sublabel: 'Vitess / Citus' },
                 { id: 'fast', label: 'Shards 1..31', sublabel: 'Normal (8 ms)' },
-                { id: 'slow', label: 'Shard 27 (P99)', sublabel: 'Garbage Collection (GC)' },
+                { id: 'slow', label: 'Shard 27', sublabel: '99th Percentile Latency (P99) GC stall' },
               ]}
               steps={[
                 {
@@ -409,8 +694,8 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
                 {
                   from: 'router',
                   to: 'slow',
-                  label: 'Fan-out SELECT to Shard 27 (hits 1% tail!)',
-                  detail: 'With k=32 shards and 1% per-shard P99, 1 − 0.99^32 = 27.5% of parent queries hit at least one slow shard!',
+                  label: 'Fan-out SELECT to Shard 27 (hits 1% P99 tail!)',
+                  detail: 'With k = 32 shards and a 1% per-shard 99th Percentile Latency (P99) stall (145 ms), 1 − 0.99^32 = 27.5% of parent queries hit at least one slow shard!',
                   kind: 'fault',
                   cost: '145 ms!',
                 },
@@ -428,10 +713,30 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the distinction in compound keys: the <strong>partition/shard key</strong> (<code>tenant_id</code>)
-                determines <em>which</em> physical machine owns the row, while the <strong>clustering/sort key</strong> (
-                <code>order_id</code>) sorts rows on disk inside that shard.
+                Walk through the 4-step scatter–gather failure and fix in the sequence diagram:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Missing Shard Key):</strong> Sharding by <code>order_id</code> scatters one
+                  tenant&rsquo;s orders across all 32 partitions, so <code>GET /orders?tenant=t_9</code> cannot route to
+                  a single node.
+                </li>
+                <li>
+                  <strong>Step 2 (31× Wasted Work):</strong> The router fans out <code>SELECT</code> to 31 healthy shards
+                  in parallel, burning <code>31×</code> CPU and disk IOPS just to return mostly empty rows.
+                </li>
+                <li>
+                  <strong>Step 3 (Tail Amplification):</strong> Because the parent gateway waits for the slowest leaf, a
+                  <code>1%</code> per-shard <strong>99th Percentile Latency (P99)</strong> Garbage Collection (GC) pause
+                  on Shard 27 affects <code>1 − 0.99³² = 27.5%</code> of all user requests!
+                </li>
+                <li>
+                  <strong>Step 4 (Compound Key Fix):</strong> Using a compound key <code>(tenant_id, order_id)</code>{' '}
+                  makes <code>tenant_id</code> the <strong>partition/shard key</strong> (deciding <em>which</em> physical
+                  machine owns the row) and <code>order_id</code> the <strong>clustering/sort key</strong> (sorting rows
+                  inside that shard)—collapsing latency back to a single-shard <code>8 ms</code> lookup.
+                </li>
+              </ol>
               <Callout kind="production" title="When You Truly Need Cross-Shard Lookups">
                 If you must look up an order by <code>order_id</code> alone without knowing <code>tenant_id</code>,
                 maintain an asynchronous <strong>Global Secondary Index</strong> (or embed the shard ID inside the
@@ -464,6 +769,105 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
       terms: ['Hot Partition', 'Write-Sharding', 'L1 Read Cache'],
       slides: [
         {
+          id: 'celebrity-hot-key-vocab',
+          title: 'Why Consistent Hashing Melts on One Viral Key (Vocabulary)',
+          subtitle:
+            'Consistent hashing distributes distinct keys across shards—it cannot split traffic when millions of clients hit the exact same key',
+          tag: 'Foundation · Vocabulary',
+          fragments: 2,
+          takeaway:
+            'Consistent hashing maps one viral key to one physical shard regardless of vnode count; protect reads with short-TTL L1 in-process RAM caches and scatter writes across salted key#0..N-1 sub-keys.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--danger)' }}>
+                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text)', marginBottom: '0.3rem' }}>
+                  Motivating Problem: The Viral Celebrity / World Cup Single-Shard Meltdown
+                </div>
+                <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  Even with <code>256</code> virtual nodes across <code>64</code> shards,{' '}
+                  <code>hash("worldcup:final")</code> deterministically produces <strong>one</strong> ring position—so
+                  all traffic for that viral key hits <strong>one</strong> physical server while 63 peers sit idle.
+                </p>
+                <div style={{ fontSize: '0.81rem', color: 'var(--text)', background: 'var(--bg-subtle)', padding: '0.5rem 0.65rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
+                  <strong>Worked Small-Number Split:</strong> Suppose a single key receives{' '}
+                  <code>200,000 RPS</code> (Requests Per Second) while one shard maxes out at <code>25,000 RPS</code>{' '}
+                  (<code>8×</code> overload!). Salting writes across <code>10</code> sub-keys (<code>key#0..key#9</code>)
+                  drops per-shard load to <code>200,000 ÷ 10 = 20,000 RPS</code> (<code>80%</code>, safe), while a{' '}
+                  <code>2 s</code> <strong>L1 in-process cache</strong> on <code>100</code> app pods turns{' '}
+                  <code>200,000 RPS</code> of reads into <code>100 ÷ 2 = 50 QPS</code>!
+                </div>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      Skew &amp; Expiration Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Hot Key / Celebrity Partition:</strong> Single-key traffic skew where one entity (a viral
+                        creator, breaking news post, or live match) saturates its owning shard&rsquo;s CPU and network.
+                      </li>
+                      <li>
+                        <strong>Time-To-Live (TTL):</strong> Short expiration window (e.g., <code>1–5 s</code>) inside
+                        pod RAM that bounds staleness while shielding remote shards from viral read floods.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Mitigation Vocabulary (Read &amp; Write)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>L1 In-Process Cache:</strong> A small local Random Access Memory (RAM) dictionary inside
+                        each app pod (Level 1, ahead of L2 Redis/Memcache) serving viral reads at nanosecond speed.
+                      </li>
+                      <li>
+                        <strong>Write Salting (<code>key#0..N-1</code>):</strong> Appending a random bucket suffix{' '}
+                        <code>0..N-1</code> on writes so updates fan out across <code>N</code> shards; readers merge
+                        the <code>N</code> sub-keys on L1 miss.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Students often assume virtual nodes prevent all shard hotspots. Vnodes only balance{' '}
+                <em>across many distinct keys</em>; they do nothing when traffic concentrates on{' '}
+                <em>one single key</em>.
+              </p>
+              <p>
+                Walk through the two halves of the worked <code>200,000 RPS</code> example:
+              </p>
+              <ul>
+                <li>
+                  <strong>Read Skew → L1 In-Process Cache:</strong> If 100 app pods each cache the celebrity payload in
+                  local process RAM for <code>TTL = 2 s</code>, the Redis shard sees at most{' '}
+                  <code>100 pods / 2 s = 50 QPS</code> instead of <code>200,000 QPS</code> (a <code>4,000×</code>{' '}
+                  reduction).
+                </li>
+                <li>
+                  <strong>Write Skew → Write Salting (<code>key#0..9</code>):</strong> Caches cannot absorb mutations
+                  without losing updates, so appending a random suffix <code>#0..#9</code> turns{' '}
+                  <code>200,000 RPS</code> of counter increments into <code>20,000 RPS</code> on 10 different shards.
+                  Apply salting selectively using a hot-key detector (such as a Count–Min Sketch) so normal cold keys do
+                  not pay a 10× read-merge tax.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Hot Key / Celebrity Partition', 'Write Salting', 'L1 In-Process Cache', 'Time-To-Live (TTL)'],
+        },
+        {
           id: 'celebrity-hot-key-mitigation',
           title: 'Celebrity Hot Keys: Write-Sharding (key#0..N) + Local L1 Read Cache',
           subtitle:
@@ -477,23 +881,31 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
               <CelebrityHotKeySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="slide-card">
-                    <div className="slide-card-title">Read Skew: In-Process L1 Cache</div>
-                    <p style={{ margin: 0, fontSize: '0.84rem' }}>
-                      At <code>400,000 RPS</code> across <code>200</code> app pods, caching a hot celebrity profile in
-                      local pod RAM for just <code>2 seconds</code> reduces Redis/DB traffic from{' '}
-                      <code>400,000 QPS</code> down to <code>200 / 2 = 100 QPS</code>—a <strong>4,000×</strong> load
-                      drop at the cost of 2 s bounded staleness!
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      Read Skew: Level-1 (L1) In-Process RAM Cache
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Even with <code>200</code> <strong>virtual nodes (vnodes)</strong>, one key still pins Shard #19 at{' '}
+                      <code>100%</code> <strong>Central Processing Unit (CPU)</strong>. Caching the viral profile in
+                      each app pod&rsquo;s local <strong>Level-1 (L1) Random Access Memory (RAM)</strong> for a{' '}
+                      <code>2 s</code> <strong>Time-To-Live (TTL)</strong> turns <code>400,000</code>{' '}
+                      <strong>Requests Per Second (RPS)</strong> across <code>200</code> pods into{' '}
+                      <code>200 / 2 = 100</code> remote <strong>Queries Per Second (QPS)</strong>—a{' '}
+                      <strong>4,000×</strong> drop!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="slide-card">
-                    <div className="slide-card-title">Write Skew: Salted Write-Sharding</div>
-                    <p style={{ margin: 0, fontSize: '0.84rem' }}>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      Write Skew: Salted Write-Sharding
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       If <code>12,000 likes/sec</code> target one post, append a random suffix{' '}
-                      <code>post_99#0 .. post_99#15</code> so increments scatter across 16 shards. Readers sum the 16
-                      sub-keys (cached in L1!)—paying a small read-merge tax ONLY for flagged hot keys.
+                      <code>post_99#0 .. post_99#15</code> so increments scatter across <code>16</code> shards (
+                      <code>750 writes/sec</code> each, ~<code>21–24% CPU</code>). Readers sum the 16 sub-keys on L1
+                      miss (~1×/sec per pod)—paying the read-merge cost <em>only</em> for flagged hot keys.
                     </p>
                   </div>
                 </Fragment>
@@ -503,9 +915,27 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Only apply <code>key#0..N</code> salting dynamically to keys whose QPS crosses a hot-key detector
-                threshold (e.g., tracked via a lightweight Count–Min Sketch on gateway/cache proxies); applying 16× read
-                fan-out to cold keys would waste bandwidth unnecessarily.
+                Walk through both panels of <code>CelebrityHotKeySvg</code> side by side:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel A (Unsharded Celebrity Key):</strong> <code>400,000 RPS</code> of reads plus{' '}
+                  <code>12,000/s</code> writes on <code>celeb:1</code> all hash to Shard #19, pinning it at{' '}
+                  <code>100% CPU ✗</code> while Shards #18 and #20 sit idle at <code>8% CPU</code>. Notice that adding
+                  200 virtual nodes per shard did not help because all traffic shares one key string.
+                </li>
+                <li>
+                  <strong>Panel B (L1 Cache + Salted Write-Sharding):</strong> App pods serve <code>99%</code> of reads
+                  from local <strong>L1 RAM</strong> (<code>2 s TTL</code>). Meanwhile, the Write Salter appends{' '}
+                  <code>#0..#15</code> so <code>12k/s</code> writes divide evenly to <code>750/s</code> across Shards
+                  #18 (<code>celeb#0..5</code>), #19 (<code>celeb#6..10</code>), and #20 (<code>celeb#11..15</code>),
+                  bringing all three nodes down to a healthy <code>21–24% CPU</code>.
+                </li>
+              </ol>
+              <p>
+                Only activate <code>key#0..N</code> salting dynamically when a key&rsquo;s QPS exceeds a hot-key
+                detector threshold (e.g., via a lightweight Count–Min Sketch on cache proxies), so cold keys avoid
+                unnecessary 16× read fan-out.
               </p>
             </>
           ),
@@ -551,8 +981,15 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Remember the mental boundary: <strong>vnodes</strong> solve <em>multi-key distribution skew</em> and{' '}
-                <em>resize churn</em>; <strong>L1 + salted sub-keys</strong> solve <em>single-key traffic skew</em>.
+                <strong>Why Option D is correct:</strong> Virtual nodes spread <em>distinct keys</em> uniformly around the
+                ring, not repeated requests to the <em>same</em> key. Adding a short-TTL in-process <strong>L1 cache</strong>{' '}
+                absorbs viral reads locally in app RAM, while salting writes as <code>key#0..N</code> scatters updates
+                across multiple physical shards.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong> Option A (2,000 vnodes) still hashes one key string to one
+                owner shard; Option B (monotonic timestamps) creates an even worse append hotspot on the newest shard;
+                and Option C (Scatter–Gather) multiplies cluster read load by <code>64×</code> instead of reducing it.
               </p>
             </>
           ),
@@ -582,16 +1019,46 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <MultiRegionActiveActiveSvg />
               <Fragment index={1} focusMode="highlight">
-                <div className="slide-card">
-                  <div className="slide-card-title">When to Use Each Conflict Model</div>
-                  <p style={{ margin: 0, fontSize: '0.84rem' }}>
-                    <strong>Follow-the-Sun Read Replicas</strong> give fast local reads with single-region writes.{' '}
-                    <strong>Active-Active with CRDTs</strong> handles shopping carts, likes, and presence counters with
-                    zero cross-Wide Area Network (WAN) blocking. <strong>Spanner / CockroachDB Regional Pinning</strong>{' '}
-                    places a user’s Raft/Paxos leaseholder in their home region for 2 ms local{' '}
-                    <strong>Atomic, Consistent, Isolated, Durable (ACID)</strong> transactions—paying the ~75 ms WAN
-                    quorum RTT only for cross-region transfers.
-                  </p>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      When to Use Each Conflict Model
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Follow-the-Sun Read Replicas</strong> give fast local reads with single-region writes.{' '}
+                      <strong>Active-Active with Conflict-Free Replicated Data Types (CRDTs)</strong> handles carts,
+                      likes, and counters via <strong>PN-Counters</strong> with zero cross-region blocking.{' '}
+                      <strong>Spanner / CockroachDB Regional Pinning</strong> places a user&rsquo;s{' '}
+                      <strong>Paxos/Raft</strong> leaseholder in their home region for <code>2 ms</code> local{' '}
+                      <strong>ACID</strong> writes—paying ~<code>75 ms</code> cross-ocean latency only on cross-region
+                      transfers.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ height: '100%', minWidth: 0, borderTop: '3px solid var(--teal)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      Geo-Distribution Terms (Plain English)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li>
+                        <strong>WAN &amp; RTT:</strong> <strong>Wide Area Network</strong> long-haul fiber linking regions;{' '}
+                        <strong>Round-Trip Time</strong> (~<code>75 ms</code> US-East ↔ EU-Central).
+                      </li>
+                      <li>
+                        <strong>GDPR &amp; PII:</strong> <strong>General Data Protection Regulation</strong> restricting{' '}
+                        <strong>Personally Identifiable Information</strong> (EU user data) to EU shards.
+                      </li>
+                      <li>
+                        <strong>CRDT &amp; PN-Counter:</strong> <strong>Conflict-Free Replicated Data Type</strong>; a{' '}
+                        <strong>Positive-Negative Counter</strong> merges per-region increments/decrements commutatively
+                        (<code>+1, +1 → +2</code>).
+                      </li>
+                      <li>
+                        <strong>TrueTime, Paxos/Raft &amp; ACID:</strong> <strong>TrueTime</strong> bounds clock drift{' '}
+                        (<code>ε ≈ 1–7 ms</code> via GPS + atomic clocks); <strong>Paxos/Raft</strong> elect a majority
+                        leaseholder for strict <strong>ACID</strong> (Atomic, Consistent, Isolated, Durable) transactions.
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -599,11 +1066,34 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does Google Spanner’s <strong>TrueTime</strong> matter? By bounding clock uncertainty{' '}
-                <code>ε ≈ 1–7 ms</code> using Global Positioning System (GPS) receivers and atomic clocks in every
-                datacenter, Spanner orders global transactions strictly (external consistency) without deadlocking on
-                unbounded Network Time Protocol (NTP) drift.
+                Walk through <code>MultiRegionActiveActiveSvg</code> panel-by-panel:
               </p>
+              <ol>
+                <li>
+                  <strong>Top-Left (US-East) &amp; Top-Right (EU-Central):</strong> Both regions accept local writes in{' '}
+                  <code>2 ms</code> RTT, while EU <strong>GDPR Personally Identifiable Information (PII)</strong> stays
+                  pinned strictly to <code>eu-central-1</code> shards.
+                </li>
+                <li>
+                  <strong>Center Link (WAN Async Replication):</strong> Updates cross the transatlantic{' '}
+                  <strong>Wide Area Network (WAN)</strong> in ~<code>75 ms RTT</code>, creating concurrent conflict
+                  windows (<code>t = 10:00.012</code> in US-East vs. <code>t = 10:00.009</code> in EU-Central).
+                </li>
+                <li>
+                  <strong>Bottom Card 1 (Last-Write-Wins, LWW):</strong> Picks whichever write has the larger physical
+                  clock timestamp—silently dropping concurrent inventory or balance updates!
+                </li>
+                <li>
+                  <strong>Bottom Card 2 (CRDTs — Merge Lattice):</strong> A <strong>PN-Counter</strong> stores separate
+                  per-region counts so merging <code>+1</code> from US-East and <code>+1</code> from EU-Central
+                  deterministically converges to <code>+2</code> with zero cross-region locks, limited to algebraic types.
+                </li>
+                <li>
+                  <strong>Bottom Card 3 (Spanner / Regional Pinning):</strong> Combines <strong>TrueTime</strong>{' '}
+                  (GPS + atomic clocks bounding uncertainty <code>ε ≈ 1–7 ms</code>) with <strong>Paxos/Raft</strong>{' '}
+                  quorums to provide linearizable <strong>ACID</strong> transactions per home shard.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="LWW Silently Drops Concurrent Updates">
                 Under Network Time Protocol (NTP) clock skew of just 50 ms, a slightly earlier write in US-East with a
                 faster clock can carry a higher timestamp than a subsequent write in EU-Central—silently overwriting user
@@ -647,22 +1137,22 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
                   {
                     label: '1. General Data Protection Regulation (GDPR) Residency Pinning',
                     tex: String.raw`\text{shard\_route}(\text{user}) = (\text{home\_region},\; \text{hash}(\text{user\_id})) \;\land\; \text{KMS}_{\text{eu}} \not\subset \text{US}`,
-                    note: 'Geo-partitioning ties EU rows to eu-central-1 storage + EU Key Management Service (KMS) keys. During an EU outage, EU PII writes fail-closed or queue locally rather than replicating into US shards!',
+                    note: 'PII = Personally Identifiable Information (user names, emails, addresses). Geo-partitioning ties EU PII rows to eu-central-1 storage + EU Key Management Service (KMS) keys so outages fail-closed locally rather than replicating regulated data into US shards.',
                   },
                   {
                     label: '2. 2-Region Active-Active Failover Utilization (N + 1 Rule)',
                     tex: String.raw`\rho_{\text{failover}} = 2 \cdot \rho_0 \;\le\; 0.80 \quad \Longrightarrow \quad \rho_0 \le 0.40 \text{ steady-state}`,
-                    note: 'If two regions each run at 65% CPU (ρ₀ = 0.65), losing one region dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse from Chapter 2!).',
+                    note: 'ρ (rho) = server CPU utilization (arrival rate ÷ capacity). ρ₀ is steady-state baseline utilization; ρ_failover is post-evacuation utilization. If two regions each run at ρ₀ = 0.65 (65% CPU), losing one dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse!).',
                   },
                   {
                     label: '3. Cold-Cache Miss Amplification Surge',
                     tex: String.raw`\text{QPS}_{\text{DB, failover}} = 2 \cdot \text{RPS}_0 \cdot (1 - H_{\text{failover}}) \quad (\text{vs. } \text{RPS}_0 \cdot (1 - H_0))`,
-                    note: 'If a cold standby cache drops hit rate from H₀ = 98% to H_failover = 35%, surviving Database (DB) read Queries Per Second (QPS) explodes by (2 × 0.65) / 0.02 = 65×! Pre-warm hot keys + shed low-priority Requests Per Second (RPS).',
+                    note: 'RPS₀ = steady-state Requests Per Second per healthy region; H₀ = baseline cache hit ratio (e.g., 0.98 = 98%); H_failover = hit ratio right after failover on a cold standby cache (e.g., 0.35 = 35%). Dropping from H₀ = 98% to H_failover = 35% while traffic doubles spikes DB QPS by (2 × 0.65) / 0.02 = 65×!',
                   },
                   {
                     label: '4. Domain Name System (DNS) Time-To-Live (TTL) vs. Border Gateway Protocol (BGP) Anycast',
                     tex: String.raw`T_{\text{evac}}(\text{DNS}) \ge \text{TTL}_{\text{DNS}} + T_{\text{resolver\_cache}} \quad \text{vs.} \quad T_{\text{evac}}(\text{Anycast}) \approx 1\text{–}5\text{ s}`,
-                    note: 'High DNS TTLs (300 s) trap clients on dead regions; BGP Anycast withdraws routes in seconds—requiring pre-provisioned N+1 capacity and progressive load shedding so the surviving region does not buckle.',
+                    note: 'High DNS TTLs (300 s) trap clients on dead regions; BGP Anycast withdraws routes in 1–5 s—requiring pre-provisioned N+1 capacity (ρ₀ ≤ 0.40), warm caches, and progressive load shedding.',
                   },
                 ]}
               />
@@ -685,11 +1175,28 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how a <strong>3-region active-active</strong> deployment changes the N+1 headroom economics:
-                instead of needing <code>50%</code> spare capacity per region (for 2 regions, <code>ρ₀ ≤ 0.40</code>), a
-                3-region fleet only absorbs <code>+50%</code> load per surviving region when one dies—letting steady
-                utilization rise safely to <code>ρ₀ ≈ 0.55</code>!
+                Walk through the failover surge arithmetic step-by-step:
               </p>
+              <ol>
+                <li>
+                  <strong>Compute Headroom (<code>2 × ρ₀ ≤ 0.80</code>):</strong> Keeping steady-state utilization at{' '}
+                  <code>ρ₀ ≤ 0.40</code> ensures a 2-region evacuation peaks at <code>ρ_failover ≤ 0.80</code> (leaving
+                  breathing room before the <code>ρ = 1.0</code> queueing cliff). At <code>ρ₀ = 0.65</code>, doubling
+                  traffic pushes demand to <code>1.30</code>—guaranteed collapse.
+                </li>
+                <li>
+                  <strong>Cold-Cache Amplification (<code>65×</code> DB surge):</strong> In steady state at{' '}
+                  <code>H₀ = 0.98</code>, only <code>1 − 0.98 = 0.02</code> (2%) of <code>RPS₀</code> reaches the DB. If
+                  evacuated sessions hit an empty cache (<code>H_failover = 0.35</code>, so 65% miss) while traffic
+                  doubles (<code>2 × RPS₀</code>), surviving DB QPS jumps by{' '}
+                  <code>(2 × 0.65) / 0.02 = 1.30 / 0.02 = 65×</code>!
+                </li>
+                <li>
+                  <strong>3-Region Economics:</strong> Moving from 2 regions to 3 active-active regions cuts per-survivor
+                  evacuation surge from <code>+100%</code> to <code>+50%</code>, letting steady-state utilization rise
+                  safely from <code>ρ₀ ≤ 0.40</code> up to <code>ρ₀ ≈ 0.55</code>.
+                </li>
+              </ol>
             </>
           ),
           terms: ['GDPR', 'Personally Identifiable Information (PII)', 'BGP Anycast', 'N+1 Headroom'],
@@ -715,11 +1222,31 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                Switch between all four presets and commit a prediction at <strong>Step 0</strong> before stepping
-                through the simulation. Notice how Cache Stampedes and Cold-Standby Failovers share the exact same root
-                failure physics: an abrupt 10×–65× amplification of origin database Queries Per Second (QPS) pushing
-                utilization past <code>ρ = 1.0</code>.
+                Commit a prediction at <strong>Step 0</strong> before stepping through each of the four presets:
               </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (Unprotected Stampede):</strong> Watch <code>10,000 RPS</code> bypass an expired key
+                  and overwhelm a <code>2,000 QPS</code> PostgreSQL primary (<code>ρ &gt; 5.0</code>), causing cascading
+                  pool exhaustion.
+                </li>
+                <li>
+                  <strong>Preset 2 (Singleflight + Lease):</strong> Notice how per-pod Singleflight shrinks{' '}
+                  <code>10,000</code> misses to <code>50</code> pod leaders, and Memcache&rsquo;s 64-bit lease throttles
+                  those <code>50</code> down to <code>1</code> DB query while rejecting late stale writes. Try toggling{' '}
+                  <strong>XFetch + Jitter</strong> to see probabilistic early refresh smooth even that 1-query dip!
+                </li>
+                <li>
+                  <strong>Preset 3 (Cold Failover Collapse):</strong> See two 65%-utilized regions collapse into{' '}
+                  <code>130%</code> compute demand plus a <code>65×</code> cold-cache DB read surge when BGP Anycast
+                  evacuates US-East instantaneously.
+                </li>
+                <li>
+                  <strong>Preset 4 (N+1 Headroom + Shedding):</strong> Observe how <code>40%</code> steady-state headroom
+                  (<code>ρ = 0.80</code> post-failover), pre-warmed caches (<code>94%</code> hit rate), and priority
+                  load shedding keep core traffic within SLO while EU GDPR data remains isolated.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -762,6 +1289,17 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Why Option C is right:</strong> Two compounding mechanisms hit US-West simultaneously—doubling{' '}
+                <code>65%</code> app CPU yields <code>130%</code> demand (<code>ρ = 1.30 &gt; 1.0</code>), and displaced
+                US-East user sessions miss US-West&rsquo;s cold cache, multiplying database read QPS by an order of
+                magnitude.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong> Option A claims reconnects cut traffic in half (false—clients
+                retry and add load); Option B invents a 30-second consistent-hashing ring freeze; and Option D claims
+                CRDTs explode RAM on EU records (EU PII is GDPR-pinned to EU shards, not failing over to US-West).
+              </p>
               <p>
                 In Chapter 5 we decouple traffic bursts with asynchronous queues and partitioned logs, and in Chapter 6
                 we build the final overload shield for surviving unexpected surges like this: adaptive concurrency

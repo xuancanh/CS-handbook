@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
   StateTrace,
@@ -230,6 +231,21 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <TenancyModelsSvg />
 
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.35rem' }}>
+                  Plain-English Tenancy Vocabulary
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  <strong>L7 Pods:</strong> Layer-7 application containers inspecting HTTP/gRPC paths, headers, and tokens.{' '}
+                  <strong>RLS (Row-Level Security):</strong> Database policy automatically appending{' '}
+                  <code>WHERE tenant_id = ...</code> on every table access.{' '}
+                  <strong>GDPR:</strong> EU data-privacy law requiring prompt, verifiable deletion of a customer’s data.{' '}
+                  <strong>BYOK KMS (Bring Your Own Key — Key Management Service):</strong> Customer-controlled cloud encryption
+                  key so the SaaS vendor loses decryption access if the customer revokes the key.{' '}
+                  <strong>VPC:</strong> Virtual Private Cloud (isolated virtual network perimeter).
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Hybrid Tiering Rule (Don’t Rebuild Twice)">
                   Treat <strong>every request</strong> as carrying an explicit, cryptographically verified{' '}
@@ -244,16 +260,21 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through a concrete example: suppose you run a B2B SaaS platform with 50,000 free/pro workspaces
-                and 40 Fortune-500 enterprise customers. Provisioning 50,040 dedicated RDS instances (<strong>Silo</strong>)
-                at $100/mo each burns $5M/month on mostly idle databases. Conversely, keeping a 50,000-RPS enterprise
-                tenant inside the same shared PostgreSQL table as free users exposes everyone to vacuum stalls and
-                accidental missing-<code>WHERE</code> data leaks.
+                Walk across all three columns of the spectrum from left to right. In <strong>1. Pool (Shared Everything)</strong>,
+                thousands of workspaces share the same L7 Pods and the same database tables—delivering the highest margin
+                ($0.05/tenant/mo). Suppose you run 50,000 free/pro workspaces alongside 40 Fortune-500 accounts: putting all
+                50,040 into dedicated databases would burn $5M/month on mostly idle instances, so Pool is mandatory for
+                self-serve economics. Always enforce PostgreSQL <strong>Row-Level Security (RLS)</strong> (
+                <code>CREATE POLICY tenant_iso ON orders USING (tenant_id = current_setting(&apos;app.tenant_id&apos;)::uuid)</code>)
+                as defense-in-depth behind application filters so a missing <code>WHERE</code> clause cannot leak rows.
               </p>
               <p>
-                In <strong>Pool</strong> mode, always enforce PostgreSQL <strong>Row-Level Security (RLS)</strong> (
-                <code>CREATE POLICY tenant_iso ON orders USING (tenant_id = current_setting(&apos;app.tenant_id&apos;)::uuid)</code>)
-                as defense-in-depth behind application query filters.
+                In <strong>2. Bridge (Shared App / Split DB)</strong>, stateless API servers remain shared while each tenant
+                gets a separate database or schema—making per-tenant backups, restores, and GDPR hard-deletes trivial without
+                duplicating compute. In <strong>3. Silo (Dedicated Cell / Stack)</strong>, regulated or whale tenants get
+                dedicated app pods, Redis, database, <strong>BYOK KMS</strong> keys, and an EU-only <strong>VPC</strong> for
+                zero noisy-neighbor variance and maximum compliance. Routing via a verified tenant directory lets accounts
+                graduate from Pool to Bridge or Silo purely through configuration.
               </p>
             </>
           ),
@@ -317,6 +338,41 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.4rem' }}>
+                  Plain-English L7 Gateway Definitions
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.45rem 0.9rem',
+                    fontSize: '0.77rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.48,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Envoy:</strong> High-performance C++ L7 edge proxy handling TLS, auth, and routing.{' '}
+                    <strong>mTLS/TLS:</strong> Encrypted transport; mutual TLS verifies both client and server certs.{' '}
+                    <strong>ALPN:</strong> TLS extension negotiating HTTP/2 vs. HTTP/1.1 without extra round trips.{' '}
+                    <strong>QUIC:</strong> UDP multiplexed transport powering HTTP/3 with 0-RTT resumption.{' '}
+                    <strong>JWT:</strong> Signed JSON Web Token carrying verified tenant claims.{' '}
+                    <strong>JWKS:</strong> Public cryptographic key set cached locally for offline JWT verification.{' '}
+                    <strong>EdDSA/RS256:</strong> Asymmetric signature algorithms used to sign JWTs.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>HMAC:</strong> Symmetric keyed hash validating opaque API keys without storing raw secrets.{' '}
+                    <strong>LRU:</strong> Least Recently Used in-memory cache keeping key lookups sub-millisecond.{' '}
+                    <strong>HTB:</strong> Hierarchical Token Bucket (Section 7.1.2) — nested limiter sharing spare burst
+                    headroom. <strong>Singleflight:</strong> Request coalescing collapsing duplicate concurrent GETs into
+                    one backend call. <strong>gRPC:</strong> Binary RPC over HTTP/2.{' '}
+                    <strong>RTT:</strong> Network Round-Trip Time. <strong>Outlier Ejection:</strong> Temporarily removing
+                    unhealthy upstream pods from rotation.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Never Trust Client-Supplied X-Tenant-Id Headers">
                   The L7 Gateway must <strong>strip</strong> any incoming <code>X-Tenant-Id</code> or{' '}
@@ -330,9 +386,24 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>connection pooling &amp; TLS termination</strong> at the L7 gateway save enormous
-                downstream CPU: 100,000 mobile clients opening short-lived TLS sockets terminate once at Envoy/edge,
-                while the gateway maintains long-lived HTTP/2 or gRPC multiplexed streams to backend pods.
+                Trace all 5 steps of the L7 Gateway pipeline within its &le; 3.5 ms edge overhead budget.{' '}
+                <strong>Step 1:</strong> Client connections terminate TLS 1.3 (or mTLS for B2B partners) at Envoy/edge,
+                negotiating HTTP/2 via <strong>ALPN</strong> or HTTP/3 over <strong>QUIC</strong> in ~0.2 ms for resumed
+                sessions, while tagging each request with an <code>X-Request-Id</code>. Centralizing TLS here saves huge
+                backend CPU because 100,000 short-lived client sockets multiplex onto persistent backend connections.{' '}
+                <strong>Step 2:</strong> Auth verifies <strong>EdDSA/RS256 JWTs</strong> offline against a cached{' '}
+                <strong>JWKS</strong> or checks an <strong>HMAC</strong> hash of an <code>sk_live_...</code> key in a
+                local <strong>LRU</strong> + Redis (~0.4 ms).
+              </p>
+              <p>
+                <strong>Step 3:</strong> The quota layer checks the tenant’s plan tier and <strong>HTB</strong> budget (~0.8 ms)
+                and injects signed internal <code>X-Tenant-Id</code> and <code>X-Plan-Tier</code> headers.{' '}
+                <strong>Step 4:</strong> The gateway collapses identical cacheable reads via <strong>Singleflight</strong>{' '}
+                and looks up whether the tenant lives in Pool, a Whale Sub-Shard, or a Silo Cell (~0.1 ms).{' '}
+                <strong>Step 5:</strong> It forwards over pooled HTTP/2 <strong>gRPC</strong> streams with per-tenant
+                timeouts and <strong>Outlier Ejection</strong> (adding only upstream <strong>RTT</strong>). Finally, per
+                the spoofing callout, always strip external <code>X-Tenant-Id</code> and <code>X-Roles</code> headers at
+                ingress before injecting verified claims so callers can never impersonate another tenant.
               </p>
             </>
           ),
@@ -378,8 +449,19 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Next in Section 7.1.2, we formalize the queueing math that protects shared Pool tiers when one tenant
-                spikes 100× above normal traffic.
+                Compare all four options carefully. <strong>Option A</strong> (40,015 dedicated Silo clusters) guarantees
+                isolation for banks but destroys unit economics by provisioning tens of thousands of idle RDS and Kubernetes
+                stacks for $29/mo startups. <strong>Option B</strong> (single shared Pool table + trusting client{' '}
+                <code>X-Tenant-Id</code>) fails twice: it violates bank BYOK KMS and EU data-residency mandates, and lets
+                any attacker spoof another customer’s header to read cross-tenant data.
+              </p>
+              <p>
+                <strong>Option D</strong> (raw L4 TCP round-robin straight to database pods) cannot inspect HTTP/JWT
+                credentials, apply per-tenant rate limits, or route by tenant tier. <strong>Option C</strong> is the
+                winning hybrid architecture: 99.9% of startups run profitably in shared Pool mode guarded by PostgreSQL RLS,
+                while the 15 global banks live in physically isolated EU Silo cells with BYOK KMS—all routed transparently
+                by verified JWT/API-key claims at the L7 Gateway. Next in Section 7.1.2, we formalize the queueing math
+                that protects shared Pool tiers when one tenant spikes 100&times; above normal traffic.
               </p>
             </>
           ),
@@ -404,6 +486,127 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
         'Head-of-Line (HoL) Blocking',
       ],
       slides: [
+        {
+          id: 'drr-htb-motivating-primer',
+          title: 'Why Request Counts & Static Caps Fail: DRR & HTB Primer',
+          subtitle:
+            'Worked small-number Deficit Round Robin trace plus plain-English definitions for GPS, WFQ, DRR, HTB, EWMA, and every queueing symbol',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Request-count fairness lets heavy queries steal 98% of CPU while hard static caps waste idle capacity; cost-weighted DRR gives O(1) compute fairness and HTB lends spare parent tokens safely.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Small-Number Worked DRR Trace (Tenant A weight=2, Tenant B weight=1, cost c=60)
+                </div>
+                <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Assign Tenant A quantum <MathFormula tex="Q_A = 200" /> and Tenant B quantum{' '}
+                  <MathFormula tex="Q_B = 100" /> (a 2:1 compute weight ratio). Suppose both tenants have backlogged
+                  requests of cost <MathFormula tex="c = 60" />, starting with deficit counters{' '}
+                  <MathFormula tex="D_A = 0,\; D_B = 0" />:
+                </p>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <li>
+                    <strong>Round 1:</strong> <MathFormula tex="D_A = 0 + 200 = 200" /> &rarr; serves <strong>3</strong>{' '}
+                    requests (<MathFormula tex="200 - 3\times 60 = 20" />; next <MathFormula tex="c=60 > 20" />, pause
+                    with <MathFormula tex="D_A=20" />). Then <MathFormula tex="D_B = 0 + 100 = 100" /> &rarr; serves{' '}
+                    <strong>1</strong> request (<MathFormula tex="D_B = 40" />).
+                  </li>
+                  <li>
+                    <strong>Round 2:</strong> <MathFormula tex="D_A = 20 + 200 = 220" /> &rarr; serves <strong>3</strong>{' '}
+                    requests (<MathFormula tex="D_A = 40" />). Then <MathFormula tex="D_B = 40 + 100 = 140" /> &rarr; serves{' '}
+                    <strong>2</strong> requests (<MathFormula tex="D_B = 20" />).
+                  </li>
+                  <li>
+                    <strong>Round 3:</strong> <MathFormula tex="D_A = 40 + 200 = 240" /> &rarr; serves <strong>4</strong>{' '}
+                    requests (<MathFormula tex="D_A = 0" />). Then <MathFormula tex="D_B = 20 + 100 = 120" /> &rarr; serves{' '}
+                    <strong>2</strong> requests (<MathFormula tex="D_B = 0" />). Total served ={' '}
+                    <strong>10 vs. 5 requests (exact 2:1 share!)</strong> When a queue empties, reset{' '}
+                    <MathFormula tex="D_i \leftarrow 0" /> so idle tenants cannot hoard credit.
+                  </li>
+                </ul>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Plain-English Queueing Vocabulary</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>GPS (Generalized Processor Sharing):</strong> Ideal continuous-fluid scheduler serving all
+                      active tenants simultaneously in exact proportion to their weights.
+                    </li>
+                    <li>
+                      <strong>WFQ (Weighted Fair Queueing):</strong> Discrete packet/request approximation of GPS using a
+                      sorted virtual-time priority heap (<MathFormula tex="O(\log N)" /> per request).
+                    </li>
+                    <li>
+                      <strong>DRR (Deficit Round Robin):</strong> <MathFormula tex="O(1)" /> fair scheduler that visits
+                      active queues in a ring, adds a quantum, and carries leftover deficit credit.
+                    </li>
+                    <li>
+                      <strong>HTB (Hierarchical Token Bucket):</strong> Tree of rate buckets where child tenants get a
+                      guaranteed floor and can burst higher only when the shared parent bucket has spare tokens.
+                    </li>
+                    <li>
+                      <strong>EWMA:</strong> Exponentially Weighted Moving Average—smooths recent request latency to
+                      estimate cost <MathFormula tex="c" /> dynamically.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    Formula Symbol Key (Used on Next Slide)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <MathFormula tex="S_i(t_1, t_2)" />: Work/service received by tenant <MathFormula tex="i" /> over
+                      time interval <MathFormula tex="[t_1, t_2]" />.
+                    </li>
+                    <li>
+                      <MathFormula tex="w_i,\; B,\; C" />: Tenant <MathFormula tex="i" /> weight, set of currently
+                      backlogged tenants <MathFormula tex="B" />, and total server capacity <MathFormula tex="C" />.
+                    </li>
+                    <li>
+                      <MathFormula tex="D_i,\; Q_i,\; c" />: Tenant <MathFormula tex="i" /> accumulated deficit counter,
+                      per-round quantum, and estimated request cost <MathFormula tex="c" />.
+                    </li>
+                    <li>
+                      <MathFormula tex="r_i,\; r_i^{\text{ceil}},\; C_{\text{parent}}" />: Guaranteed floor rate, max
+                      burst ceiling rate, and total parent cluster capacity.
+                    </li>
+                    <li>
+                      <MathFormula tex="\text{tok}_i,\; \text{tok}_i^{\text{ceil}},\; \text{tok}_{\text{parent}},\; b" />:
+                      Current guaranteed, ceiling, and parent bucket tokens vs. request token cost <MathFormula tex="b" />.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before reading the formal invariants on the next slide, ground the intuition with two everyday failure
+                modes. First, if you rate-limit purely by request count (100 RPS each), Tenant A sending 100 ms analytical
+                scans consumes 50&times; more worker CPU per request than Tenant B sending 2 ms key lookups—stealing 98% of
+                the cluster. Weighting DRR by estimated cost <MathFormula tex="c" /> (via payload size or{' '}
+                <strong>EWMA</strong> latency) restores true compute fairness.
+              </p>
+              <p>
+                Walk the 3-round trace carefully: Tenant A has quantum 200 and Tenant B has quantum 100 against cost 60
+                requests. Because leftover deficit carries across rounds while backlogged (20 &rarr; 40 &rarr; 0 for A;
+                40 &rarr; 20 &rarr; 0 for B), over 3 rounds A dispatches 10 requests and B dispatches 5—hitting the exact
+                2:1 target in <strong>O(1)</strong> time per request without sorting a WFQ priority heap. Second,{' '}
+                <strong>HTB</strong> prevents wasted idle hardware: guaranteed rates <MathFormula tex="r_i" /> sum within{' '}
+                <MathFormula tex="C_{\text{parent}}" />, while spare parent tokens let any busy tenant burst up to{' '}
+                <MathFormula tex="r_i^{\text{ceil}}" /> until neighbors return.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'drr-wfq-htb-formal-theory',
           title: 'Formal Fairness: WFQ, Deficit Round Robin (DRR) & HTB Invariants',
@@ -450,11 +653,24 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>HTB</strong> solves the classic static quota dilemma: if you hard-cap every tenant at
-                100 RPS on a 10,000 RPS cluster, 95% of your paid hardware sits idle while a single tenant doing an
-                onboarding backfill gets <code>429 Too Many Requests</code>! With HTB, guaranteed floors{' '}
-                <code>r_i</code> are always protected, while unused cluster headroom is safely lent up to{' '}
-                <code>r_i^ceil</code> and instantly reclaimed the millisecond other tenants wake up.
+                Walk each formal invariant in order. <strong>Step 1 (GPS Ideal):</strong> Over any interval{' '}
+                <code>[t_1, t_2]</code> where tenant <code>i</code> remains continuously backlogged in active set{' '}
+                <code>B</code>, Generalized Processor Sharing guarantees service <code>S_i(t_1, t_2)</code> at least
+                equal to its normalized weight share <code>w_i / sum(w_j)</code> times cluster capacity <code>C</code>—even
+                if a noisy neighbor sends 1,000&times; more traffic. <strong>Step 2 (DRR Rule):</strong> Because WFQ
+                requires an <code>O(log N)</code> priority heap to sort virtual finish times across thousands of tenants,
+                Shreedhar &amp; Varghese’s DRR achieves near-GPS fairness in <code>O(1)</code> work per dequeue: add
+                quantum <code>Q_i</code> to deficit <code>D_i</code>, pop requests while <code>c &lt;= D_i</code>, and
+                carry residual deficit forward.
+              </p>
+              <p>
+                <strong>Step 3 (HTB Invariant):</strong> Guaranteed tenant rates <code>r_i</code> sum to at most{' '}
+                <code>C_parent</code>, ensuring nobody can starve another tenant’s baseline SLA. A request of token cost{' '}
+                <code>b</code> is admitted if the tenant’s guaranteed bucket <code>tok_i &gt;= b</code>, <em>or</em> if
+                its burst ceiling <code>tok_i^ceil &gt;= b</code> and the shared parent bucket{' '}
+                <code>tok_parent &gt;= b</code> still has unspent capacity. That eliminates the static-quota trap where
+                95% of a 10,000 RPS cluster sits idle while one backfilling tenant gets <code>429</code> errors. Finally,
+                the callout reinforces setting DRR cost <code>c</code> by EWMA CPU/DB cost rather than raw request count.
               </p>
             </>
           ),
@@ -479,13 +695,22 @@ export const multitenantIsolationAndApiGatewaysTopic: Topic = {
             'Pair O(1) DRR queuing at the gateway with (tenant_id, hash(entity_id) % K_tenant) sub-sharding so a 50,000 RPS whale tenant fans out across K dedicated shards without disturbing SMB neighbors.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
-                <div style={{ minWidth: 0 }}>
-                  <CodeWalkthrough
-                    title="O(1) Cost-Weighted Deficit Round Robin (DRR)"
-                    filename="drr_scheduler.py"
-                    language="python"
-                    code={`from collections import deque
+              <TenantShardEscapeSvg />
+
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Vocabulary:</strong> <strong>SMB:</strong> Small and Medium Business tenants generating
+                  modest traffic (10–100 RPS each). <strong>L7:</strong> Layer-7 HTTP/gRPC gateway tier inspecting verified
+                  tenant IDs. <strong>RPS:</strong> Requests Per Second. <strong>KMS:</strong> Key Management Service
+                  holding customer encryption keys.
+                </div>
+              </div>
+
+              <CodeWalkthrough
+                title="O(1) Cost-Weighted Deficit Round Robin (DRR)"
+                filename="drr_scheduler.py"
+                language="python"
+                code={`from collections import deque
 
 def drr_step(active_q, queues, deficit, quantum):
     while active_q:
@@ -500,35 +725,30 @@ def drr_step(active_q, queues, deficit, quantum):
             active_q.append(tid)  # keep in ring
         else:
             deficit[tid] = 0      # reset idle credit!`}
-                    steps={[
-                      {
-                        title: '1. Active-Only Circular Ring',
-                        lines: [4, 5, 6],
-                        tag: 'O(1)',
-                        explanation:
-                          'Only tenants with queued requests sit in active_q, avoiding O(N) scans over 50,000 idle tenants.',
-                      },
-                      {
-                        title: '2. Cost-Aware Deficit Accumulation',
-                        lines: [7, 8, 9, 10, 11],
-                        tag: 'FAIR',
-                        explanation:
-                          'Adds weighted quantum[tid] and drains jobs whose estimated cost (ms or tokens) fits within deficit[tid].',
-                      },
-                      {
-                        title: '3. Zero-Idle-Credit Reset',
-                        lines: [14, 15],
-                        tag: 'BOUND',
-                        explanation:
-                          'Crucial invariant: reset deficit[tid] = 0 when a queue empties so an idle tenant cannot hoard hours of deficit for a sudden burst.',
-                      },
-                    ]}
-                  />
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <TenantShardEscapeSvg />
-                </div>
-              </div>
+                steps={[
+                  {
+                    title: '1. Active-Only Circular Ring',
+                    lines: [4, 5, 6],
+                    tag: 'O(1)',
+                    explanation:
+                      'Only tenants with queued requests sit in active_q, avoiding O(N) scans over 50,000 idle tenants.',
+                  },
+                  {
+                    title: '2. Cost-Aware Deficit Accumulation',
+                    lines: [7, 8, 9, 10, 11],
+                    tag: 'FAIR',
+                    explanation:
+                      'Adds weighted quantum[tid] and drains jobs whose estimated cost (ms or tokens) fits within deficit[tid].',
+                  },
+                  {
+                    title: '3. Zero-Idle-Credit Reset',
+                    lines: [14, 15],
+                    tag: 'BOUND',
+                    explanation:
+                      'Crucial invariant: reset deficit[tid] = 0 when a queue empties so an idle tenant cannot hoard hours of deficit for a sudden burst.',
+                  },
+                ]}
+              />
 
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Live Whale Escape Hatch Migration (Zero Downtime)">
@@ -543,9 +763,22 @@ def drr_step(active_q, queues, deficit, quantum):
           notes: (
             <>
               <p>
-                Notice line 15 in the DRR code: <code>deficit[tid] = 0</code> when the queue drains. If you forget that
-                reset, a tenant that stays idle while waiting for other tenants could accumulate unbounded deficit and
-                monopolize the worker pool later!
+                First walk all 3 routing tiers in the full-width diagram. <strong>Tier 1 (Shared Pool Shards 00..15):</strong>{' '}
+                99% of SMB tenants run at 10–100 RPS and route via <code>hash(tenant_id) % 16</code> so they share
+                hardware economically. <strong>Tier 2 (Whale Sub-Shards X#0..X#7):</strong> When Whale <code>Tenant_X</code>{' '}
+                spikes 1,000&times; to 50,000 RPS, hashing by <code>tenant_id</code> alone would melt one shard; adding a
+                second-level key <code>(tenant_id, hash(entity) % 8)</code> splits its load to 6,250 RPS per shard.{' '}
+                <strong>Tier 3 (Dedicated Enterprise Silo Cell-09):</strong> Regulated accounts route to physically
+                isolated compute, cache, and KMS keys.
+              </p>
+              <p>
+                Next trace lines 1–15 of <code>drr_scheduler.py</code>: lines 4–6 pop the next backlogged tenant from{' '}
+                <code>active_q</code> (skipping idle tenants in O(1)) and add <code>quantum[tid]</code> to{' '}
+                <code>deficit[tid]</code>. Lines 7–11 inspect <code>q[0].est_cost</code>, subtract it from{' '}
+                <code>deficit[tid]</code>, and <code>yield req</code> to the worker pool while enough credit remains.
+                Lines 12–15 decide whether to re-append <code>tid</code> to the active ring or—crucially on line 15—reset{' '}
+                <code>deficit[tid] = 0</code> when empty so idle tenants never hoard deficit for a later burst. Use the
+                4-phase dual-write/backfill/shadow-read/atomic-cutover plan in the callout to promote whales safely.
               </p>
             </>
           ),
@@ -560,64 +793,92 @@ def drr_step(active_q, queues, deficit, quantum):
           takeaway:
             'Never share an unbounded worker or DB connection pool across tenants without per-tenant concurrency semaphores, statement timeouts, and retry budgets.',
           visual: (
-            <StateTrace
-              title="Noisy Neighbor Cascade vs. Per-Tenant Concurrency + DRR Containment"
-              columns={['Subsystem Metric', 'Current State', 'Isolation Mechanism']}
-              steps={[
-                {
-                  label: 'Steady State',
-                  status: 'normal',
-                  summary: '200 HikariCP/PgBouncer DB connections serve 1,000 SMB tenants smoothly at 12 ms P99.',
-                  state: {
-                    'Active DB Conns': '34 / 200 (17%)',
-                    'Tenant A Queries': '40 RPS @ 10 ms',
-                    'Tenant B P99': '12 ms (100% OK)',
-                    'Gateway Queue': '0 queued',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title="Noisy Neighbor Cascade vs. Per-Tenant Concurrency + DRR Containment"
+                columns={['Subsystem Metric', 'Current State', 'Isolation Mechanism']}
+                steps={[
+                  {
+                    label: 'Steady State',
+                    status: 'normal',
+                    summary: '200 HikariCP/PgBouncer DB connections serve 1,000 SMB tenants smoothly at 12 ms P99.',
+                    state: {
+                      'Active DB Conns': '34 / 200 (17%)',
+                      'Tenant A Queries': '40 RPS @ 10 ms',
+                      'Tenant B P99': '12 ms (100% OK)',
+                      'Gateway Queue': '0 queued',
+                    },
                   },
-                },
-                {
-                  label: 'Whale Slow Query',
-                  status: 'fault',
-                  summary: 'Tenant A deploys an unindexed LIKE query taking 4.5 s at 300 RPS -> holds all 200 DB connections.',
-                  state: {
-                    'Active DB Conns': '200 / 200 (100% STARVED)',
-                    'Tenant A Queries': '200 pinned @ 4,500 ms',
-                    'Tenant B P99': '3,900 ms (504 Timeout)',
-                    'Gateway Queue': '4,200 mixed FIFO jobs',
+                  {
+                    label: 'Whale Slow Query',
+                    status: 'fault',
+                    summary: 'Tenant A deploys an unindexed LIKE query taking 4.5 s at 300 RPS -> holds all 200 DB connections.',
+                    state: {
+                      'Active DB Conns': '200 / 200 (100% STARVED)',
+                      'Tenant A Queries': '200 pinned @ 4,500 ms',
+                      'Tenant B P99': '3,900 ms (504 Timeout)',
+                      'Gateway Queue': '4,200 mixed FIFO jobs',
+                    },
                   },
-                },
-                {
-                  label: 'Retry Storm',
-                  status: 'fault',
-                  summary: 'Tenant B & C SDKs see 504s and blind-retry 3× -> shared gateway threads saturate across all routes.',
-                  state: {
-                    'Active DB Conns': '200 / 200 + pool wait queue',
-                    'Tenant A Queries': '900 RPS (3× retries)',
-                    'Tenant B P99': '8,000 ms (Total Outage)',
-                    'Gateway Queue': '14,000 jobs (OOM risk)',
+                  {
+                    label: 'Retry Storm',
+                    status: 'fault',
+                    summary: 'Tenant B & C SDKs see 504s and blind-retry 3× -> shared gateway threads saturate across all routes.',
+                    state: {
+                      'Active DB Conns': '200 / 200 + pool wait queue',
+                      'Tenant A Queries': '900 RPS (3× retries)',
+                      'Tenant B P99': '8,000 ms (Total Outage)',
+                      'Gateway Queue': '14,000 jobs (OOM risk)',
+                    },
                   },
-                },
-                {
-                  label: 'Bulkhead + DRR Fixed',
-                  status: 'ok',
-                  summary: 'Apply per-tenant max_in_flight = 20 conns, 1.5 s statement_timeout, DRR queues, and 10% retry budget.',
-                  state: {
-                    'Active DB Conns': '48 / 200 (A capped at 20)',
-                    'Tenant A Queries': '429 Bulkhead Shed (isolated)',
-                    'Tenant B P99': '14 ms (100% Healthy)',
-                    'Gateway Queue': 'DRR isolates A’s queue only',
+                  {
+                    label: 'Bulkhead + DRR Fixed',
+                    status: 'ok',
+                    summary: 'Apply per-tenant max_in_flight = 20 conns, 1.5 s statement_timeout, DRR queues, and 10% retry budget.',
+                    state: {
+                      'Active DB Conns': '48 / 200 (A capped at 20)',
+                      'Tenant A Queries': '429 Bulkhead Shed (isolated)',
+                      'Tenant B P99': '14 ms (100% Healthy)',
+                      'Gateway Queue': 'DRR isolates A’s queue only',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.35rem' }}>
+                  Plain-English Failure &amp; Isolation Vocabulary
+                </div>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>HoL (Head-of-Line Blocking):</strong> Fast requests stuck behind a single tenant’s slow requests
+                  in a shared queue. <strong>HikariCP / PgBouncer:</strong> Java / PostgreSQL database connection poolers
+                  bounding concurrent backend sessions. <strong>P99:</strong> 99th-percentile latency (slowest 1% tail).{' '}
+                  <strong>504:</strong> HTTP Gateway Timeout when upstream fails to reply in time.{' '}
+                  <strong>FIFO:</strong> First-In, First-Out unpartitioned queue. <strong>OOM:</strong> Out-Of-Memory
+                  crash caused by unbounded queue growth. <strong>429:</strong> HTTP Too Many Requests shed signal.{' '}
+                  <strong>Bulkhead:</strong> Per-tenant resource cap (max in-flight connections) preventing one fault
+                  from sinking innocent tenants.
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice the lethal distinction between <strong>RPS rate limiting</strong> and{' '}
-                <strong>in-flight concurrency limiting</strong>: even if Tenant A respects a modest 50 RPS limit, a
-                5-second slow query consumes <code>50 × 5 = 250</code> concurrent DB connections (Little’s Law{' '}
-                <code>L = λW</code>)! Always enforce <strong>both</strong> rate limits and per-tenant concurrency caps.
+                Step through all 4 stages of the cascade. In <strong>1. Steady State</strong>, 200 HikariCP/PgBouncer
+                connections run at 17% utilization (34/200 active) and Tenant B enjoys 12 ms P99. In{' '}
+                <strong>2. Whale Slow Query</strong>, Tenant A ships an unindexed query taking 4.5 s at 300 RPS. By
+                Little’s Law (<code>L = &lambda;W</code>), even 50 RPS at 4.5 s demands 225 concurrent connections—so all
+                200 pool slots pin instantly, pushing Tenant B to 3,900 ms P99 and 504 timeouts inside a mixed FIFO
+                queue of 4,200 jobs.
+              </p>
+              <p>
+                In <strong>3. Retry Storm</strong>, client SDKs blind-retry those 504 errors 3&times;, tripling load to 900
+                RPS, swelling the gateway backlog to 14,000 jobs (OOM risk), and turning a single-tenant bug into an
+                8,000 ms total outage. In <strong>4. Bulkhead + DRR Fixed</strong>, capping Tenant A at{' '}
+                <code>max_in_flight = 20</code> connections with a 1.5 s <code>statement_timeout</code>, DRR per-tenant
+                queues, and a 10% retry budget sheds Tenant A’s excess with HTTP 429 while holding Tenant B at 14 ms P99.
+                Always enforce <strong>both</strong> RPS limits and concurrency semaphores!
               </p>
             </>
           ),
@@ -659,7 +920,7 @@ def drr_step(active_q, queues, deficit, quantum):
                 items={[
                   {
                     label: 'Envoy Gateway + K8s Gateway API',
-                    sublabel: 'Typed CRDs, dynamic xDS, gRPC ext_authz + global RLS',
+                    sublabel: 'Typed CRDs, dynamic xDS, gRPC ext_authz + Global Rate Limit Service',
                     value: 96,
                     displayValue: '1.4 ms P99 · Zero-reload xDS',
                     tone: 'ok',
@@ -681,6 +942,40 @@ def drr_step(active_q, queues, deficit, quantum):
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem', borderColor: 'var(--border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.4rem' }}>
+                  Plain-English Envoy &amp; Kubernetes Gateway API Glossary
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.45rem 0.9rem',
+                    fontSize: '0.77rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.48,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>CRDs:</strong> Custom Resource Definitions extending Kubernetes with typed config objects.{' '}
+                    <strong>xDS:</strong> Envoy’s dynamic gRPC discovery protocol pushing route/policy updates with zero
+                    process restarts. <strong>gRPC ext_authz:</strong> Out-of-band external authorization hook called
+                    per request. <strong>Global Rate Limit Service:</strong> Centralized Redis-backed quota service
+                    enforcing cross-pod limits. <strong>NGINX:</strong> Legacy proxy requiring full{' '}
+                    <code>nginx.conf</code> reloads on route changes. <strong>GC / OOM:</strong> Garbage-Collection
+                    pauses and Out-Of-Memory crashes when app pods absorb floods directly.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>HTTPRoute:</strong> Gateway API CRD mapping hosts/paths to backend services.{' '}
+                    <strong>BackendTrafficPolicy:</strong> Envoy Gateway CRD attaching JWT rate limits, retries, and
+                    circuit breakers to routes. <strong>LoRA adapter:</strong> Small fine-tuned weight layer hot-swapped
+                    onto a shared base LLM. <strong>KV-cache:</strong> GPU memory holding attention Key/Value tensors for
+                    reused prompt prefixes. <strong>ext_proc:</strong> Envoy external processing filter inspecting or
+                    modifying streaming request/response bodies.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="research" title="Envoy Gateway + AI Inference Routing (2024–2026)">
                   With <strong>Kubernetes Gateway API v1.x</strong> and <strong>Envoy Gateway</strong>, platform teams
@@ -695,10 +990,23 @@ def drr_step(active_q, queues, deficit, quantum):
           notes: (
             <>
               <p>
-                Verify how <code>ext_authz</code> and global <code>ratelimit</code> interact in Envoy: Envoy issues a
-                single low-latency gRPC check (typically &lt; 1 ms over local Unix domain socket or same-AZ sidecar/service)
-                and respects a <code>failure_mode_allow: true</code> fail-open flag on non-billing routes so a transient
-                rate-limiter hiccup does not blackhole all customer traffic.
+                Walk through the three bars in the <code>MetricChart</code>.{' '}
+                <strong>Envoy Gateway + K8s Gateway API</strong> compiles typed <code>HTTPRoute</code> and{' '}
+                <code>BackendTrafficPolicy</code> CRDs into dynamic <strong>xDS</strong> updates with zero reloads (1.4 ms
+                P99), delegating auth to <code>gRPC ext_authz</code> and quotas to a centralized{' '}
+                <strong>Global Rate Limit Service</strong>. By contrast,{' '}
+                <strong>Legacy Ingress-NGINX Annotations</strong> suffer monolithic <code>nginx.conf</code> reload spikes
+                and fragile unstructured annotations across teams, while <strong>In-App Monolith Middleware Only</strong>{' '}
+                couples TLS, auth, and flood shedding to application language GC pauses—causing app-tier OOM crashes during
+                traffic spikes.
+              </p>
+              <p>
+                Inside Envoy, <code>ext_authz</code> and the Global Rate Limit Service communicate over sub-millisecond
+                local Unix sockets or same-AZ gRPC streams; set <code>failure_mode_allow: true</code> on non-billing
+                routes so a transient rate-limiter hiccup degrades gracefully instead of blackholing traffic. Finally, as
+                the callout notes, the <strong>Gateway API Inference Extension</strong> pairs Envoy’s{' '}
+                <code>ext_proc</code> filter with model-aware routing so requests sharing a prompt prefix or LoRA adapter
+                land on GPUs holding a warm KV-cache.
               </p>
             </>
           ),
@@ -736,6 +1044,45 @@ def drr_step(active_q, queues, deficit, quantum):
                 ]}
               />
 
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    Small-Number Reserve &amp; Refund Trace
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Input &amp; Ceiling:</strong> Prompt <MathFormula tex="T_{\text{in}} = 800" /> tokens,{' '}
+                      <MathFormula tex="T_{\text{max\_out}} = 500" />, model limit{' '}
+                      <MathFormula tex="W_{\text{model}} = 128{,}000" /> (<MathFormula tex="1{,}300 \le 128{,}000" />{' '}
+                      passes guard).
+                    </li>
+                    <li>
+                      <strong>Phase 1 Debit:</strong> Reserve <MathFormula tex="T_{\text{reserve}} = 800 + 500 = 1{,}300" />{' '}
+                      tokens atomically via Redis <code>DECRBY</code> before GPU dispatch.
+                    </li>
+                    <li>
+                      <strong>Phase 2 Refund:</strong> Stream ends early at{' '}
+                      <MathFormula tex="T_{\text{out,actual}} = 200" /> tokens &rarr; refund{' '}
+                      <MathFormula tex="\Delta_{\text{refund}} = 1{,}300 - (800 + 200) = 300" /> via{' '}
+                      <code>INCRBY</code>.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">AI Gateway Symbol &amp; Engine Definitions</div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    <strong>TPM:</strong> Tokens Per Minute quota. <strong>BPE:</strong> Byte-Pair Encoding subword
+                    tokenizer. <MathFormula tex="T_{\text{in}},\; T_{\text{max\_out}},\; W_{\text{model}},\; T_{\text{reserve}}" />:
+                    prompt tokens, requested output cap, model context limit, and pre-flight debit.{' '}
+                    <strong>DECRBY/INCRBY:</strong> Atomic Redis decrement/increment ops.{' '}
+                    <strong>vLLM/TensorRT-LLM:</strong> GPU inference engines. <strong>SSE:</strong> Server-Sent Events
+                    streaming chunks. <strong>ext_proc:</strong> Envoy stream filter. <strong>KV-cache / OOM:</strong>{' '}
+                    GPU attention memory and Out-Of-Memory crash.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Why Pre-Flight Debit Beats Post-Response Counting">
                   If you wait until an LLM finishes streaming (10–30 seconds!) to charge TPM, a tenant can fire 500
@@ -749,10 +1096,23 @@ def drr_step(active_q, queues, deficit, quantum):
           notes: (
             <>
               <p>
-                What if a client sets <code>max_tokens = 32768</code> on every request but only generates 150 tokens?
-                Some AI gateways cap pre-flight output reservation at a sensible percentile (or require smaller{' '}
-                <code>max_tokens</code> hints), then reconcile exact prompt + completion tokens in Phase 2 for both{' '}
-                <strong>TPM rate limiting</strong> and <strong>usage billing</strong>.
+                Walk through all three <code>Derivation</code> steps alongside the <code>800 / 500 / 200</code> numeric
+                trace. <strong>Step 1 (Context-Window Guard):</strong> Before queuing on GPUs, the gateway estimates{' '}
+                <code>T_in</code> via a fast byte/BPE tokenizer and enforces <code>T_in + T_max_out &lt;= W_model</code>{' '}
+                (e.g., <code>800 + 500 = 1,300 &lt;= 128,000</code>), rejecting oversized payloads immediately with HTTP
+                400. <strong>Step 2 (Phase 1 Pre-Flight Reservation):</strong> A wait-free Redis Lua script runs{' '}
+                <code>DECRBY</code> for <code>T_reserve = 1,300</code> tokens <em>before</em> opening the{' '}
+                <code>vLLM</code> or <code>TensorRT-LLM</code> stream, preventing concurrent burst over-admission.
+              </p>
+              <p>
+                <strong>Step 3 (Phase 2 Post-Stream SSE Refund):</strong> Once the final SSE usage chunk arrives (or the
+                client disconnects early), Envoy’s <code>ext_proc</code> filter computes{' '}
+                <code>&Delta;_refund = T_reserve - (T_in,exact + T_out,actual)</code>—e.g.,{' '}
+                <code>1,300 - (800 + 200) = 300</code> tokens—and credits it back via <code>INCRBY</code>. As the
+                callout highlights, counting tokens only after a 30-second stream finishes lets 500 concurrent 100k-token
+                requests admit 50M tokens and OOM GPU KV-cache. If callers routinely send huge{' '}
+                <code>max_tokens = 32768</code> hints, cap <code>cap_default</code> on Phase 1 reservations and reconcile
+                exact usage in Phase 2.
               </p>
             </>
           ),
@@ -798,7 +1158,18 @@ def drr_step(active_q, queues, deficit, quantum):
           notes: (
             <>
               <p>
-                Next in Topic 7.2, we connect this L7 Gateway enforcement directly to{' '}
+                Evaluate each option against the 100,000 TPM / 40 concurrent 64k-token burst scenario.{' '}
+                <strong>Option A</strong> (60 RPM + post-stream counting) admits all 40 requests (2.56M tokens—25&times;
+                over quota!) during the 30-second stream window before counters increment, crashing GPU KV-cache.{' '}
+                <strong>Option B</strong> (hard-rejecting <code>max_tokens &gt; 500</code>) breaks legitimate long-form
+                generation even when TPM budget is available.
+              </p>
+              <p>
+                <strong>Option C</strong> (10-second per-pod local TPM caching) repeats the stale-quota race across{' '}
+                <code>N</code> pods, multiplying overshoot by pod count. <strong>Option D</strong> is exact: validate the
+                context window upfront, debit <code>T_in + T_max_out</code> atomically via Redis Lua pre-flight, and
+                refund unused completion tokens via <code>INCRBY</code> when the SSE stream completes early. Next in Topic
+                7.2, we connect this L7 Gateway enforcement directly to{' '}
                 <strong>idempotent usage metering pipelines, double-entry prepaid credit ledgers, stale-quota race containment, and our interactive MultiTenantGatewayMeteringLab</strong>.
               </p>
             </>

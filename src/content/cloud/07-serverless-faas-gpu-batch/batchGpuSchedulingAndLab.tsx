@@ -120,8 +120,8 @@ function GpuTopologyLocalitySvg() {
       </text>
 
       {/* Top Spine Switch */}
-      <rect x="255" y="42" width="330" height="34" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="420" y="63" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="225" y="42" width="390" height="34" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="420" y="63" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Spine Switch (2:1 to 4:1 Oversubscribed · High Latency)
       </text>
 
@@ -139,8 +139,8 @@ function GpuTopologyLocalitySvg() {
 
       {/* Rack A */}
       <rect x="24" y="100" width="380" height="126" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="214" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Rack A · Leaf RDMA Switch (InfiniBand / AWS EFA · 400-3,200 Gbps)
+      <text x="214" y="119" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Rack A · Leaf RDMA (InfiniBand / EFA · 400-3,200 Gbps)
       </text>
 
       <line x1="120" y1="126" x2="120" y2="142" stroke="var(--ok)" strokeWidth="2" />
@@ -170,7 +170,7 @@ function GpuTopologyLocalitySvg() {
 
       {/* Rack B */}
       <rect x="436" y="100" width="380" height="126" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="626" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="626" y="119" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Rack B · Leaf RDMA Switch (Isolated Leaf Domain)
       </text>
 
@@ -230,7 +230,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           id: 'managed-batch-queues-vs-faas',
           title: 'Managed Batch Computing: Queue-Driven Elastic Pools vs. FaaS Limits',
           subtitle:
-            'Why AWS Batch, Kubernetes (K8s) Kueue, and Slurm buffer jobs in priority/fair-share queues across Spot Virtual Machine (VM) pools instead of First-Come, First-Served (FCFS) pod admission',
+            'Why AWS Batch, Kueue, and Slurm use fair-share queues and Spot pools when workloads outgrow FaaS time and memory limits',
           tag: 'Mechanism · Batch Queueing',
           fragments: 2,
           takeaway:
@@ -247,24 +247,27 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       AWS Lambda enforces a <strong>15-minute</strong> hard timeout, <strong>10 GB</strong> RAM ceiling,
                       no Graphics Processing Unit (GPU) attach, and zero inter-sandbox{' '}
-                      <strong>Remote Direct Memory Access (RDMA)</strong> or Message Passing Interface (MPI) sockets.
-                      Multi-hour genomic alignments, 4K video transcodes, and ML training instead submit jobs to a{' '}
-                      <strong>managed batch queue</strong> (`AWS Batch`, `Kueue`, or `Slurm`) that provisions Amazon
-                      Elastic Compute Cloud (EC2) Spot/On-Demand instances just-in-time.
+                      <strong>RDMA (Remote Direct Memory Access)</strong>—a hardware capability where network cards copy
+                      tensors directly between servers’ memory bypassing the OS kernel and CPU. Multi-hour genomic
+                      alignments, 4K video transcodes, and ML training instead submit jobs to a{' '}
+                      <strong>managed batch queue</strong> (<code>AWS Batch</code>, <code>Kueue</code>, or{' '}
+                      <code>Slurm</code>) that provisions Amazon Elastic Compute Cloud (EC2) Spot/On-Demand instances
+                      just-in-time.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Fair-Share Quotas, Borrowing &amp; Spot Reclaim Resilience
+                      Fair-Share Quotas, Gang Scheduling &amp; Spot Resilience
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Queue managers like <strong>Kubernetes Kueue</strong> and <strong>Slurm</strong> enforce
-                      multi-tenant `ClusterQueue` quotas with unused-capacity borrowing and priority preemption. When a
-                      Spot Compute Environment receives a 2-minute EC2 interruption notice, the worker traps{' '}
-                      <code>SIGTERM</code>, flushes its checkpoint to Amazon S3, and re-queues cleanly across diverse
-                      instance families (`SPOT_CAPACITY_OPTIMIZED`).
+                      multi-tenant <code>ClusterQueue</code> quotas with borrowing, priority preemption, and{' '}
+                      <strong>Gang Scheduling</strong> (an all-or-nothing rule that starts all <code>N</code> workers
+                      of a parallel job simultaneously so partial allocations cannot deadlock). When a Spot pool
+                      receives a 2-minute EC2 reclaim notice, workers trap <code>SIGTERM</code>, flush checkpoints to
+                      Amazon S3, and re-queue across diverse instance families (<code>SPOT_CAPACITY_OPTIMIZED</code>).
                     </p>
                   </div>
                 </Fragment>
@@ -274,18 +277,29 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Kubernetes Kueue</strong> became the Cloud-Native Computing Foundation (CNCF) standard
-                for batch/AI on K8s:
+                Compare Panel A and Panel B in the diagram above to understand when to leave FaaS behind for a managed
+                batch scheduler:
               </p>
               <ul>
                 <li>
-                  Standard <code>kube-scheduler</code> evaluates <strong>one Pod at a time</strong> via FCFS queue
-                  ordering—it has no concept of team budgets, job-level suspension, or cross-job borrowing.
+                  <strong>Why push-triggered FaaS hits a wall (Panel A):</strong> Serverless functions cap runtime at
+                  15–60 minutes, offer no multi-node RDMA fabric for exchanging tensor gradients, and cannot hold
+                  discounted Spot VMs across hours.
                 </li>
                 <li>
-                  <code>Kueue</code> sits <em>above</em> the K8s pod scheduler as a job-level admission controller: it
-                  holds `Job`, `PyTorchJob`, or `RayJob` workloads in `LocalQueue`/`ClusterQueue` while suspended, checks
-                  GPU quota + borrowing, and only unsuspends all pods once full capacity is reserved.
+                  <strong>How queue-buffered batch scheduling solves this (Panel B):</strong> Submitting jobs to a
+                  queue decouples <em>when you ask</em> from <em>when capacity is available</em>. Spot instances cut
+                  compute bills by 60–90% for interruptible jobs as long as workers handle <code>SIGTERM</code> and
+                  checkpoint state to S3 or Lustre.
+                </li>
+                <li>
+                  <strong>Why Kubernetes Kueue became the CNCF standard for batch/AI:</strong> Standard{' '}
+                  <code>kube-scheduler</code> evaluates <strong>one Pod at a time</strong> via First-Come, First-Served
+                  (FCFS) ordering—it has no concept of team budgets, job-level suspension, or cross-job borrowing.{' '}
+                  <code>Kueue</code> sits <em>above</em> the pod scheduler as a job-level admission controller: it holds{' '}
+                  <code>Job</code>, <code>PyTorchJob</code>, or <code>RayJob</code> workloads in{' '}
+                  <code>LocalQueue</code>/<code>ClusterQueue</code> while suspended, checks GPU quota plus borrowing,
+                  and only unsuspends all pods once full capacity is reserved.
                 </li>
               </ul>
             </>
@@ -304,13 +318,44 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           id: 'gang-scheduling-and-rdma-nvlink-locality',
           title: 'Gang Scheduling & GPU Topology Locality: NVLink, RDMA & AllReduce Cliffs',
           subtitle:
-            'Eliminating partial-allocation GPU deadlocks and cross-spine network hairpins across NVIDIA Link (NVLink), InfiniBand, and AWS Elastic Fabric Adapter (EFA)',
+            'Preventing partial-GPU deadlocks with atomic co-scheduling and keeping gradient sync inside fast rack-local fabrics',
           tag: 'Mechanism · Distributed GPU Placement',
           fragments: 0,
           takeaway:
             'Distributed training steps at the speed of the slowest gradient link: Gang scheduling prevents partial-GPU deadlocks, while rack-local RDMA placement keeps Ring AllReduce off oversubscribed spine switches.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.4rem' }}>
+                  On-Canvas Key Terms: Distributed GPU Interconnect &amp; Scheduling
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                    gap: '0.35rem 1rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <div>
+                    <strong>Gang Scheduling:</strong> Atomic all-or-nothing placement ensuring all <code>N</code> GPU ranks of a job start together, preventing two partial jobs from deadlocking each other.
+                  </div>
+                  <div>
+                    <strong>PCIe (Peripheral Component Interconnect Express):</strong> Standard server motherboard bus (~32–64 GB/s per GPU) connecting CPUs, network cards, and GPUs—too slow for dense multi-GPU sync.
+                  </div>
+                  <div>
+                    <strong>NVLink:</strong> NVIDIA’s dedicated intra-node GPU-to-GPU interconnect (900 GB/s bidirectional on H100 SXM—14×+ faster than PCIe) bypassing CPU RAM entirely.
+                  </div>
+                  <div>
+                    <strong>RDMA (Remote Direct Memory Access):</strong> Direct GPU/RAM-to-network transfers over InfiniBand or AWS Elastic Fabric Adapter (EFA) bypassing the OS kernel across servers.
+                  </div>
+                  <div>
+                    <strong>AllReduce:</strong> The collective synchronization step where all <code>N</code> GPUs sum their local training gradients and broadcast the identical averaged result back to every rank.
+                  </div>
+                </div>
+              </div>
               <GpuTopologyLocalitySvg />
 
               <Derivation
@@ -338,6 +383,25 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Read the network hierarchy diagram from bottom to top and follow the three derivation equations:
+              </p>
+              <ul>
+                <li>
+                  <strong>Three-tier GPU bandwidth hierarchy:</strong> Inside Node A1, 8 GPUs talk over{' '}
+                  <strong>NVLink</strong> at <code>900 GB/s</code> (far faster than bouncing across a{' '}
+                  <code>PCIe</code> motherboard bus). Across Node A1 and Node A2 inside Rack A, traffic takes 1 hop
+                  through the rack’s <strong>Leaf RDMA Switch</strong> at 400–3,200 Gbps. If a job spills across Rack A
+                  and Rack B, packets hairpin through the oversubscribed <strong>Spine Switch</strong> (2:1 to 4:1
+                  oversubscription).
+                </li>
+                <li>
+                  <strong>Why the derivation hinges on min(BW):</strong> Because Ring <code>AllReduce</code> pushes{' '}
+                  <code>~2M</code> bytes of gradients around a logical ring of all <code>N</code> GPUs every step, a
+                  single slow spine link drags down <code>T_comm</code> for the entire cluster, cratering Model FLOPs
+                  Utilization (<code>U_MFU</code>) while expensive GPUs sit idle waiting on communication.
+                </li>
+              </ul>
               <Callout kind="invariant" title="All-or-Nothing Gang Co-Scheduling Invariant">
                 In synchronous Message Passing Interface (MPI) / NCCL training, rank <code>0..N-1</code> must execute
                 collective barriers together. If a cluster has <code>32</code> GPUs and two <code>24-GPU</code> jobs
@@ -409,10 +473,32 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Section 6.2.2, we bridge from static cluster batch scheduling to <strong>2024–2026 SOTA Serverless GPUs</strong>,
-              Ray elastic actors, and the interactive synthesis lab.
-            </p>
+            <>
+              <p>
+                Trace the cluster geometry carefully—each rack holds 4 nodes × 8 GPUs = <code>32 GPUs</code> (total 64
+                GPUs across Rack A and Rack B)—and test each option against physical invariants:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> Under pod-by-pod FCFS scheduling, Job 1 and Job 2 can each claim 32
+                  GPUs while waiting forever for their remaining 8 GPUs, deadlocking at 0% progress. Even if one job
+                  were admitted at 40 GPUs, 40 GPUs exceeds one 32-GPU rack, so traffic must cross the 4:1
+                  oversubscribed spine switch, starving Ring <code>AllReduce</code>.
+                </li>
+                <li>
+                  <strong>Why (b) fails:</strong> NVLink is strictly an intra-node (or specialized rack-scale) physical
+                  interconnect—it never bridges racks over HTTP/2 REST calls.
+                </li>
+                <li>
+                  <strong>Why (c) fails:</strong> Synchronous PyTorch FSDP cannot skip <code>AllReduce</code> gradient
+                  averaging; skipping it would diverge model weights across workers.
+                </li>
+                <li>
+                  <strong>Why (d) fails:</strong> AWS Lambda Firecracker MicroVMs are CPU-only sandboxes without EFA or
+                  multi-node H100 NVLink attachment.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -436,7 +522,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           id: 'sota-serverless-gpu-and-ray-vs-slurm',
           title: '2024–2026 SOTA: Serverless GPU Cold-Start Streaming, CUDA Snapshots & Ray',
           subtitle:
-            'Eliminating 45-second Large Language Model (LLM) cold boots via Non-Volatile Memory Express (NVMe)-to-High Bandwidth Memory (HBM) streaming and Compute Unified Device Architecture (CUDA) Checkpoint/Restore In Userspace (CRIU)',
+            'Cutting 45-second LLM cold boots via direct NVMe-to-GPU weight streaming, CUDA snapshots, and dynamic Ray pipelines',
           tag: 'SOTA · Serverless GPU & Ray',
           fragments: 2,
           takeaway:
@@ -533,6 +619,32 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk down the four rows of the runtime spectrum above from rigid static clusters to sub-5-second
+                serverless GPUs:
+              </p>
+              <ul>
+                <li>
+                  <strong>Row 1 (Slurm Static MPI):</strong> Best for massive 100–32,000 GPU pre-training runs with
+                  fixed rank layouts and native leaf/rail topology placement, though slow to boot (30–180 s) and rigid
+                  for mixed pipelines.
+                </li>
+                <li>
+                  <strong>Row 2 (Kueue + Elastic PyTorch):</strong> Brings fair-share queuing, PodGroup gang admission,
+                  and Topology-Aware Scheduling (TAS) onto Kubernetes while letting TorchElastic reshape ranks on Spot
+                  preemption.
+                </li>
+                <li>
+                  <strong>Row 3 (Ray Actors &amp; Tasks):</strong> Ideal when one job mixes CPU preprocessing,
+                  asynchronous RL rollouts, fractional GPU sharing (e.g., <code>0.25 GPU</code>), and LLM inference via
+                  dynamic placement groups.
+                </li>
+                <li>
+                  <strong>Row 4 (SOTA Serverless GPU):</strong> Replaces 45–90 s cold PyTorch/weight boots with
+                  1.5–5 s scale-to-zero inference by streaming weights directly from NVMe into GPU HBM via{' '}
+                  <strong>GPUDirect Storage</strong> and restoring pre-warmed memory images.
+                </li>
+              </ul>
               <Callout kind="research" title="NVIDIA cuda-checkpoint & Tensorizer Streaming (2024–2025)">
                 Previously, Linux <code>CRIU</code> could not checkpoint processes holding open GPU driver file
                 descriptors (<code>/dev/nvidia*</code>) and pinned VRAM allocations. NVIDIA’s <code>cuda-checkpoint</code>{' '}
@@ -657,17 +769,56 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This decision matrix ties together everything from Chapter 1 (Compute Spectrum) and Chapter 3 (Storage
-              Tiers) with FaaS isolation, edge V8 isolates, event queues, and distributed GPU scheduling.
-            </p>
+            <>
+              <p>
+                Walk row-by-row down this five-tier decision matrix to match any workload’s latency, duration, and
+                hardware constraints to the right platform:
+              </p>
+              <ul>
+                <li>
+                  <strong>Row 1 — Cloudflare Workers (V8 Isolate + Wasm):</strong> Shared-process isolation boots in{' '}
+                  <code>&lt; 5 ms</code> across global edge POPs with active CPU-time billing. Pick this for auth,
+                  routing, rate limiting, and AI API gateways—never for native Linux C++ binaries, <code>fork()</code>,
+                  or CUDA.
+                </li>
+                <li>
+                  <strong>Row 2 — AWS Lambda (Firecracker + SnapStart):</strong> Hardware-isolated KVM MicroVMs with 1
+                  request per sandbox and a 15-minute ceiling (10 GB RAM, CPU-only). Use SnapStart for heavy Java/Python
+                  runtimes, and always guard against SQS retry storms exhausting your regional 1,000-slot quota.
+                </li>
+                <li>
+                  <strong>Row 3 — Cloud Run (Serverless Container):</strong> Multiplexes <code>M = 80–1,000</code>{' '}
+                  concurrent requests inside one container for up to 60 minutes (with optional single-node GPU attach).
+                  Great for I/O-bound HTTP/gRPC APIs when your code is thread-safe and shares connection pools cleanly.
+                </li>
+                <li>
+                  <strong>Row 4 — AWS Batch / K8s Kueue (Spot):</strong> Queue-buffered VMs or pods with unlimited
+                  duration, fair-share quotas, and 60–90% Spot savings for genomics, ETL, and video rendering—requiring
+                  2-minute <code>SIGTERM</code> checkpoint handlers to survive Spot reclaims.
+                </li>
+                <li>
+                  <strong>Row 5 — Slurm / Ray + EFA/InfiniBand:</strong> Multi-day bare-metal or GPU-VM runs using{' '}
+                  <code>900 GB/s</code> NVLink and <code>400–3,200G</code> RDMA. Requires atomic Gang Scheduling and
+                  leaf-rack locality so jobs never deadlock or hit spine bottlenecks.
+                </li>
+              </ul>
+              <p>
+                <strong>How the Two Guardrail Rules Anchor Production Operations:</strong> <em>Rule 1</em> pairs every
+                async FaaS consumer with <code>VisibilityTimeout &gt;= 6 × Timeout</code>,{' '}
+                <code>ReportBatchItemFailures</code> + DLQ, bounded <code>MaximumConcurrency</code>, and{' '}
+                <code>RDS Proxy</code> so background spikes never topple synchronous APIs or relational DBs.{' '}
+                <em>Rule 2</em> pairs every multi-node batch/GPU fleet with Gang Scheduling, leaf-rack locality,
+                4+-family Spot diversification + S3/Lustre checkpoints, and GPUDirect/CRIU streaming for bursty LLM
+                inference.
+              </p>
+            </>
           ),
         },
         {
           id: 'serverless-cold-start-gpu-lab',
           title: 'Interactive Lab: Cold Starts, V8 Isolates, SQS Cliffs & GPU Topology',
           subtitle:
-            'Predict at Step 0 before tracing Firecracker SnapStart, Cloudflare Workers V8 Isolates, SQS concurrency exhaustion, and GPU Gang + RDMA placement',
+            'Predict at Step 0 before tracing SnapStart, V8 Isolates, SQS concurrency cliffs, and GPU Gang topology',
           tag: 'Interactive Lab · Serverless & GPU',
           fragments: 0,
           takeaway:
@@ -744,10 +895,41 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Serverless FaaS, Edge V8 Isolates, Event Concurrency Cliffs, and Managed Batch/GPU Topology mastered,
-              Chapter 7 dives into <strong>Kubernetes Control Plane Internals (`etcd`, Scheduler, CNI &amp; CSI)</strong>.
-            </p>
+            <>
+              <p>
+                Map each of the three workloads in the scenario to its architectural tier and verify why the distractors
+                violate physical or quota constraints:
+              </p>
+              <ul>
+                <li>
+                  <strong>Workload 1 (Global &lt;10 ms JWT edge verifier):</strong> Requires sub-10 ms cold starts at
+                  300 POPs. Only <strong>Cloudflare Workers (V8 Isolates)</strong> boots in <code>&lt; 5 ms</code> at
+                  the edge; cold JVM Lambda (a) takes seconds, Slurm MPI (b) is a batch cluster, and AWS Batch Spot (c)
+                  takes 20–90 s to spin up VMs.
+                </li>
+                <li>
+                  <strong>Workload 2 (Heavy Python SQS invoice generator):</strong> Needs Linux PDF libraries and must
+                  protect synchronous checkout APIs. <strong>Lambda + SnapStart</strong> eliminates heavy Python Init
+                  latency, while <code>VisibilityTimeout &gt;= 6 × FunctionTimeout</code>,{' '}
+                  <code>ReportBatchItemFailures</code>, and <code>MaximumConcurrency</code> prevent duplicate retries
+                  and regional quota starvation. By contrast, uncapped SQS with 15 s &lt; 60 s (a) causes retry storms,
+                  Workers (b) cannot run native C++ LibreOffice binaries, and a single-AZ EFS lock server (c) doesn’t
+                  solve queue retries.
+                </li>
+                <li>
+                  <strong>Workload 3 (32-GPU PyTorch FSDP fine-tuning):</strong> Requires{' '}
+                  <strong>Kueue/Slurm Gang Scheduling + RDMA leaf locality</strong> so all 32 GPUs bind atomically
+                  inside one rack fabric. Standard K8s FCFS pods across racks (a) risks partial deadlock and spine
+                  throttling, Lambda (b) has no H100 NVLink GPUs, and HTTP/2 REST across a 4:1 spine (c) is orders of
+                  magnitude too slow for AllReduce.
+                </li>
+              </ul>
+              <p>
+                With Serverless FaaS, Edge V8 Isolates, Event Concurrency Cliffs, and Managed Batch/GPU Topology
+                mastered, Chapter 7 dives into <strong>Kubernetes Control Plane Internals (<code>etcd</code>, Scheduler,
+                CNI &amp; CSI)</strong>.
+              </p>
+            </>
           ),
         },
       ],

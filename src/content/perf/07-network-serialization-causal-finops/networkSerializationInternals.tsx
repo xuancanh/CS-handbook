@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
   StateTrace,
@@ -134,20 +135,20 @@ function SimdjsonTwoStageSvg() {
 
       {/* Stage 1 */}
       <rect x="230" y="48" width="268" height="104" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="364" y="68" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+      <text x="364" y="68" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
         Stage 1: Branchless Structural Indexer
       </text>
-      <text x="364" y="87" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
-        1. UTF-8 validate + find &quot;, \, &#123;&#125;[]:, masks
+      <text x="364" y="87" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
+        1. UTF-8 check + find &quot;, \, &#123;&#125;[]:, masks
       </text>
-      <text x="364" y="104" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
-        2. PCLMULQDQ prefix-XOR → in_string mask
+      <text x="364" y="104" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
+        2. PCLMULQDQ prefix-XOR → in_string
       </text>
-      <text x="364" y="121" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
-        3. struct_bits &amp;= ~in_string (ignores &quot;&#123;a&#125;&quot;!)
+      <text x="364" y="121" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        3. struct &amp;= ~in_string (skip &quot;&#123;a&#125;&quot;)
       </text>
-      <text x="364" y="139" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        tzcnt / _tzcnt_u64 → dense uint32_t[] offsets
+      <text x="364" y="139" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        tzcnt / _tzcnt_u64 → uint32_t[] offsets
       </text>
 
       <line x1="498" y1="100" x2="524" y2="100" stroke="var(--ok)" strokeWidth="2" />
@@ -213,7 +214,17 @@ export const networkSerializationInternalsTopic: Topic = {
           takeaway:
             'Threads blocked on TCP timers or reallocating parsed JSON objects leave Disk and Memory PSI near 0% while dominating end-to-end RPC latency.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>On-Canvas Vocabulary:</strong> <strong>Nagle’s Algorithm</strong> buffers tiny outgoing TCP
+                  writes until prior packets are acknowledged; <strong>Delayed-ACK</strong> holds acknowledgments up to{' '}
+                  <code>40 ms</code> hoping to piggyback on a reply; <strong>Bandwidth-Delay Product (BDP)</strong> ={' '}
+                  <MathFormula tex="\text{Bandwidth} \times \text{RTT}" /> is the bytes in flight needed to fill a network
+                  pipe (sized via kernel <code>SO_SNDBUF</code> / <code>SO_RCVBUF</code>); and{' '}
+                  <strong>Document Object Model (DOM)</strong> parsing builds a full heap tree of every JSON field.
+                </div>
+              </div>
               <RpcHiddenStallAnatomySvg />
               <div
                 style={{
@@ -247,10 +258,18 @@ export const networkSerializationInternalsTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk left-to-right across the 4-stage RPC diagram above: an application splits one message into two{' '}
+                <code>write()</code> syscalls (<code>8 B</code> header + <code>120 B</code> body) costing just{' '}
+                <code>0.8 μs</code> of CPU. Because of TCP Nagle + Delayed-ACK interaction (Step 2), the kernel stalls{' '}
+                <code>40.0 ms</code> waiting on a silent timer! On arrival (Step 3), scalar JSON DOM parsing allocates{' '}
+                <code>2,400</code> heap objects (<code>+1.8 ms</code> + GC pauses), leaving the actual business handler
+                at just <code>0.4 ms</code> (<code>1%</code> of the total <code>42 ms</code> RPC).
+              </p>
+              <p>
                 In Chapters 1–4, we mastered CPU, memory allocator, Garbage Collection (GC), and NVMe disk bottlenecks.
-                However, distributed services communicate over sockets and serialize every byte onto the wire. When a
-                request stalls waiting for a TCP Acknowledgment (ACK) or burns 60% of its cycles converting JSON text
-                into heap trees, host-level USE dashboards often stay deceptively calm.
+                However, when a request stalls waiting for a TCP Acknowledgment (ACK) or burns cycles deserializing wire
+                bytes, host-level USE dashboards stay deceptively green—requiring socket inspection (<code>ss -ti</code>)
+                and zero-copy wire formats.
               </p>
             </>
           ),
@@ -397,7 +416,7 @@ export const networkSerializationInternalsTopic: Topic = {
                 ]}
               />
               <CheckQuestion
-                scenario="A storage replication service moves from same-rack (0.2 ms RTT) to cross-region (20 ms RTT) over a 10 Gbps link. Application code manually sets `setsockopt(fd, SOL_SOCKET, SO_RCVBUF, 262144)` (256 KiB). Replication throughput collapses from 9.4 Gbps to ~52 Mbps while CPU drops to 3%."
+                scenario="A storage replication service moves from same-rack (0.2 ms RTT) to cross-region (20 ms RTT) over a 10 Gbps link. Application code manually sets setsockopt(fd, SOL_SOCKET, SO_RCVBUF, 262144) (256 KiB). Replication throughput collapses from 9.4 Gbps to ~52 Mbps while CPU drops to 3%."
                 prompt="Why did throughput collapse to 52 Mbps, and what fixes it?"
                 options={[
                   {
@@ -428,6 +447,13 @@ export const networkSerializationInternalsTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the derivation numbers above: a <code>10 Gbps</code> link over a <code>20 ms</code> RTT
+                needs <MathFormula tex="\text{BDP} = (10^{10}/8) \times 0.02 = 25\text{ MB}" /> in flight to stay full.
+                Hard-coding <code>SO_RCVBUF = 256 KiB</code> both disables Linux’s dynamic window auto-tuner and leaves
+                only <code>131 KiB</code> usable window after 2× <code>sk_buff</code> kernel metadata accounting—capping
+                throughput at <MathFormula tex="131{,}072 \times 8 / 0.02 \approx 52.4\text{ Mbps}" />!
+              </p>
               <p>
                 Rule of thumb on Linux: <strong>never</strong> hard-code small <code>SO_SNDBUF</code> or{' '}
                 <code>SO_RCVBUF</code> values in application code unless you intentionally want to override Linux’s
@@ -583,10 +609,18 @@ while (structural) {
           notes: (
             <>
               <p>
-                Traditional parsers run <code>switch (*p)</code> inside a tight loop; on unpredictable JSON payloads,
-                modern out-of-order CPUs suffer <code>15–20 cycle</code> branch-misprediction pipeline flushes every few
-                bytes. By turning control flow into bitwise SIMD masks, <code>simdjson</code> achieves{' '}
-                <code>&lt; 1</code> cycle per input byte.
+                Walk through the two-stage pipeline diagram from left to right: <strong>Input</strong> feeds 64 raw JSON
+                bytes at a time into vector registers (two 32 B x86 <strong>AVX2</strong> lanes or four 16 B ARM{' '}
+                <strong>NEON</strong> lanes). <strong>Stage 1</strong> classifies every byte without{' '}
+                <code>if/else</code> branches, then runs a single carryless-multiply instruction (<code>PCLMULQDQ</code>{' '}
+                by all-1s) to compute a prefix XOR that lights up 1-bits inside quoted strings—filtering out false braces
+                like <code>&quot;&#123;a&#125;&quot;</code> and writing only true structural token indices to a flat tape.
+              </p>
+              <p>
+                <strong>Stage 2</strong> walks that flat tape lazily on demand with zero heap allocations. Traditional
+                parsers run <code>switch (*p)</code> inside a tight loop; on unpredictable JSON payloads, modern
+                out-of-order CPUs suffer <code>15–20 cycle</code> branch-misprediction pipeline flushes every few bytes,
+                whereas <code>simdjson</code> parses at <code>&lt; 1</code> cycle per input byte!
               </p>
             </>
           ),
@@ -663,7 +697,7 @@ while (structural) {
                 </Callout>
               </Fragment>
               <CheckQuestion
-                scenario="An ad-tech bidder receives 80 KiB JSON or Protobuf bids at 25,000 req/s, inspects only 3 fields (`bid_floor`, `geo_id`, `slot_size`), and rejects 92% of bids in < 200 μs. Currently, full JSON DOM parsing burns 65% of cluster CPU."
+                scenario="An ad-tech bidder receives 80 KiB JSON or Protobuf bids at 25,000 req/s, inspects only 3 fields (bid_floor, geo_id, slot_size), and rejects 92% of bids in < 200 μs. Currently, full JSON DOM parsing burns 65% of cluster CPU."
                 prompt="Which deserialization strategy delivers the largest CPU & GC reduction while preserving JSON compatibility if external partners require JSON?"
                 options={[
                   {
@@ -688,12 +722,19 @@ while (structural) {
                   },
                 ]}
                 correctId="a"
-                explanation="When a hot service reads only 3 fields out of an 80 KiB document, `simdjson` On-Demand runs Stage 1 branchless SIMD indexing at >3.5 GB/s and lets Stage 2 jump over unread subtrees with zero DOM allocations. Internally, switching to FlatBuffers/Cap’n Proto goes even further with O(1) offset reads directly off the receive buffer."
+                explanation="When a hot service reads only 3 fields out of an 80 KiB document, simdjson On-Demand runs Stage 1 branchless SIMD indexing at >3.5 GB/s and lets Stage 2 jump over unread subtrees with zero DOM allocations. Internally, switching to FlatBuffers/Cap’n Proto goes even further with O(1) offset reads directly off the receive buffer."
               />
             </div>
           ),
           notes: (
             <>
+              <p>
+                Compare the two cards at the top of the slide: <strong>Protobuf</strong> shrinks wire bytes using{' '}
+                <strong>Tag-Length-Value (TLV)</strong> headers and <strong>LEB128 varints</strong> (variable-length
+                integers), yet still forces sequential scanning and heap allocation for every nested message.{' '}
+                <strong>FlatBuffers / Cap’n Proto / rkyv</strong> pay ~15–25% alignment padding so you can jump to the 3
+                fields you care about in <code>O(1)</code> with zero parsing!
+              </p>
               <p>
                 Always validate untrusted network bytes before dereferencing offsets in zero-copy formats: FlatBuffers
                 provides a <code>Verifier</code> pass and Rust <code>rkyv</code> provides <code>check_bytes</code>{' '}
@@ -785,9 +826,16 @@ while (structural) {
           notes: (
             <>
               <p>
-                Under Little’s Law, even if new pods only represent <code>10%</code> of fleet capacity, sending{' '}
-                <code>10%</code> of requests through a <code>480 ms</code> cold-start path guarantees that fleet-wide
-                P99 jumps straight to <code>~480 ms</code>!
+                Trace the 3-step lifecycle above: at <code>t = 0 s</code>, Kubernetes passes a naive{' '}
+                <code>/healthz</code> check and immediately sends live customer RPCs to a cold pod running in the Tier-0
+                interpreter with empty TLS/DB pools—producing <code>480 ms</code> P99 (77× slower than steady state!).
+                At <code>t = 5 s</code>, Tier-1 C1 and On-Stack Replacement (OSR) compilation burn extra vCPU while pools
+                re-handshake; only by <code>t = 28 s</code> does Tier-2 C2 native code settle at <code>6.2 ms</code>.
+              </p>
+              <p>
+                Under Little’s Law and order-statistic percentiles, even if new pods only represent <code>10%</code> of
+                fleet capacity, routing <code>10%</code> of requests through a <code>480 ms</code> cold-start path
+                guarantees that fleet-wide P99 jumps straight to <code>~480 ms</code>!
               </p>
             </>
           ),
@@ -854,7 +902,7 @@ while (structural) {
                 </Callout>
               </Fragment>
               <CheckQuestion
-                scenario="A team enables `MSG_ZEROCOPY` on a microservice sending 256-byte gRPC heartbeats and small status replies at 150,000 RPS. Instead of dropping, CPU usage rises by +22% and tail latency worsens."
+                scenario="A team enables MSG_ZEROCOPY on a microservice sending 256-byte gRPC heartbeats and small status replies at 150,000 RPS. Instead of dropping, CPU usage rises by +22% and tail latency worsens."
                 prompt="Why did MSG_ZEROCOPY degrade performance on 256-byte RPCs?"
                 options={[
                   {
@@ -879,12 +927,20 @@ while (structural) {
                   },
                 ]}
                 correctId="d"
-                explanation="Kernel zero-copy send (`MSG_ZEROCOPY` / `io_uring` `IORING_OP_SEND_ZC`) avoids `memcpy` by pinning user pages and issuing a completion notification when NIC DMA finishes. For 256 B payloads, copying into kernel `sk_buff` memory takes ~15 ns, whereas page pinning + extra error-queue/CQE completion handling costs hundreds of nanoseconds—making zero-copy strictly slower below ~10 KiB."
+                explanation="Kernel zero-copy send (MSG_ZEROCOPY / io_uring IORING_OP_SEND_ZC) avoids memcpy by pinning user pages and issuing a completion notification when NIC DMA finishes. For 256 B payloads, copying into kernel sk_buff memory takes ~15 ns, whereas page pinning + extra error-queue/CQE completion handling costs hundreds of nanoseconds—making zero-copy strictly slower below ~10 KiB."
               />
             </div>
           ),
           notes: (
             <>
+              <p>
+                Walk through the two kernel mechanisms above: <strong>kTLS + sendfile()</strong> moves symmetric
+                encryption (AES-GCM/ChaCha20) into kernel/NIC hardware so static files flow straight from OS Page Cache
+                to the wire without user-space double copies. Meanwhile, <strong>MSG_ZEROCOPY</strong> and{' '}
+                <strong>io_uring SEND_ZC</strong> target bulk streaming buffers <code>&gt;= 10 KiB</code>, where
+                avoiding DRAM <code>memcpy</code> beats the ~500–1,000 ns cost of pinning user pages and handling async
+                completion notifications.
+              </p>
               <p>
                 Notice how <code>io_uring</code> registered buffers (<code>IORING_REGISTER_BUFFERS</code>) pair cleanly
                 with <code>IORING_OP_SEND_ZC</code>: pre-pinning a fixed ring of 64 KiB DMA slabs once at startup

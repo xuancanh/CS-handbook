@@ -129,11 +129,13 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
                       ColPali Mechanism &amp; Memory Trade-Off
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Each page image passes through a VLM (e.g., PaliGemma) yielding ~1,024 projected{' '}
-                      <MathFormula tex="128\text{-d}" /> visual patch vectors. Scoring uses exact ColBERT{' '}
-                      <MathFormula tex="\text{MaxSim}" /> (<MathFormula tex="\sum_i \max_j q_i \cdot p_j" />).
-                      At 256 KiB/page (<code>fp16</code>), 1M pages = 256 GB—so production stacks compress patches to{' '}
-                      <strong>1-bit binary (16 KiB/page = 16 GB)</strong> or <strong>MUVERA FDE</strong>!
+                      <strong>ColPali</strong> (<em>ColBERT + PaliGemma</em> Vision-Language Model, Faysse et al., 2024)
+                      feeds each raw page PNG through a Vision-Language Model (VLM), emitting a 32×32 grid of 1,024{' '}
+                      <MathFormula tex="128\text{-d}" /> visual patch embeddings <MathFormula tex="p_j" />. Scoring
+                      computes ColBERT <MathFormula tex="\text{MaxSim} = \sum_i \max_j (q_i \cdot p_j)" /> (where{' '}
+                      <MathFormula tex="q_i" /> = text query token vector). At 256 KiB/page (<code>fp16</code>), 1M
+                      pages = 256 GB—so production stacks compress patches to <strong>1-bit binary (16 KiB/page = 16 GB)</strong>{' '}
+                      or <strong>MUVERA FDE</strong>!
                     </p>
                   </div>
                 </Fragment>
@@ -141,10 +143,27 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Pair <code>ColPali</code> retrieval with a multimodal generator (passing the top-3 winning page images
-              straight to GPT-4o / Gemini / Claude vision): you never convert visual tables back into lossy ASCII text!
-            </p>
+            <>
+              <p>
+                Walk across the 3 panels in the <code>ColPali</code> diagram above to see why visual patch retrieval
+                revolutionized PDF and slide-deck search:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panels 1–2 (Zero OCR, Zero Layout Heuristic):</strong> Instead of running fragile Optical
+                  Character Recognition (<code>OCR</code>) and table extractors that scramble two-column layouts and
+                  erase bar charts, <strong>ColPali</strong> (ColBERT + PaliGemma) slices each PDF page image into a 32×32
+                  grid of 1,024 visual patches, projecting each patch to a compact 128-dim vector.
+                </li>
+                <li>
+                  <strong>Panel 3 (Text-to-Patch <code>MaxSim</code>):</strong> Each text query token{' '}
+                  <MathFormula tex="q_i" /> aligns directly to the highest-scoring visual patch <MathFormula tex="p_j" />{' '}
+                  on the page (for example, <code>&quot;Q3&quot;</code> matching a chart header patch and{' '}
+                  <code>&quot;margin&quot;</code> matching a bar-label patch!). Then pass the top-3 winning page PNGs
+                  straight to a multimodal VLM generator so table structure never gets flattened to lossy ASCII!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -222,13 +241,13 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
                     <div className="panel-box-title">IRCoT vs. FLARE</div>
                     <div className="kv-list" style={{ fontSize: '0.78rem', gap: '0.3rem' }}>
                       <div>
-                        <strong>IRCoT (Trivedi et al., ACL 2023):</strong> Alternates 1 CoT reasoning sentence → 1
-                        retrieval query per hop—ideal for explicit multi-hop QA.
+                        <strong>IRCoT (Interleaving Retrieval with Chain-of-Thought, Trivedi et al., ACL 2023):</strong>{' '}
+                        Alternates 1 reasoning sentence → 1 targeted retrieval query per hop—ideal for multi-hop QA.
                       </div>
                       <div>
-                        <strong>FLARE (Jiang et al., EMNLP 2023):</strong> Avoids unnecessary hops on easy facts;
-                        triggers active retrieval <em>only</em> when generated token probabilities drop below{' '}
-                        <MathFormula tex="\tau" />.
+                        <strong>FLARE (Forward-Looking Active REtrieval, Jiang et al., EMNLP 2023):</strong> Avoids
+                        unnecessary hops on easy facts; triggers active retrieval <em>only</em> when generated token
+                        probabilities drop below confidence threshold <MathFormula tex="\tau" />.
                       </div>
                     </div>
                   </div>
@@ -246,10 +265,27 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Unbounded ReAct loops can spiral into 12+ sequential LLM + search round-trips (10+ seconds!). Production
-              agentic search uses parallel fan-out for independent sub-questions and caps sequential hops strictly at 2–3.
-            </p>
+            <>
+              <p>
+                Trace the 5-step sequence diagram above from top to bottom—it combines security, reasoning, and bounded
+                latency in a real multi-hop RAG loop:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (ACL Pre-Filter &amp; Sanitization):</strong> Before searching, the planner enforces
+                  Role-Based Access Control (<code>RBAC</code>) tenant filters inside the index, and the guardrail wraps
+                  returned chunks in untrusted-data delimiters so hidden HTML instructions cannot hijack the agent.
+                </li>
+                <li>
+                  <strong>Steps 3–5 (<code>IRCoT</code> / <code>FLARE</code> Hop 2):</strong> Once Hop 1 learns{' '}
+                  <code>&quot;Chip-X is built by NovaSemi&quot;</code>, <code>FLARE</code> monitors token log-probabilities
+                  during generation; as soon as uncertainty spikes below <MathFormula tex="\tau" /> on the subsidiary
+                  margin, it pauses generation, fires a targeted Hop-2 query, and fetches the 10-K table page. Capping
+                  sequential hops strictly at 2–3 (and running independent sub-queries in parallel) prevents 12-hop
+                  10-second ReAct spirals!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -330,10 +366,27 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This bridges Information Retrieval and Application Security: treating the corpus as a trusted oracle is an
-              obsolete assumption whenever RAG ingests external web pages, emails, or multi-tenant customer uploads.
-            </p>
+            <>
+              <p>
+                Study the two attack panels and the defense-in-depth architecture above—whenever RAG ingests external web
+                pages, emails, or multi-tenant uploads, the retrieval corpus itself becomes an untrusted attack surface:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. <code>PoisonedRAG</code> &amp; Indirect Prompt Injection (Left):</strong> Injecting just ~5
+                  crafted passages optimized for high <MathFormula tex="\cos(q, p)" /> lets attackers hijack top-k
+                  results for target questions (&gt;90% attack success in Zou et al., 2024), while hidden instructions
+                  inside retrieved text can trick an agent into calling mutating tools or leaking secrets.
+                </li>
+                <li>
+                  <strong>2. Pre-Filtering + Spotlighting (Right):</strong> Always enforce Role-Based Access Control (
+                  <code>RBAC</code>) permissions <em>before</em> top-k selection (inside Roaring Bitmaps or filtered
+                  HNSW—never post-filtering after top-10, which starves recall and leaks existence via timing!). Wrap
+                  retrieved chunks in explicit untrusted-data delimiters (<em>spotlighting</em>) and require human
+                  confirmation before mutating tool calls.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -443,12 +496,14 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
                     />
                     <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.3rem' }}>
                       <div>
-                        <strong>Faithfulness:</strong> Decomposes answer <MathFormula tex="A" /> into atomic statements
-                        and verifies entailment strictly against <MathFormula tex="C" /> (catches hallucinations!).
+                        <strong>Faithfulness:</strong> Where <MathFormula tex="A" /> = generated answer,{' '}
+                        <MathFormula tex="C" /> = retrieved context chunks, <MathFormula tex="c" /> = atomic statement
+                        in <MathFormula tex="A" />, and <MathFormula tex="C \models c" /> means <MathFormula tex="C" />{' '}
+                        entails <MathFormula tex="c" /> (catches hallucinations!).
                       </div>
                       <div>
                         <strong>Answer Relevance:</strong> Reverse-generates questions from <MathFormula tex="A" /> and
-                        measures cosine similarity to <MathFormula tex="Q" /> (catches off-topic evasions!).
+                        measures cosine similarity to original query <MathFormula tex="Q" /> (catches evasions!).
                       </div>
                     </div>
                   </div>
@@ -456,18 +511,33 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
               </div>
               <Callout kind="production" title="CI Gate Discipline: Never Judge Faithfulness With the Same Model Family Alone">
                 When running LLM-as-a-judge for <code>RAGAS</code> in CI, calibrate judge agreement against a 200-query
-                human-annotated golden set (<MathFormula tex="\kappa \ge 0.80" />), use deterministic NLI cross-encoders
-                (e.g., DeBERTa-v3 NLI) for cheap continuous faithfulness monitoring in production logs, and alert on
-                any <code>Context Recall</code> drop &gt; 2%.
+                human-annotated golden set (Cohen&apos;s <MathFormula tex="\kappa \ge 0.80" />), use deterministic NLI
+                cross-encoders (e.g., DeBERTa-v3 NLI) for cheap continuous faithfulness monitoring in production logs,
+                and alert on any <code>Context Recall</code> drop &gt; 2%.
               </Callout>
             </div>
           ),
           notes: (
-            <p>
-              Notice how <code>RAGAS</code> (Es et al., EACL 2024) complements Chapter 8&apos;s Cranfield{' '}
-              <code>NDCG@K</code>: <code>NDCG@K</code> evaluates ranked document lists offline, whereas{' '}
-              <code>RAGAS</code> closes the loop across chunk boundaries and LLM claim synthesis.
-            </p>
+            <>
+              <p>
+                Walk through the two panels of the <code>RAGAS</code> triad above (Es et al., EACL 2024)—notice how it
+                extends Chapter 8&apos;s offline ranking evaluation to full end-to-end RAG pipelines:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Retrieval Diagnostics):</strong> <strong>Context Recall</strong> checks if every gold
+                  fact needed for the answer actually reached context <MathFormula tex="C" /> (low = fix chunking,
+                  Contextual Retrieval, or multi-hop search); <strong>Context Precision@k</strong> checks if relevant
+                  chunks sit near the top rather than buried under distractors (low = fix Stage-2 reranking).
+                </li>
+                <li>
+                  <strong>Panel 2 (Generation Diagnostics):</strong> <strong>Faithfulness</strong> splits answer{' '}
+                  <MathFormula tex="A" /> into atomic claims and checks entailment strictly against <MathFormula tex="C" />{' '}
+                  so unsupported parametric guesses get caught immediately; <strong>Answer Relevance</strong> verifies
+                  the response actually answers the user&apos;s question <MathFormula tex="Q" />.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -560,13 +630,27 @@ export const multimodalColpaliAgenticAndEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how every single chapter of this 9-chapter Information Retrieval curriculum converges here: Chapter
-              1–3&apos;s compressed postings &amp; Block-Max WAND, Chapter 4&apos;s statistical priors &amp; feedback,
-              Chapter 5&apos;s distributed sharding &amp; mmap budgets, Chapter 6–7&apos;s deduplication &amp;
-              multi-stage rerankers, Chapter 8&apos;s RRF &amp; ColBERT late interaction, and Chapter 9&apos;s chunking,
-              quantization, ColPali, agentic search, and RAGAS!
-            </p>
+            <>
+              <p>
+                Read the 5-row cascade budget chart and the two cost cards above—every single chapter of this 9-chapter
+                Information Retrieval curriculum converges in this production blueprint:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage-by-Stage Latency Budget:</strong> Running L0 BM25 (<code>14 ms</code> via Block-Max
+                  WAND in OS <code>mmap</code>) and L0 MRL-256 Binary ANN + NVMe <code>fp16</code> rescore (
+                  <code>18 ms</code> in just <code>0.32 GB</code> RAM) in parallel takes <code>max(14, 18) = 18 ms</code>.
+                  Adding <code>4 ms</code> CPU RRF + Parent-Child hydration and <code>52 ms</code> L4 GPU Cross-Encoder
+                  reranking (<code>top-50 → top-6</code>) totals <strong>74 ms parallel (88 ms sequential)</strong>—leaving
+                  &gt;300 ms headroom for LLM TTFT inside a 450 ms SLA!
+                </li>
+                <li>
+                  <strong>Ingest &amp; Prompt Savings:</strong> KV-cached Contextual Retrieval pays full-document attention
+                  only once per document (&gt;85% cheaper), while Stage-2 reranking shrinks prompt tokens from ~30K to
+                  ~4.5K (cutting LLM generation bills by ~6.7×!).
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Cascade Cost Sizing'],
         },

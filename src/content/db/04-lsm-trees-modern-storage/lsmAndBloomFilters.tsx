@@ -2,157 +2,125 @@ import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
 import { BitField, CheckQuestion, Derivation, Fragment, MathFormula } from '@/primitives';
 
-function BTreeWriteBottleneckSvg() {
+function BTreeWriteBottleneckGraphic() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-      <Fragment index={0}>
-        <svg
-          viewBox="0 0 860 225"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="B+Tree random write bottleneck showing a 100-byte update forcing a full 16 KiB page rewrite and random I/O"
-        >
-          <defs>
-            <marker id="lsmArrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
-            </marker>
-            <marker id="lsmArrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-            </marker>
-          </defs>
+    <svg
+      viewBox="0 0 860 225"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="B+Tree random write bottleneck showing a 100-byte update forcing a full 16 KiB page rewrite and random I/O"
+    >
+      <defs>
+        <marker id="lsmArrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+        <marker id="lsmArrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
 
-          {/* Left: Incoming random small update */}
-          <rect x="14" y="28" width="176" height="168" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-          <text x="102" y="52" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
-            Random OLTP Writes
+      {/* Left: Incoming random small update */}
+      <rect x="14" y="28" width="176" height="168" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="102" y="52" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+        OLTP (Online Tx) Writes
+      </text>
+      {[
+        { y: 68, txt: 'UPDATE k=9041 (100 B)' },
+        { y: 102, txt: 'INSERT k=1182 (100 B)' },
+        { y: 136, txt: 'UPDATE k=5509 (100 B)' },
+      ].map((op) => (
+        <g key={op.txt}>
+          <rect x="26" y={op.y} width="152" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+          <text x="102" y={op.y + 17} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--accent)">
+            {op.txt}
           </text>
-          {[
-            { y: 68, txt: 'UPDATE k=9041 (100 B)' },
-            { y: 102, txt: 'INSERT k=1182 (100 B)' },
-            { y: 136, txt: 'UPDATE k=5509 (100 B)' },
-          ].map((op) => (
-            <g key={op.txt}>
-              <rect x="26" y={op.y} width="152" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-              <text x="102" y={op.y + 17} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--accent)">
-                {op.txt}
-              </text>
-            </g>
-          ))}
-          <text x="102" y="182" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-            Random keys (UUIDs, hashes)
-          </text>
+        </g>
+      ))}
+      <text x="102" y="182" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        Random keys (UUIDs, hashes)
+      </text>
 
-          {/* Arrow to B+Tree */}
-          <path d="M 190 112 L 236 112" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#lsmArrBlue)" />
+      {/* Arrow to B+Tree */}
+      <path d="M 190 112 L 236 112" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#lsmArrBlue)" />
 
-          {/* Center: B+Tree Leaf Pages in Buffer Pool -> Disk */}
-          <rect x="242" y="16" width="328" height="194" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
-          <text x="406" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
-            B+Tree In-Place Page Updates (Ch. 4)
-          </text>
+      {/* Center: B+Tree Leaf Pages in Buffer Pool -> Disk */}
+      <rect x="242" y="16" width="328" height="194" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="406" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+        B+Tree In-Place Page Updates (Ch. 4)
+      </text>
 
-          {/* Root & Internal */}
-          <rect x="352" y="48" width="108" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-          <text x="406" y="64" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-            Root / Internal
-          </text>
-          <path d="M 378 72 L 300 98" stroke="var(--border-strong)" strokeWidth="1.5" />
-          <path d="M 406 72 L 406 98" stroke="var(--border-strong)" strokeWidth="1.5" />
-          <path d="M 434 72 L 512 98" stroke="var(--border-strong)" strokeWidth="1.5" />
+      {/* Root & Internal */}
+      <rect x="346" y="48" width="120" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="406" y="64" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        Root / Internal
+      </text>
+      <path d="M 378 72 L 300 98" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <path d="M 406 72 L 406 98" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <path d="M 434 72 L 512 98" stroke="var(--border-strong)" strokeWidth="1.5" />
 
-          {/* Three scattered 16 KiB Leaf Pages (spaced with clean 14px gaps) */}
-          {[
-            { x: 254, label: 'Leaf #14', key: 'k=1182', bytes: '16 KiB' },
-            { x: 360, label: 'Leaf #892', key: 'k=5509', bytes: '16 KiB' },
-            { x: 466, label: 'Leaf #4012', key: 'k=9041', bytes: '16 KiB' },
-          ].map((leaf) => (
-            <g key={leaf.label}>
-              <rect x={leaf.x} y="100" width="92" height="66" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-              <text x={leaf.x + 46} y="117" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">
-                {leaf.label}
-              </text>
-              {/* Tiny 100-byte slice inside huge 16 KiB page */}
-              <rect x={leaf.x + 7} y="124" width="78" height="12" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <rect x={leaf.x + 33} y="124" width="12" height="12" rx="2" fill="var(--danger)" />
-              <text x={leaf.x + 46} y="150" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-                DIRTY: {leaf.bytes}
-              </text>
-              <text x={leaf.x + 46} y="161" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                ({leaf.key}: 100 B)
-              </text>
-            </g>
-          ))}
+      {/* Three scattered 16 KiB Leaf Pages (spaced with clean 14px gaps) */}
+      {[
+        { x: 254, label: 'Leaf #14', key: 'k=1182', bytes: '16 KiB' },
+        { x: 360, label: 'Leaf #892', key: 'k=5509', bytes: '16 KiB' },
+        { x: 466, label: 'Leaf #4012', key: 'k=9041', bytes: '16 KiB' },
+      ].map((leaf) => (
+        <g key={leaf.label}>
+          <rect x={leaf.x} y="100" width="92" height="66" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+          <text x={leaf.x + 46} y="117" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">
+            {leaf.label}
+          </text>
+          {/* Tiny 100-byte slice inside huge 16 KiB page */}
+          <rect x={leaf.x + 7} y="124" width="78" height="12" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+          <rect x={leaf.x + 33} y="124" width="12" height="12" rx="2" fill="var(--danger)" />
+          <text x={leaf.x + 46} y="150" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+            DIRTY: {leaf.bytes}
+          </text>
+          <text x={leaf.x + 46} y="161" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            ({leaf.key}: 100 B)
+          </text>
+        </g>
+      ))}
 
-          <text x="406" y="186" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-            300 B logical update ⇒ 48 KiB random disk writes (160× WA!)
-          </text>
-          <text x="406" y="201" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-            Plus page splits + read-modify-write if leaf is evicted from Buffer Pool
-          </text>
+      <text x="406" y="186" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        300 B logical update ⇒ 48 KiB written (160× Write Amp / WA!)
+      </text>
+      <text x="406" y="201" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        Plus page splits + read-modify-write if leaf is evicted from Buffer Pool
+      </text>
 
-          {/* Arrow to Hardware Consequences */}
-          <path d="M 570 112 L 614 112" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#lsmArrRed)" />
+      {/* Arrow to Hardware Consequences */}
+      <path d="M 570 112 L 614 112" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#lsmArrRed)" />
 
-          {/* Right: Storage Costs */}
-          <rect x="620" y="28" width="226" height="168" rx="10" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
-          <text x="733" y="52" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--warn)">
-            Hardware Penalties
-          </text>
-          <text x="634" y="78" fontSize="9.6" fontWeight="700" fill="var(--text)">
-            1. Random I/O Cliff
-          </text>
-          <text x="634" y="93" fontSize="8.8" fill="var(--text-secondary)">
-            HDD: ~150 IOPS vs. 200 MB/s seq.
-          </text>
-          <text x="634" y="114" fontSize="9.5" fontWeight="700" fill="var(--text)">
-            2. SSD Flash Wear (Erase-Block GC)
-          </text>
-          <text x="634" y="128" fontSize="8.4" fill="var(--text-secondary)">
-            NAND writes 4 KiB pages but erases
-          </text>
-          <text x="634" y="140" fontSize="8.4" fill="var(--text-secondary)">
-            multi-MB blocks ⇒ controller (FTL)
-          </text>
-          <text x="634" y="152" fontSize="8.4" fill="var(--text-secondary)">
-            copies live pages (GC) on overwrites.
-          </text>
-          <text x="634" y="172" fontSize="9.5" fontWeight="700" fill="var(--text)">
-            3. Page Fragmentation
-          </text>
-          <text x="634" y="186" fontSize="8.5" fill="var(--text-secondary)">
-            Random inserts leave leaves ~69% full.
-          </text>
-        </svg>
-      </Fragment>
-
-      <div className="lab-grid-2">
-        <Fragment index={1} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
-            <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-              Formal Definition: Write Amplification (WA)
-            </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              <MathFormula tex="\text{WA} = \frac{\text{Physical Bytes Written to Storage}}{\text{Logical Bytes Written by Application}}" />
-              . Modifying <code>100 B</code> on a <code>16 KiB</code> B+Tree leaf page forces a{' '}
-              <strong>163.8×</strong> page-level write amplification — before even counting crash-log writes or SSD
-              internal garbage collection.
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={2} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
-            <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-              When B+Trees Hurt Most
-            </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              When write keys are <strong>non-sequential</strong> (UUIDs, user IDs, secondary indexes) and the working
-              set exceeds the Buffer Pool (Ch. 3), every update triggers a <em>random disk read</em> to load the target
-              leaf plus a <em>random 16 KiB dirty-page writeback</em>.
-            </div>
-          </div>
-        </Fragment>
-      </div>
-    </div>
+      {/* Right: Storage Costs */}
+      <rect x="620" y="28" width="226" height="168" rx="10" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <text x="733" y="52" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--warn)">
+        Hardware Penalties
+      </text>
+      <text x="634" y="76" fontSize="9.5" fontWeight="700" fill="var(--text)">
+        1. Random I/O Cliff
+      </text>
+      <text x="634" y="91" fontSize="8.6" fill="var(--text-secondary)">
+        HDD: ~150 IOPS (IO/s) vs 200 MB/s seq.
+      </text>
+      <text x="634" y="112" fontSize="9.4" fontWeight="700" fill="var(--text)">
+        2. SSD Garbage Collection (GC)
+      </text>
+      <text x="634" y="126" fontSize="8.3" fill="var(--text-secondary)">
+        NAND writes 4 KiB pages, erases MB
+      </text>
+      <text x="634" y="138" fontSize="8.3" fill="var(--text-secondary)">
+        blocks ⇒ Flash Translation Layer (FTL)
+      </text>
+      <text x="634" y="150" fontSize="8.3" fill="var(--text-secondary)">
+        copies live pages (GC) on overwrites.
+      </text>
+      <text x="634" y="172" fontSize="9.4" fontWeight="700" fill="var(--text)">
+        3. Page Fragmentation
+      </text>
+      <text x="634" y="186" fontSize="8.5" fill="var(--text-secondary)">
+        Random inserts leave leaves ~69% full.
+      </text>
+    </svg>
   );
 }
 
@@ -259,8 +227,8 @@ function AppendOnlyInsightSvg() {
 
       {/* Bottom Trade-off Callout Bar */}
       <rect x="16" y="212" width="828" height="52" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.4" />
-      <text x="430" y="233" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--purple)">
-        THE CORE LSM-TREE INSIGHT (O&apos;Neil et al., 1996): NEVER MODIFY DATA IN PLACE ON DISK
+      <text x="430" y="233" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+        THE CORE LSM-TREE (LOG-STRUCTURED MERGE-TREE) INSIGHT (O&apos;Neil et al., 1996): NEVER MODIFY IN PLACE
       </text>
       <text x="430" y="252" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
         Instead of patching old pages in place, append sorted batches sequentially — then merge &amp; deduplicate files asynchronously in the background.
@@ -269,217 +237,178 @@ function AppendOnlyInsightSvg() {
   );
 }
 
-function LsmArchitectureSvg() {
+function LsmArchitectureGraphic() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-      <svg
-        viewBox="0 0 860 318"
-        style={{ width: '100%', height: 'auto', display: 'block' }}
-        role="img"
-        aria-label="LSM-Tree architecture: client writes to Crash Log and RAM MemTable, freezes into Immutable MemTable, flushes sequentially to L0 SSTables, and compacts into L1 and L2"
-      >
-        <defs>
-          <marker id="archArrAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-          <marker id="archArrWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
-          </marker>
-          <marker id="archArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-          </marker>
-          <marker id="archArrPurp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)" />
-          </marker>
-        </defs>
+    <svg
+      viewBox="0 0 860 318"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="LSM-Tree architecture: client writes to Write-Ahead Log (WAL) and RAM MemTable, freezes into Immutable MemTable, flushes sequentially to L0 SSTables, and compacts into L1 and L2"
+    >
+      <defs>
+        <marker id="archArrAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="archArrWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+        <marker id="archArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="archArrPurp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)" />
+        </marker>
+      </defs>
 
-        {/* RAM Zone */}
-        <rect x="14" y="10" width="832" height="104" rx="10" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
-        <text x="28" y="30" fontSize="10" fontWeight="700" fill="var(--accent)" letterSpacing="0.04em">
-          VOLATILE MEMORY (RAM)
-        </text>
+      {/* RAM Zone */}
+      <rect x="14" y="10" width="832" height="104" rx="10" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <text x="28" y="30" fontSize="10" fontWeight="700" fill="var(--accent)" letterSpacing="0.04em">
+        VOLATILE MEMORY (RAM)
+      </text>
 
-        {/* Client Write */}
-        <rect x="28" y="42" width="136" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-        <text x="96" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
-          Put(k, v)
-        </text>
-        <text x="96" y="84" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-          Step 1: Log + Insert
-        </text>
+      {/* Client Write */}
+      <rect x="28" y="42" width="136" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="96" y="66" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+        Put(k, v)
+      </text>
+      <text x="96" y="84" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Step 1: WAL + Insert
+      </text>
 
-        {/* Arrow Client -> MemTable */}
-        <path d="M 164 71 L 214 71" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#archArrAcc)" />
+      {/* Arrow Client -> MemTable */}
+      <path d="M 164 71 L 214 71" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#archArrAcc)" />
 
-        {/* Active MemTable */}
-        <rect x="220" y="38" width="236" height="66" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.8" />
-        <text x="338" y="57" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
-          Active MemTable (Mutable)
-        </text>
-        <text x="338" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-          SkipList (Express-Lane Sorted List)
-        </text>
-        <text x="338" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-          e.g., 64 MiB · O(log M) insert &amp; lookup
-        </text>
+      {/* Active MemTable */}
+      <rect x="220" y="38" width="236" height="66" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="338" y="57" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+        Active MemTable (In-Memory Table)
+      </text>
+      <text x="338" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        SkipList (Express-Lane Sorted List)
+      </text>
+      <text x="338" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        e.g., 64 MiB · O(log M) insert &amp; lookup
+      </text>
 
-        {/* Freeze Arrow */}
-        <path d="M 456 71 L 520 71" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#archArrAcc)" />
-        <text x="488" y="62" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--accent)">
-          Full →
-        </text>
-        <text x="488" y="84" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
-          Freeze
-        </text>
+      {/* Freeze Arrow */}
+      <path d="M 456 71 L 520 71" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#archArrAcc)" />
+      <text x="488" y="62" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--accent)">
+        Full →
+      </text>
+      <text x="488" y="84" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Freeze
+      </text>
 
-        {/* Immutable MemTable */}
-        <rect x="526" y="38" width="218" height="66" rx="8" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" strokeDasharray="5 3" />
-        <text x="635" y="57" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
-          Immutable MemTable
-        </text>
-        <text x="635" y="74" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
-          Read-only snapshot in RAM
-        </text>
-        <text x="635" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-          Awaiting background flush
-        </text>
+      {/* Immutable MemTable */}
+      <rect x="526" y="38" width="218" height="66" rx="8" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" strokeDasharray="5 3" />
+      <text x="635" y="57" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+        Immutable MemTable
+      </text>
+      <text x="635" y="74" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+        Read-only snapshot in RAM
+      </text>
+      <text x="635" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        Awaiting background flush
+      </text>
 
-        {/* Disk Zone */}
-        <rect x="14" y="128" width="832" height="180" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="28" y="148" fontSize="10" fontWeight="700" fill="var(--text-muted)" letterSpacing="0.04em">
-          PERSISTENT STORAGE (NVMe SSD / DISK)
-        </text>
+      {/* Disk Zone */}
+      <rect x="14" y="128" width="832" height="180" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="148" fontSize="9.8" fontWeight="700" fill="var(--text-muted)" letterSpacing="0.03em">
+        PERSISTENT STORAGE (NVMe SSD / DISK) · SSTables (Sorted String Tables)
+      </text>
 
-        {/* Crash Log (Left) */}
-        <path d="M 96 100 L 96 156" fill="none" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#archArrWarn)" />
-        <rect x="28" y="160" width="154" height="132" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
-        <text x="105" y="182" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
-          Append-Only
-        </text>
-        <text x="105" y="197" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
-          Crash Log
-        </text>
-        <text x="105" y="218" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
-          [k=89,"fox"]
-        </text>
-        <text x="105" y="233" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
-          [k=12,"dog"]
-        </text>
-        <text x="105" y="248" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
-          [k=42, †]
-        </text>
-        <text x="105" y="271" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-          Replayed only on crash;
-        </text>
-        <text x="105" y="283" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-          deleted after flush!
-        </text>
+      {/* Crash Log / WAL (Left) */}
+      <path d="M 96 100 L 96 156" fill="none" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#archArrWarn)" />
+      <rect x="28" y="160" width="154" height="132" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <text x="105" y="180" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+        Write-Ahead Log
+      </text>
+      <text x="105" y="195" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
+        (WAL / Crash Log)
+      </text>
+      <text x="105" y="218" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        [k=89,"fox"]
+      </text>
+      <text x="105" y="233" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        [k=12,"dog"]
+      </text>
+      <text x="105" y="248" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        [k=42, †]
+      </text>
+      <text x="105" y="271" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Replayed only on crash;
+      </text>
+      <text x="105" y="283" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        deleted after flush!
+      </text>
 
-        {/* Sequential Flush Arrow: Immutable MemTable -> L0 */}
-        <path d="M 635 104 L 635 154" fill="none" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#archArrOk)" />
-        <text x="720" y="142" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
-          Sequential Flush (Immutable)
-        </text>
+      {/* Sequential Flush Arrow: Immutable MemTable -> L0 */}
+      <path d="M 635 104 L 635 154" fill="none" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#archArrOk)" />
+      <text x="720" y="142" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
+        Sequential Flush (Immutable)
+      </text>
 
-        {/* L0 SSTables (Overlapping) */}
-        <rect x="206" y="158" width="624" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-        <text x="220" y="182" fontSize="10" fontWeight="700" fill="var(--warn)">
-          L0 (Overlapping)
-        </text>
-        {[
-          { x: 350, label: 'SST-6 [k15..k70]' },
-          { x: 500, label: 'SST-5 [k10..k65]' },
-          { x: 650, label: 'SST-4 [k08..k82]' },
-        ].map((s) => (
-          <g key={s.label}>
-            <rect x={s.x} y="165" width="140" height="26" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-            <text x={s.x + 70} y="182" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
-              {s.label}
-            </text>
-          </g>
-        ))}
+      {/* L0 SSTables (Overlapping) */}
+      <rect x="206" y="158" width="624" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="220" y="182" fontSize="10" fontWeight="700" fill="var(--warn)">
+        L0 (Overlapping)
+      </text>
+      {[
+        { x: 350, label: 'SST-6 [k15..k70]' },
+        { x: 500, label: 'SST-5 [k10..k65]' },
+        { x: 650, label: 'SST-4 [k08..k82]' },
+      ].map((s) => (
+        <g key={s.label}>
+          <rect x={s.x} y="165" width="140" height="26" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+          <text x={s.x + 70} y="182" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
+            {s.label}
+          </text>
+        </g>
+      ))}
 
-        {/* Compaction Arrow L0 -> L1 */}
-        <path d="M 515 198 L 515 212" fill="none" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#archArrPurp)" />
-        <text x="618" y="209" fontSize="8.2" fontWeight="700" fill="var(--purple)">
-          Background Merge-Sort (Compaction)
-        </text>
+      {/* Compaction Arrow L0 -> L1 */}
+      <path d="M 515 198 L 515 212" fill="none" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#archArrPurp)" />
+      <text x="618" y="209" fontSize="8.2" fontWeight="700" fill="var(--purple)">
+        Background Merge-Sort (Compaction)
+      </text>
 
-        {/* L1 SSTables (Disjoint) */}
-        <rect x="206" y="213" width="624" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-        <text x="220" y="236" fontSize="10" fontWeight="700" fill="var(--purple)">
-          L1 (Disjoint)
-        </text>
-        {[
-          { x: 350, label: 'SST-3 [k01..k35]' },
-          { x: 500, label: 'SST-2 [k36..k68]' },
-          { x: 650, label: 'SST-1 [k69..k99]' },
-        ].map((s) => (
-          <g key={s.label}>
-            <rect x={s.x} y="219" width="140" height="26" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
-            <text x={s.x + 70} y="236" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
-              {s.label}
-            </text>
-          </g>
-        ))}
+      {/* L1 SSTables (Disjoint) */}
+      <rect x="206" y="213" width="624" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="220" y="236" fontSize="10" fontWeight="700" fill="var(--purple)">
+        L1 (Disjoint)
+      </text>
+      {[
+        { x: 350, label: 'SST-3 [k01..k35]' },
+        { x: 500, label: 'SST-2 [k36..k68]' },
+        { x: 650, label: 'SST-1 [k69..k99]' },
+      ].map((s) => (
+        <g key={s.label}>
+          <rect x={s.x} y="219" width="140" height="26" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
+          <text x={s.x + 70} y="236" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
+            {s.label}
+          </text>
+        </g>
+      ))}
 
-        {/* L2 SSTables (10x Larger Disjoint) */}
-        <rect x="206" y="259" width="624" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
-        <text x="220" y="282" fontSize="10" fontWeight="700" fill="var(--teal)">
-          L2 (10× Larger)
-        </text>
-        {[
-          { x: 350, w: 108, label: '[k01..k24]' },
-          { x: 466, w: 108, label: '[k25..k49]' },
-          { x: 582, w: 108, label: '[k50..k74]' },
-          { x: 698, w: 108, label: '[k75..k99]' },
-        ].map((s) => (
-          <g key={s.label}>
-            <rect x={s.x} y="265" width={s.w} height="26" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
-            <text x={s.x + s.w / 2} y="282" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
-              {s.label}
-            </text>
-          </g>
-        ))}
-      </svg>
-
-      <div className="lab-grid-3" style={{ gap: '0.6rem' }}>
-        <Fragment index={1} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent)' }}>
-              1. MemTable + Crash Log
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              Appends sequentially to an on-disk crash log (durability) and inserts into a RAM <strong>MemTable</strong>{' '}
-              — typically a <strong>SkipList</strong> (sorted list with randomized express-lane pointers for{' '}
-              <code>O(log M)</code> inserts &amp; lock-free reads, avoiding Red-Black Tree rotation locks).
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={2} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--warn)' }}>
-              2. Freeze &amp; Flush → SSTable
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              Once full, the MemTable freezes as immutable and flushes in one sequential write to an immutable{' '}
-              <strong>SSTable</strong> (Sorted String Table) in <code>L0</code>.
-            </div>
-          </div>
-        </Fragment>
-        <Fragment index={3} focusMode="highlight">
-          <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--purple)' }}>
-              3. Background Compaction
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              A merge-sort worker combines overlapping SSTables into larger, non-overlapping levels (<code>L1…Lk</code>
-              ), discarding overwritten versions and tombstones.
-            </div>
-          </div>
-        </Fragment>
-      </div>
-    </div>
+      {/* L2 SSTables (10x Larger Disjoint) */}
+      <rect x="206" y="259" width="624" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
+      <text x="220" y="282" fontSize="10" fontWeight="700" fill="var(--teal)">
+        L2 (10× Larger)
+      </text>
+      {[
+        { x: 350, w: 108, label: '[k01..k24]' },
+        { x: 466, w: 108, label: '[k25..k49]' },
+        { x: 582, w: 108, label: '[k50..k74]' },
+        { x: 698, w: 108, label: '[k75..k99]' },
+      ].map((s) => (
+        <g key={s.label}>
+          <rect x={s.x} y="265" width={s.w} height="26" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
+          <text x={s.x + s.w / 2} y="282" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--text)">
+            {s.label}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -531,8 +460,8 @@ function SstableAnatomySvg() {
       ))}
       {/* Prefix compression + restart point mini-diagram inside Data Blocks */}
       <rect x="32" y="110" width="416" height="23" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="240" y="125" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--ok)">Restart[0]:</tspan> &quot;user:42:a&quot; → <tspan fill="var(--text-muted)">(shared=8,&quot;b&quot;)</tspan> → <tspan fontWeight="700" fill="var(--ok)">Restart[1]:</tspan> &quot;user:43:a&quot; (binary-searchable!)
+      <text x="240" y="125" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--ok)">Restart[0]:</tspan> &quot;user:42:a&quot; → <tspan fill="var(--text-muted)">(shared=8,&quot;b&quot;)</tspan> → <tspan fontWeight="700" fill="var(--ok)">Restart[1]:</tspan> &quot;user:43:a&quot;
       </text>
 
       {/* Filter Block */}
@@ -653,10 +582,10 @@ function SstableAnatomySvg() {
 function PointLookupTombstonesSvg() {
   return (
     <svg
-      viewBox="0 0 860 300"
+      viewBox="0 0 860 338"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
-      aria-label="Point lookup search order from newest MemTable through L0, L1, and L2 showing how a Delete Tombstone overrides older SSTable values"
+      aria-label="Point lookup search order from newest MemTable through L0, L1, and L2 showing concrete read traces and how a Delete Tombstone overrides older SSTable values"
     >
       <defs>
         <marker id="tombArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -698,13 +627,13 @@ function PointLookupTombstonesSvg() {
       <text x="148" y="108" fontSize="10.2" fontWeight="700" fill="var(--warn)">
         2. L0 SSTables (Check ALL overlapping files newest → oldest!)
       </text>
-      <rect x="148" y="115" width="196" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
-      <text x="246" y="131" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        SST-6 (newer): k=42:"v2", k=70
+      <rect x="144" y="115" width="204" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
+      <text x="246" y="131" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        SST-6 (new): k=42:"v2", k=70:"v8"
       </text>
-      <rect x="356" y="115" width="198" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
-      <text x="455" y="131" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        SST-5 (older): k=10, k=42:"v1"
+      <rect x="356" y="115" width="202" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
+      <text x="457" y="131" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        SST-5 (old): k=10, k=42:"v1"
       </text>
 
       {/* Tier 3: L1 Disjoint */}
@@ -768,6 +697,15 @@ function PointLookupTombstonesSvg() {
       <text x="608" y="258" fontSize="8.8" fill="var(--text-secondary)">
         — otherwise old k=42:&quot;v0&quot; resurrects!
       </text>
+
+      {/* Bottom Concrete Write + Lookup Trace Bar */}
+      <rect x="18" y="290" width="824" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="430" y="306" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+        Concrete Trace: Put(k=25,&quot;v2&quot;) → WAL+MemTable  |  Get(k=25) → MemTable HIT (0 I/O)  |  Get(k=70) → MemTable miss → L0/SST-6 HIT
+      </text>
+      <text x="430" y="321" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Get(k=80) → MemTable miss → L0 miss → L1/SST-3 skip → L1/SST-4 HIT (&quot;z8&quot;)  |  Get(k=42) → MemTable † (STOP, ignores L0/L2!)
+      </text>
     </svg>
   );
 }
@@ -802,7 +740,7 @@ function RangeScanAndManifestVisual() {
             description:
               'Monotonic 56-bit write sequence counter sorted DESCENDING (newest first!). Seeking to (user_key, snapshot_seq) lands immediately on the newest visible version for that snapshot.',
             hardwareEffect:
-              'Powers both Point Get shadowing and MVCC read snapshots without extra pointers.',
+              'Powers both Point Get shadowing and MVCC (Multi-Version Concurrency Control) read snapshots without extra pointers.',
           },
           {
             id: 'type',
@@ -915,46 +853,46 @@ function RangeScanAndManifestVisual() {
 }
 
 function BloomFilterWorkedSvg() {
-  const bits = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0]; // 10-bit filter after "apple" (1,6) and "mango" (3,8)
+  const bits = [0, 1, 0, 1, 1, 0, 1, 0]; // 8-bit (1-byte) filter after "apple" (1,6) and "mango" (3,4)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
       <svg
         viewBox="0 0 860 250"
         style={{ width: '100%', height: 'auto', display: 'block' }}
         role="img"
-        aria-label="Worked 10-bit Bloom filter showing zero false negatives for peach and a false positive collision for grape"
+        aria-label="Worked 8-bit Bloom filter showing zero false negatives for peach and a false positive collision for grape"
       >
         {/* Top: Inserted Keys */}
         <rect x="18" y="10" width="404" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
         <text x="32" y="30" fontSize="10" fontWeight="700" fill="var(--accent)">
-          INSERTED KEYS INTO SSTABLE (m = 10 bits, k = 2 hashes)
+          INSERTED INTO 8-BIT FILTER (m = 8 bits / 1 B, k = 2 hashes)
         </text>
         <text x="32" y="51" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-          &quot;apple&quot; → h₁=1, h₂=6     ·     &quot;mango&quot; → h₁=3, h₂=8
+          &quot;apple&quot; → h₁=1, h₂=6     ·     &quot;mango&quot; → h₁=3, h₂=4
         </text>
 
         <rect x="438" y="10" width="404" height="58" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
-        <text x="452" y="30" fontSize="10" fontWeight="700" fill="var(--text)">
-          GOLDEN INVARIANT (Burton Bloom, 1970)
+        <text x="452" y="30" fontSize="9.6" fontWeight="700" fill="var(--text)">
+          GOLDEN INVARIANT · False-Positive Rate (FPR) vs. 0% FN
         </text>
         <text x="452" y="51" fontSize="9.4" fill="var(--text-secondary)">
           Any bit = 0 ⇒ <tspan fontWeight="700" fill="var(--ok)">100% ABSENT (0% FN)</tspan>  |  All bits = 1 ⇒ <tspan fontWeight="700" fill="var(--warn)">MAYBE PRESENT</tspan>
         </text>
 
-        {/* Middle: 10-bit Array */}
+        {/* Middle: 8-bit Array */}
         {bits.map((val, idx) => {
-          const x = 90 + idx * 68;
-          const isPeachZero = idx === 4;
+          const x = 116 + idx * 80;
+          const isPeachZero = idx === 5;
           const isGrapeHit = idx === 3 || idx === 6;
           return (
             <g key={idx}>
-              <text x={x + 28} y="92" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-faint)">
+              <text x={x + 32} y="92" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-faint)">
                 bit {idx}
               </text>
               <rect
                 x={x}
                 y="98"
-                width="56"
+                width="64"
                 height="40"
                 rx="6"
                 fill={
@@ -978,7 +916,7 @@ function BloomFilterWorkedSvg() {
                 strokeWidth={isPeachZero || isGrapeHit ? '2.2' : '1.4'}
               />
               <text
-                x={x + 28}
+                x={x + 32}
                 y="124"
                 textAnchor="middle"
                 fontSize="14"
@@ -995,10 +933,10 @@ function BloomFilterWorkedSvg() {
         {/* Bottom Left: True Negative ("peach") */}
         <rect x="18" y="158" width="404" height="82" rx="8" fill="var(--teal-soft)" stroke="var(--teal-border)" strokeWidth="1.5" />
         <text x="34" y="179" fontSize="10.5" fontWeight="700" fill="var(--teal)">
-          Query 1: Get(&quot;peach&quot;) → h₁=1 (bit=1), h₂=4 (bit=0)
+          Query 1: Get(&quot;peach&quot;) → h₁=1 (bit=1), h₂=5 (bit=0)
         </text>
         <text x="34" y="200" fontSize="9.3" fill="var(--text)">
-          Bit 4 is <tspan fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">0</tspan> ⇒ &quot;peach&quot; was NEVER inserted into this SSTable!
+          Bit 5 is <tspan fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">0</tspan> ⇒ &quot;peach&quot; was NEVER inserted into this SSTable!
         </text>
         <text x="34" y="222" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
           RESULT: SKIP ENTIRE SSTABLE (0 DISK I/O · GUARANTEED SAFE)
@@ -1020,84 +958,72 @@ function BloomFilterWorkedSvg() {
   );
 }
 
-function PrefixAndRibbonVisual() {
+function PrefixBloomSvg() {
   return (
-    <div className="lab-grid-2" style={{ gap: '0.7rem' }}>
-      <Fragment index={0} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.6rem 0.72rem' }}>
-          <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
-            1. Prefix Bloom Filter (Composite-Key Range Seeks)
-          </div>
-          <svg
-            viewBox="0 0 410 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Prefix Bloom Filter hashing composite key prefix user:42 so Seek(user:42:) skips SSTables without matching records"
-          >
-            <defs>
-              <marker id="pmrArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-              </marker>
-            </defs>
-            <text x="6" y="16" fontSize="9.2" fill="var(--text-muted)">
-              Full-key Bloom fails on Seek(&quot;user:42:&quot;) because suffix is unknown.
-            </text>
-            <rect x="6" y="28" width="128" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-            <text x="70" y="46" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-              user:42
-            </text>
-            <rect x="134" y="28" width="108" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-            <text x="188" y="46" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              :msg:09
-            </text>
-            <path d="M 70 56 L 70 76 L 138 76" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#pmrArrOk)" />
-            <rect x="142" y="64" width="260" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-            <text x="272" y="81" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-              Hash(&quot;user:42&quot;) → SSTable Prefix Filter
-            </text>
-            <text x="6" y="114" fontSize="8.9" fill="var(--text-secondary)">
-              Seek(&quot;user:42:&quot;) skips every SSTable holding zero rows for user:42!
-            </text>
-          </svg>
-        </div>
-      </Fragment>
+    <svg
+      viewBox="0 0 410 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Prefix Bloom Filter hashing composite key prefix user:42 so Seek(user:42:) skips SSTables without matching records"
+    >
+      <defs>
+        <marker id="pmrArrOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+      <text x="6" y="16" fontSize="9.2" fill="var(--text-muted)">
+        Full-key Bloom fails on Seek(&quot;user:42:&quot;) because suffix is unknown.
+      </text>
+      <rect x="6" y="28" width="128" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="70" y="46" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        user:42
+      </text>
+      <rect x="134" y="28" width="108" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="188" y="46" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        :msg:09
+      </text>
+      <path d="M 70 56 L 70 76 L 138 76" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#pmrArrOk)" />
+      <rect x="142" y="64" width="260" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="272" y="81" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Hash(&quot;user:42&quot;) → SSTable Prefix Filter
+      </text>
+      <text x="6" y="114" fontSize="8.9" fill="var(--text-secondary)">
+        Seek(&quot;user:42:&quot;) skips every SSTable holding zero rows for user:42!
+      </text>
+    </svg>
+  );
+}
 
-      <Fragment index={1} focusMode="highlight">
-        <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.6rem 0.72rem' }}>
-          <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
-            2. RocksDB Ribbon Filter vs. Bloom (Bits / Key @ 1% FPR)
-          </div>
-          <svg
-            viewBox="0 0 412 132"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-            role="img"
-            aria-label="Ribbon Filter vs Bloom Filter bit budget comparison showing ~7.0 bits per key versus 9.58 bits per key and 6.64 info-theoretic minimum"
-          >
-            <text x="6" y="16" fontSize="9.1" fill="var(--text-muted)">
-              Solves banded GF(2) XOR system of width w (64–128b) at SSTable build!
-            </text>
-            {[
-              { y: 28, lbl: 'Standard Bloom', w: 186, val: '9.58 ≈ 10.0 b/key', fill: 'var(--accent)' },
-              { y: 55, lbl: 'RocksDB Ribbon', w: 132, val: '~7.0 b/key (−27–30%!)', fill: 'var(--purple)' },
-              { y: 82, lbl: 'Info-Theory Min', w: 124, val: 'log₂(1/0.01) = 6.64 b', fill: 'var(--teal)' },
-            ].map((bar) => (
-              <g key={bar.lbl}>
-                <text x="6" y={bar.y + 13} fontSize="8.8" fontWeight="700" fill="var(--text)">
-                  {bar.lbl}
-                </text>
-                <rect x="104" y={bar.y + 2} width={bar.w} height="15" rx="3" fill={bar.fill} />
-                <text x={110 + bar.w} y={bar.y + 13} fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
-                  {bar.val}
-                </text>
-              </g>
-            ))}
-            <text x="6" y="116" fontSize="8.7" fill="var(--text-secondary)">
-              Hybrid: fast Bloom on churning L0–L2; compact Ribbon on cold deep levels.
-            </text>
-          </svg>
-        </div>
-      </Fragment>
-    </div>
+function RibbonFilterSvg() {
+  return (
+    <svg
+      viewBox="0 0 412 132"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Ribbon Filter vs Bloom Filter bit budget comparison showing ~7.0 bits per key versus 9.58 bits per key and 6.64 info-theoretic minimum"
+    >
+      <text x="6" y="16" fontSize="8.8" fill="var(--text-muted)">
+        Solves banded Galois Field GF(2) mod-2 XOR system (w=64–128b) at build!
+      </text>
+      {[
+        { y: 28, lbl: 'Standard Bloom', w: 178, val: '9.58 ≈ 10.0 BPE', fill: 'var(--accent)' },
+        { y: 55, lbl: 'RocksDB Ribbon', w: 126, val: '~7.0 BPE (−27–30%!)', fill: 'var(--purple)' },
+        { y: 82, lbl: 'Info-Theory Min', w: 118, val: 'log₂(1/0.01) = 6.64 BPE', fill: 'var(--teal)' },
+      ].map((bar) => (
+        <g key={bar.lbl}>
+          <text x="6" y={bar.y + 13} fontSize="8.8" fontWeight="700" fill="var(--text)">
+            {bar.lbl}
+          </text>
+          <rect x="104" y={bar.y + 2} width={bar.w} height="15" rx="3" fill={bar.fill} />
+          <text x={110 + bar.w} y={bar.y + 13} fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+            {bar.val}
+          </text>
+        </g>
+      ))}
+      <text x="6" y="116" fontSize="8.7" fill="var(--text-secondary)">
+        Hybrid: fast Bloom on churning L0–L2; compact Ribbon on cold deep levels.
+      </text>
+    </svg>
   );
 }
 
@@ -1145,7 +1071,41 @@ export const lsmAndBloomFiltersTopic: Topic = {
           fragments: 2,
           takeaway:
             'In-place B+Tree updates rewrite an entire 8–16 KiB page for every tiny random mutation, creating >100× page-level Write Amplification and random I/O stalls.',
-          visual: <BTreeWriteBottleneckSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Fragment index={0}>
+                <BTreeWriteBottleneckGraphic />
+              </Fragment>
+
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      Formal Definition: Write Amplification (WA)
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <MathFormula tex="\text{WA} = \frac{\text{Physical Bytes Written to Storage}}{\text{Logical Bytes Written by Application}}" />
+                      . Modifying <code>100 B</code> on a <code>16 KiB</code> B+Tree leaf page forces a{' '}
+                      <strong>163.8×</strong> page-level write amplification — before even counting Write-Ahead Log
+                      (WAL) writes or SSD Flash Translation Layer (FTL) garbage collection.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.7rem 0.9rem', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      When B+Trees Hurt Most
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      When write keys are <strong>non-sequential</strong> (UUIDs, user IDs, secondary indexes) and the
+                      working set exceeds the Buffer Pool (Ch. 3), every update triggers a <em>random disk read</em> to
+                      load the target leaf plus a <em>random 16 KiB dirty-page writeback</em>.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           terms: ['Write Amplification', 'random I/O', 'page-level update', 'SSD wear', 'page fragmentation'],
           notes: (
             <>
@@ -1243,7 +1203,50 @@ export const lsmAndBloomFiltersTopic: Topic = {
           fragments: 3,
           takeaway:
             'Every write hits an append-only crash log + sorted RAM MemTable; full MemTables freeze and flush sequentially into immutable on-disk SSTables merged by background compaction.',
-          visual: <LsmArchitectureSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <Fragment index={0}>
+                <LsmArchitectureGraphic />
+              </Fragment>
+
+              <div className="lab-grid-3" style={{ gap: '0.6rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', minWidth: 0 }}>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent)' }}>
+                      1. MemTable + WAL (Write-Ahead Log)
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Appends sequentially to an on-disk Write-Ahead Log (WAL) for durability and inserts into a RAM{' '}
+                      <strong>MemTable</strong> (in-memory sorted table) — typically a <strong>SkipList</strong>{' '}
+                      (express-lane pointers for <MathFormula tex="O(\log M)" /> inserts &amp; lock-free reads).
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', minWidth: 0 }}>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--warn)' }}>
+                      2. Freeze &amp; Flush → SSTable
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Once full, the MemTable freezes as immutable and flushes in one sequential write to an immutable{' '}
+                      <strong>SSTable</strong> (Sorted String Table) in <code>L0</code>.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', minWidth: 0 }}>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--purple)' }}>
+                      3. Background Compaction
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      A merge-sort worker combines overlapping SSTables into larger, non-overlapping levels (
+                      <code>L1…Lk</code>), discarding overwritten versions and tombstones.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           terms: ['MemTable', 'SkipList', 'Immutable MemTable', 'Append-Only Crash Log', 'SSTable', 'Compaction'],
           notes: (
             <>
@@ -1513,13 +1516,26 @@ export const lsmAndBloomFiltersTopic: Topic = {
           ),
           terms: ['Tombstone', 'bottommost compaction', 'space reclamation'],
           notes: (
-            <p>
-              This is one of the most common on-call surprises for engineers migrating from B+Tree databases or
-              expecting <code>DELETE</code> to behave like <code>rm</code>. When a disk is already at 95% capacity,
-              running massive point <code>DELETE</code> loops on an LSM engine can actually push the disk to 100% and
-              halt the node! In Section 5.2.2 we cover Range Tombstones and TTL-based FIFO/Time-Window compaction to
-              avoid this trap.
-            </p>
+            <>
+              <p>
+                This is one of the most common on-call surprises when operating an LSM-tree engine: engineers expect{' '}
+                <code>DELETE</code> to work like <code>rm</code> and immediately free disk blocks, yet disk usage{' '}
+                <strong>grows</strong> from 100 GB to 104 GB. Why? Because SSTables are <strong>immutable</strong>,
+                every <code>Delete(k)</code> must append a new <strong>Tombstone</strong> record into the MemTable
+                (~4 GB across 80M rows), flush it to <code>L0</code>, and preserve it through intermediate compactions (
+                <code>L0 → L1</code>) so older values in <code>Lmax</code> cannot resurrect. Space is only reclaimed when
+                compaction carries those tombstones all the way down to the bottommost level and discards both the
+                obsolete rows and the tombstones together.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> misattributes the 4 GB growth to OS page-cache syncing
+                rather than physical tombstone records; <strong>(C)</strong> wrongly claims LSM-trees cannot reclaim
+                deleted space without a full dump/reload, ignoring background bottommost compaction; and{' '}
+                <strong>(D)</strong> confuses LSM immutable append-only flushes with B+Tree in-place leaf splits. When
+                a disk is already at 95% capacity, running bulk point deletes can push the node to 100% — which is why
+                Section 5.2.2 introduces Range Tombstones and TTL-based FIFO/Time-Window compaction.
+              </p>
+            </>
           ),
         },
       ],
@@ -1564,25 +1580,27 @@ export const lsmAndBloomFiltersTopic: Topic = {
                 checking the disk for each SSTable whose <code>[min, max]</code> covers <code>&quot;peach&quot;</code>{' '}
                 would perform up to <strong>14 random disk reads</strong> just to return <code>NOT FOUND</code>!
               </p>
-              <h4>How a Bloom Filter Works (Burton H. Bloom, 1970)</h4>
+              <h4>How an 8-Bit (1-Byte) Bloom Filter Works (Burton H. Bloom, 1970)</h4>
               <ol>
                 <li>
-                  Allocate an array of <MathFormula tex="m" /> bits, initially all <code>0</code>, and choose{' '}
-                  <MathFormula tex="k" /> independent hash functions{' '}
-                  <MathFormula tex="h_1(x), \dots, h_k(x) \in \{0, \dots, m-1\}" />.
+                  Allocate an array of <MathFormula tex="m = 8" /> bits (just 1 byte!), initially all <code>0</code>, and
+                  choose <MathFormula tex="k = 2" /> independent hash functions{' '}
+                  <MathFormula tex="h_1(x), h_2(x) \in \{0, \dots, 7\}" />.
                 </li>
                 <li>
                   <strong>Insert(x):</strong> When building an SSTable during flush/compaction, set all{' '}
-                  <MathFormula tex="k" /> positions <MathFormula tex="\text{bits}[h_i(x)] \leftarrow 1" />.
+                  <MathFormula tex="k" /> positions <MathFormula tex="\text{bits}[h_i(x)] \leftarrow 1" />. Inserting{' '}
+                  <code>&quot;apple&quot;</code> (1, 6) and <code>&quot;mango&quot;</code> (3, 4) produces{' '}
+                  <code>[0, 1, 0, 1, 1, 0, 1, 0]</code>.
                 </li>
                 <li>
                   <strong>MightContain(q):</strong> To test query key <code>q</code>, inspect the{' '}
-                  <MathFormula tex="k" /> bit positions <MathFormula tex="h_1(q), \dots, h_k(q)" />:
+                  <MathFormula tex="k" /> bit positions <MathFormula tex="h_1(q), h_2(q)" />:
                   <ul>
                     <li>
-                      If <strong>any bit is 0</strong> (like bit 4 for <code>&quot;peach&quot;</code>):{' '}
-                      <code>q</code> was <strong>definitely never inserted</strong>. Skip the SSTable with{' '}
-                      <strong>zero disk I/O</strong>! False negatives are mathematically impossible (0%).
+                      If <strong>any bit is 0</strong> (like bit 5 for <code>&quot;peach&quot;</code> where{' '}
+                      <code>h₁=1, h₂=5</code>): <code>q</code> was <strong>definitely never inserted</strong>. Skip the
+                      SSTable with <strong>zero disk I/O</strong>! False negatives are mathematically impossible (0%).
                     </li>
                     <li>
                       If <strong>all k bits are 1</strong> (like bits 3 and 6 for <code>&quot;grape&quot;</code>):{' '}
@@ -1642,9 +1660,9 @@ export const lsmAndBloomFiltersTopic: Topic = {
                   note: 'Too few hashes leave too few checks; too many hashes saturate the bit array with 1s. Optimum occurs when exactly 50% of bits are 1!',
                 },
                 {
-                  label: 'Bits per Key Required for Target False-Positive Rate p',
-                  tex: 'p = \\left(\\frac{1}{2}\\right)^{k^*} \\implies \\frac{m}{n} = -\\frac{\\ln p}{(\\ln 2)^2} \\approx 1.44\\log_2\\!\\left(\\frac{1}{p}\\right) \\implies \\mathbf{9.58 \\approx 10\\text{ bits/key}} \\text{ at } p=1\\%',
-                  note: 'Plug in p = 0.01: 1.44 × log₂(100) ≈ 9.58 bits/key with k* = 7. Every +4.8 bits/key reduces FPR by 10× (15 bits → 0.1%, 20 bits → 0.01%).',
+                  label: 'Bits Per Entry (BPE / Bits per Key) Required for Target False-Positive Rate (FPR) p',
+                  tex: 'p = \\left(\\frac{1}{2}\\right)^{k^*} \\implies \\text{BPE} = \\frac{m}{n} = -\\frac{\\ln p}{(\\ln 2)^2} \\approx 1.44\\log_2\\!\\left(\\frac{1}{p}\\right) \\implies \\mathbf{9.58 \\approx 10\\text{ BPE}} \\text{ at } p=1\\%',
+                  note: 'Plug in p = 0.01: 1.44 × log₂(100) ≈ 9.58 BPE (bits per entry/key) with k* = 7. Every +4.8 BPE reduces FPR by 10× (15 BPE → 0.1%, 20 BPE → 0.01%).',
                 },
               ]}
             />
@@ -1707,7 +1725,27 @@ export const lsmAndBloomFiltersTopic: Topic = {
           fragments: 1,
           takeaway:
             'Prefix Bloom filters accelerate composite-key seeks; Ribbon filters solve a banded GF(2) linear system to approach the Carter et al. log₂(1/p) space bound (~7.0 vs. 9.58 bits/key at 1% FPR).',
-          visual: <PrefixAndRibbonVisual />,
+          visual: (
+            <div className="lab-grid-2" style={{ gap: '0.7rem' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.6rem 0.72rem', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
+                    1. Prefix Bloom Filter (Composite-Key Range Seeks)
+                  </div>
+                  <PrefixBloomSvg />
+                </div>
+              </Fragment>
+
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.6rem 0.72rem', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.82rem', marginBottom: '0.25rem' }}>
+                    2. Ribbon vs. Bloom (BPE @ 1% False-Positive Rate / FPR)
+                  </div>
+                  <RibbonFilterSvg />
+                </div>
+              </Fragment>
+            </div>
+          ),
           terms: ['Prefix Bloom Filter', 'Ribbon Filter', 'Range Filter', 'composite key'],
           notes: (
             <>
@@ -1816,12 +1854,26 @@ export const lsmAndBloomFiltersTopic: Topic = {
           ),
           terms: ['optimal hash count', 'Prefix Bloom Filter', 'Ribbon Filter', 'False Positive Rate'],
           notes: (
-            <p>
-              In Topic 5.2, once we derive how <strong>Leveled Compaction</strong> creates a 10×-per-level key pyramid
-              with ~90% of keys in the bottommost level <code>Lmax</code>, we will layer{' '}
-              <strong>Monkey level-aware bit allocation</strong> on top of Bloom and Ribbon filters to slash total
-              cluster filter RAM even further!
-            </p>
+            <>
+              <p>
+                Walk through the three parts of this diagnostic: First, a standard full-key Bloom filter hashes the
+                entire <code>(tenant_id, user_id, timestamp)</code> tuple, so a prefix seek with an unknown timestamp
+                suffix cannot probe it — you must register a <strong>Prefix Extractor</strong> on{' '}
+                <code>(tenant_id, user_id)</code> so RocksDB inserts the prefix hash into the filter. Second, at a fixed{' '}
+                <code>10 bits/key</code> budget, the optimal hash count is <MathFormula tex="k^* = 10 \ln 2 \approx 7" />,
+                where half of all bits are <code>1</code>; pushing <MathFormula tex="k" /> up to <code>20</code> sets
+                ~86.5% of bits to <code>1</code>, jumping the false-positive rate from ~1% to{' '}
+                <MathFormula tex="0.865^{20} \approx 5.5\%" /> (5× worse!). Third, RocksDB <strong>Ribbon filters</strong>{' '}
+                solve a banded <MathFormula tex="\text{GF}(2)" /> XOR system at build time to cut memory from ~9.58 to
+                ~7.0 bits/key (~30% savings) at the same 1% FPR.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> wrongly assumes more hashes always reduce FPR and
+                misunderstands prefix hashing; <strong>(C)</strong> falsely claims extra hashes can cause false
+                negatives (Bloom filters have 0% FN regardless of <MathFormula tex="k" />); and <strong>(D)</strong>{' '}
+                misses that full-key Bloom filters cannot match partial prefix queries at all.
+              </p>
+            </>
           ),
         },
       ],

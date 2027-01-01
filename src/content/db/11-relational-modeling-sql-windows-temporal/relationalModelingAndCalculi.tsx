@@ -27,8 +27,8 @@ function ErToRelationalSvg() {
 
       {/* 1:N Edge Customer -> Order */}
       <line x1="154" y1="71" x2="294" y2="71" stroke="var(--accent)" strokeWidth="2" />
-      <rect x="184" y="57" width="80" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="224" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="166" y="57" width="116" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="224" y="74" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         1 : N (places)
       </text>
 
@@ -44,11 +44,11 @@ function ErToRelationalSvg() {
       {/* Identifying 1:N Edge Order -> Weak Entity OrderItem */}
       <line x1="430" y1="71" x2="574" y2="71" stroke="var(--purple)" strokeWidth="3.2" />
       <line x1="430" y1="71" x2="574" y2="71" stroke="var(--bg-elevated)" strokeWidth="1" />
-      <rect x="448" y="54" width="110" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="503" y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="438" y="54" width="128" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="502" y="68" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         1 : N Identifying
       </text>
-      <text x="503" y="81" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="502" y="81" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
         total participation
       </text>
 
@@ -106,7 +106,7 @@ function ErToRelationalSvg() {
       <text x="510" y="191" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
         PK (order_id, line_no)
       </text>
-      <text x="510" y="208" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="510" y="208" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
         order_id [FK → orders ON DELETE CASCADE]
       </text>
       <text x="510" y="232" fontSize="9.3" fill="var(--text-muted)">
@@ -137,10 +137,10 @@ function EerSubtypeSvg() {
         overdraft_limit, apy_bps)
       </text>
       <rect x="24" y="86" width="218" height="46" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="32" y="103" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="36" y="103" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1 | &apos;CHK&apos; | 500 | 200 | NULL
       </text>
-      <text x="32" y="120" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="36" y="120" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         2 | &apos;SAV&apos; | 900 | NULL | 450
       </text>
       <text x="24" y="154" fontSize="9.5" fill="var(--ok)">
@@ -159,33 +159,33 @@ function EerSubtypeSvg() {
       <text x="390" y="30" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
         2. Table-per-Type (CTI)
       </text>
-      <rect x="281" y="48" width="218" height="36" rx="5" fill="var(--bg-code)" stroke="var(--accent-border)" />
-      <text x="290" y="64" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="279" y="48" width="222" height="36" rx="5" fill="var(--bg-code)" stroke="var(--accent-border)" />
+      <text x="291" y="64" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         accounts(id [PK], kind, balance)
       </text>
-      <text x="290" y="77" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="291" y="77" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         UNIQUE (id, kind) ← enforces disjoint
       </text>
 
-      <rect x="281" y="92" width="104" height="44" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="289" y="108" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="279" y="92" width="108" height="44" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="333" y="108" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         checking
       </text>
-      <text x="289" y="122" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="333" y="121" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         (id, kind=&apos;CHK&apos;)
       </text>
-      <text x="289" y="132" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="333" y="132" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         overdraft_limit
       </text>
 
-      <rect x="395" y="92" width="104" height="44" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="403" y="108" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="393" y="92" width="108" height="44" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="447" y="108" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         savings
       </text>
-      <text x="403" y="122" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="447" y="121" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         (id, kind=&apos;SAV&apos;)
       </text>
-      <text x="403" y="132" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="447" y="132" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         apy_bps
       </text>
 
@@ -206,17 +206,17 @@ function EerSubtypeSvg() {
         3. Concrete Class (TPC)
       </text>
       <rect x="538" y="50" width="218" height="38" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="546" y="65" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="550" y="65" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         checking_accounts
       </text>
-      <text x="546" y="79" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="550" y="79" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         (id, balance, overdraft_limit)
       </text>
       <rect x="538" y="96" width="218" height="38" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="546" y="111" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="550" y="111" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         savings_accounts
       </text>
-      <text x="546" y="125" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="550" y="125" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         (id, balance, apy_bps)
       </text>
       <text x="538" y="156" fontSize="9.5" fill="var(--ok)">
@@ -249,19 +249,19 @@ function FifthNormalFormSvg() {
         All-key relation: PK = (S, P, J), zero FDs/MVDs
       </text>
       <rect x="24" y="55" width="252" height="94" rx="5" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="34" y="72" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="36" y="72" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Supplier | Part | Project
       </text>
-      <text x="34" y="90" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="90" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         Acme     | Bolt | Apollo
       </text>
-      <text x="34" y="107" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="107" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         Acme     | Nut  | Gemini
       </text>
-      <text x="34" y="124" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="124" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         Beta     | Bolt | Gemini
       </text>
-      <text x="34" y="141" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="36" y="141" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
         Acme     | Bolt | Gemini  ← cyclic rule!
       </text>
       <text x="24" y="170" fontSize="9.2" fill="var(--text-secondary)">
@@ -287,7 +287,7 @@ function FifthNormalFormSvg() {
         Joining on P alone invents:
       </text>
       <rect x="356" y="82" width="174" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="364" y="102" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="443" y="102" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         (Beta, Bolt, Apollo) ✗
       </text>
       <text x="356" y="134" fontSize="9.3" fill="var(--text-secondary)">
@@ -306,15 +306,15 @@ function FifthNormalFormSvg() {
         5NF 3-Way Split: LOSSLESS
       </text>
       <rect x="568" y="42" width="188" height="34" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="576" y="63" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="580" y="63" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         CanSupply(S, P)
       </text>
       <rect x="568" y="82" width="188" height="34" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="576" y="103" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="580" y="103" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ProjectNeeds(P, J)
       </text>
       <rect x="568" y="122" width="188" height="34" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="576" y="143" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="580" y="143" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ServesProject(S, J)
       </text>
       <text x="568" y="176" fontSize="9.2" fontWeight="700" fill="var(--ok)">
@@ -396,7 +396,22 @@ export const relationalModelingAndCalculiTopic: Topic = {
           tag: 'First Principles',
           takeaway:
             'Strong entities receive standalone Primary Keys; 1:N foreign keys live on the N-side; weak entities derive a composite PK from their owner’s FK plus a local discriminator.',
-          visual: <ErToRelationalSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.52rem 0.72rem', borderLeft: '4px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>What &amp; Why:</strong> Before writing SQL table definitions (<strong>DDL</strong> — Data
+                  Definition Language, such as <code>CREATE TABLE</code>), teams sketch domain objects and links in an{' '}
+                  <strong>Entity-Relationship (ER)</strong> diagram so ownership and cardinality rules are clear. Every
+                  table uses a <strong>Primary Key (PK)</strong> to uniquely identify each row, and a{' '}
+                  <strong>Foreign Key (FK)</strong> column to reference a parent row&apos;s PK.{' '}
+                  <strong>Worked Example:</strong> Customer <code>#42</code> places Order <code>#901</code>, which owns
+                  line items <code>(901, 1)</code> and <code>(901, 2)</code>.
+                </div>
+              </div>
+              <ErToRelationalSvg />
+            </div>
+          ),
           terms: ['ER Diagram', 'Weak Entity', 'Identifying Relationship'],
           notes: (
             <>
@@ -452,10 +467,20 @@ export const relationalModelingAndCalculiTopic: Topic = {
             'STI maximizes read speed with sparse NULLs; CTI enforces 3NF cleanly using composite (id, kind) FKs to prevent overlapping subtypes; TPC isolates leaf tables at the cost of breaking cross-subtype Foreign Keys.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderLeft: '4px solid var(--purple)' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>Define-Before-Use:</strong> An <strong>Enhanced ER (EER)</strong> diagram extends ER with
+                  supertype/subtype (&quot;is-a&quot;) inheritance (e.g., an <code>Account</code> is either{' '}
+                  <code>Checking</code> or <code>Savings</code>). Because SQL tables lack native cross-table
+                  polymorphic FKs, engineers choose among three mappings: <strong>Single Table Inheritance (STI)</strong>{' '}
+                  (one wide table), <strong>Class Table Inheritance (CTI)</strong> (base table + one table per subtype),
+                  or <strong>Table-per-Concrete-Class (TPC)</strong> (separate standalone subtype tables).
+                </div>
+              </div>
               <EerSubtypeSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.78rem', marginBottom: '0.15rem' }}>
                       Disjointness Invariant in CTI (No Triggers Needed!)
                     </div>
@@ -464,8 +489,8 @@ export const relationalModelingAndCalculiTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', fontSize: '0.78rem', marginBottom: '0.15rem' }}>
                       When to Pick Each Mapping
                     </div>
@@ -526,42 +551,53 @@ export const relationalModelingAndCalculiTopic: Topic = {
           takeaway:
             'IMMEDIATE constraints fail mid-statement on cyclic FKs or row-swapping UPDATEs; DEFERRABLE INITIALLY DEFERRED postpones validation until COMMIT while preserving atomic ACID invariants.',
           visual: (
-            <CodeWalkthrough
-              title="Solving Cyclic Foreign Keys & Rank Swaps with DEFERRABLE"
-              filename="schema_constraints.sql"
-              language="sql"
-              code={DEFERRABLE_DDL_SQL}
-              steps={[
-                {
-                  title: 'Chicken-and-Egg Cyclic Reference',
-                  lines: [2, 3, 4, 5, 6, 8, 9, 10, 11],
-                  tag: 'Cycle',
-                  explanation:
-                    'Every department requires a valid head_emp_id, and every employee belongs to a valid dept_id. Under IMMEDIATE checking, neither table can accept the very first INSERT!',
-                },
-                {
-                  title: 'Defer FK Validation to COMMIT',
-                  lines: [14, 15, 16, 17],
-                  tag: 'DEFERRED',
-                  explanation:
-                    'Marking fk_dept_head DEFERRABLE INITIALLY DEFERRED allows BEGIN → INSERT dept → INSERT emp → COMMIT; the DBMS records pending checks and verifies both rows exist before COMMIT succeeds.',
-                },
-                {
-                  title: 'In-Place Swap Trap on UNIQUE',
-                  lines: [20, 21, 22, 23, 24, 25, 26],
-                  tag: 'Row Swap',
-                  explanation:
-                    'Even inside one UPDATE statement (SET position = 3 - position), PostgreSQL evaluates IMMEDIATE UNIQUE constraints row-by-row as tuples are written — raising 23505 when row 1 briefly collides with row 2.',
-                },
-                {
-                  title: 'Transaction-Scoped SET CONSTRAINTS',
-                  lines: [28, 29, 30, 31, 32],
-                  tag: 'Atomic Swap',
-                  explanation:
-                    'DEFERRABLE INITIALLY IMMEDIATE keeps normal writes fail-fast, while SET CONSTRAINTS uq_pos DEFERRED lets a swap transaction check uniqueness once both rows are updated at COMMIT.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--warn)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Why Defer Validation?</strong> By default, SQL checks every FK and <code>UNIQUE</code> rule{' '}
+                  <em>row-by-row during each statement</em> (<code>IMMEDIATE</code>). That breaks when Department{' '}
+                  <code>#10</code> needs Head Employee <code>#7</code> before <code>#7</code> exists, or when swapping
+                  playlist positions <code>1 ↔ 2</code> momentarily sets both rows to position <code>2</code> mid-update.
+                  Marking a constraint <code>DEFERRABLE</code> moves validation to transaction <code>COMMIT</code>.
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="Solving Cyclic Foreign Keys & Rank Swaps with DEFERRABLE"
+                filename="schema_constraints.sql"
+                language="sql"
+                code={DEFERRABLE_DDL_SQL}
+                steps={[
+                  {
+                    title: 'Chicken-and-Egg Cyclic Reference',
+                    lines: [2, 3, 4, 5, 6, 8, 9, 10, 11],
+                    tag: 'Cycle',
+                    explanation:
+                      'Every department requires a valid head_emp_id, and every employee belongs to a valid dept_id. Under IMMEDIATE checking, neither table can accept the very first INSERT!',
+                  },
+                  {
+                    title: 'Defer FK Validation to COMMIT',
+                    lines: [14, 15, 16, 17],
+                    tag: 'DEFERRED',
+                    explanation:
+                      'Marking fk_dept_head DEFERRABLE INITIALLY DEFERRED allows BEGIN → INSERT dept → INSERT emp → COMMIT; the DBMS records pending checks and verifies both rows exist before COMMIT succeeds.',
+                  },
+                  {
+                    title: 'In-Place Swap Trap on UNIQUE',
+                    lines: [20, 21, 22, 23, 24, 25, 26],
+                    tag: 'Row Swap',
+                    explanation:
+                      'Even inside one UPDATE statement (SET position = 3 - position), PostgreSQL evaluates IMMEDIATE UNIQUE constraints row-by-row as tuples are written — raising 23505 when row 1 briefly collides with row 2.',
+                  },
+                  {
+                    title: 'Transaction-Scoped SET CONSTRAINTS',
+                    lines: [28, 29, 30, 31, 32],
+                    tag: 'Atomic Swap',
+                    explanation:
+                      'DEFERRABLE INITIALLY IMMEDIATE keeps normal writes fail-fast, while SET CONSTRAINTS uq_pos DEFERRED lets a swap transaction check uniqueness once both rows are updated at COMMIT.',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['DEFERRABLE Constraint', 'Generated Column', 'UNIQUE', 'FOREIGN KEY'],
           notes: (
@@ -622,11 +658,26 @@ export const relationalModelingAndCalculiTopic: Topic = {
           ),
           terms: ['Class Table Inheritance (CTI)', 'EER Supertype/Subtype', 'DEFERRABLE Constraint'],
           notes: (
-            <p>
-              This composite <code>(id, discriminator)</code> superkey pattern is one of the cleanest tools in
-              relational modeling: it turns an EER disjointness constraint into purely declarative, B+Tree-backed
-              referential integrity with zero trigger code.
-            </p>
+            <>
+              <p>
+                Walk through why option <strong>B</strong> is the only schema that satisfies both invariants
+                declaratively. In Class Table Inheritance (CTI), a plain <code>FOREIGN KEY (id)</code> from{' '}
+                <code>car</code> and <code>truck</code> to <code>vehicles(id)</code> only guarantees that a row&apos;s
+                parent exists — it cannot stop the same <code>id = 42</code> from being inserted into both{' '}
+                <code>car</code> and <code>truck</code>!
+              </p>
+              <p>
+                By placing a type discriminator <code>vtype</code> on <code>vehicles</code> and declaring{' '}
+                <code>UNIQUE (id, vtype)</code>, the parent row locks in a single type (say <code>(42, &apos;CAR&apos;)</code>).
+                Meanwhile, <code>car</code> pins <code>vtype</code> to <code>&apos;CAR&apos;</code> via{' '}
+                <code>GENERATED ALWAYS AS (&apos;CAR&apos;) STORED</code> (or a <code>CHECK</code> constraint) and points
+                its composite FK <code>(id, vtype)</code> at <code>vehicles(id, vtype)</code>. Any attempt to also insert{' '}
+                <code>id = 42</code> into <code>truck</code> fails immediately because <code>(42, &apos;TRUCK&apos;)</code>{' '}
+                does not exist in <code>vehicles</code>. Option A sacrifices the single-column parent FK on{' '}
+                <code>registrations</code>, option C only delays validation without checking cross-table uniqueness, and
+                option D&apos;s per-table <code>UNIQUE</code> indexes never see each other.
+              </p>
+            </>
           ),
         },
       ],
@@ -663,32 +714,45 @@ export const relationalModelingAndCalculiTopic: Topic = {
           takeaway:
             'TRC quantifies over tuple variables {t | P(t)} (closer to SQL aliases); DRC quantifies over scalar domain variables {<x,y> | P(x,y)} (basis of QBE & Datalog); universal ∀ queries translate into double-negated NOT EXISTS.',
           visual: (
-            <Derivation
-              title="From Tuple Calculus (TRC) & Domain Calculus (DRC) to SQL Relational Division"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Tuple Relational Calculus (TRC) Query Form',
-                  tex: '\\{ t \\mid t \\in \\text{Orders} \\land t.\\text{total} > 100 \\land \\exists c \\in \\text{Customers}\\,(c.\\text{id} = t.\\text{cust\\_id} \\land c.\\text{tier} = \\text{\\textquotesingle Pro\\textquotesingle}) \\}',
-                  note: 'Tuple variables (t, c) range over rows. SQL directly mirrors TRC: tuple variables become FROM/alias bindings.',
-                },
-                {
-                  label: 'Domain Relational Calculus (DRC) Query Form',
-                  tex: '\\{ \\langle o, a \\rangle \\mid \\exists cid, st\\,(\\text{Orders}(o, cid, a, st) \\land a > 100 \\land \\exists n\\,\\text{Customers}(cid, n, \\text{\\textquotesingle Pro\\textquotesingle})) \\}',
-                  note: 'Variables range over atomic column values (domains). Direct ancestor of Query-By-Example (Zloof 1975) and Datalog.',
-                },
-                {
-                  label: 'Universal Quantification (∀) — Relational Division',
-                  tex: '\\text{"Customers who bought EVERY product in Books": } \\{ c.\\text{id} \\mid c \\in C \\land \\forall p \\in P\\,(p.\\text{cat}=\\text{\\textquotesingle Books\\textquotesingle} \\implies \\exists o \\in O\\,(o.\\text{cid}=c.\\text{id} \\land o.\\text{pid}=p.\\text{id})) \\}',
-                  note: 'SQL has no FOR ALL keyword! Apply De Morgan’s law: ∀p (A → B) ≡ ¬∃p (A ∧ ¬B).',
-                },
-                {
-                  label: 'Double-Negated NOT EXISTS in SQL',
-                  tex: '\\neg \\exists p \\in \\text{Books}:\\; \\neg \\exists o \\in \\text{Orders}\\,(o.\\text{cid}=c.\\text{id} \\land o.\\text{pid}=p.\\text{id})',
-                  note: 'Translates verbatim to: WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.cat=\'Books\' AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.cid=c.id AND o.pid=p.id)).',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ padding: '0.48rem 0.72rem', borderLeft: '4px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Define-Before-Use &amp; Tiny Example:</strong> Unlike procedural Relational Algebra (which
+                  chains step-by-step operators), Relational Calculus describes <em>what</em> rows match a logical rule.{' '}
+                  <strong>Tuple Relational Calculus (TRC)</strong> quantifies over whole row variables (like{' '}
+                  <code>t ∈ Orders</code>, the basis of SQL table aliases), whereas{' '}
+                  <strong>Domain Relational Calculus (DRC)</strong> quantifies over scalar column values (like{' '}
+                  <code>&lt;o, cid, a, st&gt;</code>). For example, row <code>Orders(o1, cust=42, amt=150, &apos;paid&apos;)</code>{' '}
+                  satisfies <code>t.total &gt; 100</code> in TRC and <code>a &gt; 100</code> in DRC.
+                </div>
+              </div>
+              <Derivation
+                title="From Tuple Calculus (TRC) & Domain Calculus (DRC) to SQL Relational Division"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Tuple Relational Calculus (TRC) Query Form',
+                    tex: '\\{ t \\mid t \\in \\text{Orders} \\land t.\\text{total} > 100 \\land \\exists c \\in \\text{Customers}\\,(c.\\text{id} = t.\\text{cust\\_id} \\land c.\\text{tier} = \\text{\\textquotesingle Pro\\textquotesingle}) \\}',
+                    note: 'Tuple variables (t, c) range over rows. SQL directly mirrors TRC: tuple variables become FROM/alias bindings.',
+                  },
+                  {
+                    label: 'Domain Relational Calculus (DRC) Query Form',
+                    tex: '\\{ \\langle o, a \\rangle \\mid \\exists cid, st\\,(\\text{Orders}(o, cid, a, st) \\land a > 100 \\land \\exists n\\,\\text{Customers}(cid, n, \\text{\\textquotesingle Pro\\textquotesingle})) \\}',
+                    note: 'Variables range over atomic column values (domains). Direct ancestor of Query-By-Example (Zloof 1975) and Datalog.',
+                  },
+                  {
+                    label: 'Universal Quantification (∀) — Relational Division',
+                    tex: '\\text{"Customers who bought EVERY product in Books": } \\{ c.\\text{id} \\mid c \\in C \\land \\forall p \\in P\\,(p.\\text{cat}=\\text{\\textquotesingle Books\\textquotesingle} \\implies \\exists o \\in O\\,(o.\\text{cid}=c.\\text{id} \\land o.\\text{pid}=p.\\text{id})) \\}',
+                    note: 'SQL has no FOR ALL keyword! Apply De Morgan’s law: ∀p (A → B) ≡ ¬∃p (A ∧ ¬B).',
+                  },
+                  {
+                    label: 'Double-Negated NOT EXISTS in SQL',
+                    tex: '\\neg \\exists p \\in \\text{Books}:\\; \\neg \\exists o \\in \\text{Orders}\\,(o.\\text{cid}=c.\\text{id} \\land o.\\text{pid}=p.\\text{id})',
+                    note: 'Translates verbatim to: WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.cat=\'Books\' AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.cid=c.id AND o.pid=p.id)).',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['Tuple Relational Calculus (TRC)', 'Domain Relational Calculus (DRC)', 'Relational Division'],
           notes: (
@@ -735,15 +799,16 @@ export const relationalModelingAndCalculiTopic: Topic = {
               </Fragment>
 
               <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem' }}>
                       Safety &amp; Codd&apos;s Theorem (1972)
                     </div>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
                       Restrict every variable&apos;s values to the finite <strong>active domain</strong>{' '}
-                      <MathFormula tex="\text{adom}(Q, I)" /> (constants appearing in the DB instance <MathFormula tex="I" />{' '}
-                      or query <MathFormula tex="Q" />).
+                      <MathFormula tex="\text{adom}(Q, I)" /> (constants appearing in database <MathFormula tex="I" />{' '}
+                      or query <MathFormula tex="Q" />). Then <strong>Relational Algebra (RA)</strong>, Safe TRC, Safe
+                      DRC, and <strong>First-Order Logic (FO)</strong> express the exact same queries:
                     </p>
                     <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--ok)', fontWeight: 700 }}>
                       Set RA ≡ Safe TRC ≡ Safe DRC ≡ FO
@@ -751,14 +816,15 @@ export const relationalModelingAndCalculiTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.8rem' }}>
                       Aho–Ullman Boundary (1979)
                     </div>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
-                      By Ehrenfeucht–Fraïssé games / Gaifman locality, FO/RA can only inspect fixed-radius neighborhoods
-                      and cannot compute <strong>arbitrary-depth reachability</strong> (<code>ancestors(x, y)</code>) or{' '}
+                      By Ehrenfeucht–Fraïssé games / Gaifman locality, First-Order Logic / Relational Algebra can only
+                      inspect fixed-radius neighborhoods and cannot compute{' '}
+                      <strong>arbitrary-depth reachability</strong> (<code>ancestors(x, y)</code>) or{' '}
                       <strong>EVEN(|R|)</strong>.
                     </p>
                     <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--purple)', fontWeight: 700 }}>
@@ -819,7 +885,7 @@ export const relationalModelingAndCalculiTopic: Topic = {
             'When a schema has overlapping candidate keys sharing an attribute (AB → C, C → B), BCNF eliminates all redundancy but splits AB → C across two tables; Bernstein’s 3NF synthesis stays lossless AND dependency-preserving.',
           visual: (
             <Derivation
-              title="Worked Example: Bookings(court, slot, member) with {court, slot} → member? Wait — Teaching(student, course, instructor)"
+              title="Worked Example: Teaching(student, course, instructor) — Overlapping Candidate Keys"
               revealAllByDefault={false}
               steps={[
                 {
@@ -891,8 +957,12 @@ export const relationalModelingAndCalculiTopic: Topic = {
                     All-key ⇒ trivially in <strong>BCNF</strong>! Yet if CS101 has 3 instructors and 4 textbooks,
                     storing all combinations requires <span className="mono">3 × 4 = 12</span> rows instead of{' '}
                     <span className="mono">3 + 4 = 7</span> rows in{' '}
-                    <code>CourseInstructors(course, instructor)</code> and <code>CourseTexts(course, textbook)</code>{' '}
-                    (<MathFormula tex="\text{course} \twoheadrightarrow \text{instructor} \mid \text{textbook}" />).
+                    <code>CourseInstructors(course, instructor)</code> and <code>CourseTexts(course, textbook)</code>.
+                    This is a <strong>Multivalued Dependency (MVD)</strong>:{' '}
+                    <MathFormula tex="\text{course} \twoheadrightarrow \text{instructor} \mid \text{textbook}" /> — two
+                    independent multi-valued attributes attached to the same key. Below, <strong>5NF</strong> resolves
+                    a cyclic <strong>Join Dependency (JD)</strong> where only a 3-way split (not a 2-way split)
+                    reconstructs the table without ghost rows.
                   </div>
                 </div>
               </Fragment>
@@ -975,11 +1045,32 @@ export const relationalModelingAndCalculiTopic: Topic = {
           ),
           terms: ['Multivalued Dependency (4NF)', 'Join Dependency (5NF)'],
           notes: (
-            <p>
-              Whenever you see an all-key 3+ column junction table storing unrelated attributes of the same entity
-              (tags + permissions, skills + languages, channels + regions), check for <strong>4NF</strong> violations
-              immediately before writing migrations.
-            </p>
+            <>
+              <p>
+                Walk systematically up the normal-form ladder on <code>user_permissions(user_id, role, region)</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>1NF–BCNF:</strong> Because the Primary Key spans all three columns{' '}
+                  <code>(user_id, role, region)</code>, there are zero non-key attributes and zero nontrivial functional
+                  dependencies (<code>role</code> does not determine <code>region</code>, nor vice versa). Thus BCNF
+                  already holds trivially.
+                </li>
+                <li>
+                  <strong>4NF (Multivalued Dependencies):</strong> Because roles and regions are assigned independently
+                  for a user, the Multivalued Dependency <code>user_id ↠ role | region</code> holds. Storing a user
+                  with 4 roles and 5 regions forces <code>4 × 5 = 20</code> Cartesian rows and creates update anomalies
+                  (adding one new region requires inserting 4 separate role rows!). Splitting into{' '}
+                  <code>user_roles(user_id, role)</code> and <code>user_regions(user_id, region)</code> reduces storage
+                  to <code>4 + 5 = 9</code> rows and reaches 4NF losslessly.
+                </li>
+                <li>
+                  <strong>Why not 5NF?</strong> A 5NF 3-way split is only required when a cyclic domain constraint ties{' '}
+                  <code>role</code> directly to <code>region</code> independently of <code>user_id</code>; here, a
+                  2-way split already reconstructs the original relation via natural join without spurious rows.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

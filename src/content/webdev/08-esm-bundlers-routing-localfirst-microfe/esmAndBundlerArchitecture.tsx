@@ -10,29 +10,105 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function ModuleTreeShakeOnRampSvg() {
+  return (
+    <svg
+      viewBox="0 0 812 178"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 812, margin: '0 auto' }}
+      role="img"
+      aria-label="Hand-traceable module example: math.js exports add and unusedHelper, app.js imports only add, and the bundler eliminates unusedHelper via tree-shaking"
+    >
+      <defs>
+        <marker id="ts-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect
+        x="8"
+        y="8"
+        width="796"
+        height="162"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.4"
+      />
+      <text x="24" y="29" fontSize="11" fontWeight="700" fill="var(--text)">
+        Worked Module Example: Splitting Code into ESM &amp; Tree-Shaking Unused Exports
+      </text>
+
+      {/* Box 1: math.js */}
+      <rect x="20" y="42" width="230" height="114" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="135" y="61" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+        1. math.js (2 Exports)
+      </text>
+      <rect x="32" y="72" width="206" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="135" y="93" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
+        export function add(a, b)
+      </text>
+      <rect x="32" y="114" width="206" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--warn-border)" strokeDasharray="4 3" />
+      <text x="135" y="135" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        export function unusedHelper()
+      </text>
+
+      <line x1="250" y1="99" x2="280" y2="99" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ts-arr)" />
+
+      {/* Box 2: app.js */}
+      <rect x="286" y="42" width="220" height="114" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="396" y="61" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
+        2. app.js (Imports add Only)
+      </text>
+      <rect x="298" y="72" width="196" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="396" y="93" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        import &#123; add &#125; from &apos;./math.js&apos;
+      </text>
+      <rect x="298" y="114" width="196" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="396" y="135" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        console.log(add(2, 3));
+      </text>
+
+      <line x1="506" y1="99" x2="536" y2="99" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ts-arr)" />
+
+      {/* Box 3: bundle.js */}
+      <rect x="542" y="42" width="250" height="114" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="667" y="61" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+        3. Bundler Output (bundle.js)
+      </text>
+      <rect x="554" y="72" width="226" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="667" y="93" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Keeps: add(a, b) -&gt; shipped!
+      </text>
+      <rect x="554" y="114" width="226" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="667" y="135" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Drops: unusedHelper() (shaken)
+      </text>
+    </svg>
+  );
+}
+
 function RoutingArchitecturesSvg() {
   const cols = [
     {
-      title: '1. Classic MPA',
+      title: '1. Classic MPA (Multi-Page)',
       sub: 'Full HTML Document / Nav',
-      pros: 'Zero JS router; bfcache friendly',
-      cons: 'Full CSS/JS re-eval unless prerendered',
+      pros: 'Zero JS router; bfcache ready',
+      cons: 'Re-evals CSS/JS unless prerender',
       tone: 'accent',
       x: 20,
     },
     {
-      title: '2. Monolithic SPA',
+      title: '2. Monolithic SPA (Single-Page)',
       sub: 'History API + 1.8 MB JS',
       pros: 'In-memory state preserved',
-      cons: 'High TBT/INP; long-lived memory leaks',
+      cons: 'High TBT/INP; heap leaks',
       tone: 'danger',
       x: 282,
     },
     {
-      title: '3. Split ESM + Local-First',
+      title: '3. Route-Split ESM + Offline',
       sub: 'Navigation API + OPFS/SW',
-      pros: 'Small critical JS + offline-ready',
-      cons: 'Must guard chunk skew & waterfalls',
+      pros: 'Small critical JS + offline',
+      cons: 'Guard chunk skew & waterfalls',
       tone: 'ok',
       x: 544,
     },
@@ -69,18 +145,18 @@ function RoutingArchitecturesSvg() {
         return (
           <g key={c.title}>
             <rect x={c.x} y="42" width="248" height="114" rx="8" fill={p.fill} stroke={p.stroke} strokeWidth="1.5" />
-            <text x={c.x + 124} y="62" textAnchor="middle" fontSize="10.2" fontWeight="700" fill={p.text}>
+            <text x={c.x + 124} y="62" textAnchor="middle" fontSize="10" fontWeight="700" fill={p.text}>
               {c.title}
             </text>
-            <text x={c.x + 124} y="78" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            <text x={c.x + 124} y="78" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
               {c.sub}
             </text>
             <rect x={c.x + 12} y="88" width="224" height="26" rx="4" fill="var(--bg-elevated)" stroke={p.stroke} />
-            <text x={c.x + 124} y="105" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x={c.x + 124} y="105" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
               + {c.pros}
             </text>
             <rect x={c.x + 12} y="120" width="224" height="26" rx="4" fill="var(--bg-elevated)" stroke={p.stroke} />
-            <text x={c.x + 124} y="137" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x={c.x + 124} y="137" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               - {c.cons}
             </text>
           </g>
@@ -232,7 +308,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
   number: '5.1',
   title: 'ES Modules, Tree-Shaking, Chunk Splitting & Speculative Navigation',
   summary:
-    'Why monolithic bundles break TBT and INP, SPA vs. MPA vs. offline PWAs, ECMAScript Module (ESM) live immutable bindings vs. CommonJS, static tree-shaking soundness, Rollup/Vite/Rspack chunk splitting, Navigation API, Speculation Rules prefetch/prerender, and 2024–2026 Rust bundlers + View Transitions.',
+    'Why monolithic bundles break Total Blocking Time (TBT) and Interaction to Next Paint (INP), SPA vs. MPA vs. offline Progressive Web Apps (PWAs), ECMAScript Module (ESM) live immutable bindings vs. CommonJS (CJS), static tree-shaking soundness, Rollup/Vite/Rspack chunk splitting, Navigation API, Speculation Rules prefetch/prerender, and 2024–2026 Rust bundlers + View Transitions.',
   status: 'ready',
   sections: [
     {
@@ -241,7 +317,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
       title: 'Monolithic Bundles vs. ESM Live Bindings & Client Routing',
       depth: 'concept',
       summary:
-        'Quantifying why monolithic JavaScript bundles blow up Total Blocking Time (TBT) and Interaction to Next Paint (INP), comparing SPA, MPA, and offline-capable apps, and contrasting ESM live bindings with CommonJS and tree-shaking soundness.',
+        'Why modules and bundlers exist, quantifying why monolithic JavaScript bundles blow up Total Blocking Time (TBT) and Interaction to Next Paint (INP), comparing SPA, MPA, and offline-capable apps, and contrasting ESM live bindings with CommonJS and tree-shaking soundness.',
       prerequisites: [
         'Chapter 3 (JS Execution Contexts & Reactivity)',
         'Chapter 4 (Event Loop, V8 JIT & Core Web Vitals)',
@@ -254,6 +330,115 @@ export const esmAndBundlerArchitectureTopic: Topic = {
         'Import Maps',
       ],
       slides: [
+        {
+          id: 'why-modules-and-bundlers-exist',
+          title: 'Why Modules and Bundlers Exist: From 2 MB Scripts to On-Demand Code',
+          subtitle:
+            'Everyday motivation, a hand-traceable dead-code removal example, and an on-canvas vocabulary primer for Chapter 5',
+          tag: 'On-Ramp · Core Vocabulary',
+          fragments: 2,
+          takeaway:
+            'Shipping one giant JavaScript bundle freezes mobile page startup for over a second; splitting code into ECMAScript Modules lets bundlers eliminate unused exports and defer non-critical routes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <ModuleTreeShakeOnRampSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Why Shipping One 2 MB Bundle Freezes Startup
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Imagine opening a shopping app to read one product description, yet your phone must first download,
+                    parse, compile, and initialize code for the Admin Console, PDF exporter, and 40 chart types you
+                    never opened. Splitting code into small files called <strong>modules</strong> lets a{' '}
+                    <strong>bundler</strong> (like Vite, Rollup, or Rspack) trace imports, drop unused functions (
+                    <strong>tree-shaking</strong>), and load heavy features only when navigated to.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      Vocabulary Primer A: Modules &amp; Metrics
+                    </div>
+                    <div className="kv-list" style={{ fontSize: '0.76rem', gap: '0.28rem' }}>
+                      <div>
+                        <strong>ECMAScript Modules (ESM):</strong> Standard JS <code>import</code>/<code>export</code>{' '}
+                        syntax forming a static dependency graph before execution.
+                      </div>
+                      <div>
+                        <strong>CommonJS (CJS):</strong> Legacy Node <code>require()</code> system resolved dynamically
+                        at runtime.
+                      </div>
+                      <div>
+                        <strong>Abstract Syntax Tree (AST):</strong> Tree structure parsed from source text so engines
+                        and bundlers can analyze or transform code.
+                      </div>
+                      <div>
+                        <strong>Total Blocking Time (TBT):</strong> Sum of Main Thread blocking time (&gt; 50 ms chunks)
+                        during page load.
+                      </div>
+                      <div>
+                        <strong>Interaction to Next Paint (INP):</strong> Delay from tap/click/key press until the next
+                        visual frame paints.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      Vocabulary Primer B: Rendering, Storage &amp; Routing
+                    </div>
+                    <div className="kv-list" style={{ fontSize: '0.76rem', gap: '0.28rem' }}>
+                      <div>
+                        <strong>Largest Contentful Paint (LCP):</strong> Time until the largest visible hero image or
+                        text block renders.
+                      </div>
+                      <div>
+                        <strong>Back/Forward Cache (bfcache):</strong> In-memory snapshot enabling instant Browser
+                        Back/Forward restores.
+                      </div>
+                      <div>
+                        <strong>Service Worker (SW):</strong> Background browser thread intercepting network fetches and
+                        managing offline caches.
+                      </div>
+                      <div>
+                        <strong>Origin Private File System (OPFS):</strong> Fast, sandboxed per-origin file storage
+                        inside the browser.
+                      </div>
+                      <div>
+                        <strong>Navigation API:</strong> Modern <code>window.navigation</code> standard for clean
+                        client-side route interception.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before diving into V8 parser timings and routing protocols, trace the simple diagram at the top from left
+                to right. Box 1 shows <code>math.js</code> exporting two functions: <code>add(a, b)</code> and{' '}
+                <code>unusedHelper()</code>. Box 2 shows <code>app.js</code> importing only <code>add</code>. Because
+                ESM <code>import</code> statements sit statically at the top of the file, the bundler knows with 100%
+                certainty before running a single line that nothing ever references <code>unusedHelper</code>, so Box 3 (
+                <code>bundle.js</code>) ships only <code>add</code> and drops <code>unusedHelper</code>—a process
+                called <strong>tree-shaking</strong>.
+              </p>
+              <p>
+                Step 1 explains why this matters on real devices: a monolithic 2 MB script forces the Main Thread to
+                parse and initialize every route upfront, freezing taps while the user stares at a static screen. Step 2
+                introduces the ten terms used throughout Topic 5.1 and Topic 5.2—scan both columns once so acronyms like{' '}
+                <strong>TBT</strong>, <strong>INP</strong>, <strong>LCP</strong>, <strong>bfcache</strong>,{' '}
+                <strong>SW</strong>, and <strong>OPFS</strong> feel completely concrete as we trace real architectures
+                next.
+              </p>
+            </>
+          ),
+          terms: ['ECMAScript Modules (ESM)', 'Tree-Shaking'],
+        },
         {
           id: 'monolithic-js-tbt-inp-routing',
           title: 'Why Monolithic JS Bundles Break TBT/INP & Routing Trade-Offs',
@@ -273,12 +458,13 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                       Worked Cost: 1.8 MB Monolith on Mid-Tier Android
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Even gzipped to <code>520 KB</code>, V8 still parses and compiles the full{' '}
-                      <code>1.8 MB</code> UTF-16 AST (~<code>640 ms</code>) plus executes top-level module
-                      initialization (~<code>460 ms</code>) = <code>1,100 ms</code> single Long Task! Total Blocking
-                      Time (<strong>TBT</strong>) jumps to <code>1,050 ms</code> and early taps stall{' '}
-                      <strong>INP &gt; 500 ms</strong>. Splitting to a <code>140 KB</code> critical chunk keeps initial
-                      JS under <code>95 ms</code>.
+                      Even gzipped to <code>520 KB</code> over the wire, V8 still decompresses and parses the full{' '}
+                      <code>1.8 MB</code> source into a <code>UTF-16</code> (2-byte-per-code-unit) Abstract Syntax Tree (
+                      <strong>AST</strong>, ~<code>640 ms</code>) plus runs top-level module initialization (~
+                      <code>460 ms</code>) = <code>1,100 ms</code> single Long Task! Total Blocking Time (
+                      <strong>TBT</strong>, blocking time over 50 ms) jumps to <code>1,050 ms</code> and early taps
+                      stall Interaction to Next Paint (<strong>INP &gt; 500 ms</strong>). Splitting to a{' '}
+                      <code>140 KB</code> critical chunk keeps startup under <code>95 ms</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -288,11 +474,13 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                       SPA vs. MPA vs. Offline-Capable PWAs
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>SPAs</strong> preserve in-memory audio/canvas/scroll state across routes but must manually
-                      manage focus, scroll, abort signals, and memory leaks. <strong>MPAs</strong> reset the JS heap
-                      every navigation (zero leak accumulation, native Back/Forward Cache).{' '}
-                      <strong>Offline-capable PWAs</strong> combine Service Workers + local storage so both SPA shells
-                      and MPAs survive airplane mode.
+                      <strong>Single-Page Applications (SPAs)</strong> preserve in-memory audio/canvas/scroll state
+                      across routes but must manually manage focus, scroll, abort signals, and memory leaks.{' '}
+                      <strong>Multi-Page Applications (MPAs)</strong> reset the JS heap every navigation (zero leak
+                      accumulation, native Back/Forward Cache or <strong>bfcache</strong>).{' '}
+                      <strong>Offline-capable Progressive Web Apps (PWAs)</strong> pair Service Workers (
+                      <strong>SW</strong>) with Origin Private File System (<strong>OPFS</strong>) storage so shells
+                      work even offline.
                     </p>
                   </div>
                 </Fragment>
@@ -302,9 +490,22 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why gzip/Brotli compression only helps network transfer time—never Main Thread CPU parse/compile
-                time! Once the browser decompresses bytes, V8&apos;s Ignition bytecode compiler and top-level module
-                evaluation still pay for every unused chart library or admin modal bundled in the main chunk.
+                Walk across the three columns of the diagram above from left to right. Column 1 (
+                <strong>Classic MPA</strong>) loads a fresh HTML document per click: it needs zero client routing
+                JavaScript and plays nicely with <strong>bfcache</strong> (so Back/Forward is instant), though cold
+                navigations re-evaluate CSS and JS unless prerendered. Column 2 (<strong>Monolithic SPA</strong>) keeps
+                in-memory state alive across route transitions, but ships all routes upfront in one 1.8 MB script—causing
+                severe TBT/INP stalls and gradual memory leaks over long sessions. Column 3 (
+                <strong>Route-Split ESM + Offline</strong>) combines small per-route chunks with the{' '}
+                <strong>Navigation API</strong> and <strong>OPFS/SW</strong> caching, giving fast startup without
+                losing offline resilience.
+              </p>
+              <p>
+                Look closely at the red cost box on the left: gzip/Brotli compression only shrinks network bytes (1.8 MB
+                down to 520 KB). Once decompressed, V8&apos;s parser must still build the <code>UTF-16</code> AST and
+                execute top-level module code for every feature inside that bundle—creating a 1,100 ms Long Task (1,050 ms
+                of TBT above the 50 ms budget). Splitting down to a 140 KB critical entry chunk brings initial execution
+                under 95 ms.
               </p>
             </>
           ),
@@ -316,7 +517,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           subtitle:
             'Why ECMA-262 §16.2 links exported memory slots across modules rather than copying values at require() time',
           tag: 'Foundations · Module Semantics',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'ESM imports are live, read-only references to the exporter’s lexical environment slot, initialized statically during Parse -> Instantiate -> Evaluate.',
           visual: (
@@ -327,12 +528,40 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 steps={ESM_VS_CJS_STEPS}
               />
               <Fragment index={1} focusMode="highlight">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      CommonJS (CJS): Dynamic Runtime Value Copy
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      In Node&apos;s legacy <code>require(&apos;./counter&apos;)</code>, imports resolve dynamically at
+                      runtime (even inside <code>if</code> branches) and execute synchronously. Destructuring{' '}
+                      <code>const &#123; count &#125; = require(...)</code> copies the primitive value <code>0</code>{' '}
+                      into a local variable—so later updates inside <code>counter.js</code> leave callers holding a stale
+                      snapshot, and dynamic lookups block static dead-code pruning.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      ECMAScript Modules (ESM): Static Live Read-Only Slot
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Static <code>import &#123; count &#125; from &apos;./counter.js&apos;</code> is parsed before any
+                      code runs, forming a static dependency <strong>Directed Acyclic Graph (DAG)</strong> (or tracked
+                      cycle). The engine links <code>count</code> directly to <code>counter.js</code>&apos;s memory
+                      slot: readers always see live updates, yet assigning <code>count = 99</code> in the importer
+                      throws a <code>TypeError</code>.
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
                 <Callout kind="invariant" title="3-Phase ESM Loader Lifecycle (ECMA-262 §16.2)">
                   <ol style={{ margin: '0.25rem 0 0', paddingLeft: '1.2rem', fontSize: '0.82rem' }}>
                     <li>
                       <strong>Parse &amp; Fetch Graph:</strong> Static <code>import</code> / <code>export</code>{' '}
                       declarations are parsed <em>before execution</em>—allowing parallel discovery of the full module
-                      DAG.
+                      Directed Acyclic Graph (DAG).
                     </li>
                     <li>
                       <strong>Instantiate:</strong> Engine allocates Lexical Environment slots in memory and wires every{' '}
@@ -341,7 +570,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                     </li>
                     <li>
                       <strong>Evaluate:</strong> Post-order depth-first execution populates values; uninitialized{' '}
-                      <code>let</code>/<code>const</code> accessed across cycles throw a Temporal Dead Zone{' '}
+                      <code>let</code>/<code>const</code> accessed across cycles throw a Temporal Dead Zone (TDZ){' '}
                       <code>ReferenceError</code>.
                     </li>
                   </ol>
@@ -352,10 +581,20 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                In CommonJS (Node&apos;s legacy <code>require()</code>), module resolution is dynamic and synchronous: a
-                module can call <code>require(computeName())</code> inside an <code>if</code> branch, and{' '}
-                <code>module.exports</code> properties are copied by value when destructured. That dynamism defeats
-                static dead-code elimination.
+                Step through the three states in the <code>StateTrace</code> table above to see ESM and CommonJS diverge
+                in real time. In Step 1 (<strong>Module Instantiate</strong>), both ESM and CJS start with{' '}
+                <code>count = 0</code>, but ESM wires a pointer to <code>counter.js::count</code> while CJS copies the
+                number <code>0</code> into <code>main.js</code>. In Step 2 (<strong>Mutator increment() runs</strong>),{' '}
+                <code>counter.js</code> updates <code>count</code> to <code>1</code>: ESM immediately observes{' '}
+                <code>1</code> through the live link, whereas CJS is stuck reading its stale snapshot <code>0</code>. In
+                Step 3 (<strong>Importer tries count = 99</strong>), ESM enforces read-only protection from the importer
+                side by throwing <code>TypeError</code>, preventing callers from corrupting another module&apos;s state.
+              </p>
+              <p>
+                Next, examine the two comparison boxes and the 3-phase Callout below. Because ESM separates{' '}
+                <strong>Parse</strong>, <strong>Instantiate</strong>, and <strong>Evaluate</strong>, browsers and
+                bundlers can map out the entire module graph before executing a single line—which is why static
+                tree-shaking works cleanly on ESM but breaks on dynamic CJS <code>require()</code>.
               </p>
             </>
           ),
@@ -387,7 +626,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                   {
                     label: 'Static Reachability & Rice’s Theorem Boundary',
                     tex: String.raw`\text{Drop}(m, e) \iff e \notin \text{Reachable}(G_{\text{ESM}}) \;\land\; \text{Effects}(m) = \emptyset`,
-                    note: 'Because deciding whether arbitrary top-level JS mutates global state (window.x = 1, polyfills, CSS imports) is undecidable in general, bundlers must retain module execution unless package.json declares "sideEffects": false or calls carry /*#__PURE__*/.',
+                    note: 'Rice’s Theorem states that any non-trivial semantic property of an arbitrary program—such as whether a function mutates global state—cannot be decided statically in general. Bundlers must retain top-level calls unless package.json sets "sideEffects": false or a call site is marked pure, e.g.: const X = /*#__PURE__*/ createStore();',
                   },
                   {
                     label: 'Browser Module-Map Cache-Busting Cascade',
@@ -405,8 +644,10 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Importing <code>import &#123; Button &#125; from &apos;@acme/ui&apos;</code> via a barrel{' '}
                       <code>index.ts</code> forces bundlers to parse all 120 re-exported files unless{' '}
-                      <code>sideEffects: false</code> is set—and a single CommonJS <code>require()</code> dependency
-                      blocks static export pruning across that subtree.
+                      <code>sideEffects: false</code> is set—and a single CommonJS (CJS) <code>require()</code>{' '}
+                      dependency blocks static export pruning across that subtree. Call sites with factory functions need{' '}
+                      <code>const X = /*#__PURE__*/ createStore();</code> so bundlers know dropping unused{' '}
+                      <code>X</code> is safe.
                     </p>
                   </div>
                 </Fragment>
@@ -418,8 +659,8 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Per HTML spec, a document&apos;s resolved module map caches specifier → module record for the
                       lifetime of the Realm: importing the same URL twice never re-executes top-level code, and{' '}
-                      <code>integrity</code> hashes inside <code>importmap</code> verify subresource integrity without
-                      polluting import specifiers.
+                      <code>integrity</code> hashes inside <code>importmap</code> enforce Subresource Integrity (
+                      <strong>SRI</strong>) cryptographic verification without polluting import specifiers.
                     </p>
                   </div>
                 </Fragment>
@@ -429,9 +670,22 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>sideEffects: [&quot;*.css&quot;]</code> in a UI library&apos;s <code>package.json</code>{' '}
-                tells Rollup/Rspack: &ldquo;JavaScript modules with unused exports can be dropped safely, but keep CSS
-                side-effect imports for components that <em>are</em> used!&rdquo;
+                Reveal both steps of the <code>Derivation</code> widget above carefully. Step 1 writes down the exact
+                logical condition for tree-shaking: a bundler can safely drop export <code>e</code> from module{' '}
+                <code>m</code> only if <code>e</code> is unreachable in the static ESM graph <em>and</em> module{' '}
+                <code>m</code> has zero top-level side effects. By <strong>Rice&apos;s Theorem</strong>, no static
+                analyzer can prove in general whether an arbitrary function mutates <code>window</code> or registers a
+                plugin—so without <code>&quot;sideEffects&quot;: false</code> in <code>package.json</code> (or{' '}
+                <code>/*#__PURE__*/</code> right before a call like <code>const X = /*#__PURE__*/ createStore();</code>
+                ), the bundler must play it safe and keep the code.
+              </p>
+              <p>
+                Step 2 shows why native browser ESM without a bundler creates a cache-busting cascade: if a leaf file
+                changes hash, every file importing it changes hash too unless an inline{' '}
+                <code>&lt;script type=&quot;importmap&quot;&gt;</code> redirects bare specifiers to hashed URLs. Below,
+                Panel 1 warns about barrel <code>index.ts</code> files (use <code>&quot;sideEffects&quot;: [&quot;*.css&quot;]</code>{' '}
+                for UI kits so unused JS is dropped while CSS imports for used components stay!), and Panel 2 highlights
+                how <code>importmap</code> also supports <code>integrity</code> hashes for Subresource Integrity (SRI).
               </p>
             </>
           ),
@@ -447,7 +701,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
             'Bundlers only elide unreferenced ESM modules when "sideEffects": false (or /*#__PURE__*/) guarantees no observable top-level global mutation.',
           visual: (
             <CheckQuestion
-              scenario="A team switches a 400-icon library from CommonJS to ESM (`export { IconA, IconB, ... }`), and imports only `{ IconA }`. Yet their Rollup production bundle still includes initialization code from 150 unused icon files because each icon file runs `registerIconMetadata(...)` at module top level."
+              scenario="A team switches a 400-icon library from CommonJS (CJS) to ECMAScript Modules (ESM: export { IconA, IconB, ... }), and imports only { IconA }. Yet their Rollup production bundle still includes initialization code from 150 unused icon files because each icon file runs registerIconMetadata(...) at module top level."
               prompt="Why did ESM static imports fail to tree-shake those 150 unused icon files, and what is the sound fix?"
               options={[
                 {
@@ -457,7 +711,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Top-level registerIconMetadata() calls have potential side effects; mark the package "sideEffects": false (or annotate calls /*#__PURE__*/) only after removing/deferring global registration',
+                  label: 'Top-level registerIconMetadata() calls have potential side effects; mark the package "sideEffects": false (or annotate calls /*#__PURE__*/) only after removing or deferring global registration',
                   detail: 'Sound tree-shaking cannot discard observable top-level side effects without a purity guarantee.',
                 },
                 {
@@ -472,15 +726,27 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation='Even with static ESM syntax, a bundler must remain sound: top-level function calls like `registerIconMetadata(...)` could mutate global registries or DOM state. Unless the call is annotated `/*#__PURE__*/` or the package removes side-effecting top-level registrations and sets `"sideEffects": false`, Rollup/Rspack must preserve those modules.'
+              explanation='Even with static ESM syntax, a bundler must remain sound: top-level function calls like registerIconMetadata(...) could mutate global registries or DOM state. Unless the call is annotated /*#__PURE__*/ or the package removes side-effecting top-level registrations and sets "sideEffects": false, Rollup/Rspack must preserve those modules.'
             />
           ),
           notes: (
-            <p>
-              Always inspect bundle analyzer output (<code>rollup-plugin-visualizer</code> or Rsdoctor) for unexpected
-              retained modules—90% of the time it is either a missing <code>sideEffects: false</code> or a transitive
-              CJS package.
-            </p>
+            <>
+              <p>
+                Read the scenario slowly and test your mental model from the previous slide before clicking an answer.
+                Notice the trap: teams often assume that simply converting syntax from CommonJS <code>require()</code>{' '}
+                to ESM <code>export</code> automatically eliminates unused files. In reality, static ESM syntax only
+                solves <em>reachability</em>; it does not prove <em>purity</em>.
+              </p>
+              <p>
+                Because every icon module invokes <code>registerIconMetadata(...)</code> at top level, Rollup must
+                assume that importing from the package could rely on that global side effect (Rice&apos;s Theorem!).
+                Option B gives the two-part sound fix: remove or lazily defer global side effects, and then declare{' '}
+                <code>&quot;sideEffects&quot;: false</code> (or mark pure factory calls with{' '}
+                <code>/*#__PURE__*/</code>). In production, inspect bundle analyzer output (such as{' '}
+                <code>rollup-plugin-visualizer</code> or Rsdoctor) whenever unexpected modules remain—90% of the time it
+                is either missing <code>sideEffects: false</code> or a transitive CommonJS dependency.
+              </p>
+            </>
           ),
         },
       ],
@@ -509,7 +775,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           tag: 'Mechanism · Chunk Graphs',
           fragments: 2,
           takeaway:
-            'Over-splitting creates multi-hop dynamic import() waterfalls (1 RTT per depth level); <link rel="modulepreload"> flattens known subtrees back to 1 RTT.',
+            'Over-splitting creates multi-hop dynamic import() waterfalls (1 Round-Trip Time per depth level); <link rel="modulepreload"> flattens known subtrees back to 1 RTT.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ImportWaterfallVsPreloadSvg />
@@ -521,22 +787,24 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Bundlers partition the module graph into: (1) <strong>Entry chunk</strong> (boot + router), (2){' '}
-                      <strong>Shared framework chunk</strong> (stable hash via <code>manualChunks</code> /{' '}
-                      <code>splitChunks</code> so deploys don&apos;t bust React cache), and (3){' '}
-                      <strong>Async route chunks</strong> triggered by <code>import(&apos;./Route&apos;)</code>.
+                      <strong>Shared framework chunk</strong> (stable content hash via <code>manualChunks</code> /{' '}
+                      <code>splitChunks</code> so app deploys don&apos;t bust React cache), and (3){' '}
+                      <strong>Async route chunks</strong> loaded on demand via <code>import(&apos;./Route&apos;)</code>.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Why Tiny Chunks Hurt Compression &amp; RTT
+                      HTTP/2 Multiplexing Still Waits on Serial Discovery
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Splitting into 80 tiny <code>2 KB</code> chunks wrecks Brotli dictionary efficiency and triggers
-                      deep serial waterfalls if Component A lazily imports B which lazily imports C. Aim for{' '}
-                      <code>~30–100 KB</code> route chunks and emit <code>&lt;link rel=&quot;modulepreload&quot;&gt;</code>{' '}
-                      for transitive imports!
+                      <strong>HTTP/2 multiplexing</strong> removes HTTP/1.1&apos;s 6-connection-per-origin cap by
+                      sharing one TCP stream across many files—yet it still cannot fetch a nested <code>import()</code>{' '}
+                      until the parent JS downloads and executes! Over-splitting into 80 tiny <code>2 KB</code> chunks
+                      also hurts Brotli compression. Target <code>~30–100 KB</code> route chunks and emit{' '}
+                      <code>&lt;link rel=&quot;modulepreload&quot;&gt;</code> so transitive chunks download in 1{' '}
+                      <strong>Round-Trip Time (RTT)</strong>, cutting <strong>Largest Contentful Paint (LCP)</strong>.
                     </p>
                   </div>
                 </Fragment>
@@ -546,10 +814,20 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Vite automatically rewrites dynamic <code>import()</code> calls with its{' '}
-                <code>__vitePreload</code> helper so that when a route chunk is requested, its static CSS and shared
-                chunk dependencies are injected as <code>rel=&quot;modulepreload&quot;</code> tags in parallel—avoiding
-                the naive 2nd-hop waterfall!
+                Compare the top and bottom timelines in the waterfall diagram above. In the top{' '}
+                <strong>Serial Cascade</strong> (~405 ms), <code>index.html</code> discovers <code>entry.js</code> (75
+                ms), which only discovers <code>import(route.js)</code> (90 ms) after executing, which in turn discovers{' '}
+                <code>import(chart.js)</code> (100 ms) before <code>fetch(/api)</code> (80 ms) even begins. Every level
+                of nesting burns another full network Round-Trip Time (RTT) plus Main Thread parse/evaluation time!
+              </p>
+              <p>
+                Now look at the bottom <strong>modulepreload</strong> lane (~240 ms): by placing{' '}
+                <code>&lt;link rel=&quot;modulepreload&quot;&gt;</code> hints in the HTML (or letting Vite&apos;s{' '}
+                <code>__vitePreload</code> helper inject them when a route starts loading), the browser downloads and
+                pre-parses <code>entry.js</code>, <code>route.js</code>, and <code>chart.js</code> in parallel over
+                HTTP/2 multiplexing—saving 165 ms directly on Largest Contentful Paint (LCP). Remember Panel 1 and Panel
+                2&apos;s balance: keep stable vendor code in a shared chunk, aim for 30–100 KB route chunks so Brotli
+                dictionaries stay effective, and never rely on HTTP/2 alone to cure discovery waterfalls.
               </p>
             </>
           ),
@@ -607,9 +885,19 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>event.signal</code> solves the classic race condition where clicking Route A (slow
-                500 ms API) and immediately clicking Route B (fast 50 ms API) causes Route A&apos;s stale response to
-                overwrite Route B.
+                Click through all three highlighted steps in <code>router.ts</code> above to see why the{' '}
+                <strong>Navigation API</strong> (<code>window.navigation</code>) replaces legacy{' '}
+                <code>history.pushState</code> and <code>window.popstate</code> workarounds. In Step 1 (lines 2–4), a
+                single <code>navigate</code> listener catches every link click, form submission, programmatic call, and
+                Back/Forward button press, returning early for hash-only jumps, downloads, or non-interceptable requests.
+              </p>
+              <p>
+                In Step 2 (lines 6–11), after verifying same-origin, <code>event.intercept(&#123; ... &#125;)</code>{' '}
+                tells the browser to hand navigation over to your async handler while keeping native accessibility{' '}
+                <code>focusReset</code> and scroll restoration intact once the transition finishes. In Step 3 (lines
+                12–17), <code>Promise.all</code> starts downloading both the route JS chunk and the JSON API payload in
+                parallel—avoiding a fetch-after-render waterfall—while passing <code>signal: event.signal</code>{' '}
+                automatically cancels a slow 500 ms Route A request if the user immediately clicks fast Route B.
               </p>
             </>
           ),
@@ -680,9 +968,9 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                   links via <code>where: &#123; not: &#123; href_matches: &quot;/logout*&quot; &#125; &#125;</code>.{' '}
                   <strong>(2) Stale Auth State:</strong> Prerendering before login/logout leaves stale personalized HTML;
                   emit <code>Clear-Site-Data: &quot;prefetchCache&quot;, &quot;prerenderCache&quot;</code> on auth
-                  transitions! <strong>(3) Service Worker Skew:</strong> An older SW waiting to activate can serve v1
-                  chunks to a newly prerendered v2 HTML unless SW respects <code>Sec-Purpose</code> or caches versioned
-                  manifests.
+                  transitions! <strong>(3) Service Worker (SW) Skew:</strong> An older SW waiting to activate can serve
+                  v1 chunks to newly prerendered v2 HTML unless the SW respects <code>Sec-Purpose</code> or caches
+                  versioned manifests.
                 </Callout>
               </Fragment>
             </div>
@@ -690,9 +978,21 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify <code>document.prerendering</code> before firing page-view analytics or WebSocket
-                connections: wrap telemetry calls in a listener on <code>document.addEventListener(&apos;prerenderingchange&apos;, ...)</code>{' '}
-                so unclicked hover speculations never inflate conversion denominators!
+                Follow the four message arrows in the <code>SequenceDiagram</code> from top to bottom. In Step 1, using{' '}
+                <code>eagerness: &quot;moderate&quot;</code> tells the browser&apos;s Speculation Engine to wait until
+                the user hovers over a link for ~200 ms (or presses <code>pointerdown</code>) rather than speculatively
+                loading every link on page load. In Step 2, the browser fetches the target URL with header{' '}
+                <code>Sec-Purpose: prefetch;prerender</code>, letting your origin server identify speculative traffic.
+              </p>
+              <p>
+                In Step 3, <code>prerender</code> goes further than plain <code>prefetch</code>: it spins up a hidden
+                background renderer, builds the DOM/CSS, and runs safe JavaScript while{' '}
+                <code>document.prerendering === true</code> (pausing intrusive permissions like camera or autoplay). In
+                Step 4, when the user actually clicks, the hidden page swaps in within ~0–15 ms LCP! Reveal the pitfall
+                Callout below to lock in the three mandatory safety guards: exclude side-effecting URLs, emit{' '}
+                <code>Clear-Site-Data</code> on login/logout, and wrap analytics in{' '}
+                <code>document.addEventListener(&apos;prerenderingchange&apos;, ...)</code> so unclicked hovers never
+                skew metrics.
               </p>
             </>
           ),
@@ -716,7 +1016,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
             'Flat modulepreload eliminates serial import() waterfalls, while where.not exclusions + Clear-Site-Data keep speculation caches safe across auth state changes.',
           visual: (
             <CheckQuestion
-              scenario="An e-commerce MPA adds `<script type='speculationrules'>` with `source: 'document'`, `eagerness: 'moderate'`, and `prerender` across all links (`/*`). Two bugs hit production: (1) users hovering the 'Sign Out' link (`/logout`) get signed out before clicking; (2) users logging in still see the cached logged-out `/dashboard` when clicking immediately."
+              scenario="An e-commerce Multi-Page Application (MPA) adds <script type='speculationrules'> with source: 'document', eagerness: 'moderate', and prerender across all links (/*). Two bugs hit production: (1) users hovering the Sign Out link (/logout) get signed out before clicking; (2) users logging in still see the cached logged-out /dashboard when clicking immediately."
               prompt="Which combination fixes BOTH speculation bugs cleanly while keeping fast navigations?"
               options={[
                 {
@@ -726,7 +1026,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Switch from HTTP/2 to HTTP/1.1 so browsers cap speculative connections at 6',
+                  label: 'Switch from HTTP/2 multiplexing to HTTP/1.1 so browsers cap speculative connections at 6 per origin',
                   detail: 'Connection limits prevent speculation rules from running on auth endpoints.',
                 },
                 {
@@ -741,14 +1041,29 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation='Speculative GETs must never trigger state mutations (move `/logout` to `POST` and exclude unsafe paths in `where.not`). In addition, auth state changes invalidate previously prefetched/prerendered documents, so login/logout responses should emit `Clear-Site-Data: "prefetchCache", "prerenderCache"`.'
+              explanation='Speculative GETs must never trigger state mutations (move /logout to POST and exclude unsafe paths in where.not). In addition, auth state changes invalidate previously prefetched/prerendered documents, so login and logout responses should emit Clear-Site-Data: "prefetchCache", "prerenderCache".'
             />
           ),
           notes: (
-            <p>
-              Note also: Chrome caps concurrent prerenders (e.g., 10 eager or 2 moderate/conservative FIFO) to protect
-              device RAM—never waste slots on low-probability footer links!
-            </p>
+            <>
+              <p>
+                Trace both production failures separately to rule out the distractors. Bug 1 happens because{' '}
+                <code>/logout</code> was implemented as a state-mutating <code>GET</code> link—so hovering over it for
+                200 ms fires a speculative <code>GET /logout</code> and signs the user out! Switching to{' '}
+                <code>eager</code> (Option A) only makes the logout fire immediately on page load; HTTP/1.1&apos;s
+                6-connection cap (Option B) merely queues requests rather than blocking unsafe routes; and{' '}
+                <code>modulepreload</code> (Option C) still issues a GET request and expects JavaScript MIME types.
+              </p>
+              <p>
+                Option D resolves both bugs cleanly: state mutations belong on <code>POST</code> (never speculative
+                GETs), <code>where.not.href_matches</code> + server-side <code>Sec-Purpose</code> checks guard legacy
+                routes, and <code>Clear-Site-Data: &quot;prefetchCache&quot;, &quot;prerenderCache&quot;</code> wipes
+                stale pre-login pages. Also note that Chrome caps concurrent prerenders using a{' '}
+                <strong>First-In, First-Out (FIFO)</strong> eviction queue (e.g., 10 eager or 2 moderate/conservative
+                slots) to protect device RAM, so exclude low-value footer links to preserve slots for high-intent
+                routes.
+              </p>
+            </>
           ),
         },
       ],
@@ -767,7 +1082,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           id: 'rolldown-rspack-rust-bundlers',
           title: '2024–2026 Rust Bundlers: Rolldown (Vite) & Rspack (Webpack ABI)',
           subtitle:
-            'Eliminating the dual esbuild + Rollup JS pipeline bottleneck with single-pass Rust AST parsing, parallel scope hoisting, and native plugin hooks',
+            'Eliminating the dual esbuild + Rollup JS pipeline bottleneck with single-pass Rust AST parsing, parallel scope hoisting, and native plugin Application Binary Interface (ABI) hooks',
           tag: 'SOTA · Build Engines',
           fragments: 1,
           takeaway:
@@ -793,29 +1108,33 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                     tone: 'warn',
                   },
                   {
-                    label: 'Rspack 1.x (Rust + SWC)',
-                    sublabel: 'Webpack config/MF 2.0 compatible',
+                    label: 'Rspack 1.x (Rust + SWC compiler)',
+                    sublabel: 'Webpack ABI + Module Federation 2.0 compatible',
                     value: 3.2,
                     displayValue: '3.2 s',
                     tone: 'accent',
                   },
                   {
                     label: 'Rolldown (Rust + Oxc for Vite)',
-                    sublabel: 'Rollup-compatible unified dev/prod',
+                    sublabel: 'Rollup-compatible unified dev/prod + scope hoisting',
                     value: 1.9,
                     displayValue: '1.9 s',
                     tone: 'ok',
                   },
                 ]}
-                footnote="Relative benchmark magnitudes illustrating Rust multi-threaded AST/codegen gains vs. JS bundlers; actual CI timings depend on loader/plugin JS boundary crossings."
+                footnote="Relative benchmark magnitudes illustrating Rust multi-threaded AST/codegen gains vs. JS bundlers; actual Continuous Integration (CI) timings depend on loader/plugin JS boundary crossings."
               />
               <Fragment index={1} focusMode="highlight">
-                <Callout kind="research" title="Why Unifying Dev & Prod Matters (Rolldown in Vite)">
+                <Callout kind="research" title="Unifying Dev & Prod, Scope Hoisting & Avoiding FFI Bottlenecks">
                   Prior Vite versions used <strong>esbuild</strong> in dev and <strong>Rollup</strong> (JavaScript) in
-                  prod—causing subtle dev/prod chunk differences and forcing dual plugin configs. <strong>Rolldown</strong>{' '}
-                  (written in Rust on the <strong>Oxc</strong> parser/resolver/minifier) implements Rollup&apos;s plugin
-                  API and advanced chunk splitting natively in one unified engine—and minimizes JS↔Rust serialization
-                  overhead via batched hook filters.
+                  prod—causing subtle dev/prod chunk differences. <strong>Rolldown</strong> (written in Rust on the{' '}
+                  <strong>Oxc</strong> parser) and <strong>Rspack</strong> (built on <strong>SWC</strong>, the Speedy
+                  Web Compiler) implement Rollup/Webpack&apos;s plugin <strong>Application Binary Interface (ABI)</strong>{' '}
+                  and <strong>scope hoisting</strong> (concatenating modules into one scope to remove wrapper closures)
+                  natively across threads. Rspack also natively supports <strong>Module Federation 2.0 (MF 2.0)</strong>,
+                  a runtime sharing system letting independently deployed apps load shared libraries in the browser
+                  (covered in Section 5.2.2). Both engines use native Rust hook filters so custom JS plugins avoid
+                  expensive <strong>Foreign Function Interface (FFI)</strong> Rust↔V8 serialization on every file.
                 </Callout>
               </Fragment>
             </div>
@@ -823,9 +1142,20 @@ export const esmAndBundlerArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle Staff lesson: if a Rust bundler calls a custom JavaScript plugin on every single file
-                without a regex/extension filter, FFI marshaling between Rust and V8 becomes the new bottleneck. Both
-                Rspack and Rolldown optimize hook filtering in native Rust before crossing to JS.
+                Read the four bars in the <code>MetricChart</code> from top to bottom to see why JavaScript-based bundlers
+                hit a ceiling on 10,000-module codebases. Legacy Webpack 5 runs single-threaded JavaScript parsing,
+                Babel/Terser transforms, and plugin hooks, taking ~42 seconds. Vite 5 improved dev speed with esbuild,
+                but still dropped back to single-threaded JavaScript Rollup for production builds (~14.5 seconds),
+                creating a mismatch between dev and production bundling behavior.
+              </p>
+              <p>
+                Rspack (3.2 s, built on the Rust <strong>SWC</strong> compiler) and Rolldown (1.9 s, built on Rust{' '}
+                <strong>Oxc</strong>) move AST parsing, symbol linking, <strong>scope hoisting</strong>, and minification
+                onto parallel CPU cores while preserving compatibility with Webpack loaders / Module Federation 2.0
+                (Rspack) or Rollup plugins (Rolldown). Reveal the Callout to notice the crucial performance caveat: if a
+                custom JavaScript plugin runs on all 10,000 files without an extension or regex filter, crossing the{' '}
+                <strong>Foreign Function Interface (FFI)</strong> boundary between Rust and V8 on every module steals
+                back most of the native speedup—which is why both engines run hook filters natively in Rust first.
               </p>
             </>
           ),
@@ -875,8 +1205,8 @@ export const esmAndBundlerArchitectureTopic: Topic = {
   view-transition-name: product-42;
 }`}</pre>
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Same-origin documents animate matched elements smoothly via compositor pseudo-elements (
-                      <code>::view-transition-group</code>).
+                      Same-origin Multi-Page Application (MPA) documents animate matched elements smoothly via{' '}
+                      <strong>GPU compositor</strong> pseudo-elements (<code>::view-transition-group</code>).
                     </p>
                   </div>
                 </Fragment>
@@ -886,8 +1216,9 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                       2. Why Prerender Makes It Instant
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Without speculation, Cross-Document View Transitions stall on TTFB while the browser waits for the
-                      incoming page&apos;s render-blocking head (capped around ~4 s timeout). Pairing with{' '}
+                      Without speculation, Cross-Document View Transitions stall on{' '}
+                      <strong>Time to First Byte (TTFB)</strong> while the browser waits for the incoming page&apos;s
+                      render-blocking head (capped around a ~4 s timeout). Pairing with{' '}
                       <code>&lt;script type=&quot;speculationrules&quot;&gt;</code> means the destination page is{' '}
                       <strong>already prerendered</strong> when the user clicks—so the GPU morph begins in{' '}
                       <code>&lt; 16 ms</code>!
@@ -897,17 +1228,31 @@ export const esmAndBundlerArchitectureTopic: Topic = {
               </div>
               <Callout kind="invariant" title="When You STILL Need an SPA / Client Router">
                 MPAs + Speculation + View Transitions excel for content, commerce, and documentation sites. Complex
-                stateful workspaces (Figma, linear-scale collaborative canvases, persistent WebRTC calls, or local-first
-                SQLite-WASM sessions) still require a long-lived client shell + Navigation API so in-memory threads and
-                sockets are not torn down per route.
+                stateful workspaces (Figma, linear-scale collaborative canvases, persistent{' '}
+                <strong>Web Real-Time Communication (WebRTC)</strong> calls, or local-first{' '}
+                <strong>SQLite-WASM (WebAssembly)</strong> sessions) still require a long-lived Single-Page Application
+                (SPA) shell + Navigation API so in-memory threads and sockets are not torn down per route.
               </Callout>
             </div>
           ),
           notes: (
             <>
               <p>
-                Respect <code>@media (prefers-reduced-motion: reduce)</code> by disabling large spatial morphs in
-                <code>::view-transition-group(*)</code> (falling back to subtle opacity or instant swap).
+                Walk through the two side-by-side panels to see how two separate browser features combine into an
+                SPA-smooth MPA experience. Panel 1 shows the declarative CSS opt-in required on both the outgoing and
+                incoming same-origin HTML documents: <code>@view-transition &#123; navigation: auto; &#125;</code> tells
+                the browser to snapshot matching <code>view-transition-name</code> elements and smoothly morph them on
+                the GPU compositor via <code>::view-transition-group</code> pseudo-elements.
+              </p>
+              <p>
+                Panel 2 explains why View Transitions alone are not enough: on a normal click, the browser still freezes
+                the outgoing snapshot while waiting on network <strong>Time to First Byte (TTFB)</strong> for the new
+                page. Pairing View Transitions with moderate <code>speculationrules</code> prerendering removes that
+                TTFB stall completely—the incoming page is already rendered in memory, so the visual morph starts within
+                one 16 ms frame! Finally, note the invariant Callout and accessibility rule: keep an SPA + Navigation API
+                for apps holding live WebRTC calls or local Worker databases, and respect{' '}
+                <code>@media (prefers-reduced-motion: reduce)</code> by disabling large spatial morphs in{' '}
+                <code>::view-transition-group(*)</code>.
               </p>
             </>
           ),
@@ -947,7 +1292,7 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 {
                   id: 'c',
                   label: 'Force Rolldown to run Webpack 5 loaders natively without plugin migration, and disable Cross-Document View Transitions',
-                  detail: 'Rolldown targets Webpack loader ABI rather than Rollup hooks.',
+                  detail: 'Rolldown targets Webpack loader Application Binary Interface (ABI) rather than Rollup hooks.',
                 },
                 {
                   id: 'd',
@@ -956,16 +1301,27 @@ export const esmAndBundlerArchitectureTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Rspack implements Webpack's loader/plugin and Module Federation architecture in Rust, cutting CI build times dramatically without rewriting 400 Webpack plugins (unlike Rolldown, which targets Vite/Rollup APIs). Meanwhile, pairing the MPA catalog with Speculation Rules + Cross-Document View Transitions achieves SPA-level instant transitions without shipping a heavy client router."
+              explanation="Rspack implements Webpack's loader/plugin Application Binary Interface (ABI) and Module Federation architecture in Rust, cutting Continuous Integration (CI) build times dramatically without rewriting 400 Webpack plugins (unlike Rolldown, which targets Vite/Rollup APIs). Meanwhile, pairing the MPA catalog with Speculation Rules + Cross-Document View Transitions achieves SPA-level instant transitions without shipping a heavy client router."
             />
           ),
           notes: (
-            <p>
-              With Topic 5.1 complete, Topic 5.2 moves from network &amp; bundle delivery into{' '}
-              <strong>Local-First Sync Engines (OPFS + SQLite-WASM + CRDTs)</strong>,{' '}
-              <strong>Micro-Frontends / Module Federation</strong>, <strong>Design Systems at Scale</strong>, and the
-              interactive <code>BundlerSpeculationLab</code>.
-            </p>
+            <>
+              <p>
+                Match each half of the storefront to its workload constraints before selecting an answer. First, the
+                product catalog is 95% read-heavy browsing: converting it into a giant monolithic SPA (Option B) hurts
+                TBT and INP, whereas adding moderate Speculation Rules + CSS <code>@view-transition</code> keeps the
+                zero-router MPA footprint while delivering instant visual transitions.
+              </p>
+              <p>
+                Second, the checkout suite relies on 400 Webpack loaders and Module Federation. Rolldown (Option C)
+                targets Rollup/Vite&apos;s plugin API rather than Webpack&apos;s loader ABI, and disabling chunk
+                splitting (Option D) recreates the monolithic bundle problem. Rspack (Option A) drops directly into
+                Webpack + Module Federation ecosystems in Rust. With Topic 5.1 complete, Topic 5.2 moves from bundle
+                delivery into <strong>Local-First Sync Engines (OPFS + SQLite-WASM + CRDTs)</strong>,{' '}
+                <strong>Micro-Frontends / Module Federation</strong>, <strong>Design Systems at Scale</strong>, and the
+                interactive <code>BundlerSpeculationLab</code>.
+              </p>
+            </>
           ),
         },
       ],

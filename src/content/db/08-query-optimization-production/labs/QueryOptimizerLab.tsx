@@ -131,7 +131,7 @@ function simulatePlan(
     } else {
       // No index on orders(status) => Seq Scan on orders, but STILL Nested Loop into customers(id) because est=1,000!
       ordersScanOp = 'Seq Scan';
-      ordersScanDetail = 'orders (Filter: status=OPEN AND region=US)';
+      ordersScanDetail = 'orders (Filter: status=OPEN ∧ region=US)';
 
       estScanCost = ORDERS_PAGES * 1.0 + ORDERS_ROWS * 0.01; // 225,000
       estJoinCost = 8_400;
@@ -436,7 +436,7 @@ export function QueryOptimizerLab() {
 
         {/* 3 Interactive Toggles */}
         <div className="lab-grid-3">
-          <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
             <div className="panel-box-title" style={{ marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <Database size={12} /> Index on orders(status)
             </div>
@@ -460,7 +460,7 @@ export function QueryOptimizerLab() {
             </div>
           </div>
 
-          <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
             <div className="panel-box-title" style={{ marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <GitFork size={12} /> Column Correlation
             </div>
@@ -484,7 +484,7 @@ export function QueryOptimizerLab() {
             </div>
           </div>
 
-          <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
             <div className="panel-box-title" style={{ marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <BarChart3 size={12} /> CREATE STATISTICS
             </div>
@@ -519,7 +519,7 @@ export function QueryOptimizerLab() {
           }}
         >
           {/* Physical Plan Tree SVG */}
-          <div className="panel-box" style={{ padding: '0.65rem 0.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div className="panel-box" style={{ padding: '0.65rem 0.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <span className="panel-box-title" style={{ margin: 0 }}>
                 Chosen Physical Plan Tree
@@ -555,9 +555,9 @@ export function QueryOptimizerLab() {
 
               {/* Edge flow annotation */}
               <rect
-                x="56"
+                x="42"
                 y="88"
-                width="148"
+                width="176"
                 height="24"
                 rx="12"
                 fill={sim.severity === 'danger' ? 'var(--danger-soft)' : 'var(--bg-subtle)'}
@@ -567,7 +567,7 @@ export function QueryOptimizerLab() {
                 x="130"
                 y="104"
                 textAnchor="middle"
-                fontSize="9.3"
+                fontSize="8.6"
                 fontWeight="700"
                 fill={sim.severity === 'danger' ? 'var(--danger)' : 'var(--text)'}
                 className="mono"
@@ -576,9 +576,9 @@ export function QueryOptimizerLab() {
               </text>
 
               <rect
-                x="342"
+                x="332"
                 y="88"
-                width="144"
+                width="164"
                 height="24"
                 rx="12"
                 fill="var(--bg-subtle)"
@@ -588,7 +588,7 @@ export function QueryOptimizerLab() {
                 x="414"
                 y="104"
                 textAnchor="middle"
-                fontSize="9.2"
+                fontSize="8.6"
                 fontWeight="650"
                 fill="var(--text-secondary)"
                 className="mono"
@@ -669,7 +669,7 @@ export function QueryOptimizerLab() {
                   x="134"
                   y="168"
                   textAnchor="middle"
-                  fontSize="8.9"
+                  fontSize="8.1"
                   fill="var(--text-secondary)"
                   className="mono"
                 >
@@ -735,8 +735,7 @@ export function QueryOptimizerLab() {
                   x="406"
                   y="186"
                   textAnchor="middle"
-                  fontSize="9.1"
-                  fontWeight="700"
+                  fontSize="8.3"
                   fill="var(--text)"
                   className="mono"
                 >
@@ -760,7 +759,7 @@ export function QueryOptimizerLab() {
           </div>
 
           {/* Right Panel: Compact Telemetry, Cost Breakdown & Latency Comparison */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
             {/* Combined Cardinality & Cost Breakdown Box */}
             <div className="panel-box" style={{ padding: '0.52rem 0.72rem' }}>
               <div className="panel-box-title" style={{ marginBottom: '0.28rem' }}>

@@ -166,13 +166,13 @@ function TsdbInvertedIndexAndChunksSvg() {
         Plane 2: Time-Partitioned Blocks &amp; Gorilla/Chimp Chunks
       </text>
       <text x="591" y="41" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
-        2-Hour Immutable Blocks (Prometheus) / LSM-Style TSM Files (InfluxDB)
+        2-Hour Immutable Blocks (Prometheus) / LSM Time-Structured Merge (TSM)
       </text>
 
       {/* Head Block */}
       <rect x="384" y="52" width="194" height="72" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
       <text x="481" y="69" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--warn)">
-        In-Memory Head + WAL
+        In-Memory Head + Write-Ahead Log
       </text>
       <text x="481" y="85" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text)">
         Active XOR chunks (last 2h)
@@ -204,7 +204,7 @@ function TsdbInvertedIndexAndChunksSvg() {
         Gorilla Timestamp: DoD = (t₂−t₁)−(t₁−t₀) = 0 → 1 bit!
       </text>
       <text x="591" y="168" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Chimp128 Float XOR: 128-history ring buffer cuts mantissa bits ~15–20% vs Gorilla
+        Chimp128 XOR: 128-slot ring buffer trims mantissa bits ~15–20% vs Gorilla
       </text>
     </svg>
   );
@@ -243,7 +243,7 @@ function GraphStorageAndSpatialSvg() {
         offsets[]: [0, 3, 5, 11, ...]   edges[3..5]: [v99, v104] (contiguous!)
       </text>
       <text x="34" y="160" fontSize="7.6" fill="var(--text-secondary)">
-        Contiguous neighbor slices → SIMD vectorized scans &amp; WCOJ triangle joins
+        Contiguous neighbor slices → SIMD scans &amp; WCOJ (Worst-Case Optimal) joins
       </text>
       <text x="34" y="174" fontSize="7.5" fill="var(--text-muted)">
         Trade-off: CSR reads 5–20× faster; OLTP mutations batch via delta buffers
@@ -323,27 +323,27 @@ export const tsdbGraphAndSpatialTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <BTreeWallsForSpecializedSvg />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.62rem', borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Telemetry (TSDB)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Telemetry (Time-Series DB · TSDB)</div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      1,000,000 metrics/sec across 100k series scatter writes across 100k B+Tree leaves—thrashing buffer pools with dirty 8 KiB pages.
+                      1,000,000 metrics/sec across 100k series scatter writes across 100k B+Tree leaves—thrashing buffer pools with dirty 8 KiB pages. TSDBs pack blocks using bitwise <strong>XOR</strong> (exclusive-OR) and <strong>DoD</strong> (Delta-of-Delta) timestamps.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.62rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Graphs (Neo4j / Kùzu)</div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      4-hop fraud rings multiply B+Tree <MathFormula tex="O(\log N)" /> lookups by degree <MathFormula tex="d^4" />; pointer/CSR adjacency stays <MathFormula tex="O(1)" /> per edge!
+                      4-hop fraud rings multiply B+Tree <MathFormula tex="O(\log N)" /> lookups by degree <MathFormula tex="d^4" />; <strong>Index-Free Adjacency (IFA)</strong> pointers and <strong>Compressed Sparse Row (CSR)</strong> arrays stay <MathFormula tex="O(1)" /> per edge!
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={3} focusMode="highlight">
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.62rem', borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Spatial (PostGIS / H3)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Spatial (PostGIS / S2 / H3)</div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      2D bounding boxes have no 1D total order; R-Trees (GiST) and space-filling grids (S2/H3) preserve 2D locality before exact polygon math.
+                      2D <strong>Minimum Bounding Rectangles (MBRs)</strong> have no 1D total order; <strong>Generalized Search Tree (GiST)</strong> R-Trees prune boxes before <strong>GEOS</strong> (Geometry Engine, Open Source) polygon math, while <strong>Google S2</strong> (spherical cells) &amp; <strong>Uber H3</strong> (hexagons) index points as 64-bit IDs.
                     </p>
                   </div>
                 </Fragment>
@@ -390,7 +390,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Worked Example: 1 Metric × 3 Labels
@@ -410,7 +410,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Formal Series &amp; Cardinality Invariants
@@ -460,10 +460,10 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Labeled Property Graph (LPG: Neo4j / Kùzu / GQL)
+                      Labeled Property Graph (LPG: Neo4j / Kùzu / ISO GQL)
                     </div>
                     <div className="mono" style={{ fontSize: '0.71rem', lineHeight: 1.46, background: 'var(--bg-subtle)', padding: '0.4rem 0.55rem', borderRadius: 6, marginBottom: '0.32rem' }}>
                       (:User &#123;id:1, name:&quot;Ada&quot;&#125;)<br />
@@ -471,16 +471,17 @@ export const tsdbGraphAndSpatialTopic: Topic = {
                       (:User &#123;id:2, name:&quot;Bob&quot;&#125;)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Edge properties live right on the edge record. Traversing 1 edge reads 1 relationship record + 1
-                      target node record directly.
+                      <strong>ISO GQL (Graph Query Language)</strong> standardizes LPG patterns where edge properties
+                      live directly on the edge record. Traversing 1 edge reads 1 relationship record + 1 target node
+                      record directly.
                     </p>
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      RDF Triples (SPARQL · Knowledge Graphs)
+                      RDF Triples (Resource Description Framework · SPARQL)
                     </div>
                     <div className="mono" style={{ fontSize: '0.71rem', lineHeight: 1.46, background: 'var(--bg-subtle)', padding: '0.4rem 0.55rem', borderRadius: 6, marginBottom: '0.32rem' }}>
                       (&lt;u:1&gt;, rdf:type, :User)<br />
@@ -488,8 +489,9 @@ export const tsdbGraphAndSpatialTopic: Topic = {
                       (&lt;tx:9&gt;, :from, &lt;u:1&gt;), (:to, &lt;u:2&gt;), (:usd, 450)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      No native edge attributes without <em>reification</em> or RDF-star! Excels at URI federation and
-                      OWL ontology inference, but explodes triple joins on weighted edges.
+                      Queried via <strong>SPARQL</strong> (SPARQL Protocol and RDF Query Language), RDF decomposes facts
+                      into <code>(subject, predicate, object)</code> triples without native edge attributes unless using{' '}
+                      <em>reification</em> or RDF-star—excelling at URI ontologies but multiplying joins on weighted edges.
                     </p>
                   </div>
                 </Fragment>
@@ -497,6 +499,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
 
               <Derivation
                 title="Hop Complexity: Relational B+Tree Index Join vs. Index-Free Adjacency"
+                revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Relational B+Tree Traversal Cost (k hops, avg degree d)',
@@ -516,12 +519,15 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle distinction: SQL can always model graphs via an edge table{' '}
-                <code>edges(src_id, dst_id, ...)</code> (as we saw with <code>WITH RECURSIVE</code> in Ch. 2). For 1–2
-                hops with selective filters, PostgreSQL B+Tree index nested-loop joins perform well. At{' '}
-                <strong>4–6+ hops</strong> (fraud rings, supply-chain dependencies, permission RBAC trees), re-probing a
-                global B+Tree on millions of intermediate frontier vertices pays <MathFormula tex="\log_F |E|" /> cache
-                misses per vertex, whereas graph engines chase direct neighbor offsets.
+                Walk through the two model panels alongside the derivation above to see where each engine wins. Standard
+                SQL can always represent an unweighted graph using an edge table <code>edges(src_id, dst_id)</code> and{' '}
+                <code>WITH RECURSIVE</code> (Ch. 2). For 1–2 hops with selective filters, PostgreSQL B+Tree index
+                nested-loop joins perform well. Once queries expand <strong>4–6+ hops</strong> (fraud rings, supply-chain
+                provenance, RBAC permission trees), every intermediate frontier vertex must binary-search a global
+                B+Tree of <MathFormula tex="|E|" /> edges, paying <MathFormula tex="\log_F |E|" /> pointer/cache misses
+                per node. Labeled Property Graphs attach edge attributes directly to edges and traverse neighbors in{' '}
+                <MathFormula tex="O(1)" /> per edge, whereas RDF triples shine when unifying heterogeneous knowledge
+                graphs across global URIs and OWL inference rules.
               </p>
             </>
           ),
@@ -538,7 +544,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       MBR Overlap Invariant (Separating Axis)
@@ -554,7 +560,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Why Z-Order / Hilbert Alone Needs Post-Filtering
@@ -633,10 +639,14 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           ),
           notes: (
             <p>
-              Even inverting the composite B+Tree key to <code>(created_at, device_id)</code> fixes write locality only
-              at the cost of making single-device queries scan huge time slices—which is why real TSDBs separate the{' '}
-              <strong>Inverted Label Index</strong> (resolving which series IDs match) from{' '}
-              <strong>time-partitioned compressed chunk blocks</strong>!
+              A common misconception is that flipping the composite B+Tree key to <code>(created_at, device_id)</code>{' '}
+              would solve the problem cleanly. While leading with <code>created_at</code> keeps recent writes on a single
+              rightmost leaf page (solving write amplification!), it destroys <em>per-device</em> read locality: querying
+              one sensor&apos;s CPU curve over the last 7 days now has to scan all 500,000 devices&apos; interleaved rows
+              across 7 days of pages. Real TSDBs break this dilemma by splitting storage into two planes: an{' '}
+              <strong>Inverted Label Index</strong> (mapping <code>device_id=&quot;s-42&quot;</code> to its Series ID via
+              compressed bitmaps) and <strong>time-partitioned compressed chunk blocks</strong> containing contiguous
+              Gorilla/Chimp bit-streams per series.
             </p>
           ),
         },
@@ -675,7 +685,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <TsdbInvertedIndexAndChunksSvg />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Gorilla (PVLDB 2015) vs. Chimp128 (PVLDB 2022)
@@ -688,7 +698,7 @@ export const tsdbGraphAndSpatialTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Prometheus Blocks vs. InfluxDB TSM
@@ -708,16 +718,40 @@ export const tsdbGraphAndSpatialTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Gorilla timestamp encoder exploits scrape regularity: given{' '}
-                <MathFormula tex="D = (t_n - t_{n-1}) - (t_{n-1} - t_{n-2})" />:
+                Walk through a concrete <strong>3-sample Gorilla bit trace</strong> to see how 384 raw bits (3 × 16 B)
+                collapse! Given{' '}
+                <code>(t₀=1700000000, v₀=42.5)</code>, <code>(t₁=1700000060, v₁=42.5)</code>,{' '}
+                <code>(t₂=1700000120, v₂=42.75)</code>:
               </p>
               <ul>
-                <li><code>D = 0</code> → emit 1 bit: <code>0</code>.</li>
-                <li><code>D ∈ [-63, 64]</code> → emit <code>10</code> + 7-bit signed integer (9 bits total).</li>
-                <li><code>D ∈ [-255, 256]</code> → emit <code>110</code> + 9-bit signed integer (12 bits total).</li>
-                <li><code>D ∈ [-2047, 2048]</code> → emit <code>1110</code> + 12-bit signed integer (16 bits).</li>
-                <li>Otherwise → emit <code>1111</code> + full 32/64-bit delta.</li>
+                <li>
+                  <strong>Sample 0 (Block Header):</strong> Stores base <code>t₀</code> (64 bits) and raw IEEE-754{' '}
+                  <code>float64</code> <code>v₀ = 42.5 = 0x4045400000000000</code> (64 bits).
+                </li>
+                <li>
+                  <strong>Sample 1 (t₁, v₁):</strong> Timestamp first delta{' '}
+                  <MathFormula tex="\Delta_1 = 1700000060 - 1700000000 = 60\text{ s}" /> encodes in 14 bits. Float{' '}
+                  <MathFormula tex="v_1 \oplus v_0 = \texttt{0x0}" /> (identical value) emits just <strong>1 bit</strong>{' '}
+                  (<code>0</code>)!
+                </li>
+                <li>
+                  <strong>Sample 2 (t₂, v₂):</strong> Timestamp{' '}
+                  <MathFormula tex="D = (t_2 - t_1) - (t_1 - t_0) = 60 - 60 = 0" /> emits just <strong>1 bit</strong>{' '}
+                  (<code>0</code>)! Float <code>v₂ = 42.75 = 0x4045600000000000</code> gives{' '}
+                  <MathFormula tex="v_2 \oplus v_1 = \texttt{0x0000200000000000}" />, which has{' '}
+                  <strong>18 leading zeros</strong>, <strong>45 trailing zeros</strong>, and <strong>1 meaningful bit</strong>{' '}
+                  → emits control <code>11</code> (2b) + leading <code>18</code> (5b) + len <code>1</code> (6b) + bit{' '}
+                  <code>1</code> (1b) = <strong>14 bits</strong>!
+                </li>
               </ul>
+              <p>
+                Notice how <strong>Chimp128</strong> improves on Gorilla if <code>v₃</code> returns to <code>42.5</code>:
+                Gorilla can only XOR against <code>v₂ = 42.75</code> (paying 14+ bits again), whereas Chimp128 checks its
+                128-slot ring buffer, finds <code>v₀ = 42.5</code>, and emits a tiny index + zero XOR! For timestamp
+                jitter, Gorilla buckets <MathFormula tex="D = (t_n - t_{n-1}) - (t_{n-1} - t_{n-2})" />: <code>D=0</code>{' '}
+                (1b), <code>[-63,64]</code> (9b), <code>[-255,256]</code> (12b), <code>[-2047,2048]</code> (16b), else full
+                32/64b.
+              </p>
               <Callout kind="production" title="Why Prometheus Uses Roaring Bitmaps (Not Plain Arrays)">
                 Inside each 2-hour block&apos;s <code>index</code> file, every <code>label=value</code> posting list is
                 encoded or intersected using dense/run-length compressed bitmaps or sorted 32-bit varints so{' '}
@@ -748,38 +782,40 @@ export const tsdbGraphAndSpatialTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <GraphStorageAndSpatialSvg />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <CodeWalkthrough
-                    title="ISO GQL / Cypher Pattern Query"
-                    filename="fraud_ring.gql"
-                    language="sql"
-                    code={`MATCH (a:Account {id: 42})-[:SENT*2..4]->(b:Account)
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <CodeWalkthrough
+                      title="ISO GQL / Cypher Pattern Query"
+                      filename="fraud_ring.gql"
+                      language="sql"
+                      code={`MATCH (a:Account {id: 42})-[:SENT*2..4]->(b:Account)
 WHERE b.risk_score > 0.85
 RETURN b.id, count(*) AS paths
 ORDER BY paths DESC LIMIT 10;`}
-                    steps={[
-                      {
-                        title: 'Anchor Lookup',
-                        lines: [1],
-                        tag: 'Index Probe',
-                        explanation: 'Only the starting node (:Account {id: 42}) uses a B+Tree/hash index once.',
-                      },
-                      {
-                        title: '2..4 Hop Expansion',
-                        lines: [1],
-                        tag: 'Adjacency',
-                        explanation: 'Follows :SENT pointers (Neo4j) or CSR edge slices (Kùzu) directly—zero B+Tree probes!',
-                      },
-                      {
-                        title: 'Filter & Aggregate',
-                        lines: [2, 3, 4],
-                        tag: 'Vectorized',
-                        explanation: 'Filters terminal accounts and aggregates path counts across surviving endpoints.',
-                      },
-                    ]}
-                  />
+                      steps={[
+                        {
+                          title: 'Anchor Lookup',
+                          lines: [1],
+                          tag: 'Index Probe',
+                          explanation: 'Only the starting node (:Account {id: 42}) uses a B+Tree/hash index once.',
+                        },
+                        {
+                          title: '2..4 Hop Expansion',
+                          lines: [1],
+                          tag: 'Adjacency',
+                          explanation: 'Follows :SENT pointers (Neo4j) or CSR edge slices (Kùzu) directly—zero B+Tree probes!',
+                        },
+                        {
+                          title: 'Filter & Aggregate',
+                          lines: [2, 3, 4],
+                          tag: 'Vectorized',
+                          explanation: 'Filters terminal accounts and aggregates path counts across surviving endpoints.',
+                        },
+                      ]}
+                    />
+                  </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.55rem 0.7rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       ISO/IEC 39075:2024 GQL + SQL/PGQ Convergence
@@ -803,12 +839,15 @@ ORDER BY paths DESC LIMIT 10;`}
           notes: (
             <>
               <p>
-                Notice why <strong>Compressed Sparse Row (CSR)</strong> dominates analytical graph workloads: storing a
-                doubly-linked list of 34-byte relationship records across disk pages (Neo4j style) causes pointer-chasing
-                CPU cache misses whenever a node&apos;s edges were inserted over weeks. CSR lays out all outgoing
-                neighbors of vertex <MathFormula tex="u" /> in a single contiguous slice{' '}
-                <code>edges[offsets[u] .. offsets[u+1]]</code>—enabling hardware prefetchers, SIMD intersections, and
-                morsel-driven parallelism (Ch. 8).
+                Compare the two physical layouts in the diagram alongside the <code>fraud_ring.gql</code> query: Neo4j&apos;s
+                Index-Free Adjacency stores fixed 15-byte node records and 34-byte doubly-linked relationship records so
+                inserting or deleting a single edge updates two local pointers in <MathFormula tex="O(1)" /> without
+                rebuilding arrays. However, when a node&apos;s edges arrive over weeks, those 34-byte records scatter
+                across disk pages and trigger random CPU cache misses during scans.{' '}
+                <strong>Compressed Sparse Row (CSR)</strong> solves this for analytical traversals by packing all
+                outgoing neighbors of vertex <MathFormula tex="u" /> into one contiguous slice{' '}
+                <code>edges[offsets[u] .. offsets[u+1]]</code> (just 4.8 GB total for 100M nodes and 1B edges!), letting
+                hardware prefetchers, SIMD intersections, and morsel-driven threads (Ch. 8) saturate memory bandwidth.
               </p>
             </>
           ),
@@ -825,7 +864,7 @@ ORDER BY paths DESC LIMIT 10;`}
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       PostGIS GiST R-Tree Core Callbacks
@@ -850,7 +889,7 @@ ORDER BY paths DESC LIMIT 10;`}
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Discrete Global Grids: Google S2 vs. Uber H3
@@ -910,11 +949,16 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           notes: (
             <>
               <p>
-                A classic production pitfall with PostGIS is wrapping the indexed column in a transformation function,
-                e.g., <code>ST_Intersects(ST_Transform(z.geom, 4326), pt)</code> without an expression index—which
-                disables the GiST index completely and triggers a full-table GEOS scan! Similarly, remember that{' '}
-                <code>H3</code> hexagons are <em>not</em> strictly contained inside their parent hexagon (7 children form
-                an approximate rosette), whereas <code>S2</code> squares cleanly subdivide 1-into-4.
+                Walk through the SQL walkthrough above carefully because two subtle pitfalls routinely break PostGIS
+                in production. First, wrapping the indexed geometry column in a projection function like{' '}
+                <code>ST_Intersects(ST_Transform(z.geom, 4326), pt)</code> without a matching expression index prevents
+                PostgreSQL from matching the GiST R-Tree, forcing a full-table GEOS polygon scan! Second, notice how{' '}
+                <code>&lt;-&gt;</code> in <code>ORDER BY</code> triggers GiST&apos;s <code>Distance</code> callback: it
+                maintains a best-first min-heap of MBRs so <code>LIMIT 5</code> touches only the nearest handful of tree
+                pages instead of sorting the entire <code>drivers</code> table. Finally, remember the discrete grid
+                distinction: <strong>S2</strong> squares subdivide cleanly 1-into-4 (exact parent-child bitmask range
+                scans), whereas <strong>H3</strong> hexagons trade exact containment (7 children form an approximate
+                rosette) for 6 equidistant neighbors with zero corner-distance skew.
               </p>
             </>
           ),
@@ -958,7 +1002,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
                     status: 'fault',
                     state: {
                       'TSDB Active Series': '4,500,000 (+90× in 15 min!)',
-                      'Head + Index RAM': '29.4 GB → OOMKilled (Exit 137)',
+                      'Head + Index RAM': '29.4 GB → OOMKilled (Out-of-Memory, Exit 137)',
                       'Graph 3-Hop Frontier': '~5,800 edges (1.4 ms)',
                     },
                   },
@@ -985,7 +1029,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
                 ]}
               />
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.62rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>TSDB Cardinality Multipliers</div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -995,7 +1039,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.62rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Taming Graph Supernodes</div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -1011,10 +1055,15 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           terms: ['Cardinality Explosion', 'Supernode Skew', 'Bidirectional BFS', 'Histogram Multiplier'],
           notes: (
             <p>
-              Both failures share a deep structural similarity: a single unguarded high-fanout dimension (an unbounded
-              label or a 10M-edge hub vertex) destroys the assumption of bounded per-entity state. In Prometheus, even
-              after traffic stops, <em>churned</em> series stay in the 2-hour Head block and index postings until the
-              block compacts and ages past retention.
+              Trace the four steps of the incident table above to see the unifying root cause: both failures occur when a
+              single unguarded high-fanout dimension breaks the assumption of bounded per-entity state. In Fault 1,
+              attaching <code>trace_id</code> to a 10-bucket Prometheus histogram mints 12 separate series per request,
+              multiplying active series 90× (50k → 4.5M) and exhausting 29.4 GB of Head + postings RAM before the 2-hour
+              block even flushes—and even after you roll back the app, <em>churned</em> series stay pinned in the Head
+              block until compaction! In Fault 2, a naive unidirectional BFS hits celebrity vertex{' '}
+              <code>@mega_brand</code> (12M edges) and expands to 216M edges; switching to{' '}
+              <strong>Bidirectional BFS</strong> expands from the low-degree endpoint first, slashing the search frontier
+              from 216M edges down to ~320 edges (0.4 ms).
             </p>
           ),
         },
@@ -1054,8 +1103,13 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           ),
           notes: (
             <p>
-              Notice how production teams often combine them: stamp incoming pings with an H3 index at edge ingest for
-              fast streaming aggregation, while retaining PostGIS GiST for legal/geofence polygon boundaries.
+              Why can&apos;t one spatial primitive answer both Q1 and Q2 cleanly? Because exact irregular polygons (like
+              county borders or legal geofences) follow curved coastlines and roads that never align with a fixed
+              hexagonal grid—approximating a county with H3 hexagons leaves jagged false positives/negatives along every
+              border. Conversely, running 50M GEOS point-in-polygon tests per minute just to bucket driver density into
+              uniform zones wastes massive CPU. Production mobility platforms routinely pair both: edge ingestion stamps
+              each GPS ping with an integer <strong>H3 cell ID</strong> for O(1) streaming heatmaps and surge-pricing
+              GROUP BYs, while <strong>PostGIS GiST</strong> remains the source of truth for exact polygon compliance.
             </p>
           ),
         },
@@ -1082,7 +1136,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Kùzu (CIDR 2023+): The &ldquo;DuckDB of Graph DBs&rdquo;
@@ -1104,7 +1158,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Object-First TSDBs: InfluxDB 3 &amp; VictoriaMetrics
@@ -1138,10 +1192,14 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           terms: ['Kùzu', 'WCOJ', 'Factorized Execution', 'InfluxDB 3', 'Apache DataFusion', 'VictoriaMetrics'],
           notes: (
             <p>
-              Why did InfluxDB 3 abandon its own TSM engine for Apache Arrow + Parquet? Because high-cardinality
-              observability (traces, events, pod IDs) blurs the boundary between metrics and analytical wide tables!
-              Parquet on S3 gives infinite cheap retention and lets Spark/DuckDB/Trino read the exact same telemetry
-              files without ETL pipelines.
+              Look closely at how both 2024–2026 SOTA shifts invert traditional engine boundaries. On the graph side,{' '}
+              <strong>Kùzu</strong> pairs disk-backed CSR adjacency with <em>Factorized Execution</em> (keeping
+              many-to-many intermediate results unflattened as compact cartesian lists rather than materializing millions
+              of duplicate rows) and <em>Worst-Case Optimal Joins (WCOJ)</em> (intersecting all edge lists of a triangle
+              pattern simultaneously instead of binary-joining two huge edge sets first). On the TSDB side,{' '}
+              <strong>InfluxDB 3</strong> replaced its custom TSM format with Apache Arrow + DataFusion + S3 Parquet
+              precisely because high-cardinality observability events blur metrics with wide analytical tables—letting
+              Spark, DuckDB, and Trino query the exact same S3 Parquet files with zero ETL duplication.
             </p>
           ),
           references: [
@@ -1165,7 +1223,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Prometheus &amp; TimescaleDB Sizing Rules
@@ -1184,7 +1242,7 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Neo4j vs. Kùzu Operational Matrix
@@ -1217,10 +1275,61 @@ SELECT driver_id FROM drivers ORDER BY loc <-> ST_MakePoint(-122.4, 37.7) LIMIT 
           terms: ['TimescaleDB', 'Hypertable Chunk', 'shared_buffers', 'Prometheus TSDB Status', 'GraphRAG'],
           notes: (
             <p>
-              Notice how TimescaleDB solves the B+Tree thrashing problem inside PostgreSQL itself: by partitioning a
-              table into time-bounded child B+Tree <em>chunks</em>, only the <em>current</em> chunk&apos;s indexes must
-              stay hot in <code>shared_buffers</code>, while older closed chunks are compressed into columnar arrays
-              (Gorilla/Delta-of-Delta/Dictionary) saving 90%+ disk space!
+              Walk through the capacity formulas step-by-step on a concrete example: suppose an ingest cluster tracks
+              500,000 active Prometheus series. At ~8 KB per active series (Head chunk buffer + inverted postings +
+              symbols), baseline RAM is ~4 GB—so adding 2× headroom for PromQL <code>rate()</code> aggregations and
+              compaction spikes dictates at least an 8–12 GB Prometheus node. On PostgreSQL +{' '}
+              <strong>TimescaleDB</strong>, partitioning a hypertable into time-bounded child B+Tree <em>chunks</em>{' '}
+              fixes the Ch. 12.1.1 B+Tree thrashing problem: if <code>shared_buffers = 16 GB</code>, shrinking{' '}
+              <code>chunk_time_interval</code> until the current active chunk&apos;s indexes stay ≤ 4 GB guarantees
+              100% RAM-cached inserts, while older closed chunks compress into columnar Gorilla/DoD arrays saving 90%+
+              storage!
+            </p>
+          ),
+        },
+        {
+          id: 'check-12-1-3',
+          title: 'Retrieval Check: TSDB Sizing Math & SOTA Engine Selection',
+          tag: 'Check',
+          visual: (
+            <CheckQuestion
+              scenario="A fintech platform faces two workloads: (W1) A TimescaleDB hypertable on a 64 GB RAM PostgreSQL host (shared_buffers = 16 GB) ingests 15 GB/day of rows plus 6 GB/day of B+Tree indexes under the default 7-day chunk_time_interval; (W2) A Python GraphRAG & fraud-triangle analytics job needs to scan 200M edges stored in S3 Parquet files inside a batch worker with zero persistent server management."
+              prompt="What chunk interval fixes W1's write cliff, and which graph engine fits W2?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Increase W1 chunk_time_interval to 30 days (180 GB of active indexes) and deploy a 3-node Neo4j Raft cluster for W2',
+                  detail: 'A 30-day chunk overflows shared_buffers 11×, causing random B+Tree disk thrashing; Neo4j adds needless server/cluster ops for embedded batch Parquet scans',
+                },
+                {
+                  id: 'b',
+                  label: 'Shrink W1 chunk_time_interval to 12 hours (~3 GB active chunk index ≤ 0.25 × 16 GB shared_buffers), and embed Kùzu in-process for W2 to run vectorized CSR + WCOJ triangle queries directly over Parquet',
+                  detail: 'Keeps active TimescaleDB indexes strictly RAM-resident (≤4 GB) and leverages Kùzu embedded CSR + WCOJ with zero daemon overhead',
+                },
+                {
+                  id: 'c',
+                  label: 'Convert W1 timestamps to RDF triples in SPARQL and use PostGIS GiST PickSplit for W2 fraud triangles',
+                  detail: 'Neither RDF nor 2D spatial R-Trees solve hypertable index sizing or graph triangle WCOJ',
+                },
+                {
+                  id: 'd',
+                  label: 'Disable TimescaleDB chunk compression and attach request_uuid as a Prometheus label for W1',
+                  detail: 'Unbounded request_uuid labels trigger Prometheus cardinality OOM',
+                },
+              ]}
+              correctId="b"
+              explanation="With 6 GB/day of index growth and shared_buffers = 16 GB, the Staff rule active_chunk_indexes ≤ 0.25 × shared_buffers caps the hot chunk's B+Tree indexes at ≤ 4 GB. A 7-day chunk builds 42 GB of hot indexes (thrashing SSD!), whereas a 12-hour chunk holds ~3 GB—staying 100% RAM-resident during ingest before compressing into columnar segments. For W2, Kùzu embeds directly into Python like DuckDB, reads Parquet natively, and uses CSR + WCOJ to evaluate triangle patterns without a separate database cluster."
+            />
+          ),
+          notes: (
+            <p>
+              Verify the arithmetic cleanly: <code>6 GB/day × 7 days = 42 GB</code> of active B+Tree index pages fighting
+              for a <code>16 GB</code> buffer pool—guaranteeing severe random read-modify-write page eviction just like
+              our unpartitioned B+Tree failure in 12.1.1! Cutting <code>chunk_time_interval</code> to{' '}
+              <code>12 hours</code> shrinks the hot index working set to <code>3 GB</code> (comfortably under the{' '}
+              <code>0.25 × 16 GB = 4 GB</code> budget). Meanwhile, pairing <strong>Kùzu</strong> for embedded batch
+              CSR/WCOJ analytics—and reserving <strong>Neo4j</strong> for multi-client concurrent OLTP graph writes or{' '}
+              <strong>PostgreSQL</strong> for simple 1–2 hop joins—avoids unnecessary operational sprawl.
             </p>
           ),
         },

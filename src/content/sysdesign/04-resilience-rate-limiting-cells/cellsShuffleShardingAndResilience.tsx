@@ -189,10 +189,10 @@ function ShuffleShardingCellsSvg() {
 
       {/* Right: 8-Cell Shuffle Sharding */}
       <rect x="306" y="10" width="520" height="306" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="566" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        B. Deterministic Shuffle Sharding: N = 8 Cells, K = 2 Per Tenant → C(8, 2) = 28 Virtual Shards
+      <text x="566" y="34" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+        B. Shuffle Sharding: N = 8 Cells, K = 2/Tenant → C(8, 2) = 28 Shards
       </text>
-      <text x="566" y="51" textAnchor="middle" fontSize="9.6" fill="var(--text-muted)">
+      <text x="566" y="51" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
         SHA-256(tenant_id) assigns K = 2 cells; client fails over if 1 cell degrades
       </text>
 
@@ -265,8 +265,8 @@ function ShuffleShardingCellsSvg() {
       <line x1="498" y1="240" x2="570" y2="196" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#shuf-arr-ok)" />
 
       {/* Bottom Invariant */}
-      <text x="566" y="298" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Blast Radius: 1 / C(8, 2) = 3.6% full outage · 96.4% of virtual shards remain operational
+      <text x="566" y="298" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Blast Radius: 1 / C(8, 2) = 3.6% full outage · 96.4% of shards stay healthy
       </text>
     </svg>
   );
@@ -297,6 +297,85 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
         'Poison Pill',
       ],
       slides: [
+        {
+          id: 'bulkheads-cells-motivating-primer',
+          title: 'Why Multi-AZ Still Fails Globally: Bulkheads & Cell Primer',
+          subtitle:
+            'Motivating problem and plain-English vocabulary before designing share-nothing Cells and Shuffle Sharding',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Multi-AZ deployments isolate hardware and power cuts—not bad config pushes or poison-pill payloads; Bulkheads, Cells, Static Stability, and Shuffle Sharding C(N, K) bound software blast radius.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--danger-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  Motivating Problem: When 3 Datacenters Still Go Down Together
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Suppose your API runs across three separate datacenters (Multi-AZ). A power cut in one building won’t
+                  hurt you—yet one customer sends a malformed <strong>Poison Pill</strong> query that crashes worker
+                  memory, or a bad config rollout breaks routing. Because all three datacenters share one control plane
+                  and database pool, <strong>100% of customers fail at once</strong>.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Plain-English Fault Isolation Vocabulary</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                    <li>
+                      <strong>Availability Zone (AZ):</strong> A physically isolated datacenter (separate power,
+                      cooling, and network) within a cloud region.
+                    </li>
+                    <li>
+                      <strong>Poison Pill:</strong> A single malformed or pathological request that deterministically
+                      crashes or hangs any worker handling it.
+                    </li>
+                    <li>
+                      <strong>Bulkhead:</strong> A watertight barrier (like ship hull compartments) ensuring a breach in
+                      one unit cannot sink the rest of the fleet.
+                    </li>
+                    <li>
+                      <strong>Cell:</strong> A self-contained, share-nothing slice of your stack (compute + storage +
+                      queues) serving a capped subset of tenants.
+                    </li>
+                  </ul>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Static Stability &amp; Tiny 4-Cell Shuffle Example
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                    <li>
+                      <strong>Static Stability:</strong> Surviving an AZ failure using pre-provisioned spare capacity
+                      and locally cached routes—making <em>zero</em> control-plane API calls.
+                    </li>
+                    <li>
+                      <strong>Shuffle Sharding <MathFormula tex="C(N, K)" />:</strong> Giving each tenant{' '}
+                      <MathFormula tex="K" /> out of <MathFormula tex="N" /> Cells (<MathFormula tex="N" /> choose{' '}
+                      <MathFormula tex="K" /> combinations).
+                    </li>
+                    <li>
+                      <strong>Tiny 4-Cell Example (<MathFormula tex="N=4,\; K=2" />):</strong> There are{' '}
+                      <MathFormula tex="C(4, 2) = 6" /> pairs (<code>{'{0,1}, {0,2}, {0,3}, {1,2}, {1,3}, {2,3}'}</code>).
+                      If Tenant A poisons <code>{'{0,1}'}</code>, Tenant B on <code>{'{0,2}'}</code> fails over to{' '}
+                      <code>Cell 2</code>, and only <code>1/6</code> (<code>16.7%</code>) lose both cells!
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <p>
+              Keep this distinction sharp: <strong>Availability Zones (AZs)</strong> protect against physical
+              infrastructure faults (power, fiber cuts), whereas <strong>Cells</strong> and{' '}
+              <strong>Shuffle Sharding</strong> protect against logical software faults (poison pills, noisy neighbors,
+              corrupt configs). Next, we quantify the exact blast radius from shared fleets down to{' '}
+              <MathFormula tex="C(8, 2) = 28" /> virtual shards.
+            </p>
+          ),
+        },
         {
           id: 'shared-control-planes-vs-cell-bulkheads',
           title: 'From Bulkheads to Cell-Based Architecture: Containing Global Blast Radius',
@@ -404,6 +483,15 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             'A statically stable data plane survives losing an Availability Zone with zero control-plane API calls by pre-provisioning N/(N − 1) spare capacity and caching routing/auth state locally.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>Acronym Key:</strong> <strong>AZ</strong> = Availability Zone (isolated datacenter);{' '}
+                  <strong>K8s</strong> = Kubernetes (container scheduler); <strong>VM</strong> = Virtual Machine;{' '}
+                  <strong>DNS</strong> = Domain Name System; <strong>LB</strong> = Load Balancer;{' '}
+                  <strong>M/M/1</strong> = single-queue latency model where response time spikes exponentially near 100%
+                  utilization.
+                </div>
+              </div>
               <StaticStabilitySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -438,9 +526,23 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             <>
               <p>
                 <strong>Static Stability</strong> (AWS Builders’ Library) is one of the highest-leverage Staff/Principal
-                resilience checks: trace your recovery path during an AZ outage and strike out every step that requires
-                creating new compute, mutating IAM/routing tables, or querying a central control-plane database.
+                resilience checks. Walk both halves of the diagram:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Reactive Recovery Fails Under Load):</strong> Running at <code>80%</code> utilization
+                  means losing <code>AZ-1</code> (33% capacity) immediately drives <code>AZ-2</code> and{' '}
+                  <code>AZ-3</code> to <code>80% × 1.5 = 120%</code> load—triggering an <code>M/M/1</code> latency
+                  collapse while every tenant floods the Control Plane (<code>Autoscaler / K8s / DNS</code>), stalling
+                  new VM/pod launches for 10–30 minutes.
+                </li>
+                <li>
+                  <strong>Panel B (Static Stability Succeeds Locally):</strong> Pre-warming <code>AZ-1..3</code> at{' '}
+                  <code>45%</code> steady-state utilization absorbs the <code>1.5×</code> evacuation shift at{' '}
+                  <code>67.5%</code> load, while cached routes/certificates and local Load Balancer (LB) health draining
+                  shift traffic in under a second with zero control-plane API calls.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Static Stability Checklist: Cached State & Pre-Warmed Pools">
                 Data-plane proxies and cells must hold locally cached routing maps, TLS certificates, and auth/quota
                 snapshots with long fallback TTLs (hours, not seconds). If the control plane freezes during an incident,
@@ -470,6 +572,16 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             'Assigning each tenant K cells out of N creates C(N, K) virtual shards; two tenants lose all overlap with probability 1 / C(N, K), cutting blast radius exponentially without N× hardware.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Terms:</strong> <strong>Multi-AZ</strong> = running one shared cluster across
+                  multiple Availability Zones (survives hardware faults, NOT bad payloads);{' '}
+                  <strong><MathFormula tex="C(8, 2)" /></strong> = &ldquo;8 choose 2&rdquo; unordered combinations (
+                  <code>(8 × 7) / 2 = 28</code> two-cell virtual shards out of 8 physical cells);{' '}
+                  <strong>SHA-256</strong> = Secure Hash Algorithm 256-bit (deterministic hash mapping{' '}
+                  <code>tenant_id</code> directly to its <MathFormula tex="K = 2" /> cells without a central lookup DB).
+                </div>
+              </div>
               <ShuffleShardingCellsSvg />
               <Derivation
                 title="Shuffle Sharding C(N, K) Blast-Radius Combinatorics"
@@ -497,19 +609,29 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Shuffle Sharding beats fixed partitioning on both <strong>cost</strong> and{' '}
-                <strong>resilience</strong>:
+                <strong>Diagram &amp; Derivation Walkthrough:</strong>
               </p>
               <ul>
                 <li>
-                  <strong>Why K &ge; 2 is mandatory:</strong> If <MathFormula tex="K = 1" />, losing 1 cell causes a 100%
-                  outage for every tenant on that cell. With <MathFormula tex="K \ge 2" />, every tenant has redundancy
-                  and automatically retries/fails over to its surviving cell(s).
+                  <strong>SVG Panel A vs. Panel B:</strong> In a shared global fleet (Panel A), Tenant A’s poison pill
+                  crashes every worker across all zones (<code>100%</code> blast radius). Under 8-cell Shuffle Sharding
+                  (Panel B), Tenant A crashes only <code>{'{Cell 1, Cell 5}'}</code>; Tenant B on{' '}
+                  <code>{'{Cell 1, Cell 3}'}</code> fails over cleanly to healthy <code>Cell 3</code>; and Tenant C on{' '}
+                  <code>{'{Cell 2, Cell 6}'}</code> sees zero impact.
                 </li>
                 <li>
-                  <strong>Deterministic Hash Assignment:</strong> Compute{' '}
-                  <code>SHA-256(tenant_id)</code> (or Fisher–Yates shuffle seeded by tenant hash) to select{' '}
-                  <MathFormula tex="K" /> distinct cells without centralized lookup databases!
+                  <strong>Combinatorial Bounds (Derivation Steps 1–3):</strong> Choosing <MathFormula tex="K = 2" /> from{' '}
+                  <MathFormula tex="N = 8" /> creates <MathFormula tex="S = \binom{8}{2} = 28" /> virtual shards (scaling
+                  to <MathFormula tex="3.92 \times 10^6" /> at <MathFormula tex="(100, 4)" />). Exact full-outage overlap
+                  is <MathFormula tex="1/28 = 3.57\%" />, while{' '}
+                  <MathFormula tex="\binom{6}{2}/\binom{8}{2} = 15/28 = 53.6\%" /> share zero cells and{' '}
+                  <code>42.8%</code> retain one healthy failover cell.
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="K \ge 2" /> &amp; Deterministic Hashing Matter:</strong> If{' '}
+                  <MathFormula tex="K = 1" />, losing 1 cell causes a 100% outage for its tenants. Using{' '}
+                  <code>SHA-256(tenant_id)</code> (or hash-seeded Fisher–Yates) assigns <MathFormula tex="K" /> distinct
+                  cells locally with zero centralized lookup state.
                 </li>
               </ul>
               <Callout kind="production" title="AWS Route 53 &amp; Hyperplane Shuffle Sharding">
@@ -524,72 +646,6 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
               authors: 'MacCárthaigh, C.',
               venue: "Amazon Builders' Library",
               year: 2019,
-            },
-          ],
-        },
-        {
-          id: 'static-stability-az-preprovisioning',
-          title: 'Static Stability: Keeping Control Planes Off the Outage Critical Path',
-          subtitle:
-            'Why reactive autoscaling and dynamic config pushes fail during Availability Zone (AZ) grey failures—and how pre-provisioned capacity recovers locally',
-          tag: 'Staff · Static Stability',
-          fragments: 2,
-          takeaway:
-            'A statically stable data plane survives losing an Availability Zone with zero control-plane API calls by pre-provisioning N/(N − 1) spare capacity and caching routing/auth state locally.',
-          visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <StaticStabilitySvg />
-              <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">1. Control Plane vs. Data Plane Independence</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Control planes (autoscalers, Kubernetes schedulers, VM launch APIs, dynamic DNS writers) have lower
-                      availability than data planes and suffer <strong>thundering-herd congestion</strong> right when an
-                      AZ fails. Data planes must continue serving and draining unhealthy AZs even if the control plane
-                      is completely unreachable.
-                    </p>
-                  </div>
-                </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Pre-Provisioned AZ Capacity Math
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Across <MathFormula tex="N" /> equal AZs, losing 1 AZ multiplies survivor load by{' '}
-                      <MathFormula tex="\frac{N}{N-1}" /> (<code>1.5×</code> for 3 AZs; <code>2.0×</code> for 2 AZs).
-                      Running 3 AZs at <code>&le; 45%–50%</code> steady-state utilization caps post-evacuation load at{' '}
-                      <code>67.5%–75%</code>—staying below the M/M/1 tail cliff with <strong>zero</strong> scaling API
-                      calls.
-                    </p>
-                  </div>
-                </Fragment>
-              </div>
-            </div>
-          ),
-          notes: (
-            <>
-              <p>
-                <strong>Static Stability</strong> (AWS Builders’ Library) is one of the highest-leverage Staff/Principal
-                resilience checks: trace your recovery path during an AZ outage and strike out every step that requires
-                creating new compute, mutating IAM/routing tables, or querying a central control-plane database.
-              </p>
-              <Callout kind="invariant" title="Static Stability Checklist: Cached State & Pre-Warmed Pools">
-                Data-plane proxies and cells must hold locally cached routing maps, TLS certificates, and auth/quota
-                snapshots with long fallback TTLs (hours, not seconds). If the control plane freezes during an incident,
-                stale-but-valid local state keeps existing customers online while passive health checks route around the
-                broken AZ.
-              </Callout>
-            </>
-          ),
-          terms: ['Static Stability'],
-          references: [
-            {
-              label: 'Static Stability Using Availability Zones',
-              authors: 'Amazon Web Services (AWS)',
-              venue: "Amazon Builders' Library",
-              year: 2020,
             },
           ],
         },
@@ -632,10 +688,33 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              If <MathFormula tex="N = 100" /> and <MathFormula tex="K = 4" />, <MathFormula tex="C(100, 4) \approx 3.92 \times 10^6" />—virtually
-              guaranteeing zero full-outage overlap across thousands of enterprise tenants.
-            </p>
+            <>
+              <p>
+                If <MathFormula tex="N = 100" /> and <MathFormula tex="K = 4" />,{' '}
+                <MathFormula tex="C(100, 4) \approx 3.92 \times 10^6" />—virtually guaranteeing zero full-outage overlap
+                across thousands of enterprise tenants.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (C) is correct:</strong> Unordered pairs from 10 cells give{' '}
+                  <MathFormula tex="C(10, 2) = (10 \times 9) / 2 = 45" /> virtual shards; only tenants sharing the exact
+                  same 2-cell pair lose both cells (<code>1/45 = 2.2%</code>).
+                </li>
+                <li>
+                  <strong>Why (A) fails:</strong> <code>2/10 = 20%</code> counts the fraction of physical cells down,
+                  ignoring client failover across each tenant’s remaining healthy cell.
+                </li>
+                <li>
+                  <strong>Why (B) fails:</strong> <code>1/10 = 10%</code> assumes <MathFormula tex="K = 1" /> single-cell
+                  fixed partitioning without dual-cell redundancy.
+                </li>
+                <li>
+                  <strong>Why (D) fails:</strong> <code>1/90</code> uses ordered permutations{' '}
+                  <MathFormula tex="P(10, 2)" />, double-counting <code>{'{Cell 2, Cell 7}'}</code> and{' '}
+                  <code>{'{Cell 7, Cell 2}'}</code> as separate shards even though both cells fail together.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -668,6 +747,13 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             'Pair a tight-timeout Global Rate Limit Service with a per-pod local Token Bucket fallback, then continuously verify overload and cell-isolation invariants with Game Days.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Terms:</strong> <strong>RLS (Rate Limit Service)</strong> = centralized Redis-backed
+                  gRPC quota service checked by Envoy proxies; <strong><code>CRITICAL_PLUS</code></strong> = highest
+                  traffic criticality tier (payments/checkout writes); <strong>RPS</strong> = Requests Per Second.
+                </div>
+              </div>
               <SequenceDiagram
                 title="Two-Tier Envoy Rate Limiting: Global Quota Check + Fail-Open Local Bucket"
                 actors={[
@@ -742,6 +828,28 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Sequence Diagram Walkthrough (Steps 1–4):</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (<code>0.2 ms</code>):</strong> Client sends <code>POST /v1/orders</code> with{' '}
+                  <code>tenant_id</code> and <code>CRITICAL_PLUS</code> header to the per-pod Envoy sidecar.
+                </li>
+                <li>
+                  <strong>Step 2 (<code>1 ms</code> normal):</strong> Envoy fires a non-blocking gRPC{' '}
+                  <code>ShouldRateLimit</code> check to the global Redis-backed RLS with a strict <code>5 ms</code>{' '}
+                  timeout cap.
+                </li>
+                <li>
+                  <strong>Step 3 (<code>5 ms</code> fault cap):</strong> Global Redis stalls past <code>5 ms</code>;
+                  Envoy aborts waiting instead of hanging request threads.
+                </li>
+                <li>
+                  <strong>Step 4 (<code>0.01 ms</code> fallback):</strong> Envoy fails open to its in-memory local Token
+                  Bucket (e.g., <code>100 RPS/pod</code>), keeping <code>CRITICAL_PLUS</code> traffic flowing.
+                </li>
+              </ol>
+              <p>
                 An untested fallback or cell boundary is a broken fallback. Production teams routinely discover during
                 actual outages that their fail-open flag was inverted, a secondary cell lacked warm connection pools, or
                 a hidden shared logging service bypassed Shuffle Sharding.
@@ -779,6 +887,19 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             'Use FMEA to audit single-component failures (timeouts, certs, disks) and STAMP/STPA to catch emergent feedback-loop failures (retry storms, flapping health checks) where every component is healthy in isolation.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--teal-border)' }}>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Hazard Glossary:</strong>{' '}
+                  <strong>FMEA</strong> = <em>Failure Modes &amp; Effects Analysis</em> (bottom-up component audit);{' '}
+                  <strong>STAMP / STPA</strong> = <em>Systems-Theoretic Accident Model and Processes / System-Theoretic
+                  Process Analysis</em> (top-down control-loop hazard analysis). <strong>Terms:</strong>{' '}
+                  <strong>RLS</strong> = Rate Limit Service; <strong>AZ</strong> = Availability Zone;{' '}
+                  <strong>P99</strong> = 99th-percentile latency; <strong>14.4× Burn Rate</strong> = multi-window
+                  error-budget alert (burns 2% of a 30-day budget in 1 hour); <strong>TLS</strong> = Transport Layer
+                  Security certificates; <strong>DNS</strong> = Domain Name System; <strong>TTL</strong> = Time To Live;{' '}
+                  <strong>WAL</strong> = database Write-Ahead Log.
+                </div>
+              </div>
               <div className="panel-box" style={{ padding: '0.75rem 0.9rem', borderColor: 'var(--accent-border)' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.45rem' }}>
                   Bottom-Up FMEA Matrix (Component → Failure Mode → Blast Radius → Mitigation)
@@ -852,12 +973,24 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Staff/Principal design reviews pair <strong>FMEA</strong> with <strong>STAMP/STPA</strong>:
-                FMEA excels at enumerating broken parts (e.g., “what if Redis returns <code>ECONNREFUSED</code>?”), yet
-                some of the worst production outages happen when <em>every part is operating within its unit spec</em>—for
-                example, a brief garbage-collection pause trips a client retry loop, which saturates the connection pool,
-                which trips a health check, which drains healthy pods and cascades into a metastable collapse.
+                <strong>FMEA Matrix &amp; STAMP/STPA Control-Loop Walkthrough:</strong>
               </p>
+              <ul>
+                <li>
+                  <strong>Bottom-Up FMEA Matrix (3 Audited Components):</strong> (1) <em>Redis RLS</em> stalls 100 ms →
+                  detected via <code>RLS p99 &gt; 5 ms</code> → mitigated by a <code>5 ms</code> timeout + fail-open
+                  local bucket; (2) <em>Autoscaler</em> returns 503 during AZ evacuation → detected via{' '}
+                  <code>Scale lag &gt; 60 s</code> → mitigated by Static Stability pre-provisioning; (3) <em>Cell
+                  Router</em> receives a corrupt config push → caught early by <code>Canary burn &gt; 14.4×</code> →
+                  contained by staged canary rings + frozen local routing state.
+                </li>
+                <li>
+                  <strong>Top-Down STAMP/STPA Control Loops (4 Unsafe Control Actions):</strong> Even when every part
+                  meets unit spec (TLS, DNS, TTL, WAL all healthy), control loops fail if: (1) load shedder triggers
+                  too late, (2) blind retries amplify traffic, (3) flapping health checks oscillate traffic between
+                  zones, or (4) a stale circuit breaker stays open after recovery.
+                </li>
+              </ul>
               <Callout kind="research" title="From Hazard Checklists to Game Day Invariants">
                 Every row in your FMEA table and every unsafe control action in your STPA loop review becomes a concrete{' '}
                 <strong>Game Day test case</strong>: inject the exact stall, verify telemetry detects it within budget,
@@ -953,11 +1086,38 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Chapter 6 complete, you have finished the core resilience arc—preparing directly for{' '}
-              <strong>Chapter 7 (Multi-Tenant SaaS Isolation, API Gateways &amp; Usage Metering / Billing)</strong> and
-              the 11 end-to-end Staff/Principal case studies across Chapters 8–10.
-            </p>
+            <>
+              <p>
+                Trace each of the three simultaneous Game Day faults against the options:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (D) is correct:</strong> <code>C(8, 2)</code> Shuffle Sharding bounds Tenant X’s OOM poison
+                  pill to <code>1/28 = 3.6%</code> exact-pair overlap; Envoy’s fail-open local Token Bucket absorbs the
+                  100 ms Redis stall; and AIMD/CoDel priority shedding drops <code>SHEDDABLE</code> traffic so{' '}
+                  <code>CRITICAL_PLUS</code> payments remain ~100% healthy.
+                </li>
+                <li>
+                  <strong>Why (A) fails:</strong> A shared Multi-AZ fleet propagates Tenant X’s OOM globally, a static
+                  Circuit Breaker drops payments too, and fail-closed Redis halts all traffic.
+                </li>
+                <li>
+                  <strong>Why (B) fails:</strong> Regional silos lose 33.3% of users to the poison pill, unbounded FIFO
+                  stalls payments behind low-priority work, and 3× blind retries across 2 hops trigger a{' '}
+                  <code>9×</code> retry storm.
+                </li>
+                <li>
+                  <strong>Why (C) fails:</strong> Fixed Windows allow 2× edge bursts, equal-priority LIFO drops
+                  payments randomly alongside logs, and single-cell <MathFormula tex="K = 1" /> mapping removes
+                  failover.
+                </li>
+              </ul>
+              <p>
+                With Chapter 6 complete, you have finished the core resilience arc—preparing directly for{' '}
+                <strong>Chapter 7 (Multi-Tenant SaaS Isolation, API Gateways &amp; Usage Metering / Billing)</strong> and
+                the 11 end-to-end Staff/Principal case studies across Chapters 8–10.
+              </p>
+            </>
           ),
         },
       ],

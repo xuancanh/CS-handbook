@@ -135,11 +135,11 @@ function UnsmoothedMleTrapSvg() {
       <text x="582" y="116" fontSize="8.2" fontFamily="var(--text)">
         background collection P(t | C).
       </text>
-      <text x="582" y="142" fontSize="8.3" fontFamily="var(--ok)" fontWeight="700">
-        P(&quot;latency&quot;|D1) &gt; 0 (proportional
+      <text x="582" y="142" fontSize="8.2" fontFamily="var(--ok)" fontWeight="700" fill="var(--ok)">
+        P(&quot;latency&quot;|D1) &gt; 0
       </text>
-      <text x="582" y="162" fontSize="8.3" fontFamily="var(--ok)" fontWeight="700">
-        to collection probability)
+      <text x="582" y="160" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
+        (scaled by collection P(t|C))
       </text>
     </svg>
   );
@@ -239,8 +239,10 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Worked 8-Doc Mini-Corpus Check</div>
                     <p style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Rank terms by total collection frequency <MathFormula tex="cf_r" /> across a corpus of{' '}
-                      <MathFormula tex="T = 10{,}000" /> tokens:
+                      Rank words by total collection count <MathFormula tex="cf_r" /> (where <MathFormula tex="r" /> is
+                      frequency rank and <MathFormula tex="\alpha \approx 1" /> is Zipf&apos;s decay exponent) in a{' '}
+                      <MathFormula tex="T = 10{,}000" />-token corpus, and <MathFormula tex="M(T) = k T^b" /> tracks
+                      unique vocabulary size:
                     </p>
                     <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.3rem' }}>
                       <div>
@@ -277,11 +279,27 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              George Zipf (1949) observed the rank-frequency invariant across human languages, and Herdan/Heaps (1960/1978)
-              quantified vocabulary expansion. Notice how directly these empirical laws explain Chapter 2&apos;s FST
-              compression and Chapter 3&apos;s Block-Max WAND pruning: most postings sit in a few common words!
-            </p>
+            <>
+              <p>
+                Look closely at the two empirical curves above—they govern almost every memory and compression trade-off
+                in Information Retrieval:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Zipf&apos;s Law):</strong> On log–log axes, word frequency <MathFormula tex="cf_r" />{' '}
+                  against rank <MathFormula tex="r" /> forms a straight line: the 1st-ranked word (<code>&quot;the&quot;</code>)
+                  occurs roughly twice as often as rank 2, ten times as often as rank 10, and so on. That means the top
+                  1,000 words generate over 40% of all posting entries, while ~50% of unique dictionary words appear just
+                  once (<em>hapax legomena</em>)!
+                </li>
+                <li>
+                  <strong>Right Panel (Heaps&apos; Law):</strong> As total ingested tokens <MathFormula tex="T" /> grow,
+                  unique vocabulary <MathFormula tex="M(T)" /> never levels off completely—it grows sublinearly like{' '}
+                  <MathFormula tex="T^{0.5}" /> (because new domain names, typos, and IDs keep arriving). That explains
+                  why Chapter 5 cannot hold a flat global vocabulary table in RAM forever!
+                </li>
+              </ul>
+            </>
           ),
           terms: ["Zipf's Law", "Heaps' Law", 'Hapax Legomena'],
         },
@@ -302,9 +320,9 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                     <div className="panel-box-title">Zipf &amp; Zipf–Mandelbrot Laws</div>
                     <MathFormula tex="cf_r = \frac{C}{(r + \beta)^{\alpha}} \quad (\alpha \approx 1.0\text{–}1.15,\; \beta \approx 2.7)" display />
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Pure Zipf (<MathFormula tex="\beta=0, \alpha=1" />) slightly over-predicts the top 3–5 stopwords;
-                      Mandelbrot&apos;s shift <MathFormula tex="\beta \approx 2.7" /> flattens the head and steepens the
-                      tail. Probability of rank <MathFormula tex="r" /> is <MathFormula tex="p_r = cf_r / T" />.
+                      Here <MathFormula tex="cf_r" /> = count at rank <MathFormula tex="r" />, <MathFormula tex="C" /> =
+                      scaling constant, <MathFormula tex="\alpha" /> = decay slope, <MathFormula tex="\beta" /> = head-rank
+                      shift (flattening top stopwords), and <MathFormula tex="p_r = cf_r / T" /> = term probability.
                     </p>
                   </div>
                 </Fragment>
@@ -313,10 +331,10 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                     <div className="panel-box-title">Heaps’ Law &amp; Zipf Link</div>
                     <MathFormula tex="M(T) = k \, T^{b} \quad (k \in [10, 100],\; b \approx \frac{1}{\alpha} \in [0.45, 0.65])" display />
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Why <MathFormula tex="b \approx 1/\alpha" />? When <MathFormula tex="T" /> tokens have been sampled,
-                      terms with expected count <MathFormula tex="T \cdot p_r \ge 1" /> have likely appeared at least
-                      once. Solving <MathFormula tex="T \cdot C r^{-\alpha} \approx 1" /> gives{' '}
-                      <MathFormula tex="r_{\max} \propto T^{1/\alpha}" />!
+                      Where <MathFormula tex="M(T)" /> = unique terms after <MathFormula tex="T" /> tokens, and{' '}
+                      <MathFormula tex="k, b" /> are corpus constants. Setting expected count{' '}
+                      <MathFormula tex="T \cdot C r^{-\alpha} \approx 1" /> yields{' '}
+                      <MathFormula tex="r_{\max} \propto T^{1/\alpha}" />—directly deriving <MathFormula tex="b \approx 1/\alpha" />!
                     </p>
                   </div>
                 </Fragment>
@@ -329,11 +347,28 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This derivation (van Leijenhorst &amp; van der Weide, 2005; Baeza-Yates &amp; Navarro) connects Zipf and
-              Heaps analytically: a steeper Zipf decay (larger <MathFormula tex="\alpha" />) concentrates probability in
-              the head and slows vocabulary discovery (smaller <MathFormula tex="b" />).
-            </p>
+            <>
+              <p>
+                Notice how the two cards connect mathematically (van Leijenhorst &amp; van der Weide, 2005):
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Mandelbrot Added <MathFormula tex="\beta" /> (Left Card):</strong> Pure Zipf (
+                  <MathFormula tex="\beta=0, \alpha=1" />) predicts rank 1 is way too huge compared to real English text.
+                  Shifting <MathFormula tex="r + \beta" /> (<MathFormula tex="\beta \approx 2.7" />) slightly flattens the
+                  top handful of stopwords while keeping the long tail power-law exact.
+                </li>
+                <li>
+                  <strong>Deriving <MathFormula tex="b \approx 1/\alpha" /> (Right Card):</strong> A word of probability{' '}
+                  <MathFormula tex="p_r \propto r^{-\alpha}" /> tends to appear at least once after{' '}
+                  <MathFormula tex="T" /> tokens when <MathFormula tex="T \cdot p_r \ge 1" />, giving largest seen rank{' '}
+                  <MathFormula tex="r_{\max} \propto T^{1/\alpha}" />. Steeper Zipf decay (larger{' '}
+                  <MathFormula tex="\alpha" />) puts more mass in common words, slowing new-word discovery (smaller{' '}
+                  <MathFormula tex="b" />). And because 99.9%+ of vocabulary words have <MathFormula tex="\text{tf}=0" />{' '}
+                  in any single passage, raw probability estimates crash immediately without smoothing!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -390,11 +425,28 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Smoothing is not a cosmetic tweak in Language Models for IR—it is mathematically mandatory to avoid{' '}
-              <MathFormula tex="\log(0) = -\infty" /> and, even more subtly, it performs <strong>IDF weighting</strong>{' '}
-              and <strong>document-length normalization</strong> automatically!
-            </p>
+            <>
+              <p>
+                Follow the three boxes in the diagram and the bar chart below it to see why raw Maximum Likelihood
+                Estimation (<code>MLE</code>, simply setting <MathFormula tex="\hat{P}(t \mid \theta_D) = \text{tf}(t, D) / |D|" />)
+                breaks ranked search:
+              </p>
+              <ul>
+                <li>
+                  <strong>The Zero-Product Singularity:</strong> In Query Likelihood, a document&apos;s score multiplies
+                  per-word probabilities <MathFormula tex="\prod_{t \in Q} P(t \mid \theta_D)" />. In our example,
+                  authoritative <code>Doc B</code> (100 words) mentions <code>&quot;raft&quot;</code> 8 times and{' '}
+                  <code>&quot;consensus&quot;</code> 5 times, yet uses <code>&quot;p99 delay&quot;</code> instead of{' '}
+                  <code>&quot;latency&quot;</code>. Because <code>0.08 × 0.05 × 0.00 = 0</code>, <code>Doc B</code>{' '}
+                  collapses to score zero—tying completely with off-topic spam <code>Doc C</code>!
+                </li>
+                <li>
+                  <strong>Why Smoothing Is More Than Avoiding <MathFormula tex="\log(0)" />:</strong> Borrowing tiny
+                  probability mass from the background corpus <MathFormula tex="P(t \mid C)" /> solves missing words{' '}
+                  <em>and</em> automatically creates IDF weighting and document-length normalization (proven next!).
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Zero-Frequency Problem', 'Query Likelihood Model'],
         },
@@ -481,8 +533,9 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                       display
                     />
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Under a Multinomial Unigram Language Model with uniform prior <MathFormula tex="P(D)" /> (or
-                      static PageRank prior from Ch 6), documents are ranked by:
+                      Here <MathFormula tex="\theta_D" /> is document <MathFormula tex="D" />&apos;s unigram word
+                      distribution, <MathFormula tex="P(D)" /> is a static document prior (e.g. PageRank in Ch 6), and{' '}
+                      <MathFormula tex="\text{tf}(t, Q)" /> is term count in query <MathFormula tex="Q" />:
                     </p>
                     <MathFormula tex="\log P(Q \mid \theta_D) = \sum_{t \in Q} tf(t, Q) \log P(t \mid \theta_D)" display />
                   </div>
@@ -497,11 +550,11 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                       display
                     />
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Dropping the document-independent entropy <MathFormula tex="-\sum P(t|\theta_Q)\log P(t|\theta_Q)" />{' '}
-                      leaves cross-entropy <MathFormula tex="\sum_t P(t \mid \theta_Q) \log P(t \mid \theta_D)" />. When{' '}
-                      <MathFormula tex="\theta_Q" /> is query MLE <MathFormula tex="tf(t,Q)/|Q|" />, this reduces{' '}
-                      <strong>identically</strong> to Query Likelihood—and lets Topic 4.2 plug in smoothed/feedback{' '}
-                      <MathFormula tex="\theta_Q" />!
+                      Where <MathFormula tex="\theta_Q" /> is a query language model over vocabulary <MathFormula tex="V" />.
+                      Dropping constant query entropy <MathFormula tex="-\sum P(t|\theta_Q)\log P(t|\theta_Q)" /> leaves
+                      cross-entropy <MathFormula tex="\sum_t P(t \mid \theta_Q) \log P(t \mid \theta_D)" />—reducing
+                      identically to Query Likelihood when <MathFormula tex="\theta_Q = \text{tf}(t,Q)/|Q|" />, while
+                      letting Topic 4.2 plug in feedback-expanded <MathFormula tex="\theta_Q" />!
                     </p>
                   </div>
                 </Fragment>
@@ -509,16 +562,34 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
               <Callout kind="research" title="Why Cross-Entropy Beats Raw Likelihood for Feedback">
                 Query Likelihood assumes a deterministic query string, giving no clean way to inject expansion words.
                 KL-Divergence elevates the query into a full probability distribution <MathFormula tex="\theta_Q" /> over{' '}
-                <MathFormula tex="V" />, unifying Query Likelihood, Rocchio-style expansion, and Relevance Models (`RM1`/`RM3`).
+                <MathFormula tex="V" />, unifying Query Likelihood, Rocchio-style expansion, and Relevance Models (<code>RM1</code>/<code>RM3</code>).
               </Callout>
             </div>
           ),
           notes: (
-            <p>
-              Notice the mathematical elegance: KL-Divergence is asymmetric—measuring the information lost when document
-              model <MathFormula tex="\theta_D" /> approximates query intent <MathFormula tex="\theta_Q" />. Minimizing
-              KL divergence is identical to maximizing cross-entropy with <MathFormula tex="\theta_Q" />.
-            </p>
+            <>
+              <p>
+                Walk through the two panels side by side to see how generative Language Modeling evolved into the
+                general KL-Divergence framework:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Bayes Inversion):</strong> Users want documents ranked by{' '}
+                  <MathFormula tex="P(D \mid Q)" />. Bayes&apos; theorem flips this into{' '}
+                  <MathFormula tex="P(Q \mid D) P(D) / P(Q)" />. Because denominator <MathFormula tex="P(Q)" /> is
+                  identical for every document, dropping it and taking logarithms gives a clean additive score over query
+                  tokens!
+                </li>
+                <li>
+                  <strong>Panel 2 (KL-Divergence):</strong> Lafferty &amp; Zhai (2001) generalized the query from a fixed
+                  string into a probability model <MathFormula tex="\theta_Q" /> and ranked documents by negative{' '}
+                  <strong>Kullback–Leibler (KL) divergence</strong> (smaller distance between <MathFormula tex="\theta_Q" />{' '}
+                  and <MathFormula tex="\theta_D" /> = higher score). When <MathFormula tex="\theta_Q" /> is just raw
+                  word proportions, it reproduces Query Likelihood identically—and when Topic 4.2 adds feedback words to{' '}
+                  <MathFormula tex="\theta_Q" />, the exact same formula handles query expansion seamlessly.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -554,22 +625,22 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
                   {
                     label: 'Jelinek–Mercer (JM) Linear Interpolation (λ ∈ (0,1))',
                     tex: String.raw`P_{\lambda}(t \mid D) = (1 - \lambda)\frac{tf(t, D)}{|D|} + \lambda P(t \mid C)`,
-                    note: 'Mixes MLE document probability with collection background P(t|C) using fixed global interpolation weight λ.',
+                    note: 'Where |D| = doc length in tokens, P(t|C) = corpus background probability of t, and λ = fixed background smoothing weight.',
                   },
                   {
                     label: 'Bayesian Dirichlet Prior (μ > 0) Conjugate Posterior',
                     tex: String.raw`P_{\mu}(t \mid D) = \frac{tf(t, D) + \mu P(t \mid C)}{|D| + \mu} = (1 - \alpha_D)\frac{tf(t,D)}{|D|} + \alpha_D P(t \mid C), \quad \alpha_D = \frac{\mu}{|D| + \mu}`,
-                    note: 'Dirichlet(μ·P(·|C)) is the conjugate prior to Multinomial(D); short docs receive larger α_D shrinkage toward P(t|C) than long docs!',
+                    note: 'Where μ = pseudo-count prior strength (e.g. 2,000) and α_D = doc-dependent shrinkage weight: short docs shrink strongly toward P(t|C).',
                   },
                   {
                     label: 'Factor Out Missing Terms (O(|Q ∩ D|) Posting Rewrite!)',
                     tex: String.raw`\log P(Q \mid D) \stackrel{\text{rank}}{=} \sum_{t \in Q \cap D} tf(t,Q)\,\log\!\left(1 + \frac{1-\alpha_D}{\alpha_D}\frac{tf(t,D)}{|D|\,P(t \mid C)}\right) + |Q|\,\log \alpha_D`,
-                    note: 'Dropping ∑ tf(t,Q)·log(P(t|C)) (constant across all docs for fixed Q!) reveals two BM25-like terms: log(1 + tf/(μ·P(t|C))) gives sublinear TF + IDF, and |Q|·log(μ/(|D|+μ)) penalizes long docs!',
+                    note: 'Here |Q| = query length. Example (μ=2000, |D|=100, tf=2, P(t|C)=0.001): log(1 + 2/(2000*0.001)) = log(2) = 0.693 plus length offset |Q|*log(2000/2100).',
                   },
                   {
                     label: 'Two-Stage Smoothing (Zhai & Lafferty, 2002)',
                     tex: String.raw`P_{\mu,\lambda}(t \mid D) = (1 - \lambda)\frac{tf(t, D) + \mu P(t \mid C)}{|D| + \mu} + \lambda P(t \mid C)`,
-                    note: 'Decouples document estimation uncertainty (Dirichlet μ, depends on corpus/doc lengths) from query noise modeling (JM λ, depends on query verbosity).',
+                    note: 'Separates document estimation smoothing (Dirichlet μ, matching corpus/doc lengths) from query noise smoothing (JM λ, matching query verbosity).',
                   },
                 ]}
               />
@@ -585,12 +656,29 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This decomposition (Zhai &amp; Lafferty, <em>ACM TOIS</em> 2004) is one of the most famous results in IR:
-              it proves you do not have to touch non-matching terms in the vocabulary <MathFormula tex="V" /> to score a
-              document—you only iterate over <MathFormula tex="t \in Q \cap D" /> on inverted posting lists and add{' '}
-              <MathFormula tex="|Q| \log \alpha_D" /> once!
-            </p>
+            <>
+              <p>
+                Walk through all 4 steps of Zhai &amp; Lafferty&apos;s (2004) algebraic decomposition—this is one of the
+                most unifying proofs in Information Retrieval:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (JM vs. Dirichlet):</strong> Jelinek–Mercer mixes every document with the corpus
+                  background using a fixed weight <MathFormula tex="\lambda" />. By contrast, Bayesian Dirichlet adds{' '}
+                  <MathFormula tex="\mu" /> imaginary &quot;background words&quot; to each document, making its shrinkage
+                  ratio <MathFormula tex="\alpha_D = \frac{\mu}{|D| + \mu}" /> shrink dynamically for longer documents
+                  (e.g., at <MathFormula tex="\mu = 2000" />, a 100-word doc has <MathFormula tex="\alpha_D = 0.95" />{' '}
+                  while a 2,000-word doc has <MathFormula tex="\alpha_D = 0.50" />).
+                </li>
+                <li>
+                  <strong>Step 3 (Why Inverted Indexes Still Work!):</strong> A naive sum over all{' '}
+                  <MathFormula tex="t \in Q" /> looks like you must evaluate missing query terms too. Subtracting the
+                  query-constant baseline <MathFormula tex="\sum tf(t,Q)\log(\alpha_D P(t|C))" /> leaves zero whenever{' '}
+                  <MathFormula tex="tf(t,D) = 0" />—so you only visit posting hits <MathFormula tex="t \in Q \cap D" />{' '}
+                  and add <MathFormula tex="|Q|\log\alpha_D" /> once!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -666,10 +754,28 @@ export const empiricalLawsAndQueryLikelihoodTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Always work in log space with <code>math.log1p(x)</code> to prevent floating-point underflow on 10-term
-              queries where raw joint probabilities sit around <MathFormula tex="10^{-35}" />.
-            </p>
+            <>
+              <p>
+                Walk through the 4 highlighted blocks of <code>query_likelihood.py</code> above to see how production
+                search engines avoid both slow vocabulary scans and floating-point underflow:
+              </p>
+              <ul>
+                <li>
+                  <strong>Log-Space &amp; <code>math.log1p(x)</code>:</strong> Multiplying 10 small word probabilities
+                  underflows standard 64-bit floats around <MathFormula tex="10^{-35}" /> (or even <MathFormula tex="10^{-320}" />{' '}
+                  on long queries!). Summing logarithms in log-space keeps numbers well-scaled, and{' '}
+                  <code>math.log1p(x)</code> computes <MathFormula tex="\ln(1 + x)" /> accurately even when{' '}
+                  <MathFormula tex="x" /> is tiny.
+                </li>
+                <li>
+                  <strong>Dirichlet vs. Jelinek–Mercer Loops:</strong> Both skip terms with <code>tf == 0</code>, looping
+                  strictly over <MathFormula tex="t \in Q \cap D" />. Notice that Dirichlet adds{' '}
+                  <code>q_len * math.log(mu / (doc_len + mu))</code> at line 25, while Jelinek–Mercer (lines 28–35) has no
+                  separate length offset because <MathFormula tex="\alpha_D = \lambda" /> is constant across all
+                  documents.
+                </li>
+              </ul>
+            </>
           ),
         },
         {

@@ -68,15 +68,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Group A starts 5 consumers for a 4-partition topic, then Consumer 2 crashes. What happens to Consumer 5 and the partitions during rebalance?',
     truth: 'idle-and-rebalance',
     toggleLabel: 'Protocol: Eager Stop-the-World',
-    toggleAltLabel: 'Protocol: Cooperative Sticky (KIP-848)',
+    toggleAltLabel: 'Protocol: Cooperative Sticky (Kafka Improvement Proposal, KIP-848)',
     stepSummaries: [
       'Topic orders has P = 4 partitions (P0..P3), while Group A deploys 5 consumers (C1..C5). Commit your prediction above before stepping.',
       'Parallelism Invariant: Each partition can be owned by at most 1 consumer inside Group A. C1..C4 own P0..P3, leaving C5 completely idle!',
-      'C2 misses session.timeout.ms and triggers a rebalance. Under Eager rebalance, ALL 4 partitions pause; under Cooperative Sticky, only P1 migrates to C5 while P0, P2, P3 keep streaming.',
+      'C2 misses session.timeout.ms and triggers a rebalance. Under Eager rebalance, ALL 4 partitions pause; under Cooperative Sticky / Kafka Improvement Proposal 848 (KIP-848), only P1 migrates to C5 while P0, P2, P3 keep streaming.',
       'Rebalance completes: C5 picks up P1 from its last committed offset in __consumer_offsets. Max parallelism within one group never exceeds P.',
     ],
     verdictDetail:
-      'Partition count P caps single-group parallelism (C5 stays idle until failure); Cooperative Sticky / KIP-848 avoids global stop-the-world stalls.',
+      'Partition count P caps single-group parallelism (C5 stays idle until failure); Cooperative Sticky / KIP-848 (Kafka Improvement Proposal 848) avoids global stop-the-world stalls.',
   },
   'poison-pill-dlq': {
     id: 'poison-pill-dlq',
@@ -110,7 +110,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Temporal starts OrderWorkflow and appends WorkflowExecutionStarted to the durable Event History. Predict Worker B recovery behavior above.',
       'Activities 1 & 2 (ReserveInventory, ChargePayment) finish and persist ActivityTaskCompleted events with results in the history log.',
-      'Worker A crashes before invoking BookFlight! Worker B loads the Event History, deterministically replays Steps 1–2 from recorded results (zero re-execution), and schedules Activity 3.',
+      'Worker A is killed (Signal Kill, SIGKILL / Out-of-Memory) before invoking BookFlight! Worker B loads the Event History, deterministically replays Steps 1–2 from recorded results (zero re-execution), and schedules Activity 3.',
       'If BookFlight fails, the workflow deterministically executes backward compensations (RefundPayment → ReleaseInventory). If it succeeds, the saga completes cleanly!',
     ],
     verdictDetail:
@@ -798,7 +798,7 @@ export function QueueVsLogWorkflowLab() {
               ? 'Starts OrderWorkflow()'
               : step === 1
               ? 'Completes ReserveInventory & ChargePayment'
-              : 'Killed (SIGKILL / Out-of-Memory) before BookFlight!'}
+              : 'Killed (Signal Kill / SIGKILL, OOM) before BookFlight!'}
           </text>
           <text x="625" y="94" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
             In-memory stack lost; Event History #1–#3 persisted
@@ -989,6 +989,16 @@ export function QueueVsLogWorkflowLab() {
           {presetId === 'kafka-partitions-rebalance' && renderKafkaSvg()}
           {presetId === 'poison-pill-dlq' && renderPoisonPillSvg()}
           {presetId === 'temporal-saga-replay' && renderTemporalSvg()}
+        </div>
+
+        {/* Plain-English Lab Term Key */}
+        <div className="panel-box" style={{ padding: '0.5rem 0.75rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <strong>Plain-English Term Key:</strong>{' '}
+          <strong>VisibilityTimeout</strong> = SQS temporary lock hiding an in-flight job;{' '}
+          <strong>GC</strong> = Garbage Collection pause;{' '}
+          <strong>KIP-848 (Kafka Improvement Proposal 848)</strong> = Kafka’s server-side incremental rebalance protocol avoiding global stops;{' '}
+          <strong>DLQ (Dead Letter Queue)</strong> = quarantine queue for failing poison-pill messages;{' '}
+          <strong>SIGKILL (Signal Kill)</strong> = immediate uncatchable OS process termination (e.g., Out-of-Memory kill).
         </div>
 
         {/* POE Step Explanation & Verdict */}

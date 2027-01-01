@@ -156,6 +156,127 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
       ],
       slides: [
         {
+          id: 'notification-motivating-primer',
+          title: 'Why Shared Queues Starve OTPs: Notification Engine Vocabulary',
+          subtitle:
+            'Why a 10M promo blast stalls 2FA login codes by 400 seconds, a worked P0 vs. P2 cap trace, and plain-English notification terms',
+          tag: 'Case Study 3 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Isolate critical P0 OTPs from 10M marketing campaigns in dedicated queues, deduplicate retries at ingress with SETNX, and enforce frequency caps strictly on marketing traffic.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: 400 s OTP Starvation &amp; Double Texts
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Marketing launches a <strong>10M promo</strong> push/email blast at 25,000 sends/sec into a shared
+                    FIFO queue. Every 2FA login <strong>OTP</strong> arriving behind that wall faces a{' '}
+                    <strong>400-second</strong> wait—expiring before users can sign in. Worse, retrying timed-out
+                    upstream API calls without deduplication double-texts or triple-emails customers.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Priority Lane &amp; Frequency-Cap Trace
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    A login triggers <code>P0_OTP</code>: router checks <code>SETNX</code> dedup, skips promo caps, and
+                    dispatches to a dedicated fast lane (<strong>&lt; 1 s</strong>). Simultaneously, promo #4 for user
+                    #88 enters <code>P2_MARKETING</code>; Redis <code>ZCARD</code> sees 3 promos already sent in 24h
+                    and drops promo #4 cleanly before queueing.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Notification &amp; Delivery Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.5,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>OTP (One-Time Password):</strong> Time-sensitive login/2FA security code that breaks user
+                      authentication if delayed past a few seconds.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>APNs (Apple Push Notification service):</strong> Apple&apos;s push gateway delivering mobile
+                      alerts to iOS/macOS devices over persistent HTTP/2.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>FCM (Firebase Cloud Messaging):</strong> Google&apos;s cloud push gateway delivering Android
+                      and web notifications over HTTP/2.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>HoL (Head-of-Line Blocking):</strong> Queue stall where millions of low-priority batch
+                      jobs at the front of a shared queue block urgent jobs behind them.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Idempotency Key / SETNX:</strong> Caller-supplied event ID checked atomically in Redis (Set
+                      if Not Exists) so network retries never send duplicate alerts.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Frequency Cap:</strong> Per-user daily quota (e.g., max 3 marketing promos per 24h)
+                      enforced via Redis sliding windows to prevent notification fatigue.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>DAU (Daily Active Users):</strong> Unique users active in 24 hours (100M DAU driving
+                      ~500M daily multi-channel alerts).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>SLO (Service Level Objective):</strong> Reliability target such as <code>P0_OTP</code> P99
+                      delivery under 2 seconds.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Twilio / Amazon SES:</strong> Third-party SMS (Twilio) and transactional Email (Amazon
+                      Simple Email Service) delivery vendors requiring circuit-breaker failover.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>410 Gone:</strong> Permanent push status (APNs <code>410 Unregistered</code>) meaning the
+                      user uninstalled the app and the device token must be pruned.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Begin with why naive notification services collapse during marketing blasts. When 10M promo messages
+                enter the same FIFO queue as 2FA login <strong>OTPs</strong> at a 25k/s drain rate,{' '}
+                <strong>HoL (Head-of-Line Blocking)</strong> builds a <code>10M / 25k = 400-second</code> queue wall in
+                front of every security alert—failing user logins and breaching the <strong>SLO</strong>. Meanwhile,
+                blind upstream retries without an <strong>Idempotency Key / SETNX</strong> guard double-text users.
+              </p>
+              <p>
+                Walk through the small-number trace: the router first checks Redis <code>SETNX</code> to absorb
+                duplicate caller retries, bypasses promo rules for <code>P0_OTP</code> so security codes deliver in
+                under 1 second over dedicated worker pools to <strong>APNs</strong>, <strong>FCM</strong>, or{' '}
+                <strong>Twilio / Amazon SES</strong>, and checks Redis <code>ZCARD</code> on <code>P2_MARKETING</code>{' '}
+                to drop a 4th daily promo before it wastes queue capacity. Dead tokens returning{' '}
+                <strong>410 Gone</strong> are pruned immediately so 100M-<strong>DAU</strong> fan-outs stay clean.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'notification-sizing-and-priority-lanes',
           title: 'Notification Sizing, Priority Lanes & Marketing Starvation Prevention',
           subtitle:
@@ -181,9 +302,22 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the <strong>User Preference &amp; Device Token Cache</strong> sizing: 100M users × 2 devices
-                × ~250 B = ~50 GB across a sharded Redis/Dynamo cluster, serving preference/token lookups in &lt; 2 ms
-                without hitting PostgreSQL on every fan-out!
+                Walk through all four pipeline stages of <strong>NotificationEngineSvg</strong> from left to right. In
+                Stage 1 (<em>Event Sources</em>), Auth/Fraud services emit critical OTPs, Commerce/Chat services emit
+                order and mention alerts, and Marketing triggers 10M promo campaigns—all carrying an{' '}
+                <code>idemp_key</code> and expiration <code>TTL</code>. In Stage 2 (<em>Notification Router</em>), the
+                router runs four fast gates backed by a ~50 GB sharded Redis/Dynamo preference &amp; device-token cache
+                (100M users × 2 devices × ~250 B, served in &lt; 2 ms without hitting PostgreSQL): (1) <code>SETNX</code>{' '}
+                dedup, (2) user opt-out and timezone quiet hours, (3) 3 promos/24h frequency cap, and (4) device token
+                lookup + template expansion—explicitly bypassing caps on <code>P0_OTP</code>.
+              </p>
+              <p>
+                In Stage 3 (<em>Priority Topics</em>), traffic splits across three physically isolated Kafka topics and
+                worker fleets: <code>P0_OTP</code> fast lane (&lt; 1 s), <code>P1_TRANSACTIONAL</code> for receipts and
+                mentions, and <code>P2_MARKETING</code>, which is rate-paced or load-shed first. In Stage 4 (
+                <em>Channel Adapters</em>), stateless workers dispatch via persistent APNs/FCM HTTP/2 pools, Twilio SMS
+                with automatic backup failover, and SES/Postmark email—guarded by circuit breakers, 410 token pruning,
+                and <code>now &gt; expires_at</code> TTL drops so 100k–150k/s bursts never starve P0 logins.
               </p>
             </>
           ),
@@ -240,6 +374,32 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.45,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>SET ... NX EX 86400:</strong> Atomic Redis command writing the key only if absent (
+                    <code>NX</code>) and auto-expiring it after 86,400 seconds (24 hours) via <code>EX</code>.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>ZCARD:</strong> Redis Sorted-Set element count returning how many promo timestamps remain
+                    inside a user&apos;s sliding 24-hour window.
+                  </div>
+                  <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                    <strong>HTTP 429 / 503:</strong> Upstream vendor errors signaling rate throttling (<code>429 Too Many Requests</code>)
+                    or vendor outage (<code>503 Service Unavailable</code>), triggering automatic backup failover.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Never Apply Frequency Caps or Quiet Hours to P0 Security Alerts">
                   If a user received 3 marketing promos today and then triggers a bank fraud alert or 2FA login at 2:00 AM,
@@ -252,8 +412,20 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                For <strong>template rendering &amp; localization</strong>, keep templates versioned in a fast in-memory
-                CDN/S3 cache inside the worker so rendering 100k pushes/sec never queries a template SQL table.
+                Walk through all four beats of the <strong>Notification Dispatch</strong> sequence diagram. In Step 1, a
+                caller posts <code>/notify</code> with an <code>idempotency_key</code>, priority, and{' '}
+                <code>ttl_sec</code>; the router runs Redis <code>SET notif:dedup:{'{key}'} 1 NX EX 86400</code> so
+                duplicate caller retries return <code>202 Accepted</code> in 0.5 ms without ever double-sending. In Step
+                2, the router checks user opt-outs, timezone quiet hours, and Redis <code>ZCARD(freq:{'{uid}'}) &lt; 3/24h</code>{' '}
+                for <code>P2_MARKETING</code>—while explicitly exempting <code>P0_OTP</code>.
+              </p>
+              <p>
+                In Step 3, the router attaches an <code>expires_at</code> deadline and publishes to isolated{' '}
+                <code>P0_OTP</code> or <code>P2_MARKETING</code> Kafka topics. In Step 4, when the primary SMS vendor
+                returns <code>HTTP 429/503</code>, the channel worker confirms <code>now &lt; expires_at</code>, trips
+                the Twilio circuit breaker open, and automatically fails over <code>P0_OTP</code> to a backup vendor
+                (MessageBird/Vonage) with zero OTP drops. Notice the P0 exemption callout and keep localized notification
+                templates cached in worker memory/CDN so rendering 100k pushes/s never touches SQL.
               </p>
             </>
           ),
@@ -330,6 +502,41 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.35rem 0.85rem',
+                    fontSize: '0.75rem',
+                    lineHeight: 1.45,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>HTTP/2 multiplexed:</strong> Sharing a single long-lived TLS connection across ~100
+                    concurrent push streams to avoid TLS handshake floods.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>FCM 429 &amp; GOAWAY:</strong> Gateway overload responses—<code>429</code> throttles a
+                    request; <code>GOAWAY</code> shuts down an HTTP/2 socket that exceeded stream limits.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>DLQ (Dead-Letter Queue):</strong> Fallback queue for failed jobs—permanent{' '}
+                    <code>410 Gone / Unregistered</code> uninstalled-app errors must prune the token, never enter DLQ
+                    retries.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>AIMD (Additive Increase / Multiplicative Decrease):</strong> Pacing controller that halves
+                    concurrency immediately on <code>429</code> and ramps up slowly on <code>200 OK</code>.
+                  </div>
+                  <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                    <strong>SETTINGS_MAX_CONCURRENT_STREAMS:</strong> Server-advertised HTTP/2 cap limiting how many
+                    simultaneous in-flight requests a worker may multiplex onto one connection.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="HTTP/2 Connection Hygiene for APNs & FCM">
                   Both <strong>Apple Push Notification service (APNs)</strong> and{' '}
@@ -344,9 +551,22 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>TTL shedding</strong> (<code>if now &gt; event.expires_at: drop_and_metric()</code>) is
-                a massive reliability lever during push storms: dropping expired flash-sale or breaking-news notifications
-                after 5 minutes both protects user trust and drains backlog instantaneously so fresh alerts recover.
+                Walk through all three stages of the <strong>Breaking-News Push Storm</strong> in{' '}
+                <strong>StateTrace</strong>. In Stage 1 (<em>Initial Blast</em>), workers dispatch 120k pushes/s over{' '}
+                <strong>HTTP/2 multiplexed</strong> connections at 100 concurrent streams per socket, while 18% of
+                stored tokens belong to uninstalled apps and alerts carry a 5-minute TTL. In Stage 2 (
+                <em>FCM 429 Throttle</em>), <strong>FCM 429</strong> throttling triggers unjittered immediate retries:
+                load explodes 5× to 600k req/s, servers emit HTTP/2 <strong>GOAWAY</strong> frames from stream
+                exhaustion, permanent <strong>410 Gone / Unregistered</strong> tokens loop inside the{' '}
+                <strong>DLQ</strong>, and ignored TTLs wake users with breaking news two hours late.
+              </p>
+              <p>
+                In Stage 3 (<em>Hardened Recovery</em>), <strong>AIMD</strong> concurrency pacing throttles outbound
+                rate cleanly down to 45k/s, healthy multiplexed connections respect{' '}
+                <code>SETTINGS_MAX_CONCURRENT_STREAMS</code> and <code>Retry-After</code> headers, first-sighting{' '}
+                <code>410</code> responses emit async tombstone events to prune dead tokens permanently, and{' '}
+                <code>if now &gt; expires_at</code> TTL shedding drains expired backlog instantaneously so fresh
+                notifications recover.
               </p>
             </>
           ),
@@ -411,9 +631,21 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>async non-blocking I/O</strong> (Go goroutines / Rust Tokio / Node libuv)
-                pairs with HTTP/2 multiplexing in notification workers: 4,800 concurrent APNs/FCM streams consume under
-                200 MB of total RAM across a small stateless fleet!
+                Walk through both steps of the <strong>Derivation</strong> to lock down the quantitative design numbers.
+                In Step 1, 50M daily edits on 20 MB archives cost <code>1 PB/day</code> under fixed-offset chunking when
+                headers shift; FastCDC isolates edits to one ~1 MB chunk, dropping daily WAN traffic to{' '}
+                <code>50 TB/day</code> (<strong>95% saved</strong>, avoiding 950 TB/day of redundant S3 ingress and
+                mobile egress). In Step 2, applying Little&apos;s Law (<code>L = λW</code>) to a <code>120,000/s</code>{' '}
+                push burst with <code>40 ms</code> APNs/FCM round-trip latency yields <code>4,800</code> concurrent
+                in-flight streams—served cleanly by ~48–80 async non-blocking worker pods (Go/Rust Tokio/Node) across 3
+                AZs using under 200 MB of total RAM.
+              </p>
+              <p>
+                Now inspect all three bars in the <strong>MetricChart</strong>: (1) Dropbox FastCDC eliminates 96% of
+                re-uploads on a 100 MB 1-byte prepend (<code>4 MB vs 100 MB</code>, 25× less), (2) Yjs Snapshot
+                Compaction + GC shrinks 120k tombstones into a 14 KB checkpoint (<code>18 ms vs 1,450 ms</code> cold
+                open), and (3) <code>P0_OTP</code> lane isolation shields 2FA logins from 10M marketing blasts (
+                <code>420 ms vs 45 s</code> OTP P99).
               </p>
             </>
           ),
@@ -431,8 +663,18 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all 4 presets starting at Step 0 (Predict), and toggle between broken and hardened modes in
-                Step 2 to confirm every quantitative metric.
+                Work through all four presets inside <strong>SyncCollabNotificationsLab</strong> following the 4-step
+                Predict → Observe → Explain (POE) cycle from Step 0 through Step 3, toggling between the broken and
+                hardened configurations in Step 2:
+              </p>
+              <p>
+                (1) <strong>FastCDC Boundary Shift</strong> compares Fixed 4 MB chunking (25/25 dirty chunks, 100 MB
+                upload) against FastCDC rolling Gear hashing (1/25 dirty, 4 MB upload, 96% saved) after a 1-byte prepend.
+                (2) <strong>CRDT Tombstones &amp; GC</strong> contrasts an uncompacted RGA/Yjs op-log (18.4 MB, 1,450 ms
+                open) against Snapshot Compaction + GC (14 KB, 18 ms open). (3) <strong>100M-DAU Priority Lanes</strong>{' '}
+                contrasts a shared FIFO queue (45,000 ms OTP P99 behind 10M promos) against isolated P0/P1/P2 lanes +
+                frequency caps (420 ms OTP P99). (4) <strong>APNs/FCM Backpressure</strong> contrasts blind retries
+                (280k req/s storm, 9% fresh) against CB + 410 token pruning + TTL shedding (28k req/s AIMD, 99.4% fresh).
               </p>
             </>
           ),
@@ -478,10 +720,18 @@ export const notificationEngineAndCapstoneLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing all <strong>10 chapters</strong> of the System Design track—from the 7-Step
-                Design Framework, Tail-Latency Math, Schema Evolution &amp; Caching, Async Workflows, Shuffle-Sharded
-                Cells, and Multi-Tenant SaaS Gateways &amp; AI TPM Metering through all <strong>11 End-to-End Staff/Principal
-                Flagship Case Studies</strong>!
+                Evaluate all four options carefully: Option <strong>(c)</strong> is the only combined architecture that
+                resolves all three production bottlenecks cleanly—FastCDC (1–4 MB) + SHA-256 S3 blocks localize offset-0
+                shifts without 4 KB index explosion; causally-stable CRDT snapshot compaction + unpersisted cursor
+                ephemerals keep cold opens sub-50 ms; and isolated <code>P0_OTP</code> queues + 410 pruning + TTL
+                shedding shield 2FA logins from marketing blasts and push retry storms.
+              </p>
+              <p>
+                Meanwhile, option <strong>(a)</strong> explodes Postgres metadata, worsens CRDT bloat, and leaves OTPs
+                starving inside shared Kafka partitions; option <strong>(b)</strong> drops concurrent edits via LWW,
+                breaks live editing with 30 s polling, and locks users out of 2FA via promo caps; and option{' '}
+                <strong>(d)</strong> causes TLS socket exhaustion and an infinite 410/429 retry avalanche.
+                Congratulations on completing all <strong>10 chapters</strong> of the System Design track!
               </p>
             </>
           ),

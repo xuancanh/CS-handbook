@@ -19,11 +19,11 @@ function MinorVsMajorFaultSvg() {
     >
       {/* Top / Left: Minor Fault */}
       <rect x="14" y="10" width="386" height="190" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         A. Minor Page Fault (minflt) — ~1–4 us
       </text>
-      <text x="30" y="50" fontSize="9.6" fill="var(--text-muted)">
-        Page Frame ALREADY in Random-Access Memory (RAM); only Page Table Entry (PTE) missing
+      <text x="30" y="49" fontSize="8.9" fill="var(--text-muted)">
+        Frame ALREADY in RAM; only Page Table Entry (PTE) missing
       </text>
 
       <rect x="30" y="66" width="118" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -46,23 +46,23 @@ function MinorVsMajorFaultSvg() {
       </text>
 
       <rect x="30" y="126" width="354" height="60" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="207" y="145" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text)">
-        Zero Disk Input/Output (I/O) · Thread stays On-CPU
+      <text x="207" y="145" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--text)">
+        Zero Disk I/O · Thread stays On-CPU
       </text>
-      <text x="207" y="162" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Triggers on first touch of malloc/mmap, Copy-on-Write (COW), or warm cache
+      <text x="207" y="162" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        First touch of malloc/mmap, Copy-on-Write, or warm cache
       </text>
-      <text x="207" y="177" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="207" y="177" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         10,000 minflt/s = ~20 ms CPU/s (2% of 1 core)
       </text>
 
       {/* Right: Major Fault */}
       <rect x="420" y="10" width="386" height="190" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="436" y="33" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         B. Major Page Fault (majflt) — ~100 us–15 ms
       </text>
-      <text x="436" y="50" fontSize="9.6" fill="var(--text-muted)">
-        Page NOT in RAM (evicted or cold mmap) → synchronous NVMe / disk read
+      <text x="436" y="49" fontSize="8.9" fill="var(--text-muted)">
+        Page NOT in RAM (evicted/cold) → synchronous NVMe disk read
       </text>
 
       <rect x="436" y="66" width="112" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
@@ -85,14 +85,14 @@ function MinorVsMajorFaultSvg() {
       </text>
 
       <rect x="436" y="126" width="354" height="60" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="613" y="145" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)">
+      <text x="613" y="145" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
         100×–5,000× slower · Stalls thread &amp; safepoints
       </text>
-      <text x="613" y="162" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        On-CPU Flame Graphs miss it; Off-CPU Flame Graphs show filemap_fault()
+      <text x="613" y="162" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        On-CPU misses it; Off-CPU shows filemap_fault()
       </text>
-      <text x="613" y="177" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        10,000 majflt/s @ 1.5 ms = 15 threads permanently blocked!
+      <text x="613" y="177" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        10,000 majflt/s @ 1.5 ms = 15 threads blocked!
       </text>
     </svg>
   );
@@ -135,8 +135,8 @@ function BlktraceQ2dD2cSvg() {
       <text x="412" y="75" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         D: block_rq_issue
       </text>
-      <text x="412" y="93" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        NVMe driver rings submission queue
+      <text x="412" y="93" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        NVMe driver rings SQ doorbell
       </text>
 
       {/* Arrow D2C */}
@@ -157,19 +157,19 @@ function BlktraceQ2dD2cSvg() {
 
       {/* Bottom explanation cards */}
       <rect x="28" y="126" width="372" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="214" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">
+      <text x="214" y="146" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
         High Q2D = Kernel / Scheduler / cgroup Bottleneck
       </text>
-      <text x="214" y="164" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Caused by io.max throttling, nr_requests queue depth, or mq-deadline contention
+      <text x="214" y="164" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        io.max throttling, nr_requests cap, or mq-deadline queue
       </text>
 
       <rect x="420" y="126" width="372" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="606" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <text x="606" y="146" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         High D2C = Physical Device / PCIe / EBS Saturation
       </text>
-      <text x="606" y="164" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Measured by eBPF biolatency (default): SSD garbage collection, thermal or cloud IOPS cap
+      <text x="606" y="164" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        eBPF biolatency default: SSD GC, thermal, or IOPS cap
       </text>
     </svg>
   );
@@ -244,10 +244,17 @@ export const vmFaultsAndDiskIoProfilingTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify fault rates per process with <code>pidstat -r 1</code> (columns <code>minflt/s</code> and{' '}
-                <code>majflt/s</code>) or system-wide with <code>sar -B 1</code> (<code>pgmajfault/s</code>). On
-                latency-critical databases and trading engines, engineers call <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code>{' '}
-                or pre-touch memory at startup to guarantee zero unexpected page faults in the hot path.
+                Walk through Panels A and B of the diagram above: in <strong>Panel A (Minor Fault)</strong>, the Memory
+                Management Unit (MMU) raises a trap because a virtual page has no Page Table Entry (PTE) yet, even
+                though the physical RAM frame is ready (e.g., first touch of a <code>malloc()</code> buffer or a warm
+                page-cache hit). Linux wires up the PTE in <code>1–4 us</code> with zero disk I/O.
+              </p>
+              <p>
+                In <strong>Panel B (Major Fault)</strong>, the page is missing from RAM, putting the thread to sleep off
+                CPU (<code>TASK_UNINTERRUPTIBLE</code>) inside <code>filemap_fault()</code> for <code>100 us–15 ms</code>{' '}
+                while NVMe or swap fetches it. Verify fault rates per process with <code>pidstat -r 1</code> (columns{' '}
+                <code>minflt/s</code> and <code>majflt/s</code>) or system-wide with <code>sar -B 1</code>; latency-critical
+                engines call <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code> or pre-touch pages at boot.
               </p>
             </>
           ),
@@ -324,10 +331,17 @@ export const vmFaultsAndDiskIoProfilingTopic: Topic = {
           notes: (
             <>
               <p>
-                Since Linux 4.20 / 5.x+, the kernel tracks <code>workingset_refault_file</code> and{' '}
-                <code>workingset_refault_anon</code> counters via shadow entries in the page cache: if a page is evicted
-                and immediately faulted back in, Linux detects thrashing and feeds that directly into{' '}
-                <strong>Pressure Stall Information (PSI)</strong>!
+                Step through the 4-stage state trace above from top to bottom: in <strong>Stage 1</strong>, free RAM sits
+                comfortably above Linux’s high watermark and P99 is <code>2.4 ms</code>. In <strong>Stage 2</strong>, an
+                analytical table scan streams <code>1.2 GB/s</code> through the OS Page Cache, pushing free RAM below
+                the low watermark and waking the background <code>kswapd</code> daemon.
+              </p>
+              <p>
+                In <strong>Stages 3–4</strong>, allocation outpaces <code>kswapd</code> and crosses the minimum
+                watermark (or a container’s cgroup <code>memory.max</code>). Now normal request threads stall
+                synchronously inside <code>alloc_pages()</code> (<strong>Direct Reclaim</strong>,{' '}
+                <code>pgsteal_direct = 62k–78k/s</code>), evicting hot B-tree pages that immediately refault from NVMe (
+                <code>workingset_refault_file</code> surges) and exploding P99 to <code>290 ms</code>!
               </p>
             </>
           ),
@@ -397,7 +411,14 @@ full avg10=19.80 avg60=9.40 avg300=2.10 total=88412005`}
           notes: (
             <>
               <p>
-                In Kubernetes / Linux <code>cgroup v2</code>, every pod/service has its own{' '}
+                Look at the live <code>/proc/pressure/memory</code> and <code>/proc/pressure/io</code> output above:
+                <code>avg10</code>, <code>avg60</code>, and <code>avg300</code> are 10-second, 1-minute, and 5-minute
+                exponential moving percentages of wall time stalled. Here <code>full avg10=24.20</code> means for nearly
+                a quarter of the last 10 seconds, <em>every runnable task</em> on the machine was frozen waiting on
+                memory reclaim!
+              </p>
+              <p>
+                In Kubernetes / Linux <code>cgroup v2</code>, every pod/service exposes its own{' '}
                 <code>/sys/fs/cgroup/&lt;slice&gt;/memory.pressure</code> and <code>io.pressure</code> files. Notice
                 that <code>total=...</code> is a monotonic microsecond counter—just like Prometheus counters, you can
                 sample <code>total</code> every 100 ms in an adaptive load-shedder without losing short bursts!
@@ -454,9 +475,16 @@ full avg10=19.80 avg60=9.40 avg300=2.10 total=88412005`}
           notes: (
             <>
               <p>
-                Contrast this cleanly with Minor Faults (Option B): minor faults never increment <code>pgmajfault</code>{' '}
-                and never wait on NVMe/disk I/O. Whenever <code>pgsteal_direct</code> and <code>PSI memory full</code>{' '}
-                rise together, the machine is actively thrashing.
+                <strong>Walk through the four telemetry signals:</strong> <code>pgsteal_direct = 48,000/s</code> proves
+                background <code>kswapd</code> fell behind, forcing request threads to reclaim pages synchronously inside{' '}
+                <code>alloc_pages()</code>. Meanwhile <code>pgmajfault/s = 6,500</code> proves evicted hot index/code
+                pages are being read right back from disk, and <code>PSI memory full avg10 = 18.50</code> confirms all
+                runnable tasks stalled together for 18.5% of the last 10 seconds.
+              </p>
+              <p>
+                Contrast this cleanly with Minor Faults (Option B): minor faults happen in RAM, never increment{' '}
+                <code>pgmajfault</code>, and never wait on NVMe/disk I/O. Options C and D invert what PSI measures and
+                how the Linux OOM killer behaves.
               </p>
             </>
           ),
@@ -683,10 +711,17 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
           notes: (
             <>
               <p>
-                On <code>bcc</code> / <code>bpftrace</code> systems, <code>biolatency</code> runs in-kernel log₂
-                histograms (just like Ch 3), making it safe on production nodes at high IOPS, whereas{' '}
-                <code>blktrace</code> streams every block event to disk and should be capped to short windows (
-                <code>-w 5</code>) or a tmpfs buffer.
+                Follow the four-step triage ladder in <code>nvme_triage.sh</code>: Step 1 (<code>iostat -xz</code>)
+                reveals whether queue depth (<code>aqu-sz</code>) and wait time (<code>await</code>) are climbing. Steps 2
+                and 3 pair <code>biolatency</code> (<code>D2C</code>, device hardware time) against{' '}
+                <code>biolatency -Q</code> (<code>Q2C</code>, total OS queue + device time) so subtracting{' '}
+                <code>Q2C − D2C</code> isolates kernel queueing delay (<code>Q2D</code>).
+              </p>
+              <p>
+                On <code>bcc</code> / <code>bpftrace</code> systems, <code>biolatency</code> aggregates log₂ histograms
+                in kernel space, making it safe on production nodes at high IOPS, whereas <code>blktrace</code> streams
+                every block event to disk and should be capped to short windows (<code>-w 5</code>) or a{' '}
+                <code>tmpfs</code> buffer.
               </p>
             </>
           ),
@@ -757,10 +792,18 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
           ),
           notes: (
             <>
+              <p>
+                Compare the two columns on this slide: <strong>Column 1</strong> explains why storage engines like
+                RocksDB and PostgreSQL use <code>O_DIRECT</code> (Direct I/O, DMA straight from NVMe to aligned user
+                memory) to avoid OS Page-Cache pollution, double copies, and <code>vm.dirty_ratio</code> stalls.{' '}
+                <strong>Column 2</strong> shows how Linux <code>io_uring</code> batches Submission Queue Entries (
+                <code>SQE</code>) and Completion Queue Entries (<code>CQE</code>) in shared memory rings—with Linux
+                6.x NVMe passthru bypassing the block layer completely!
+              </p>
               <Callout kind="pitfall" title="Unbounded io_uring Depth Still Queues!">
                 <code>io_uring</code> eliminates syscall overhead, NOT hardware physics: submitting 4,096 unthrottled{' '}
-                <code>O_DIRECT</code> reads at once into an NVMe drive simply moves the queue into the NVMe{' '}
-                Submission Queue (`D2C` spikes!). Always pair <code>io_uring</code> with Chapter 6’s bounded
+                <code>O_DIRECT</code> reads at once into an NVMe drive simply moves the queue into the NVMe
+                Submission Queue (<code>D2C</code> spikes!). Always pair <code>io_uring</code> with Chapter 6’s bounded
                 in-flight concurrency limit!
               </Callout>
             </>
@@ -855,10 +898,18 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
           notes: (
             <>
               <p>
-                Notice how every diagnostic tool in Chapters 1–4 fits together: when P99 explodes under load, check
-                whether threads are burning CPU (<code>On-CPU Flame Graph</code> + <code>TMA</code> +{' '}
-                <code>perf c2c</code> + <code>Mark Assist</code>) or sleeping off-CPU (<code>Off-CPU</code> +{' '}
-                <code>PSI</code> + <code>majflt</code> + <code>biolatency Q2D/D2C</code>).
+                Use the two-card playbook above as a quick incident checklist when latency spikes: <strong>Card 1</strong>{' '}
+                covers user-space memory (checking <code>smaps_rollup</code> for <code>ptmalloc2</code> arena bloat,
+                profiling allocations with <code>jeprof</code>, checking cross-core cache bouncing with{' '}
+                <code>perf c2c</code>, and sizing Go <code>GOMEMLIMIT &ge; 1.4 × H_live</code>). <strong>Card 2</strong>{' '}
+                covers kernel VM and storage (<code>PSI memory full</code>, <code>pgsteal_direct</code>, and{' '}
+                <code>biolatency</code> vs. <code>biolatency -Q</code>).
+              </p>
+              <p>
+                Notice how Chapters 1–4 unify: when P99 explodes under load, determine first whether threads are burning
+                CPU (<code>On-CPU Flame Graph</code> + <code>TMA</code> + <code>perf c2c</code> +{' '}
+                <code>Mark Assist</code>) or sleeping off-CPU (<code>Off-CPU</code> + <code>PSI</code> +{' '}
+                <code>majflt</code> + <code>biolatency Q2D/D2C</code>).
               </p>
             </>
           ),
@@ -943,10 +994,18 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
           notes: (
             <>
               <p>
+                <strong>Walk through the subtraction step by step:</strong> <code>iostat -xz</code> reports{' '}
+                <code>w_await = 21.5 ms</code> (total Q2C time) and <code>aqu-sz = 52</code> queued requests, which
+                looks scary—yet <code>biolatency</code> (default) shows physical NVMe <code>D2C P99 = 0.32 ms</code>!
+                Subtracting <code>21.8 ms (Q2C) − 0.32 ms (D2C) = 21.48 ms</code> proves 98.5% of the delay sits in OS
+                block queueing (<code>Q2D</code>) before commands even hit the SSD.
+              </p>
+              <p>
                 Notice how cleanly this unifies Chapter 2’s <code>R = W + S</code> with Chapter 4’s block-layer probes:
                 <code>iostat await</code> gives you <code>R</code>, <code>biolatency</code> gives you physical device{' '}
                 <code>S</code> (<code>D2C</code>), and <code>Q2C − D2C</code> isolates OS queue wait <code>W</code> (
-                <code>Q2D</code>)!
+                <code>Q2D</code>)! Meanwhile <code>PSI memory = 0%</code> rules out Direct Reclaim (Option C) and minor
+                faults (Option B).
               </p>
             </>
           ),

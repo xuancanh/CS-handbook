@@ -1105,7 +1105,7 @@ export function AriesRecoveryLab() {
           {/* Right: ATT + DPT + ToUndo Heap + Disk Pages */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             {/* ATT & DPT side by side */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 0.95fr', gap: '0.5rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 0.95fr)', gap: '0.5rem' }}>
               <div className="panel-box" style={{ padding: '0.48rem 0.58rem' }}>
                 <div className="panel-box-title" style={{ marginBottom: '0.28rem', fontSize: '0.68rem' }}>
                   Active Txn Table (ATT)
@@ -1269,7 +1269,7 @@ export function AriesRecoveryLab() {
               >
                 <HardDrive size={13} /> Data Pages (On-Disk / Recovered Buffer State)
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.45rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.45rem' }}>
                 {step.pages.map((pg) => {
                   const c = toneColor(pg.tone);
                   return (

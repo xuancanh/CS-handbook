@@ -164,8 +164,8 @@ function StructureAwareCmpLogSvg() {
       <text x="436" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
         B. Structure-Aware Fuzzing (Protobuf / Arbitrary)
       </text>
-      <text x="436" y="50" fontSize="9.8" fill="var(--text-muted)">
-        Mutates Abstract Syntax Trees (ASTs) instead of breaking syntax with bitflips
+      <text x="436" y="50" fontSize="9.1" fill="var(--text-muted)">
+        Mutates ASTs instead of breaking syntax with bitflips
       </text>
 
       <rect x="436" y="64" width="354" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
@@ -250,8 +250,8 @@ function AsanShadowMemorySvg() {
             <text x="91" y="95" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill={stroke}>
               shadow = {b.shadow}
             </text>
-            <text x="91" y="111" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-              {b.tone === 'ok' ? '0x00 ⇒ all 8 B addressable' : '!= 0 ⇒ TRAP on access!'}
+            <text x="91" y="111" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+              {b.tone === 'ok' ? '0x00 => all 8B valid' : '!= 0 => TRAP!'}
             </text>
           </g>
         );
@@ -508,9 +508,13 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                Notice how fast <code>has_new_bits()</code> is in production <code>AFL++</code>: it scans{' '}
-                <code>65536</code> bytes using 64-bit word loads (<code>uint64_t*</code>)—meaning 8,192 iterations where
-                99% of zeroed words skip in a single CPU cycle!
+                Walk through the 3 steps in <code>sancov_edge_runtime.c</code>: first, <code>trace_bits</code> is
+                zeroed before every input while <code>virgin_bits</code> starts at all <code>0xFF</code> (meaning every
+                edge and hit-count bucket is unseen). Second, on every compiled branch edge,{' '}
+                <code>__sanitizer_cov_trace_pc_guard</code> computes <code>(cur_loc ^ (prev_loc &gt;&gt; 1))</code> and
+                increments that slot. Third, after the input finishes, <code>has_new_bits()</code> scans{' '}
+                <code>65,536</code> bytes using 64-bit word loads (skipping zeroed words in one CPU cycle) and checks{' '}
+                <code>bucket_lut[trace_bits[i]] &amp; virgin_bits[i]</code> to decide whether to save the mutant.
               </p>
               <Callout kind="production" title="Counter Overflow Subtlety">
                 In classic AFL, <code>trace_bits[i]++</code> wraps around modulo 256: if an inner loop executes exactly 256
@@ -569,13 +573,13 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                <strong>Böhme et al. (CCS 2016)</strong> modeled coverage-guided greybox fuzzing as a Markov chain over
-                execution paths. Their key insight: uniform random fuzzing already discovers high-density paths quickly;
-                giving those same dense paths equal queue energy starves rare deep branches.
-              </p>
-              <p>
-                Modern <code>AFL++</code> defaults to the <code>FAST</code> / <code>EXPLORE</code> power schedule and{' '}
-                <code>PCGUARD</code> / <code>LTO</code> collision-free bitmaps out of the box.
+                Walk through the 4-step Derivation above: Step 1 uses the Birthday Paradox formula to show why a fixed
+                64 KB (<code>65,536</code>-slot) hash bitmap breaks down on medium-sized binaries—with 50,000 edges,
+                roughly 14,900 edges collide onto the same slots and hide novel coverage! Step 2 shows how{' '}
+                <code>PCGUARD</code> and Link-Time Optimization (<code>afl-clang-lto</code>) assign unique sequential
+                IDs to eliminate collisions completely. Steps 3–4 model fuzzing as a Markov chain (Böhme et al., CCS 2016)
+                showing why <strong>AFLFast</strong> allocates exponentially more mutation energy to seeds hitting rare
+                low-frequency paths.
               </p>
             </>
           ),
@@ -694,18 +698,19 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                Notice the division of labor between <strong>instrumentation-assisted byte fuzzing</strong> and{' '}
-                <strong>structure-aware fuzzing</strong>:
+                Compare Panel A and Panel B in <code>StructureAwareCmpLogSvg</code>:
               </p>
               <ul>
                 <li>
-                  <code>AFL++ -c ./target.cmplog</code> (or <code>libFuzzer -use_value_profile=1</code>) solves exact
-                  integer, string, and hash/magic checks automatically without writing grammar rules.
+                  <strong>Panel A (<code>CmpLog</code> / <code>LAF-Intel</code>):</strong> Handles binary magic bytes and
+                  multi-byte integer checks like <code>if (hdr == 0x504E4721)</code>. <code>CmpLog</code> logs the
+                  actual compared operands at runtime and patches matching bytes directly, while <code>LAF-Intel</code>{' '}
+                  splits one 32-bit check into four nested 1-byte checks so byte-by-byte progress yields new coverage.
                 </li>
                 <li>
-                  For deeply nested grammars (SQL, WebAssembly, JavaScript, TLS handshakes),{' '}
-                  <code>libprotobuf-mutator</code> or Rust’s <code>arbitrary::Arbitrary</code> trait decodes the fuzzer’s
-                  byte stream into structured records so crossover and havoc mutate valid semantic AST nodes!
+                  <strong>Panel B (Structure-Aware Mutators):</strong> For text/grammar parsers (SQL, JSON, WebAssembly),{' '}
+                  <code>libprotobuf-mutator</code> and Rust <code>arbitrary</code> decode fuzzer bytes into valid syntax
+                  trees so mutations test the semantic optimizer instead of dying in the lexer!
                 </li>
               </ul>
             </>
@@ -761,9 +766,12 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                A fuzzer without sanitizers is blind to non-crashing bugs! In C/C++, an off-by-one heap write or a
-                signed integer overflow often leaves the process running with corrupted state—returning normally instead
-                of raising <code>SIGSEGV</code>.
+                Trace <code>AsanShadowMemorySvg</code> from left to right: <strong>AddressSanitizer (ASan)</strong>{' '}
+                divides every 8-byte aligned heap/stack slot by 8 (<code>Addr &gt;&gt; 3</code>) to map it to a single
+                shadow byte. Valid heap bytes carry shadow <code>0x00</code> (all 8 bytes accessible), whereas poisoned
+                left/right redzones carry <code>0xfa</code> and recently freed quarantine memory carries{' '}
+                <code>0xfd</code>. Every load/store checks that shadow byte first and traps immediately on Out-of-Bounds
+                or Use-After-Free accesses. Pair ASan with <strong>UBSan</strong> to trap signed overflows too!
               </p>
               <Callout kind="pitfall" title="Critical Flag: -fno-sanitize-recover=all">
                 By default, <code>UBSan</code> prints a warning to <code>stderr</code> and <em>keeps executing</em>—so

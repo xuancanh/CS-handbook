@@ -450,22 +450,22 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
                   {
                     label: '1. Initial Pass (Top-K)',
                     tex: 'R_k = \\text{Top}_k\\bigl(\\text{BM25}(Q, \\mathcal{C})\\bigr), \\quad k \\in [10, 20]',
-                    note: 'Run a cheap first-pass lexical query and assume the top-k hits R_k are pseudo-relevant.',
+                    note: 'Where Q = user query, C = corpus, and R_k = top-k first-pass hits assumed pseudo-relevant.',
                   },
                   {
                     label: '2. Query Likelihood Weight',
                     tex: 'P(Q \\mid D) = \\prod_{q_i \\in Q} \\Bigl( (1-\\alpha)\\frac{\\text{tf}(q_i, D)}{|D|} + \\alpha P(q_i \\mid \\mathcal{C}) \\Bigr)',
-                    note: 'Score how strongly each feedback document D explains the original query Q.',
+                    note: 'Where alpha = background smoothing weight, |D| = doc length, and P(Q|D) scores how strongly doc D explains query Q.',
                   },
                   {
                     label: '3. RM1 Expansion Distribution',
                     tex: 'P_{\\text{RM1}}(w \\mid Q) \\propto \\sum_{D \\in R_k} P(w \\mid D) \\cdot P(Q \\mid D)',
-                    note: 'Extract the top m (e.g., 10-20) high-weight expansion terms w across R_k.',
+                    note: 'Where w = candidate expansion term; extract top m (e.g., 10-20) high-weight words across feedback set R_k.',
                   },
                   {
                     label: '4. RM3 Anchor Interpolation',
                     tex: 'P_{\\text{RM3}}(w \\mid Q) = (1 - \\lambda) P_{\\text{MLE}}(w \\mid Q) + \\lambda P_{\\text{RM1}}(w \\mid Q), \\quad \\lambda \\approx 0.5',
-                    note: 'Anchor back to the original query Maximum Likelihood Estimation (MLE) terms so expansion terms cannot hijack intent.',
+                    note: 'Where P_MLE(w|Q) = original query word probability and lambda = expansion weight, anchoring so expansion terms cannot hijack intent.',
                   },
                 ]}
               />
@@ -613,22 +613,22 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
                   {
                     label: '1. Base Cases (Empty Prefixes)',
                     tex: 'D(i, 0) = i, \\quad D(0, j) = j',
-                    note: 'Transforming an i-char prefix to empty requires i deletions.',
+                    note: 'Where D(i,j) = min edits between prefix a[1..i] and b[1..j]; transforming i chars to empty takes i deletions.',
                   },
                   {
                     label: '2. Standard Levenshtein Operations',
                     tex: 'c_{\\text{lev}} = \\min\\bigl( D(i-1, j) + 1,\\; D(i, j-1) + 1,\\; D(i-1, j-1) + \\mathbf{1}_{a_i \\ne b_j} \\bigr)',
-                    note: 'Deletion, insertion, and substitution. On ("hte", "the"), plain Levenshtein charges cost 2!',
+                    note: 'Where 1_{a_i != b_j} = 1 on mismatch else 0 (deletion, insertion, substitution). On ("hte", "the"), plain Levenshtein charges 2!',
                   },
                   {
                     label: '3. Adjacent Transposition Extension (Damerau 1964)',
                     tex: '\\text{if } i,j > 1 \\land a_i = b_{j-1} \\land a_{i-1} = b_j:\\quad D(i,j) = \\min\\bigl(c_{\\text{lev}},\\; D(i-2, j-2) + 1\\bigr)',
-                    note: 'Adjacent swap ("ht" <-> "th") costs 1 instead of 2; ~80% of human typing errors sit within d <= 1!',
+                    note: 'Adjacent swap ("ht" <-> "th") costs 1 instead of 2; ~80% of human typing errors sit within edit distance d <= 1!',
                   },
                   {
                     label: '4. Complexity & Metric Property',
                     tex: '\\text{Time} = \\mathcal{O}(|a|\\cdot|b|), \\quad \\text{True Damerau–Levenshtein satisfies } d(x,z) \\le d(x,y) + d(y,z)',
-                    note: 'Note: unrestricted Damerau–Levenshtein (unlike OSA on multi-edit overlaps) obeys the triangle inequality needed by BK-Trees.',
+                    note: 'Where |a|, |b| are string lengths. True Damerau–Levenshtein obeys the triangle inequality needed by metric BK-Trees.',
                   },
                 ]}
               />

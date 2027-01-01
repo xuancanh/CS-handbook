@@ -410,17 +410,15 @@ export function JoinExecutionLab() {
       <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
         {/* Controls Row */}
         <div
-          className="panel-box"
+          className="panel-box lab-grid-4"
           style={{
             padding: '0.6rem 0.8rem',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
             gap: '0.75rem',
             alignItems: 'center',
           }}
         >
           {/* Outer Table M */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <Database size={12} style={{ color: 'var(--accent)' }} />
               Outer / Build M (pages)
@@ -440,7 +438,7 @@ export function JoinExecutionLab() {
           </div>
 
           {/* Inner Table N */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <HardDrive size={12} style={{ color: 'var(--teal)' }} />
               Inner / Probe N (pages)
@@ -460,7 +458,7 @@ export function JoinExecutionLab() {
           </div>
 
           {/* Buffer Pool Budget B */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <Layers size={12} style={{ color: 'var(--purple)' }} />
               Buffer Pool B (frames)
@@ -480,7 +478,7 @@ export function JoinExecutionLab() {
           </div>
 
           {/* Execution Engine Selector */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', minWidth: 0 }}>
             <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <Cpu size={12} style={{ color: 'var(--ok)' }} />
               Execution Engine
@@ -524,6 +522,7 @@ export function JoinExecutionLab() {
                 className="panel-box"
                 style={{
                   padding: '0.7rem 0.8rem',
+                  minWidth: 0,
                   borderColor: isWinner ? 'var(--ok)' : 'var(--border)',
                   boxShadow: isWinner ? '0 0 0 1px var(--ok-border)' : undefined,
                   display: 'flex',

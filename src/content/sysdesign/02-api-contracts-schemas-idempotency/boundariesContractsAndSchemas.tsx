@@ -13,7 +13,7 @@ import {
 function BoundedContextVsDistributedMonolithSvg() {
   return (
     <svg
-      viewBox="0 0 840 248"
+      viewBox="0 0 840 256"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison of a Distributed Monolith sharing tables and synchronous RPC chains versus Clean Bounded Contexts communicating over versioned APIs and domain events"
@@ -28,96 +28,96 @@ function BoundedContextVsDistributedMonolithSvg() {
       </defs>
 
       {/* Left: Distributed Monolith */}
-      <rect x="14" y="10" width="394" height="228" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
-      <text x="30" y="33" fontSize="12" fontWeight="700" fill="var(--danger)">
+      <rect x="12" y="10" width="400" height="236" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
+      <text x="26" y="33" fontSize="11.6" fontWeight="700" fill="var(--danger)">
         A. Distributed Monolith (Shared DB + Sync Chains)
       </text>
-      <text x="30" y="50" fontSize="10" fill="var(--text-muted)">
+      <text x="26" y="50" fontSize="8.8" fill="var(--text-muted)">
         Separate binaries, shared Database (DB) tables &amp; lockstep deploys
       </text>
 
-      <rect x="34" y="68" width="146" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="107" y="88" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="30" y="70" width="148" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="104" y="90" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Orders Service
       </text>
-      <text x="107" y="103" textAnchor="middle" fontSize="9.3" fill="var(--danger)">
+      <text x="104" y="105" textAnchor="middle" fontSize="9.1" fill="var(--danger)">
         JOINs users_tbl
       </text>
 
-      <rect x="242" y="68" width="146" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="315" y="88" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="244" y="70" width="148" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="318" y="90" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Billing Service
       </text>
-      <text x="315" y="103" textAnchor="middle" fontSize="9.3" fill="var(--danger)">
+      <text x="318" y="105" textAnchor="middle" fontSize="9.1" fill="var(--danger)">
         Sync RPC chain
       </text>
 
-      <line x1="180" y1="90" x2="236" y2="90" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
+      <line x1="178" y1="92" x2="238" y2="92" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
 
       {/* Shared DB */}
-      <rect x="58" y="152" width="306" height="46" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="211" y="172" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="52" y="156" width="320" height="46" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="212" y="176" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Shared Monolith DB (orders_tbl + users_tbl)
       </text>
-      <text x="211" y="188" textAnchor="middle" fontSize="9.4" fill="var(--warn)">
+      <text x="212" y="192" textAnchor="middle" fontSize="9.2" fill="var(--warn)">
         1 ALTER TABLE breaks both services simultaneously
       </text>
 
-      <line x1="107" y1="112" x2="155" y2="148" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
-      <line x1="315" y1="112" x2="267" y2="148" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
+      <line x1="104" y1="114" x2="154" y2="152" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
+      <line x1="318" y1="114" x2="268" y2="152" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#bc-arr-bad)" />
 
-      <text x="211" y="222" textAnchor="middle" fontSize="9.6" fontWeight="650" fill="var(--danger)">
+      <text x="212" y="228" textAnchor="middle" fontSize="9.2" fontWeight="650" fill="var(--danger)">
         Network latency + lockstep releases + shared failure blast radius
       </text>
 
       {/* Right: Bounded Contexts */}
-      <rect x="432" y="10" width="394" height="228" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="448" y="33" fontSize="12" fontWeight="700" fill="var(--ok)">
+      <rect x="428" y="10" width="400" height="236" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="442" y="33" fontSize="11.6" fontWeight="700" fill="var(--ok)">
         B. Clean Bounded Contexts (Private State + Contracts)
       </text>
-      <text x="448" y="50" fontSize="8.6" fill="var(--text-muted)">
-        Private Data Definition Language (DDL); Google Remote Procedure Call (gRPC)
+      <text x="442" y="50" fontSize="8.8" fill="var(--text-muted)">
+        Private Data Definition Language (DDL); versioned gRPC APIs
       </text>
 
-      <rect x="452" y="68" width="150" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="527" y="88" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="70" width="152" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="522" y="90" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Orders Context
       </text>
-      <text x="527" y="103" textAnchor="middle" fontSize="9.3" fill="var(--ok)">
+      <text x="522" y="105" textAnchor="middle" fontSize="9.1" fill="var(--ok)">
         Emits OrderPlaced
       </text>
 
-      <rect x="656" y="68" width="150" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="731" y="88" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="656" y="70" width="152" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="732" y="90" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Billing Context
       </text>
-      <text x="731" y="103" textAnchor="middle" fontSize="9.3" fill="var(--accent)">
+      <text x="732" y="105" textAnchor="middle" fontSize="9.1" fill="var(--accent)">
         Versioned gRPC API
       </text>
 
-      <line x1="602" y1="90" x2="650" y2="90" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
+      <line x1="598" y1="92" x2="650" y2="92" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
 
       {/* Private DBs */}
-      <rect x="452" y="152" width="150" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="527" y="172" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="156" width="152" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="522" y="176" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Orders DB (Private)
       </text>
-      <text x="527" y="188" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+      <text x="522" y="192" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Zero cross-DB joins
       </text>
 
-      <rect x="656" y="152" width="150" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="731" y="172" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="656" y="156" width="152" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="732" y="176" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Billing DB (Private)
       </text>
-      <text x="731" y="188" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+      <text x="732" y="192" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Independent DDL
       </text>
 
-      <line x1="527" y1="112" x2="527" y2="148" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
-      <line x1="731" y1="112" x2="731" y2="148" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
+      <line x1="522" y1="114" x2="522" y2="152" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
+      <line x1="732" y1="114" x2="732" y2="152" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#bc-arr-ok)" />
 
-      <text x="629" y="222" textAnchor="middle" fontSize="9.6" fontWeight="650" fill="var(--ok)">
+      <text x="628" y="228" textAnchor="middle" fontSize="9.2" fontWeight="650" fill="var(--ok)">
         Independent schema evolution, fault isolation &amp; team autonomy
       </text>
     </svg>
@@ -339,82 +339,82 @@ function ExpandContractDdlSvg() {
 function MoneyUnitsTimeSvg() {
   return (
     <svg
-      viewBox="0 0 840 264"
+      viewBox="0 0 840 270"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Contract invariants for Money and Physical Units using fixed-point minor units and explicit unit suffixes, and Time using UTC instants versus local IANA timezone wall-clocks across Daylight Saving Time transitions"
     >
       {/* Left: Money & Physical Units */}
-      <rect x="14" y="10" width="396" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="212" y="33" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+      <rect x="12" y="10" width="402" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="213" y="33" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         1. Money &amp; Unit-Safe Schema Contracts
       </text>
-      <text x="212" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+      <text x="213" y="49" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
         Ban binary floating point &amp; ambiguous unitless scalars
       </text>
 
-      <rect x="30" y="62" width="364" height="58" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="42" y="81" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="24" y="62" width="378" height="60" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="38" y="81" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         HAZARD: float64 price = 0.1 + 0.2 → 0.30000000000000004
       </text>
-      <text x="42" y="99" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="38" y="99" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         HAZARD: timeout = 30 (ms? sec? min?) → silent 1000× outage
       </text>
-      <text x="42" y="113" fontSize="8.2" fill="var(--danger)">
+      <text x="38" y="114" fontSize="8.2" fill="var(--danger)">
         Rounding drift breaks ledger balance; unit mismatch breaks SLAs
       </text>
 
-      <rect x="30" y="130" width="364" height="74" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="42" y="149" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="24" y="132" width="378" height="78" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="38" y="151" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         SAFE: int64 amount_minor + string currency (ISO 4217)
       </text>
-      <text x="42" y="166" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="38" y="168" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
         USD=10⁻² (1999=$19.99) · JPY=10⁰ · KWD=10⁻³ · DECIMAL(19,4) FX
       </text>
-      <text x="42" y="183" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="38" y="185" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         SAFE: timeout_ms / payload_bytes / google.protobuf.Duration
       </text>
-      <text x="42" y="198" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="38" y="201" fontSize="8.1" fill="var(--text-secondary)">
         Explicit unit suffix + deterministic HALF_EVEN rounding mode
       </text>
 
       {/* Right: Time & Timezone Invariants */}
-      <rect x="430" y="10" width="396" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.7" />
-      <text x="628" y="33" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--purple)">
+      <rect x="426" y="10" width="402" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.7" />
+      <text x="627" y="33" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--purple)">
         2. UTC Instant vs. Future Local Zoned Time
       </text>
-      <text x="628" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
-        Why &quot;+ 24 hours&quot; != &quot;same local time tomorrow&quot; across DST
+      <text x="627" y="49" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Why +24h != same local wall-clock tomorrow across DST
       </text>
 
-      <rect x="446" y="62" width="364" height="58" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="458" y="81" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="438" y="62" width="378" height="60" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="452" y="81" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         DST Jump (America/New_York Spring Forward):
       </text>
-      <text x="458" y="98" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="452" y="99" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         2026-03-08 01:30 EST + 86,400s = 2026-03-09 02:30 EDT!
       </text>
-      <text x="458" y="113" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="452" y="114" fontSize="8.2" fill="var(--text-secondary)">
         23-hour day shifts naive +24h alarms &amp; billing cycles by 1 hour
       </text>
 
-      <rect x="446" y="130" width="364" height="74" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="458" y="149" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="438" y="132" width="378" height="78" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="452" y="151" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Past/Instant: UTC TIMESTAMPTZ / RFC 3339 (...Z)
       </text>
-      <text x="458" y="166" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        Future Schedule: local_time + IANA tzid (&quot;America/New_York&quot;)
+      <text x="452" y="168" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Future: local_time + IANA tzid (&quot;America/New_York&quot;)
       </text>
-      <text x="458" y="183" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="452" y="185" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
         Elapsed TTLs: CLOCK_MONOTONIC (immune to NTP leaps)
       </text>
-      <text x="458" y="198" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="452" y="201" fontSize="8.1" fill="var(--text-secondary)">
         Resolve future wall-clocks via live tzdb at execution time
       </text>
 
       {/* Bottom Invariant */}
-      <rect x="14" y="226" width="812" height="30" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="420" y="245" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="12" y="232" width="816" height="30" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="251" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Invariant: Fixed-point minor units for money · unit-suffixed fields · UTC for history, (wall_time, tzid) for future schedules
       </text>
     </svg>
@@ -467,21 +467,21 @@ function DualWriteReconciliationSvg() {
 
       {/* Lane 2: Bounded Zero-Downtime Backfill */}
       <rect x="14" y="92" width="812" height="72" rx="9" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="28" y="112" fontSize="10.5" fontWeight="700" fill="var(--teal)">
+      <text x="28" y="112" fontSize="10.2" fontWeight="700" fill="var(--teal)">
         2. Zero-Downtime Backfill: Chunked Idempotent Cursors + Adaptive Rate Limiter
       </text>
       <rect x="28" y="122" width="236" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="146" y="142" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="146" y="142" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Keyset Cursor: WHERE id &gt; $c LIMIT 1k
       </text>
       <line x1="264" y1="138" x2="304" y2="138" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#dw-arr)" />
-      <rect x="310" y="122" width="230" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="425" y="142" textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Rate Limiter (Lag &lt; 100ms, IOPS)
+      <rect x="310" y="122" width="236" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="428" y="142" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Rate Limiter (Lag &lt; 100ms, Disk IOPS)
       </text>
-      <line x1="540" y1="138" x2="580" y2="138" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#dw-arr-ok)" />
+      <line x1="546" y1="138" x2="580" y2="138" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#dw-arr-ok)" />
       <rect x="586" y="122" width="226" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="699" y="142" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="699" y="142" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Fence: WHERE ver &lt; $src_ver
       </text>
 
@@ -544,10 +544,20 @@ export const boundariesContractsAndSchemasTopic: Topic = {
             'A service boundary is a data-ownership and schema-evolution boundary: if two services share database tables or deploy in lockstep, you built a distributed monolith.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title">Plain-English Vocabulary Primer</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>DB (Database):</strong> Persistent storage engine holding a domain’s tables and schemas.{' '}
+                  <strong>API (Application Programming Interface):</strong> Versioned request/response contract a service
+                  exposes to callers. <strong>RPC (Remote Procedure Call):</strong> Calling a function on another server
+                  over the network (e.g., via <strong>gRPC — Google RPC</strong>). <strong>DDL (Data Definition Language):</strong>{' '}
+                  Schema-altering SQL commands such as <code>ALTER TABLE</code>.
+                </p>
+              </div>
               <BoundedContextVsDistributedMonolithSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Smells of a Distributed Monolith
                     </div>
@@ -559,7 +569,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Clean Bounded Context Rule
                     </div>
@@ -577,11 +587,25 @@ export const boundariesContractsAndSchemasTopic: Topic = {
             <>
               <p>
                 A monolith with clean internal module interfaces often has <em>better</em> latency and atomicity than a
-                prematurely split microservice fleet. When teams split services along technical layers ("auth-db-service",
-                "user-repo-service") instead of <strong>Domain-Driven Design Bounded Contexts</strong> (Eric Evans,
-                2003), every user request fans out across 5–10 synchronous network hops while still sharing underlying
-                schema locks.
+                prematurely split microservice fleet. Walk the two diagrams side-by-side to see why:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A — Distributed Monolith (left):</strong> Separate binaries (<code>Orders Service</code>{' '}
+                  and <code>Billing Service</code>) communicate via a synchronous RPC chain while both query the exact
+                  same <code>Shared Monolith DB</code> (<code>orders_tbl + users_tbl</code>). Because Orders directly{' '}
+                  <code>JOIN</code>s <code>users_tbl</code>, a single <code>ALTER TABLE</code> breaks both services
+                  simultaneously—giving you network latency, lockstep releases, and a shared failure blast radius.
+                </li>
+                <li>
+                  <strong>Panel B — Clean Bounded Contexts (right):</strong> Following{' '}
+                  <strong>Domain-Driven Design Bounded Contexts</strong> (Eric Evans, 2003), <code>Orders Context</code>{' '}
+                  and <code>Billing Context</code> each own a private database (<code>Orders DB</code> and{' '}
+                  <code>Billing DB</code>) with zero cross-DB joins and independent DDL. They talk exclusively through a
+                  versioned gRPC API and immutable events such as <code>OrderPlaced</code>, preserving fault isolation
+                  and team autonomy.
+                </li>
+              </ul>
               <p>
                 Recall Ch 2’s Fan-Out Tail Amplification (<MathFormula tex="1 - (1-p)^k" />): turning an in-process
                 function call (tens of nanoseconds) into a synchronous network RPC (milliseconds + serialization + tail
@@ -617,7 +641,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           subtitle:
             'Comparing Google Remote Procedure Call (gRPC) + Protocol Buffers (Protobuf) over HTTP/2 against Representational State Transfer (REST), Graph Query Language (GraphQL), and event backbones',
           tag: 'Concept · API Protocols',
-          fragments: 2,
+          fragments: 4,
           takeaway:
             'Use gRPC + Protobuf for internal service RPC, REST for cacheable public APIs, GraphQL as a client-aggregation Backend-for-Frontend (BFF), and async events for temporal decoupling.',
           visual: (
@@ -627,7 +651,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                 defaultScale="linear"
                 items={[
                   {
-                    label: 'Protobuf (gRPC over HTTP/2)',
+                    label: 'Protobuf (Protocol Buffers) via gRPC over HTTP/2',
                     sublabel: 'Binary field-tag varints, multiplexed streams, strict .proto contract',
                     value: 68,
                     displayValue: '68 B (1.0x)',
@@ -648,31 +672,56 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                     tone: 'purple',
                   },
                 ]}
-                footnote="gRPC uses Hypertext Transfer Protocol version 2 (HTTP/2) multiplexing + Protobuf binary framing; REST pairs with Content Delivery Networks (CDNs); GraphQL aggregates Backend-for-Frontend (BFF) views."
+                footnote="HTTP/1.1 & HTTP/2 = Hypertext Transfer Protocol versions 1.1 (one active request per connection) and 2 (multiplexed streams); REST = Representational State Transfer; CDN = Content Delivery Network."
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">Synchronous RPC: REST vs. gRPC vs. GraphQL</div>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      1. gRPC (Google RPC) + Protobuf (Protocol Buffers)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <strong>Representational State Transfer (REST)</strong> shines for public HTTP APIs needing browser
-                      compatibility and Content Delivery Network (CDN) caching. <strong>gRPC + Protobuf</strong> cuts
-                      internal Central Processing Unit (CPU) serialization cost and enforces typed deadlines.{' '}
-                      <strong>Graph Query Language (GraphQL)</strong> suits Backend-for-Frontend (BFF) aggregation—never
-                      raw unguarded database pass-throughs (N+1 query / depth attacks).
+                      Runs over <strong>HTTP/2 (Hypertext Transfer Protocol version 2)</strong>, multiplexing hundreds
+                      of streams over one TCP socket and propagating per-hop deadlines. Binary encoding cuts Central
+                      Processing Unit (CPU) parsing cost 5–10× vs. text JSON for internal service-to-service calls.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      When to Switch to an Async Event Backbone
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. REST (Representational State Transfer) + CDN
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      If the caller needs an immediate decision (e.g., auth check, inventory reserve), use{' '}
-                      <strong>synchronous RPC</strong> with tight deadlines. If downstream side effects (emails,
-                      search indexing, analytics) can tolerate milliseconds-to-seconds lag, emit an{' '}
-                      <strong>asynchronous event</strong> so slow consumers never stall user checkout.
+                      Standard <strong>HTTP/1.1</strong> or <strong>HTTP/2</strong> resource endpoints using human-readable
+                      JSON. Ideal for public APIs because browsers, curl, and{' '}
+                      <strong>Content Delivery Networks (CDNs)</strong> cache idempotent <code>GET</code> responses via{' '}
+                      <code>ETag</code> and <code>Cache-Control</code> headers.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      3. GraphQL (Graph Query Language) &amp; N+1 Query Guard
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Serves as a mobile/web <strong>Backend-for-Frontend (BFF)</strong> so clients fetch exact fields
+                      in one round-trip. Never expose unguarded DB pass-throughs: an <strong>N+1 query</strong> (1 query
+                      for N parents triggering N separate child DB queries) must be prevented with DataLoader batching
+                      and depth limits.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={4} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      4. Async Event Backbone (Temporal Decoupling)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Use synchronous RPC when the caller needs an immediate decision (auth, inventory reserve). Emit an{' '}
+                      <strong>asynchronous event</strong> (e.g., to Kafka) for side effects like emails, search
+                      indexing, or analytics so slow consumers never stall user checkout.
                     </p>
                   </div>
                 </Fragment>
@@ -682,26 +731,32 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how each protocol optimizes a different bottleneck:
+                Walk through the chart and all four protocol cards—each optimizes a distinct bottleneck:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>gRPC (HTTP/2 + Protobuf):</strong> Binary serialization skips parsing ASCII field names and
-                  floating-point strings (often 3–5× smaller payloads and 5–10× less CPU than JavaScript Object Notation
-                  (JSON)), while HTTP/2 multiplexes hundreds of concurrent RPC streams over one Transmission Control
-                  Protocol (TCP) connection and propagates per-hop deadlines (<code>grpc-timeout</code>).
+                  <strong>Card 1 — gRPC + Protobuf over HTTP/2 (68 B baseline):</strong> Binary serialization skips
+                  parsing ASCII field names and floating-point strings (often 3–5× smaller payloads and 5–10× less CPU
+                  than JSON), while HTTP/2 multiplexes concurrent streams over one TCP connection and propagates per-hop
+                  deadlines (<code>grpc-timeout</code>).
                 </li>
                 <li>
-                  <strong>REST + OpenAPI:</strong> Ubiquitous HTTP status codes, idempotent <code>GET</code> caching via{' '}
-                  <code>ETag</code> and <code>Cache-Control</code>, and zero special client proxies needed for external
-                  partners.
+                  <strong>Card 2 — REST + CDN over HTTP/1.1 or HTTP/2 (245 B):</strong> Ubiquitous HTTP status codes,
+                  edge caching of <code>GET</code> responses via <code>ETag</code> and <code>Cache-Control</code>, and
+                  zero special client proxies needed for external partners.
                 </li>
                 <li>
-                  <strong>GraphQL:</strong> Solves mobile over-fetching/under-fetching across heterogeneous clients, but
-                  requires persisted queries, depth/complexity cost limits, and DataLoader batching to avoid exploding
+                  <strong>Card 3 — GraphQL BFF + N+1 Query Guard (~210 B):</strong> Eliminates mobile over-fetching and
+                  under-fetching across heterogeneous clients, but requires persisted queries, query-complexity limits,
+                  and DataLoader batching so nested selections do not explode into an <code>N+1 query</code> storm on
                   downstream databases.
                 </li>
-              </ul>
+                <li>
+                  <strong>Card 4 — Async Event Backbone:</strong> Removes downstream consumers from the synchronous
+                  critical path whenever side effects can tolerate milliseconds-to-seconds lag, bounding checkout tail
+                  latency.
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -728,45 +783,72 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           takeaway:
             'Never expose raw SQL OFFSET in high-volume feed or list APIs: use an opaque Keyset Cursor encoding the last seen (sort_key, tiebreaker_id) for O(log N + K) index seeks.',
           visual: (
-            <Derivation
-              title="Latency & Correctness Cost: OFFSET Pagination vs. Keyset / Cursor Pagination"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Naive SQL OFFSET K Scans & Discards P·K Rows',
-                  tex: '\\text{Cost}(\\text{OFFSET } P\\cdot K \\text{ LIMIT } K) = O(P\\cdot K + K) \\;\\text{heap/index tuples}',
-                  note: 'PostgreSQL/MySQL must walk and count all P·K skipped index entries (and often check heap tuple visibility) before returning K=20 rows. Page 50,000 scans 1,000,000 rows!',
-                },
-                {
-                  label: '2. Concurrent Insert Drift Causes Duplicate Rows Across Pages',
-                  tex: '\\text{Page 1: } [r_1..r_{20}] \\xrightarrow{+1\\text{ new row at top}} \\text{OFFSET 20 skips } r_{20}\\text{? No—duplicates } r_{20}!',
-                  note: 'If a new item inserts at the head while the user reads Page 1, every row shifts down by 1—so OFFSET 20 returns row r₂₀ a second time (and deletes silently skip rows).',
-                },
-                {
-                  label: '3. Keyset / Seek Predicate Jumps Directly in B-Tree Index',
-                  tex: '\\text{WHERE } (\\text{created\\_at}, \\text{id}) < (t_{\\text{last}}, \\text{id}_{\\text{last}}) \\;\\text{ORDER BY created\\_at DESC, id DESC LIMIT } K',
-                  note: 'Using a composite Balanced Tree (B-Tree) index on (created_at DESC, id DESC), the database performs a binary tree seek in O(log N + K) regardless of page depth—and new inserts never duplicate seen rows.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title">Notation &amp; Storage Primer</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>SQL (Structured Query Language):</strong> Database query language.{' '}
+                  <strong>P·K:</strong> Page number <code>P</code> times page size <code>K</code> (e.g., page 50,000 ×
+                  20 rows = 1,000,000 skipped rows). <strong>O(P·K + K):</strong> Linear work that grows proportionally
+                  with page depth. <strong>Heap / index tuples:</strong> Index entries in the Balanced Tree (B-Tree)
+                  plus row versions in the table’s main data pages (the <em>heap</em>) that PostgreSQL checks for
+                  visibility before discarding skipped rows.
+                </p>
+              </div>
+              <Derivation
+                title="Latency & Correctness Cost: OFFSET Pagination vs. Keyset / Cursor Pagination"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Naive SQL OFFSET K Scans & Discards P·K Rows',
+                    tex: '\\text{Cost}(\\text{OFFSET } P\\cdot K \\text{ LIMIT } K) = O(P\\cdot K + K) \\;\\text{heap/index tuples}',
+                    note: 'PostgreSQL/MySQL must walk and count all P·K skipped index entries (and often check heap tuple visibility) before returning K=20 rows. Page 50,000 scans 1,000,000 rows!',
+                  },
+                  {
+                    label: '2. Concurrent Insert Drift Causes Duplicate Rows Across Pages',
+                    tex: '\\text{Page 1: } [r_1..r_{20}] \\xrightarrow{+1\\text{ new row at top}} \\text{OFFSET 20 duplicates } r_{20}!',
+                    note: 'If a new item inserts at the head while the user reads Page 1, every row shifts down by 1—so OFFSET 20 returns row r₂₀ a second time (and deletes silently skip rows).',
+                  },
+                  {
+                    label: '3. Keyset / Seek Predicate Jumps Directly in B-Tree Index',
+                    tex: '\\text{WHERE } (\\text{created\\_at}, \\text{id}) < (t_{\\text{last}}, \\text{id}_{\\text{last}}) \\;\\text{ORDER BY created\\_at DESC, id DESC LIMIT } K',
+                    note: 'Using a composite Balanced Tree (B-Tree) index on (created_at DESC, id DESC), the database performs a binary tree seek in O(log N + K) regardless of page depth—and new inserts never duplicate seen rows.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice the two traps when engineers implement cursor pagination:
+                Walk through the three derivation steps to see both the performance cliff and correctness bug of{' '}
+                <code>OFFSET</code>:
               </p>
               <ol>
                 <li>
-                  <strong>Non-unique sort key:</strong> Seeking only on <code>WHERE created_at &lt; $t</code> silently
-                  drops rows sharing the exact same timestamp! Always append a deterministic unique tiebreaker such as{' '}
-                  <code>id</code> in a tuple comparison <code>(created_at, id) &lt; ($t, $id)</code>.
+                  <strong>Step 1 — Linear O(P·K + K) scan cost:</strong> Asking for page 50,000 with 20 rows per page
+                  forces the engine to walk 1,000,000 index/heap tuples, check MVCC visibility, and throw away the first
+                  1,000,000 rows just to return 20.
                 </li>
                 <li>
-                  <strong>Leaking internal schema in cursors:</strong> Base64-encode and optionally HMAC-sign the
-                  cursor token (e.g., <code>next_cursor=eyJ0IjoxNzAw...</code>) so clients treat it as an opaque token
-                  rather than parsing SQL column names.
+                  <strong>Step 2 — Insert/delete drift:</strong> Because <code>OFFSET 20</code> counts positional slots
+                  rather than item identity, one new insert at the top shifts every row down by one and causes Page 2 to
+                  duplicate <code>r₂₀</code> (while a delete shifts rows up and silently skips an unseen item).
+                </li>
+                <li>
+                  <strong>Step 3 — B-Tree keyset seek:</strong> Anchoring on the last seen tuple{' '}
+                  <code>(created_at, id) &lt; ($t, $id)</code> lets the B-Tree jump directly to the boundary in{' '}
+                  <code>O(log N + K)</code> time regardless of depth, and new writes above the cursor never shift
+                  already-viewed items.
                 </li>
               </ol>
+              <p>
+                Watch for two implementation traps: (a) <strong>non-unique sort keys</strong>—seeking only on{' '}
+                <code>created_at &lt; $t</code> silently drops rows sharing the exact same timestamp, so always include a
+                unique tiebreaker <code>id</code>; (b) <strong>leaking internal column names</strong>—Base64-encode and
+                optionally HMAC-sign the cursor (e.g., <code>next_cursor=eyJ0IjoxNzAw...</code>) so clients treat it as
+                opaque.
+              </p>
               <Callout kind="production" title="When OFFSET Is Still Acceptable">
                 Admin dashboards with small bounded tables (&lt; 5,000 rows) that truly require "Jump to Page 14" UI
                 buttons can still use <code>OFFSET</code> with a hard max page cap (e.g., <code>max_offset = 1000</code>),
@@ -787,6 +869,22 @@ export const boundariesContractsAndSchemasTopic: Topic = {
             'Store money in integer minor units + ISO 4217 currency (or fixed DECIMAL), suffix every physical scalar with its unit, and separate UTC instants from future (local_time, IANA tzid) schedules.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                <div className="panel-box-title">Money &amp; Time Vocabulary Primer</div>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>ISO 4217:</strong> 3-letter currency codes (<code>USD</code>, <code>JPY</code>,{' '}
+                  <code>KWD</code>) defining decimal places. <strong>FX:</strong> Foreign Exchange conversion rate.{' '}
+                  <strong>HALF_EVEN:</strong> Banker’s rounding (ties like <code>.5</code> round to the nearest even
+                  digit to avoid bias). <strong>UTC:</strong> Coordinated Universal Time (zero-offset global clock).{' '}
+                  <strong>IANA tzdb:</strong> Internet Assigned Numbers Authority Time Zone Database (e.g.,{' '}
+                  <code>America/New_York</code>). <strong>DST:</strong> Daylight Saving Time (1-hour seasonal jumps).{' '}
+                  <strong>TIMESTAMPTZ:</strong> PostgreSQL timestamp storing an exact UTC instant.{' '}
+                  <strong>RFC 3339:</strong> Standard ISO-like wire format (<code>2026-03-08T06:30:00Z</code>).{' '}
+                  <strong>CLOCK_MONOTONIC:</strong> OS clock that only ticks forward. <strong>NTP:</strong> Network
+                  Time Protocol (syncs wall clocks and can jump backward). <strong>TTL:</strong> Time-To-Live
+                  duration before a cache or lease expires.
+                </p>
+              </div>
               <MoneyUnitsTimeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -796,8 +894,9 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                       Binary <code>float64</code> cannot represent base-10 decimals like <code>0.10</code> exactly,
                       breaking double-entry ledger invariants. Store <code>int64 amount_minor</code> +{' '}
                       <code>currency</code> (respecting currency exponents: <code>USD = 2</code>, <code>JPY = 0</code>,{' '}
-                      <code>KWD = 3</code>) or fixed <code>DECIMAL(19, 4)</code> for sub-cent rates, and suffix every
-                      scalar field with its unit (<code>timeout_ms</code>, <code>size_bytes</code>).
+                      <code>KWD = 3</code>) or fixed <code>DECIMAL(19, 4)</code> for sub-cent FX rates with{' '}
+                      <code>HALF_EVEN</code> rounding, and suffix every scalar with its unit (<code>timeout_ms</code>,{' '}
+                      <code>size_bytes</code>).
                     </p>
                   </div>
                 </Fragment>
@@ -809,8 +908,9 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <strong>&ldquo;24 hours from now&rdquo; != &ldquo;same local time tomorrow&rdquo;</strong> across
                       Daylight Saving Time (DST) transitions (a 23-hour or 25-hour day!). Store UTC{' '}
-                      <code>instant</code> (<code>TIMESTAMPTZ</code>) for past events, <code>CLOCK_MONOTONIC</code> for
-                      elapsed TTLs/leases, and <code>(local_wall_time, iana_tzid)</code> for future human schedules.
+                      <code>TIMESTAMPTZ</code> / <code>RFC 3339</code> for past events, <code>CLOCK_MONOTONIC</code> for
+                      elapsed TTLs (immune to NTP steps), and <code>(local_wall_time, IANA tzid)</code> for future
+                      schedules.
                     </p>
                   </div>
                 </Fragment>
@@ -820,22 +920,25 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly two temporal rules prevent subtle production incidents:
+                Walk through the two side-by-side panels of the diagram and the bottom invariant:
               </p>
               <ul>
                 <li>
-                  <strong>Never convert future recurring schedules to UTC at write time:</strong> If a user schedules a
-                  daily 09:00 AM alert in <code>America/Sao_Paulo</code> or <code>Europe/London</code> and the
-                  government alters DST rules next month, a pre-computed UTC timestamp fires an hour early or late.
-                  Storing <code>(&quot;09:00:00&quot;, &quot;Europe/London&quot;)</code> and resolving via current{' '}
-                  <code>tzdb</code> keeps local wall-clock intent intact—while explicitly documenting how nonexistent
-                  spring-forward times (<code>02:30</code>) and ambiguous fall-back times (<code>01:30</code> twice)
-                  resolve.
+                  <strong>Panel 1 — Money &amp; Unit-Safe Schema Contracts (left):</strong> Binary{' '}
+                  <code>float64</code> turns <code>0.1 + 0.2</code> into <code>0.30000000000000004</code>, and a
+                  unitless <code>timeout = 30</code> causes a 1000× outage when caller and server disagree on seconds
+                  vs. milliseconds. The safe box stores integer minor units (<code>int64 amount_minor</code> + ISO 4217{' '}
+                  <code>currency</code>), uses fixed <code>DECIMAL(19,4)</code> + <code>HALF_EVEN</code> for FX, and
+                  suffixes every physical quantity (<code>timeout_ms</code>, <code>payload_bytes</code>).
                 </li>
                 <li>
-                  <strong>Never subtract wall clocks for lease timeouts:</strong> Network Time Protocol (NTP) steps or
-                  slew adjustments can jump <code>CLOCK_REALTIME</code> backward; always compute lease TTLs and rate-limit
-                  windows using monotonic clocks.
+                  <strong>Panel 2 — UTC Instant vs. Future Local Zoned Time (right):</strong> On the US Spring Forward
+                  transition (<code>2026-03-08 01:30 EST</code>), adding <code>86,400</code> seconds lands on{' '}
+                  <code>02:30 EDT</code> instead of <code>01:30 EDT</code> because that local day only had 23 hours!
+                  Therefore, store past events as UTC <code>TIMESTAMPTZ</code> / <code>RFC 3339</code> (<code>...Z</code>
+                  ), store future human schedules as <code>(local_time, IANA tzid)</code> resolved via live{' '}
+                  <code>tzdb</code> at execution time, and measure elapsed TTLs with <code>CLOCK_MONOTONIC</code> so
+                  NTP clock steps never corrupt lease expirations.
                 </li>
               </ul>
               <Callout kind="pitfall" title="Unitless Numbers & Rounding Drift Silently Corrupt Contracts">
@@ -866,79 +969,179 @@ export const boundariesContractsAndSchemasTopic: Topic = {
       ],
       slides: [
         {
+          id: 'wire-serialization-primer',
+          title: 'Why Binary Field Tags Beat Repeated JSON Keys',
+          subtitle:
+            'How numeric wire tags shrink mobile bandwidth and prevent breaking field renames',
+          tag: 'Mechanism · Motivation & Primer',
+          fragments: 2,
+          takeaway:
+            'JSON repeats human-readable key strings in every payload and breaks on renames; Protobuf encodes fields by numeric wire tag so payloads stay small and field names can evolve freely.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.75rem 0.95rem' }}>
+                <div className="panel-box-title">Plain-English Vocabulary Primer</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>Protobuf (Protocol Buffers):</strong> Binary serialization format that compiles a{' '}
+                  <code>.proto</code> schema into compact numeric tags instead of text keys.{' '}
+                  <strong>Varint (Variable-Length Integer):</strong> Compact integer encoding where small numbers take
+                  just 1 byte instead of 4 or 8 bytes. <strong>Wire Tag:</strong> A 1-byte (or multi-byte) prefix placed
+                  before each field’s value encoding its field number and data type.{' '}
+                  <strong>Schema Compatibility:</strong> Rules guaranteeing old (<code>v1</code>) and new (
+                  <code>v2</code>) services can still decode each other’s messages during rolling upgrades.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      1. Problem: JSON Key Bloat &amp; Rename Breaks
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Sending <code>{`{"email":"a@b.co"}`}</code> repeats the ASCII string <code>&quot;email&quot;</code>{' '}
+                      across millions of mobile requests (18 bytes here for a 6-byte email!). Worse, renaming{' '}
+                      <code>&quot;email&quot;</code> to <code>&quot;contact_email&quot;</code> immediately breaks older
+                      parsers looking for <code>&quot;email&quot;</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Concrete Trace: (field 2, wire_type 2) → 0x12
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      For <code>string email = 2;</code>, Protobuf packs{' '}
+                      <code>(field_number &lt;&lt; 3) | wire_type</code>:{' '}
+                      <code>(2 &lt;&lt; 3) | 2 = 16 | 2 = 18 = 0x12</code> (binary <code>0 0010 010</code>). On the
+                      wire it sends just <code>0x12 0x06 &quot;a@b.co&quot;</code> (<strong>8 bytes</strong> total vs.
+                      18 in JSON)—and renaming <code>email</code> keeps tag <code>2</code> unchanged!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before inspecting bit layouts, trace why distributed systems move away from raw JSON for internal
+                service-to-service traffic and high-volume event streams:
+              </p>
+              <ul>
+                <li>
+                  <strong>Card 1 — The JSON Bandwidth &amp; Coupling Trap:</strong> Every JSON message repeats every
+                  field’s ASCII key name on the wire. Sending <code>{`{"email":"a@b.co"}`}</code> spends 18 bytes just
+                  to transmit 6 characters of actual data—blowing up mobile bandwidth and CPU parsing time at high
+                  request rates. Even more dangerously, JSON couples wire decoding to exact key spelling, so renaming a
+                  field breaks every downstream consumer that has not updated yet.
+                </li>
+                <li>
+                  <strong>Card 2 — Worked Bit-Shift Trace (<code>0x12</code>):</strong> Protobuf replaces field names
+                  with a single compact Varint Wire Tag computed as{' '}
+                  <code>(field_number &lt;&lt; 3) | wire_type</code>. For <code>string email = 2;</code>,{' '}
+                  <code>field_number = 2</code> (binary <code>0010</code>) shifted left by 3 bits becomes{' '}
+                  <code>16</code> (<code>00010000</code>), OR-ed with <code>wire_type = 2</code> (length-delimited
+                  string, binary <code>010</code>) yields <code>18</code> (hex <code>0x12</code>). Followed by length{' '}
+                  <code>0x06</code> and <code>&quot;a@b.co&quot;</code>, the entire field takes 8 bytes—and developers
+                  can rename <code>email</code> to <code>contact_email</code> without changing a single wire byte!
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Protocol Buffers (Protobuf)'],
+        },
+        {
           id: 'protobuf-wire-format-tags',
           title: 'Inside Protobuf Wire Format: Field Numbers, Varints & Unknown Fields',
           subtitle:
             'Why renaming a field in .proto is wire-safe while renumbering or changing its wire type corrupts payloads',
           tag: 'Mechanism · Binary Encoding',
           takeaway:
-            'Protobuf identifies fields on the wire solely by (field_number << 3) | wire_type—never by field name—allowing older parsers to skip unrecognized tags safely.',
+            'Protobuf identifies fields on the wire solely by (field_number << 3) | wire_type—never by field name—allowing older parsers to skip unrecognized tags safely in O(1) time.',
           visual: (
-            <BitField
-              title="Protobuf 1-Byte Tag Layout: (field_number << 3) | wire_type for field #2 (wire_type = 2 Length-Delimited)"
-              wordWidthLabel="8-bit Variable-Length Integer (varint) Tag Byte = 0x12"
-              defaultSelectedId="field-num"
-              segments={[
-                {
-                  id: 'msb',
-                  bits: '7',
-                  name: 'MSB Continuation',
-                  value: '0',
-                  widthWeight: 1,
-                  tone: 'purple',
-                  description:
-                    'Most Significant Bit (MSB) of every varint byte: 0 means this is the final byte; 1 means the next byte holds higher-order bits of field_number.',
-                  hardwareEffect: 'Field numbers 1–15 fit in a single 1-byte tag; tags 16–2047 require 2 bytes.',
-                },
-                {
-                  id: 'field-num',
-                  bits: '6:3',
-                  name: 'field_number (Tag ID)',
-                  value: '0010 (2)',
-                  widthWeight: 4,
-                  tone: 'ok',
-                  description:
-                    '4-bit field identifier assigned in the .proto schema (e.g., string email = 2;). Field names like "email" are NEVER transmitted on the wire.',
-                  hardwareEffect: 'Renaming "email" to "contact_email" keeps tag #2 identical on the wire—100% compatible!',
-                },
-                {
-                  id: 'wire-type',
-                  bits: '2:0',
-                  name: 'wire_type',
-                  value: '010 (2)',
-                  widthWeight: 3,
-                  tone: 'accent',
-                  description:
-                    'Tells an older reader how many bytes to skip if field_number is unknown: 0=Varint, 1=64-bit fixed, 2=Length-delimited (bytes/string/submessage), 5=32-bit fixed.',
-                  hardwareEffect: 'Enables O(1) byte-skipping of unknown fields without needing the writer’s .proto file.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <BitField
+                title="Protobuf 1-Byte Tag Layout: (field_number << 3) | wire_type for field #2 (wire_type = 2 Length-Delimited)"
+                wordWidthLabel="8-bit Variable-Length Integer (varint) Tag Byte = 0x12"
+                defaultSelectedId="field-num"
+                segments={[
+                  {
+                    id: 'msb',
+                    bits: '7',
+                    name: 'MSB Continuation',
+                    value: '0',
+                    widthWeight: 1,
+                    tone: 'purple',
+                    description:
+                      'Most Significant Bit (MSB) of every varint byte: 0 means this is the final byte; 1 means the next byte holds higher-order bits of field_number.',
+                    hardwareEffect: 'Field numbers 1–15 fit in a single 1-byte tag; tags 16–2047 require 2 bytes.',
+                  },
+                  {
+                    id: 'field-num',
+                    bits: '6:3',
+                    name: 'field_number (Tag ID)',
+                    value: '0010 (2)',
+                    widthWeight: 4,
+                    tone: 'ok',
+                    description:
+                      '4-bit field identifier assigned in the .proto schema (e.g., string email = 2;). Field names like "email" are NEVER transmitted on the wire.',
+                    hardwareEffect: 'Renaming "email" to "contact_email" keeps tag #2 identical on the wire—100% compatible!',
+                  },
+                  {
+                    id: 'wire-type',
+                    bits: '2:0',
+                    name: 'wire_type',
+                    value: '010 (2)',
+                    widthWeight: 3,
+                    tone: 'accent',
+                    description:
+                      'Tells an older reader how many bytes to skip if field_number is unknown: 0=Varint, 1=64-bit fixed, 2=Length-delimited (bytes/string/submessage), 5=32-bit fixed.',
+                    hardwareEffect: 'Enables O(1) constant-time byte-skipping of unknown fields without needing the writer’s .proto file.',
+                  },
+                ]}
+              />
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">Why O(1) Unknown-Field Skipping Works</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>O(1) (Constant-Time Skipping):</strong> When an older reader sees an unfamiliar{' '}
+                  <code>field_number</code>, <code>wire_type</code> tells it the exact byte stride immediately—for{' '}
+                  <code>wire_type = 2</code> it reads the length prefix <code>L</code> and jumps the read pointer ahead
+                  by <code>L</code> bytes in a single step, without needing to parse the nested schema.
+                </p>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                Contrast JSON with <strong>Protocol Buffers (Protobuf)</strong>: JSON repeats string keys (
-                <code>"customer_id"</code>) inside every payload, so renaming a JSON field immediately breaks readers
-                unless both names are dual-parsed. Protobuf strips all field names at compile time and emits a compact
-                varint tag <code>(field_number &lt;&lt; 3) | wire_type</code>.
-              </p>
-              <p>
-                That single bit-packing decision creates two ironclad evolution rules:
+                Click through all three segments of the <code>0x12</code> (<code>0 0010 010</code>) BitField layout to
+                see how an older reader parses bytes written by a newer schema:
               </p>
               <ul>
                 <li>
-                  <strong>Never reuse a deleted field number:</strong> If field <code>3</code> used to be{' '}
-                  <code>int32 legacy_tax_cents</code> and you delete it and later assign <code>3</code> to{' '}
-                  <code>string coupon_code</code>, old messages still in Kafka queues will decode integers as malformed
-                  UTF-8 strings! Mark deleted tags with <code>reserved 3;</code>.
+                  <strong>Bit 7 — MSB Continuation (<code>0</code>):</strong> Signals whether more tag bytes follow. Because
+                  <code>0</code> indicates the last byte, field numbers <code>1–15</code> take just 1 tag byte (reserve
+                  tags <code>1–15</code> for your hottest fields; tags <code>16–2047</code> take 2 bytes).
                 </li>
                 <li>
-                  <strong>Preserve unknown fields in proxies:</strong> Modern Protobuf parsers retain unknown field
-                  bytes when re-serializing messages so intermediate routers don’t strip newer fields added by upstream
-                  services.
+                  <strong>Bits 6:3 — <code>field_number</code> (<code>0010</code> = 2):</strong> The wire identity of
+                  the field. Field names are stripped at compile time, so renaming <code>email</code> to{' '}
+                  <code>contact_email</code> keeps tag <code>2</code> identical on the wire.
+                </li>
+                <li>
+                  <strong>Bits 2:0 — <code>wire_type</code> (<code>010</code> = 2):</strong> Tells a parser that doesn’t
+                  recognize field <code>2</code> how to skip it in <code>O(1)</code> steps (read length prefix, advance
+                  pointer) without crashing.
                 </li>
               </ul>
+              <p>
+                This creates two ironclad evolution rules: (1) <strong>Never reuse a deleted field number</strong>—if
+                tag <code>3</code> used to be <code>int32 legacy_tax_cents</code> and you reassign <code>3</code> to{' '}
+                <code>string coupon_code</code>, old Kafka messages decode integers as corrupted UTF-8! Always mark
+                retired tags with <code>reserved 3;</code>. (2) <strong>Preserve unknown fields in proxies</strong> so
+                intermediate routers don’t silently strip newer fields added upstream.
+              </p>
             </>
           ),
           terms: ['Protocol Buffers (Protobuf)'],
@@ -968,10 +1171,20 @@ export const boundariesContractsAndSchemasTopic: Topic = {
             'Backward compatibility lets new consumers read old payloads (deploy consumers first); Forward compatibility lets old consumers skip new fields (deploy producers first); Full compatibility allows arbitrary canary order.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">Compatibility &amp; Proto3 Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Backward ∩ Forward:</strong> The intersection of both guarantees—new readers accept old
+                  messages <em>and</em> old readers safely skip new fields. <strong>Canary Fleet:</strong> A staged
+                  rollout where a small fraction of servers runs new code (<code>v2</code>) alongside older servers (
+                  <code>v1</code>) on live traffic. <strong>Proto3:</strong> Protocol Buffers version 3, which omits
+                  zero/empty default scalar values on the wire unless marked <code>optional</code>.
+                </p>
+              </div>
               <CompatibilityLatticeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Safe vs. Unsafe Mutations</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Adding an <strong>optional</strong> field with a default value and a fresh tag number is{' '}
@@ -982,7 +1195,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Proto3 Subtle Trap: Implicit Zero Defaults
                     </div>
@@ -999,23 +1212,34 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how compatibility maps directly to deployment choreography across asynchronous Kafka/PubSub
-                pipelines and synchronous RPC fleets:
+                Walk across the three compatibility cards in the SVG and see how each directly dictates your deployment
+                order across Kafka streams and Canary Fleets:
               </p>
               <ul>
                 <li>
-                  <strong>If your schema registry enforces BACKWARD:</strong> You must upgrade all downstream{' '}
-                  <strong>Consumers</strong> to <code>v2</code> before any Producer starts emitting <code>v2</code>.
+                  <strong>Card 1 — Backward Compatibility (Writer v1 → Reader v2):</strong> A new reader (<code>v2</code>)
+                  can decode older bytes (<code>v1</code>) using defaults. You must upgrade <strong>Consumers first</strong>{' '}
+                  before any Producer sends <code>v2</code>. Adding a required field breaks this immediately.
                 </li>
                 <li>
-                  <strong>If your schema registry enforces FORWARD:</strong> You can upgrade <strong>Producers</strong>{' '}
-                  first—older Consumers ignore new fields until they roll forward.
+                  <strong>Card 2 — Forward Compatibility (Writer v2 → Reader v1):</strong> An older reader (<code>v1</code>)
+                  reads newer bytes (<code>v2</code>) by skipping unknown tags (e.g., tag <code>#4</code>). You must
+                  upgrade <strong>Producers first</strong>—and never drop a field <code>v1</code> still depends on or
+                  reuse/retype a tag number.
                 </li>
                 <li>
-                  <strong>If your schema registry enforces FULL (or FULL_TRANSITIVE):</strong> Rolling deploys and
-                  canaries can upgrade Producers and Consumers in any order—and roll back safely!
+                  <strong>Card 3 — Full Compatibility (Backward ∩ Forward):</strong> Supports a mixed{' '}
+                  <code>v1 ↔ v2</code> Canary Fleet in <em>any</em> deploy order and allows instant rollbacks! Only add
+                  optional fields with fresh tags, only delete fields that were already optional, and reserve deleted tag
+                  numbers forever.
                 </li>
               </ul>
+              <p>
+                Below the diagram, Panel 1 summarizes safe vs. breaking mutations, while Panel 2 highlights the{' '}
+                <strong>Proto3 implicit zero-default trap</strong>: because omitted scalars decode as <code>0</code> or{' '}
+                <code>false</code>, always use explicit <code>optional</code> when "unset" means something different from{' '}
+                <code>0</code> (e.g., <code>discount_pct = 0</code> vs. "not provided").
+              </p>
             </>
           ),
           terms: ['Backward Compatibility', 'Forward Compatibility', 'Full Compatibility'],
@@ -1068,9 +1292,21 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why both bugs pass unit tests on a developer laptop (single version, low traffic with distinct
-                timestamps) and explode only in production under rolling canary deploys and burst writes.
+                Evaluate each option against the mechanisms in Sections 3.1.1 and 3.1.2:
               </p>
+              <ul>
+                <li>
+                  <strong>Option B (Correct):</strong> Reassigning tag <code>4</code> from <code>int32</code> (wire type
+                  0) to <code>string</code> (wire type 2) breaks mixed <code>v1/v2</code> decoding—always mark{' '}
+                  <code>reserved 4;</code> and pick tag <code>5</code>. Likewise, paginating solely on{' '}
+                  <code>created_at &lt; $ts</code> drops tied rows; always use <code>(created_at, id)</code>.
+                </li>
+                <li>
+                  <strong>Why A, C, and D fail:</strong> Protobuf never sends ASCII field names and B-Tree seeks don’t
+                  lock tables (A); older readers skip unknown optional tags cleanly in <code>O(1)</code> (C); and DB
+                  index ordering has zero coupling to HTTP/2 packet framing (D).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1093,6 +1329,87 @@ export const boundariesContractsAndSchemasTopic: Topic = {
       ],
       slides: [
         {
+          id: 'ddl-locks-and-skew-primer',
+          title: 'Database Lock Queues & Rolling Version Skew: Why Single-Step DDL Fails',
+          subtitle:
+            'Plain-English guide to PostgreSQL table locks, NOT VALID constraints, and a 3-row migration trace',
+          tag: 'Internals · Lock & Skew Primer',
+          fragments: 2,
+          takeaway:
+            'Single-step schema changes fail from two angles simultaneously: ACCESS EXCLUSIVE lock queues stall live traffic, and rolling v1/v2 fleets cannot agree on a single renamed or constrained column.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.75rem 0.95rem' }}>
+                <div className="panel-box-title">Lock &amp; Migration Vocabulary Primer</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>DDL (Data Definition Language):</strong> SQL commands that change table structure (
+                  <code>ALTER TABLE</code>, <code>CREATE INDEX</code>, <code>DROP COLUMN</code>).{' '}
+                  <strong>ACCESS EXCLUSIVE Lock:</strong> Strictest PostgreSQL table lock—blocks <em>every</em>{' '}
+                  <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code>.{' '}
+                  <strong>SHARE UPDATE EXCLUSIVE Lock:</strong> Non-blocking maintenance lock used by{' '}
+                  <code>VALIDATE CONSTRAINT</code> and <code>CREATE INDEX CONCURRENTLY</code> so normal traffic keeps
+                  flowing. <strong>NOT VALID → VALIDATE:</strong> Two-step rule: step 1 blocks bad <em>new</em> writes
+                  immediately; step 2 checks existing rows online without stalling traffic.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Tiny 3-Row Table Trace (users.phone → phone_e164)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Start with 3 rows: <code>(1, &quot;415-555-0101&quot;)</code>,{' '}
+                      <code>(2, &quot;212-555-0199&quot;)</code>, <code>(3, NULL)</code>. Phase 1 adds nullable{' '}
+                      <code>phone_e164</code> instantly (all 3 rows default to <code>NULL</code> in catalog metadata).
+                      Phase 2 backfills rows 1–2 to <code>+14155550101</code>, <code>+12125550199</code> and repairs
+                      row 3.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Why NOT VALID → VALIDATE Avoids Stalls
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Running <code>ADD CONSTRAINT ... NOT VALID</code> takes only a ~1 ms metadata lock and immediately
+                      rejects any new row with <code>phone_e164 IS NULL</code>. Then <code>VALIDATE CONSTRAINT</code>{' '}
+                      scans rows 1–3 under a <code>SHARE UPDATE EXCLUSIVE</code> lock while reads and writes continue
+                      uninterrupted!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before viewing the four-phase diagram, make sure the two independent hazards of database migrations are
+                crystal clear:
+              </p>
+              <ol>
+                <li>
+                  <strong>Lock mode differences (ACCESS EXCLUSIVE vs. SHARE UPDATE EXCLUSIVE):</strong> Running a raw{' '}
+                  <code>ALTER TABLE ... ADD CONSTRAINT ... CHECK (phone_e164 IS NOT NULL)</code> without{' '}
+                  <code>NOT VALID</code> holds an <code>ACCESS EXCLUSIVE</code> lock across the entire full-table scan,
+                  freezing every read and write on a multi-terabyte table. Splitting it into <code>NOT VALID</code> (1 ms
+                  lock enforcing future writes) followed by <code>VALIDATE CONSTRAINT</code> (<code>SHARE UPDATE
+                  EXCLUSIVE</code> scan) keeps live user traffic completely unblocked.
+                </li>
+                <li>
+                  <strong>Concrete 3-row trace:</strong> With rows <code>id=1..3</code>, adding nullable{' '}
+                  <code>phone_e164</code> requires zero disk page rewrites; backfilling converts formatted numbers into
+                  E.164 (<code>+14155550101</code>) and cleans legacy row <code>3</code>; only once all 3 rows pass
+                  validation and old <code>v1</code> pods drain can the legacy column be safely dropped.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Data Definition Language (DDL)', 'ACCESS EXCLUSIVE Lock'],
+        },
+        {
           id: 'expand-contract-ddl-pattern',
           title: 'The Expand–Contract Pattern: Why Database Migrations Need ≥ 2 Deploys',
           subtitle:
@@ -1106,7 +1423,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
               <ExpandContractDdlSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Why Single-Step RENAME / DROP Breaks Rolling Deploys
                     </div>
@@ -1118,7 +1435,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Hidden Lock Queue Disaster in PostgreSQL
                     </div>
@@ -1136,24 +1453,37 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           notes: (
             <>
               <p>
-                Data Definition Language (DDL) statements (<code>ALTER TABLE</code>, <code>CREATE INDEX</code>) interact
-                with both application version skew and storage-engine lock queues:
+                Walk left-to-right across the four phases in the SVG and compare them against the two failure panels
+                below:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Lock queue pileup:</strong> In PostgreSQL, if Transaction A holds an{' '}
-                  <code>ACCESS SHARE</code> lock (a slow reporting <code>SELECT</code> running for 45 seconds) and
-                  Transaction B requests <code>ACCESS EXCLUSIVE</code> (<code>ALTER TABLE</code>), B blocks waiting for
-                  A. Now every fast <code>SELECT</code> / <code>INSERT</code> arriving after B must wait behind B—taking
-                  down your API in 3 seconds even though B would take 1 millisecond once acquired!
+                  <strong>Phase 1 · Expand:</strong> Add nullable <code>phone_e164</code> as a millisecond metadata-only
+                  DDL update. <code>App v1</code> continues reading and writing <code>phone</code> undisturbed while{' '}
+                  <code>v2</code> is not yet deployed.
                 </li>
                 <li>
-                  <strong>Table rewrites:</strong> Older database versions rewrote the entire multi-terabyte heap on{' '}
-                  <code>ADD COLUMN ... DEFAULT</code> or type widening (<code>INT → BIGINT</code>). Even on modern
-                  PostgreSQL 11+ where constant defaults are metadata-only, changing column types or adding full-table{' '}
-                  <code>CHECK</code> constraints still scans/rewrites unless split via <code>NOT VALID</code>.
+                  <strong>Phase 2 · Dual-Write:</strong> Deploy <code>App v2</code> to write both columns (plus a
+                  lightweight trigger or shadow writer for any remaining <code>v1</code> writes) and backfill historical
+                  rows in 1k-row batches using row-level locks.
                 </li>
-              </ul>
+                <li>
+                  <strong>Phase 3 · Cutover:</strong> Validate constraints via <code>NOT VALID → VALIDATE</code> under a
+                  non-blocking <code>SHARE UPDATE EXCLUSIVE</code> lock, switch <code>v2</code> reads to{' '}
+                  <code>phone_e164</code>, and drain <code>v1</code> pods to <code>0%</code>.
+                </li>
+                <li>
+                  <strong>Phase 4 · Contract:</strong> With zero <code>v1</code> pods live, issue a catalog-only{' '}
+                  <code>DROP COLUMN phone</code>.
+                </li>
+              </ol>
+              <p>
+                Watch out for the <strong>lock queue pileup</strong> shown in Panel 2: if a slow analytics{' '}
+                <code>SELECT</code> (45 s) holds <code>ACCESS SHARE</code> and an <code>ALTER TABLE</code> requests{' '}
+                <code>ACCESS EXCLUSIVE</code>, every subsequent fast read/write queues behind the waiting{' '}
+                <code>ALTER TABLE</code>—taking down the API in seconds unless guarded by{' '}
+                <code>SET lock_timeout = &apos;2s&apos;</code>.
+              </p>
             </>
           ),
           terms: [
@@ -1235,10 +1565,32 @@ ALTER TABLE users DROP COLUMN phone;`}
           notes: (
             <>
               <p>
-                Notice a subtle PostgreSQL detail in Phase 3: in PostgreSQL 12+, once a{' '}
-                <code>CHECK (phone_e164 IS NOT NULL)</code> constraint is validated, PostgreSQL can even mark the column{' '}
-                <code>NOT NULL</code> instantaneously without a second table scan!
+                Step through all four SQL phases in the walkthrough:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 1–4 (Phase 1 · Expand):</strong> <code>SET lock_timeout = &apos;2s&apos;</code>{' '}
+                  ensures the DDL aborts cleanly if a slow query holds the table rather than creating a lock queue pileup.
+                  Adding a nullable <code>TEXT</code> column updates only catalog metadata, and{' '}
+                  <code>CREATE INDEX CONCURRENTLY</code> builds the index across multiple non-blocking MVCC snapshots.
+                </li>
+                <li>
+                  <strong>Lines 6–13 (Phase 2 · Backfill):</strong> Using a keyset cursor (
+                  <code>WHERE id &gt; $last_id ORDER BY id LIMIT 1000</code>) works cleanly on sparse IDs and UUIDs while
+                  bounding WAL volume and replication lag per batch.
+                </li>
+                <li>
+                  <strong>Lines 15–19 (Phase 3 · Cutover):</strong> <code>NOT VALID</code> enforces the rule on all new
+                  rows immediately under a brief metadata lock (guarded by <code>lock_timeout</code>), and{' '}
+                  <code>VALIDATE CONSTRAINT</code> verifies existing rows under <code>SHARE UPDATE EXCLUSIVE</code>.
+                  In PostgreSQL 12+, once that check constraint is validated, you can even set <code>NOT NULL</code>{' '}
+                  instantaneously without a second scan!
+                </li>
+                <li>
+                  <strong>Lines 21–23 (Phase 4 · Contract):</strong> Once metrics verify zero <code>App v1</code> pods
+                  and a rollback bake window passes, drop <code>phone</code> under <code>lock_timeout</code>.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Avoid CREATE INDEX CONCURRENTLY Inside a Transaction Block">
                 <code>CREATE INDEX CONCURRENTLY</code> performs multiple MVCC snapshot passes and{' '}
                 <strong>cannot</strong> run inside <code>BEGIN ... COMMIT</code>. Migration runners (Flyway, Liquibase,
@@ -1259,6 +1611,15 @@ ALTER TABLE users DROP COLUMN phone;`}
             'Pair asynchronous shadow reads and throttled keyset backfill cursors (guarded by monotonic versions) with continuous online + offline reconciliation jobs before cutting over primary reads.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">Backfill &amp; Reconciliation Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>IOPS (Input/Output Operations Per Second):</strong> Disk read/write capacity budget on the
+                  database storage volume—unthrottled backfills exhaust IOPS and starve live queries.{' '}
+                  <strong>CDC (Change Data Capture):</strong> Streaming row inserts/updates from the database write log
+                  so an online reconciler can repair dual-write drift within seconds.
+                </p>
+              </div>
               <DualWriteReconciliationSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -1280,9 +1641,10 @@ ALTER TABLE users DROP COLUMN phone;`}
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Gate backfill throughput with a <strong>bounded token-bucket rate limiter</strong> that reads
-                      database <code>replica_lag_ms</code> and disk IOPS headroom—pausing automatically during peak
-                      traffic. Combine an <strong>online drift repairer</strong> (fixing shadow-read mismatches in
-                      seconds) with a periodic <strong>offline range-checksum reconciler</strong> across the full table.
+                      database <code>replica_lag_ms</code> and disk IOPS (Input/Output Operations Per Second) headroom—pausing
+                      automatically during peak traffic. Combine an <strong>online drift repairer</strong> (fixing
+                      CDC / shadow-read mismatches in seconds) with an <strong>offline range-checksum reconciler</strong>{' '}
+                      across the full table.
                     </p>
                   </div>
                 </Fragment>
@@ -1292,11 +1654,29 @@ ALTER TABLE users DROP COLUMN phone;`}
           notes: (
             <>
               <p>
-                Dual-writes and backfills fail in subtle ways even when every SQL query looks valid: a transient timeout
-                writes to <code>Source</code> and misses <code>Target</code>, or a backfill reads row <code>42</code>{' '}
-                at version <code>v1</code> just before a live user request bumps row <code>42</code> to <code>v2</code>,
-                then the stale backfill overwrites <code>v2</code> back to <code>v1</code>!
+                Walk top-to-bottom across the three horizontal lanes of the diagram to see how large-scale migrations
+                prove data parity before flipping reads:
               </p>
+              <ol>
+                <li>
+                  <strong>Lane 1 — Online Path (Dual-Write + Shadow Reads):</strong> <code>App v2 Router</code> writes
+                  and reads the authoritative <code>Source</code> while asynchronously issuing shadow reads/writes to{' '}
+                  <code>Target</code>. Users always receive <code>Source</code>, and any mismatch increments the{' '}
+                  <code>Shadow Diff Metric</code>.
+                </li>
+                <li>
+                  <strong>Lane 2 — Zero-Downtime Backfill:</strong> Workers scan historical rows via a keyset cursor (
+                  <code>WHERE id &gt; $c LIMIT 1k</code>), throttle via an adaptive rate limiter watching replica lag
+                  (&lt; 100 ms) and Disk IOPS headroom, and write with a monotonic version fence (
+                  <code>WHERE ver &lt; $src_ver</code>) so a stale backfill of row <code>42</code> at <code>v1</code>{' '}
+                  can never clobber a concurrent live write at <code>v2</code>.
+                </li>
+                <li>
+                  <strong>Lane 3 — Continuous Drift Repair:</strong> An online Change Data Capture (CDC) / shadow
+                  reconciler patches recent mismatches immediately, while an offline read-replica range-checksum audit
+                  verifies the entire keyspace has <strong>0 drift</strong> before cutover.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Staff Cutover Gate: Parity Proof + Instant Rollback">
                 Never switch authoritative reads in Phase 3 until: (1) 100% shadow reads report{' '}
                 <code>&le; 0.001%</code> unexplained mismatch rate, (2) the offline full-keyspace reconciler confirms{' '}

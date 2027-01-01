@@ -1053,7 +1053,7 @@ export function LsmCompactionLab() {
           <span className="mono" style={{ fontSize: '0.6rem', color: 'var(--text-faint)' }}>
             BF:
           </span>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${BLOOM_BITS}, 1fr)`, gap: 1.5, flex: 1 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${BLOOM_BITS}, minmax(0, 1fr))`, gap: 1.5, flex: 1, minWidth: 0 }}>
             {sst.bloom.map((bit, idx) => {
               const isProbed =
                 step &&
@@ -1075,6 +1075,7 @@ export function LsmCompactionLab() {
                   title={`Bit ${idx}: ${bit ? '1' : '0'}`}
                   className="mono"
                   style={{
+                    minWidth: 0,
                     height: 12,
                     borderRadius: 2,
                     fontSize: '0.56rem',
@@ -1216,7 +1217,7 @@ export function LsmCompactionLab() {
       <div className="lab-grid-3" style={{ gap: '0.45rem' }}>
         <div
           className="panel-box"
-          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0 }}
         >
           <div>
             <div style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
@@ -1233,7 +1234,7 @@ export function LsmCompactionLab() {
 
         <div
           className="panel-box"
-          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0 }}
         >
           <div>
             <div style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
@@ -1254,7 +1255,7 @@ export function LsmCompactionLab() {
 
         <div
           className="panel-box"
-          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          style={{ padding: '0.38rem 0.6rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0 }}
         >
           <div>
             <div style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
@@ -1388,7 +1389,7 @@ export function LsmCompactionLab() {
         </div>
 
         {/* L1 & L2 Compact Side-by-Side Row (guarantees 1440x900 fit even after many flushes/compactions) */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.42rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.42rem' }}>
           {[
             {
               label:

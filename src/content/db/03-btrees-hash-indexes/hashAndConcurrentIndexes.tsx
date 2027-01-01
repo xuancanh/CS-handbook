@@ -67,7 +67,7 @@ function StaticHashOverflowSvg() {
             strokeWidth={b.tone === 'neutral' ? 1.2 : 1.6}
           />
           <text
-            x="240"
+            x="242"
             y={b.y + 13}
             fontSize="8.8"
             fontWeight="700"
@@ -76,7 +76,7 @@ function StaticHashOverflowSvg() {
           >
             {b.label}
           </text>
-          <text x="240" y={b.y + 27} fontSize="9.2" fill="var(--text)" className="mono">
+          <text x="242" y={b.y + 27} fontSize="9.2" fill="var(--text)" className="mono">
             {b.keys}
           </text>
         </g>
@@ -156,57 +156,57 @@ function ExtendibleHashIntroSvg() {
           <line
             x1="144"
             y1={slot.y + 9}
-            x2="218"
+            x2="212"
             y2={slot.targetY}
             stroke={`var(--${slot.tone})`}
             strokeWidth="1.6"
           />
           <polygon
-            points={`221,${slot.targetY} 214,${slot.targetY - 3.5} 214,${slot.targetY + 3.5}`}
+            points={`215,${slot.targetY} 208,${slot.targetY - 3.5} 208,${slot.targetY + 3.5}`}
             fill={`var(--${slot.tone})`}
           />
         </g>
       ))}
 
       {/* Middle: Buckets */}
-      <text x="326" y="24" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="327" y="24" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Disk Buckets (each stores local depth d_L)
       </text>
 
-      <rect x="224" y="30" width="206" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="327" y="46" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)" className="mono">
+      <rect x="218" y="30" width="218" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="327" y="46" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)" className="mono">
         B_A (d_L=2): [0001, 0010]
       </text>
 
-      <rect x="224" y="62" width="206" height="24" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="327" y="78" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)" className="mono">
+      <rect x="218" y="62" width="218" height="24" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="327" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)" className="mono">
         B_B (d_L=2): [0100]
       </text>
 
-      <rect x="224" y="94" width="206" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="327" y="111" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)" className="mono">
+      <rect x="218" y="94" width="218" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="327" y="111" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--warn)" className="mono">
         B_C (d_L=1): [1001, 1100] ← 2 ptrs!
       </text>
 
       {/* Right: Plain-English Definitions Box */}
-      <rect x="448" y="18" width="328" height="100" rx="7" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="460" y="36" fontSize="9.3" fontWeight="700" fill="var(--accent)">
+      <rect x="444" y="18" width="338" height="100" rx="7" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="458" y="36" fontSize="9.3" fontWeight="700" fill="var(--accent)">
         Directory:
         <tspan fontWeight="400" fill="var(--text-secondary)"> In-memory array of 2^d bucket pointers.</tspan>
       </text>
-      <text x="460" y="56" fontSize="9.3" fontWeight="700" fill="var(--text)">
+      <text x="458" y="56" fontSize="9.3" fontWeight="700" fill="var(--text)">
         Global Depth (d):
         <tspan fontWeight="400" fill="var(--text-secondary)"> Hash prefix bits checked by directory.</tspan>
       </text>
-      <text x="460" y="76" fontSize="9.3" fontWeight="700" fill="var(--warn)">
+      <text x="458" y="76" fontSize="9.3" fontWeight="700" fill="var(--warn)">
         Local Depth (d_L):
         <tspan fontWeight="400" fill="var(--text-secondary)"> Bits keys in that bucket share (d_L ≤ d).</tspan>
       </text>
-      <text x="460" y="96" fontSize="9.1" fontWeight="700" fill="var(--ok)">
+      <text x="458" y="96" fontSize="9.1" fontWeight="700" fill="var(--ok)">
         Shared Pointers:
         <tspan fontWeight="400" fill="var(--text-secondary)"> 2^(d − d_L) slots point to a bucket!</tspan>
       </text>
-      <text x="460" y="111" fontSize="8.5" fill="var(--text-muted)">
+      <text x="458" y="111" fontSize="8.3" fill="var(--text-muted)">
         Split if d_L &lt; d ⇒ no doubling · Split if d_L = d ⇒ double dir only!
       </text>
     </svg>
@@ -305,12 +305,12 @@ function PessimisticCrabbingSvg() {
         Case A · Child Is SAFE (Not Full) → Release Ancestors!
       </text>
 
-      <rect x="44" y="40" width="124" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" strokeDasharray="4 2" />
+      <rect x="38" y="40" width="136" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" strokeDasharray="4 2" />
       <text x="106" y="58" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">
         Root [ X → FREE! ]
       </text>
 
-      <line x1="168" y1="54" x2="210" y2="54" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="174" y1="54" x2="210" y2="54" stroke="var(--ok)" strokeWidth="1.8" />
       <polygon points="212,54 205,50 205,58" fill="var(--ok)" />
 
       <rect x="214" y="40" width="154" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
@@ -335,12 +335,12 @@ function PessimisticCrabbingSvg() {
         Case B · Child Is UNSAFE (Full!) → Hold Ancestors!
       </text>
 
-      <rect x="424" y="40" width="104" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.7" />
-      <text x="476" y="58" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)" className="mono">
+      <rect x="418" y="40" width="114" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.7" />
+      <text x="475" y="58" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)" className="mono">
         Root [ X-HELD ]
       </text>
 
-      <line x1="528" y1="54" x2="548" y2="54" stroke="var(--danger)" strokeWidth="1.8" />
+      <line x1="532" y1="54" x2="548" y2="54" stroke="var(--danger)" strokeWidth="1.8" />
       <polygon points="550,54 544,50 544,58" fill="var(--danger)" />
 
       <rect x="552" y="40" width="112" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.7" />
@@ -356,15 +356,15 @@ function PessimisticCrabbingSvg() {
         Leaf [ X ]
       </text>
 
-      <rect x="424" y="82" width="348" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="598" y="100" textAnchor="middle" fontSize="9" fontWeight="650" fill="var(--text)">
+      <rect x="416" y="82" width="364" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="598" y="100" textAnchor="middle" fontSize="8.7" fontWeight="650" fill="var(--text)">
         L2 is full (3/3 keys) ⇒ a leaf split below COULD split L2 into Root!
       </text>
-      <text x="598" y="116" textAnchor="middle" fontSize="8.8" fill="var(--danger)">
-        Must KEEP Root X-latch + L2 X-latch until a safe child or leaf is reached.
+      <text x="598" y="116" textAnchor="middle" fontSize="8.6" fill="var(--danger)">
+        KEEP Root + L2 X-latches until a safe child or leaf is reached.
       </text>
-      <text x="598" y="130" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
-        Strict top-down latch ordering prevents deadlocks without a wait-for graph.
+      <text x="598" y="130" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Top-down latch ordering prevents deadlocks without a wait-for graph.
       </text>
     </svg>
   );
@@ -384,8 +384,8 @@ function PessimisticVsOptimisticCrabbingSvg() {
         Pessimistic Crabbing: Root X-Latch Bottleneck
       </text>
 
-      <rect x="120" y="44" width="160" height="30" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="200" y="63" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--danger)" className="mono">
+      <rect x="108" y="44" width="184" height="30" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="200" y="63" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)" className="mono">
         ROOT [ X-LATCHED by T1 ]
       </text>
 
@@ -416,30 +416,30 @@ function PessimisticVsOptimisticCrabbingSvg() {
         Optimistic Crabbing: Parallel Shared Descent
       </text>
 
-      <rect x="502" y="44" width="192" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="598" y="63" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)" className="mono">
+      <rect x="484" y="44" width="228" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="598" y="63" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)" className="mono">
         ROOT [ S-LATCH: T1, T2, T3... ]
       </text>
 
       {/* Parallel arrows down to distinct leaves */}
-      <line x1="546" y1="74" x2="478" y2="96" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="546" y1="74" x2="472" y2="96" stroke="var(--ok)" strokeWidth="1.8" />
       <line x1="598" y1="74" x2="598" y2="96" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="650" y1="74" x2="718" y2="96" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="650" y1="74" x2="724" y2="96" stroke="var(--ok)" strokeWidth="1.8" />
 
-      <rect x="424" y="96" width="108" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="478" y="113" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)" className="mono">Leaf A [X: T1]</text>
+      <rect x="413" y="96" width="118" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="472" y="113" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--accent)" className="mono">Leaf A [X: T1]</text>
 
-      <rect x="544" y="96" width="108" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="598" y="113" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)" className="mono">Leaf B [X: T2]</text>
+      <rect x="539" y="96" width="118" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="598" y="113" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--accent)" className="mono">Leaf B [X: T2]</text>
 
-      <rect x="664" y="96" width="108" height="26" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="718" y="113" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)" className="mono">Leaf C [FULL→Retry]</text>
+      <rect x="665" y="96" width="118" height="26" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="724" y="113" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--warn)" className="mono">Leaf C: FULL→Retry</text>
 
-      <rect x="424" y="132" width="348" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="414" y="132" width="368" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="598" y="150" textAnchor="middle" fontSize="9.2" fontWeight="650" fill="var(--text)">
         Take S-latches down to leaf; grab X-latch ONLY on leaf!
       </text>
-      <text x="598" y="167" textAnchor="middle" fontSize="9" fill="var(--ok)">
+      <text x="598" y="167" textAnchor="middle" fontSize="8.7" fill="var(--ok)">
         99.8% commit in parallel · rare 0.2% full leaf retries pessimistically
       </text>
     </svg>
@@ -561,38 +561,38 @@ function BwTreeAndLearnedSvg() {
       </text>
 
       {/* Mapping Table */}
-      <rect x="26" y="42" width="96" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="74" y="57" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--accent)" className="mono">Mapping Tbl</text>
-      <text x="74" y="73" textAnchor="middle" fontSize="8.5" fill="var(--text)" className="mono">PID 7 → ptr</text>
-      <text x="74" y="88" textAnchor="middle" fontSize="8" fill="var(--text-muted)" className="mono">atomic CAS</text>
+      <rect x="22" y="42" width="90" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="67" y="57" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--accent)" className="mono">Mapping Tbl</text>
+      <text x="67" y="73" textAnchor="middle" fontSize="8.2" fill="var(--text)" className="mono">PID 7 → ptr</text>
+      <text x="67" y="88" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">atomic CAS</text>
 
       {/* Arrow to Delta 2 */}
-      <line x1="122" y1="71" x2="144" y2="71" stroke="var(--warn)" strokeWidth="1.8" />
-      <polygon points="146,71 140,67 140,75" fill="var(--warn)" />
+      <line x1="112" y1="71" x2="128" y2="71" stroke="var(--warn)" strokeWidth="1.8" />
+      <polygon points="130,71 124,67 124,75" fill="var(--warn)" />
 
       {/* Delta 2 */}
-      <rect x="148" y="48" width="66" height="46" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="181" y="66" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--warn)" className="mono">Δ Ins(42)</text>
-      <text x="181" y="82" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">newest</text>
+      <rect x="132" y="48" width="76" height="46" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="170" y="66" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--warn)" className="mono">Δ Ins(42)</text>
+      <text x="170" y="82" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">newest</text>
 
       {/* Arrow to Delta 1 */}
-      <line x1="214" y1="71" x2="232" y2="71" stroke="var(--warn)" strokeWidth="1.6" />
-      <polygon points="234,71 228,67 228,75" fill="var(--warn)" />
+      <line x1="208" y1="71" x2="222" y2="71" stroke="var(--warn)" strokeWidth="1.6" />
+      <polygon points="224,71 218,67 218,75" fill="var(--warn)" />
 
       {/* Delta 1 */}
-      <rect x="236" y="48" width="64" height="46" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="268" y="66" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--warn)" className="mono">Δ Ins(19)</text>
-      <text x="268" y="82" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">prev Δ</text>
+      <rect x="226" y="48" width="76" height="46" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="264" y="66" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--warn)" className="mono">Δ Ins(19)</text>
+      <text x="264" y="82" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">prev Δ</text>
 
       {/* Arrow to Base */}
-      <line x1="300" y1="71" x2="316" y2="71" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <polygon points="318,71 312,67 312,75" fill="var(--border-strong)" />
+      <line x1="302" y1="71" x2="314" y2="71" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <polygon points="316,71 310,67 310,75" fill="var(--border-strong)" />
 
       {/* Base Page */}
-      <rect x="320" y="42" width="60" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="350" y="62" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--text)" className="mono">Base</text>
-      <text x="350" y="77" textAnchor="middle" fontSize="8" fill="var(--text-muted)" className="mono">[10,25]</text>
-      <text x="350" y="90" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">[50]</text>
+      <rect x="318" y="42" width="62" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="349" y="62" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--text)" className="mono">Base</text>
+      <text x="349" y="77" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">[10,25]</text>
+      <text x="349" y="90" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)" className="mono">[50]</text>
 
       <text x="202" y="122" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--danger)">
         Zero latches, but pointer-chasing Δ chains kills L1/L2 CPU cache!
@@ -659,8 +659,8 @@ function SpecializedIndexesSvg() {
     >
       {/* Panel 1: GIN */}
       <rect x="12" y="8" width="248" height="148" rx="9" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
-      <text x="136" y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
-        GIN (Inverted Index)
+      <text x="136" y="27" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        GIN (Generalized Inverted Index)
       </text>
       <text x="136" y="41" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         JSONB · Arrays · Full-Text Search
@@ -682,8 +682,8 @@ function SpecializedIndexesSvg() {
 
       {/* Panel 2: GiST */}
       <rect x="276" y="8" width="248" height="148" rx="9" fill="var(--bg-subtle)" stroke="var(--teal-border)" strokeWidth="1.4" />
-      <text x="400" y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--teal)">
-        GiST (Spatial R-Tree)
+      <text x="400" y="27" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--teal)">
+        GiST (Generalized Search Tree)
       </text>
       <text x="400" y="41" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         PostGIS 2D/3D · Ranges · k-NN
@@ -778,8 +778,10 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                     <div className="panel-box-title">Core Terms</div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       A <strong>hash index</strong> applies a deterministic <strong>hash function</strong>{' '}
-                      <code>h(k)</code> to map a key directly to a disk <strong>bucket</strong> (1 fixed-size page).
-                      When two distinct keys map to the same bucket, a <strong>hash collision</strong> occurs.
+                      <code>h(k)</code> to map a key directly to a disk <strong>bucket</strong> (1 fixed-size page
+                      holding <code>(key, RID)</code> pairs, where <strong>RID</strong> = Row ID{' '}
+                      <code>(page_id, slot_num)</code>) for <strong>O(1)</strong> (constant 1-page) equality lookup.
+                      Two keys hitting the same bucket cause a <strong>hash collision</strong>.
                     </div>
                   </div>
                 </Fragment>
@@ -787,9 +789,10 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">Why Static N Fails in Production</div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      If you pick <code>N</code> too small, collisions create linked <strong>overflow chains</strong>{' '}
-                      requiring linear disk reads. Changing <code>N → 2N</code> invalidates{' '}
-                      <code>h(k) mod N</code> for <em>every key</em> — forcing an expensive full-table rewrite!
+                      If fixed bucket count <code>N</code> is too small, collisions form linked{' '}
+                      <strong>overflow chains</strong> degrading reads to <strong>O(N)</strong> (linear page scans).
+                      Resizing <code>N → 2N</code> invalidates <code>h(k) mod N</code> for <em>every key</em> —
+                      forcing a stop-the-world full-table rehash!
                     </div>
                   </div>
                 </Fragment>
@@ -1079,22 +1082,24 @@ export const hashAndConcurrentIndexesTopic: Topic = {
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">PostgreSQL USING HASH (PG 10+)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Stores only the <strong>4-byte hash code + 6-byte TID</strong> (not the full key!). Shines
-                      for equality lookups on huge strings (e.g., 500-byte URLs or SHA-256 digests) where a B+Tree
-                      would suffer collapsed fanout. WAL-logged and crash-safe since PG 10.
+                      Stores only the <strong>4-byte hash code + 6-byte TID</strong> (Tuple ID, not the full key!).
+                      Shines for equality lookups on huge strings (e.g., 500-byte URLs or SHA-256 digests) where a
+                      B+Tree would suffer collapsed fanout. Protected by PostgreSQL’s <strong>WAL</strong>{' '}
+                      (Write-Ahead Log, crash-recovery log) since PG 10.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">InnoDB Adaptive Hash Index (AHI)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       MySQL InnoDB automatically monitors hot B+Tree leaf pages and builds an{' '}
-                      <strong>in-memory hash table</strong> mapping hot key prefixes directly to the buffer pool
-                      frame — combining B+Tree generality with <MathFormula tex="O(1)" /> in-RAM equality speed!
+                      <strong>Adaptive Hash Index (AHI)</strong> — an in-memory hash table mapping hot key prefixes
+                      directly to the buffer pool frame, giving B+Trees <MathFormula tex="O(1)" /> in-RAM equality
+                      speed!
                     </div>
                   </div>
                 </Fragment>
@@ -1160,11 +1165,25 @@ export const hashAndConcurrentIndexesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Use a <strong>B+Tree</strong> (or <strong>BRIN</strong> for append-only time-series — Section 4.2.3!)
-              whenever queries filter by ranges or sort results. Reserve <code>USING HASH</code> strictly for
-              pure equality (<code>=</code>) lookups on wide keys (like long URLs or SHA-256 digests).
-            </p>
+            <>
+              <p>
+                The core invariant is that hash functions are built around the <strong>avalanche effect</strong>:
+                changing a single bit of input scrambles the output uniformly so keys spread evenly across buckets. That
+                same scrambling destroys key order, making range scans (<code>BETWEEN</code>, <code>&gt;</code>,{' '}
+                <code>&lt;</code>), <code>ORDER BY</code>, and prefix <code>LIKE</code> impossible. Meanwhile, Linear
+                Hashing grows dynamically without a directory or stop-the-world rehash by splitting bucket{' '}
+                <MathFormula tex="s" /> round-robin using paired hash functions <MathFormula tex="h_L" /> and{' '}
+                <MathFormula tex="h_{L+1}" />.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(b)</strong> is false because adjacent timestamps scatter randomly
+                across buckets rather than landing in sequential buckets; <strong>(c)</strong> confuses Linear Hashing
+                with Extendible Hashing’s <MathFormula tex="2^d" /> pointer directory; and <strong>(d)</strong> is
+                false because hash functions operate on arbitrary byte arrays (strings, timestamps, UUIDs). Always use
+                a <strong>B+Tree</strong> (or <strong>BRIN</strong> for append-only logs — Section 4.2.3) for range
+                or sorted queries, reserving <code>USING HASH</code> for pure equality (<code>=</code>) on wide keys.
+              </p>
+            </>
           ),
         },
       ],
@@ -1225,7 +1244,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                       ['Protects', 'Logical DB content (rows, tables, key ranges)', 'In-memory data structures (buffer frames, B+Tree pages)'],
                       ['Held by', 'A SQL transaction (across multiple statements)', 'A single OS thread / worker during 1 page operation'],
                       ['Duration', 'Milliseconds to seconds (until COMMIT / ROLLBACK)', 'Nanoseconds to microseconds (1 memory read/write)'],
-                      ['Modes', 'Shared, Exclusive, Intent / Gap (table & range locks, Ch. 6)', 'Read (S) / Write (X) rwlock (reader-writer) or spinlock (busy-wait)'],
+                      ['Modes & Primitives', 'Shared, Exclusive, Intent / Gap (transaction locks, Ch. 6)', 'Mutex (1 thread), rwlock (many S readers OR 1 X writer), spinlock (busy-wait via atomic CAS)'],
                       ['Deadlocks', 'Detected (wait-for graph) & broken by aborting a tx', 'NEVER detected — must be prevented by strict ordering!'],
                       ['Rollback', 'Undone if transaction aborts', 'Never rolled back (physical structure stays valid)'],
                     ].map(([dim, lockVal, latchVal]) => (
@@ -1242,11 +1261,12 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">Why Pin Count (Ch. 3) Isn’t Enough</div>
+                    <div className="panel-box-title">Self-Contained Latch Hardware &amp; Pin Rules</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      A buffer pool <strong>pin</strong> stops the page from being <em>evicted</em> from RAM, but
-                      does NOT stop Thread A from shifting a B+Tree page’s key array while Thread B binary-searches
-                      it! That requires a <strong>page latch</strong>.
+                      A buffer pool <strong>pin</strong> keeps a page in RAM, but does NOT stop Thread A from shifting
+                      keys while Thread B binary-searches! A <strong>latch</strong> uses a <strong>mutex</strong> (one
+                      thread at a time) or <strong>rwlock</strong> built from CPU <strong>CAS (Compare-And-Swap)</strong>{' '}
+                      — an indivisible instruction that updates a memory word only if it still holds the expected value.
                     </div>
                   </div>
                 </Fragment>
@@ -1254,8 +1274,8 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">Latch Deadlock Prevention Invariant</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Because latches have zero deadlock detector, every B+Tree thread obeys a strict global
-                      acquisition order: <strong>top-down (Parent → Child)</strong> and{' '}
+                      Because latches last nanoseconds and have zero deadlock detector, every B+Tree thread obeys a
+                      strict global acquisition order: <strong>top-down (Parent → Child)</strong> and{' '}
                       <strong>left-to-right (Sibling → Right Sibling)</strong>!
                     </div>
                   </div>
@@ -1263,22 +1283,33 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               </div>
             </div>
           ),
-          terms: ['lock', 'latch', 'page latch', 'latch ordering'],
+          terms: ['lock', 'latch', 'page latch', 'latch ordering', 'CAS (Compare-And-Swap)'],
           notes: (
             <>
               <p>
-                In everyday OS programming, a mutex or reader-writer lock is called a “lock.” In database internals
-                (following Jim Gray and Goetz Graefe’s terminology), we reserve <strong>Lock</strong> strictly for
-                logical transaction-level concurrency control (covered in depth in Chapter 6) and use{' '}
-                <strong>Latch</strong> (e.g., PostgreSQL’s <code>LWLock</code> — Lightweight Lock) for short-lived
-                physical protection of in-memory buffer pool frames.
+                Everything you need to understand concurrency inside a B+Tree is self-contained here without crossing
+                into OS textbooks: in database internals (following Jim Gray and Goetz Graefe), we reserve{' '}
+                <strong>Lock</strong> strictly for <em>logical transaction-level isolation</em> (protecting rows and
+                key ranges across an entire SQL transaction for milliseconds to seconds, covered in Chapter 6) and use{' '}
+                <strong>Latch</strong> (e.g., PostgreSQL’s <code>LWLock</code> — Lightweight Lock) for <em>physical
+                in-memory byte protection</em> of a buffer pool page for nanoseconds to microseconds.
+              </p>
+              <p>
+                Under the hood, a latch is implemented using an OS/CPU primitive: either a <strong>mutex</strong>{' '}
+                (mutual-exclusion gate allowing only one worker thread inside a critical section, putting waiters to
+                sleep if contended), a <strong>reader-writer latch (<code>rwlock</code>)</strong> allowing many{' '}
+                <code>S</code> (shared) readers concurrently <em>or</em> one <code>X</code> (exclusive) writer, or a{' '}
+                <strong>spinlock</strong> (a tight CPU busy-wait loop for ~10–50 ns critical sections). All three
+                rely on <strong>CAS (Compare-And-Swap)</strong> — a single indivisible CPU hardware instruction{' '}
+                <code>CAS(addr, expected, new)</code> that writes <code>new</code> only if <code>*addr == expected</code>,
+                preventing two CPU cores from racing on the latch state flag.
               </p>
               <p>
                 Imagine Thread 1 splits leaf page <code>L2</code> — copying half its slots to <code>L4</code> and
-                compacting <code>L2</code>’s byte array — at the exact microsecond Thread 2 is running binary search
-                over <code>L2</code>’s slot offsets! Without an <strong>S-latch</strong> (shared read latch) on
-                Thread 2 and an <strong>X-latch</strong> (exclusive write latch) on Thread 1, Thread 2 would read
-                corrupted half-shifted bytes and crash or silently return wrong answers.
+                compacting <code>L2</code>’s byte array — at the exact microsecond Thread 2 binary-searches{' '}
+                <code>L2</code>’s slot offsets! Without an <code>S</code>-latch on Thread 2 and an{' '}
+                <code>X</code>-latch on Thread 1, Thread 2 would read corrupted half-shifted bytes and crash or
+                silently return wrong answers.
               </p>
               <Callout kind="invariant" title="No Deadlock Detector for Latches">
                 Checking a wait-for graph on every 50-nanosecond page access would destroy throughput. Instead,
@@ -1387,12 +1418,13 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">Fast Path (99.8% of Writes)</div>
+                    <div className="panel-box-title">Fast Path &amp; OLC (99.8% of Writes)</div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      1. Traverse Root → internal pages with <strong>Shared (<code>S</code>)</strong> crabbing
-                      (zero blocking of readers or other writers!).<br />
-                      2. Take <strong>Exclusive (<code>X</code>)</strong> latch <em>only</em> on the target leaf.<br />
-                      3. If leaf is safe (not full) → insert key, release leaf <code>X</code>, done!
+                      1. Descend with <strong>Shared (<code>S</code>)</strong> crabbing (or{' '}
+                      <strong>Optimistic Lock Coupling, OLC</strong>: check a 64-bit page version counter before &amp;
+                      after reading with 0 atomic writes!).<br />
+                      2. Take <strong>Exclusive (<code>X</code>)</strong> latch <em>only</em> on the target leaf; if
+                      not full → insert and release!
                     </div>
                   </div>
                 </Fragment>
@@ -1626,12 +1658,24 @@ export const hashAndConcurrentIndexesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In PostgreSQL, a page that completed its half-split but hasn’t yet inserted its downlink into the
-              parent is called an <em>incomplete split</em> (flagged via <code>BTP_INCOMPLETE_SPLIT</code>). Even
-              if the server crashes mid-split, recovery or the next writer visiting that page seamlessly finishes
-              inserting the missing downlink into the parent!
-            </p>
+            <>
+              <p>
+                The core Lehman–Yao B-Link invariant is that a split executes left-to-right in two decoupled steps:
+                first, the half-split atomically creates <code>L4</code>, sets <code>L2.HK = 28</code> (High Key upper
+                bound), and links <code>L2.right → L4</code> <em>before</em> touching the parent. Because{' '}
+                <code>L4</code> is already reachable horizontally via <code>L2</code>, any reader holding zero parent
+                latches detects <MathFormula tex="30 \ge L_2.\text{HK}\;(28)" />, releases <code>L2</code>, and chases{' '}
+                <code>L2.right → L4</code> cleanly.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(b)</strong> is false because the High Key explicitly warns readers
+                when keys moved right, preventing false misses; <strong>(c)</strong> is false because B-Link readers
+                never hold parent latches (zero latch coupling, so zero deadlocks); and <strong>(d)</strong> is false
+                because chasing right from <code>L2</code> reaches <code>L4</code> in one hop. In PostgreSQL, an
+                uncommitted half-split is flagged <code>BTP_INCOMPLETE_SPLIT</code> so crash recovery or the next
+                writer visiting that page finishes inserting the missing parent downlink!
+              </p>
+            </>
           ),
         },
       ],
@@ -1901,28 +1945,30 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               <BwTreeAndLearnedSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Bw-Tree (Levandoski et al., ICDE 2013)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Eliminates page latches via a <strong>Mapping Table</strong> + atomic <code>CAS</code>{' '}
+                      A latch-free B+Tree replacing in-place page writes with a logical-to-physical{' '}
+                      <strong>Mapping Table</strong> + atomic <strong>CAS (Compare-And-Swap)</strong>{' '}
                       <strong>delta chains</strong>. <em>Reality (Wang et al., SIGMOD 2018):</em> chasing delta
-                      pointers destroys CPU cache locality — OLC B+Trees &amp; ART beat it cleanly!
+                      pointers destroys CPU cache locality — <strong>OLC (Optimistic Lock Coupling)</strong> B+Trees
+                      &amp; <strong>ART</strong> beat it cleanly!
                     </div>
                   </div>
                 </Fragment>
 
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Learned Indexes / RMI (Kraska et al., SIGMOD 2018)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Models key rank as a <strong>CDF</strong>{' '}
-                      <MathFormula tex="\text{pos} \approx F(\text{key}) \cdot N \pm \varepsilon" /> using tiny
-                      piecewise-linear equations + bounded local search — shrinking internal routing RAM by{' '}
-                      <strong>10–100×</strong> on static arrays!
+                      Models sorted key rank as a <strong>CDF (Cumulative Distribution Function)</strong>{' '}
+                      <MathFormula tex="\text{pos} \approx F(\text{key}) \cdot N \pm \varepsilon" /> using an{' '}
+                      <strong>RMI (Recursive Model Index)</strong> hierarchy of tiny linear equations + bounded local
+                      search — shrinking internal routing RAM by <strong>10–100×</strong> on static arrays!
                     </div>
                   </div>
                 </Fragment>
@@ -2028,10 +2074,12 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                       When Even GiST Fails → Vector Preview (Ch. 11)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      <strong>BRIN</strong> needs physical sort correlation (append-only logs); <strong>GIN</strong>{' '}
-                      batches writes via a pending list (watch the 4 MiB <code>fastupdate</code> flush cliff!);{' '}
-                      <strong>GiST</strong> R-Trees break down above ~10 dimensions! For 1,536-dim AI embeddings,
-                      Chapter 11 introduces <strong>HNSW</strong> graph vector indexes (<code>pgvector</code>).
+                      <strong>BRIN (Block Range Index)</strong> needs physical sort correlation (append-only logs);{' '}
+                      <strong>GIN (Generalized Inverted Index)</strong> batches writes via a pending list (watch the
+                      4 MiB <code>fastupdate</code> flush cliff!); <strong>GiST (Generalized Search Tree)</strong>{' '}
+                      R-Trees break down above ~10 dimensions! For 1,536-dim AI embeddings, Chapter 11 introduces{' '}
+                      <strong>HNSW</strong> (Hierarchical Navigable Small World) graph vector indexes (
+                      <code>pgvector</code>).
                     </div>
                   </div>
                 </Fragment>
@@ -2144,12 +2192,25 @@ export const hashAndConcurrentIndexesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Principal-level index selection is never about chasing the newest paper — it’s about matching{' '}
-              <strong>storage medium</strong> (NVMe page I/O vs. RAM cache lines), <strong>write pattern</strong>{' '}
-              (immutable vs. random OLTP vs. append-only), and <strong>query predicate</strong> (equality, range,
-              JSONB containment, or spatial overlap).
-            </p>
+            <>
+              <p>
+                Principal-level index selection matches three physical constraints: <strong>storage medium</strong>{' '}
+                (NVMe disk pages vs. CPU L3 cache lines), <strong>mutability</strong> (immutable vs. random OLTP vs.
+                append-only), and <strong>query predicate</strong>. Here: <strong>(1) BRIN</strong> exploits
+                append-only physical correlation to prune 128-page ranges using min/max summaries at ~1,000× smaller
+                footprint than a B+Tree; <strong>(2) PG 13+ B+Tree deduplication</strong> compacts repeated
+                low-cardinality keys into 6-byte TID posting lists while handling concurrent mutations; and{' '}
+                <strong>(3) ART</strong> uses adaptive Node4/16/48/256 layouts with SIMD Node16 comparisons for{' '}
+                <MathFormula tex="O(k)" /> key-length depth and minimal CPU cache misses in RAM.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(b)</strong> mismatches GIN (built for multi-token JSONB/text, not
+                scalar logs), RMI (fragile on mutable OLTP inserts), and Bw-Tree (hurts CPU cache locality via delta
+                chasing); <strong>(c)</strong> pairs Hash (cannot serve time ranges), GiST (spatial/range overlaps),
+                and classic B-Tree (low fanout); and <strong>(d)</strong> puts static RMI on append-only logs,
+                unseeded Hash (DoS risk), and pessimistic crabbing (root X-latch bottleneck) in RAM.
+              </p>
+            </>
           ),
         },
       ],

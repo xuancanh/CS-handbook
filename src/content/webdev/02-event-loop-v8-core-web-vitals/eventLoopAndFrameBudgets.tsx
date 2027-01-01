@@ -95,7 +95,7 @@ function EventLoopTurnSvg() {
         strokeDasharray="5 3"
         markerEnd="url(#el-arr-ok)"
       />
-      <rect x="268" y="174" width="284" height="20" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="220" y="174" width="380" height="20" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="410" y="188" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Next loop turn (or requestIdleCallback if queues empty)
       </text>
@@ -105,10 +105,10 @@ function EventLoopTurnSvg() {
 
 function V8ExecutionAndGcSvg() {
   const tiers = [
-    { name: 'Ignition', sub: 'Bytecode Interpreter', desc: 'Fast startup + collects IC feedback', tone: 'accent' as const },
+    { name: 'Ignition', sub: 'Bytecode Interpreter', desc: 'Fast start + Inline Cache stats', tone: 'accent' as const },
     { name: 'Sparkplug', sub: 'Non-Opt Baseline JIT', desc: '1:1 bytecode-to-machine emit', tone: 'teal' as const },
-    { name: 'Maglev', sub: 'Mid-Tier SSA JIT', desc: 'Fast CFG optimizations (~10x)', tone: 'purple' as const },
-    { name: 'TurboFan', sub: 'Top Optimizing JIT', desc: 'Speculative types + Deopt bailout', tone: 'ok' as const },
+    { name: 'Maglev', sub: 'Mid-Tier SSA / CFG JIT', desc: 'Fast data/branch opts (~10x)', tone: 'purple' as const },
+    { name: 'TurboFan', sub: 'Top Optimizing JIT', desc: 'Speculative types + Deopt exit', tone: 'ok' as const },
   ];
 
   const palette = {
@@ -211,6 +211,129 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'why-tabs-freeze-and-vocabulary',
+          title: 'Why Tabs Freeze: Single Main Thread & Core Vocabulary',
+          subtitle:
+            'Why one 200 ms JavaScript loop locks clicks, scrolling, and paint—plus a zero-jargon Event Loop glossary',
+          tag: 'Concept · Motivation & Glossary',
+          fragments: 2,
+          takeaway:
+            'A browser tab runs JavaScript, layout, and painting on ONE shared main thread without preemption; any 200 ms synchronous loop freezes the entire tab until it finishes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  Why One 200 ms Loop Freezes the Entire Browser Tab
+                </div>
+                <div className="lab-grid-2" style={{ alignItems: 'center' }}>
+                  <pre style={{ margin: 0, padding: '0.5rem', background: 'var(--bg-code)', borderRadius: 6, fontSize: '0.74rem', overflowX: 'auto' }}>
+                    <code>{`button.addEventListener('click', () => {
+  const start = performance.now();
+  // Blocks the tab's ONLY main thread for 200 ms:
+  while (performance.now() - start < 200) {}
+  statusEl.textContent = 'Done';
+});`}</code>
+                  </pre>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    Unlike a multi-core server, a tab’s <strong>main thread</strong> alternates between running JS,
+                    computing layout, and handing painted pixels to the <strong>Graphics Processing Unit (GPU)</strong>.
+                    While that <code>while</code> loop spins for <code>200 ms</code>, the operating system does{' '}
+                    <em>not</em> interrupt it—so button hover animations, text selection, and new clicks freeze until
+                    the function returns.
+                  </p>
+                </div>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Vocabulary Primer: Execution Queues
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <li>
+                        <strong>Event Loop:</strong> Scheduler loop that runs one Macrotask, drains all Microtasks, then paints if a frame is due.
+                      </li>
+                      <li>
+                        <strong>Macrotask:</strong> One queued unit of main-thread work (e.g., user <code>click</code>, <code>setTimeout</code>, or network callback).
+                      </li>
+                      <li>
+                        <strong>Microtask:</strong> High-priority follow-up (<code>Promise.then</code>, <code>queueMicrotask</code>, <code>MutationObserver</code>) drained completely before paint.
+                      </li>
+                      <li>
+                        <strong>MutationObserver:</strong> Browser API that watches DOM tree edits and delivers change records as a Microtask.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Vocabulary Primer: Frame Sync &amp; Hardware
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <li>
+                        <strong>VSync (Vertical Synchronization):</strong> Display refresh pulse (every 16.67 ms at 60 Hz; 8.33 ms at 120 Hz).
+                      </li>
+                      <li>
+                        <strong>requestAnimationFrame (rAF):</strong> Hook that runs JS right before Style, Layout, and Paint for the upcoming VSync frame.
+                      </li>
+                      <li>
+                        <strong>requestIdleCallback:</strong> Low-priority hook that runs housekeeping only when all queues are empty and spare frame time remains.
+                      </li>
+                      <li>
+                        <strong>Graphics Processing Unit (GPU):</strong> Dedicated graphics chip that composites painted layers onto the screen.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the three parts of this opening canvas from top to bottom before moving to the Event Loop
+                diagram:
+              </p>
+              <ol>
+                <li>
+                  <strong>Top Panel (The 200 ms Freeze):</strong> Look at the <code>while</code> loop inside the{' '}
+                  <code>click</code> listener. Because a browser tab executes JS with <em>run-to-completion</em>{' '}
+                  semantics on one shared main thread, the browser cannot repaint a spinner, scroll a list, or dispatch
+                  a second click until <code>200 ms</code> elapses and the handler returns.
+                </li>
+                <li>
+                  <strong>Bottom-Left Panel (Execution Queues):</strong> To keep the UI responsive, browsers split work
+                  into discrete <strong>Macrotasks</strong> (run one at a time) and high-priority{' '}
+                  <strong>Microtasks</strong> (such as <code>Promise.then</code> and <code>MutationObserver</code>{' '}
+                  callbacks) that finish immediately after the current script exits.
+                </li>
+                <li>
+                  <strong>Bottom-Right Panel (Frame Sync &amp; Hardware):</strong> Visual updates align to the monitor’s{' '}
+                  <strong>VSync</strong> pulse via <code>requestAnimationFrame (rAF)</code>, then the main thread
+                  hands layers to the <strong>GPU</strong>. Non-urgent background work can wait for{' '}
+                  <code>requestIdleCallback</code> when queues are empty.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: [
+            'Browser Event Loop',
+            'Macrotask (Task Queue)',
+            'Microtask Checkpoint',
+            'requestAnimationFrame (rAF)',
+          ],
+          references: [
+            {
+              label: 'Tasks, microtasks, queues and schedules',
+              authors: 'Archibald, J.',
+              venue: 'web.dev / jakearchibald.com',
+              year: 2024,
+            },
+          ],
+        },
+        {
           id: 'event-loop-turn-anatomy',
           title: 'One Turn of the Browser Event Loop: Macrotasks, Microtasks & Render',
           subtitle:
@@ -223,28 +346,30 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <EventLoopTurnSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       1. One Macrotask vs. Full Microtask Drain
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      The browser pops <strong>one</strong> Macrotask (HTML — HyperText Markup Language — parser chunk,
-                      input event, <code>setTimeout</code>). Once the JS call stack empties, the{' '}
-                      <strong>Microtask Checkpoint</strong> runs <em>every</em> queued <code>Promise.then</code> and{' '}
-                      <code>queueMicrotask</code>—including new ones enqueued mid-drain—before returning to the loop!
+                      The browser pops <strong>one</strong> Macrotask (HTML parser chunk, input event,{' '}
+                      <code>setTimeout</code>, or <code>MessageChannel</code> two-port message). Once the JS call stack
+                      empties, the <strong>Microtask Checkpoint</strong> runs <em>every</em> queued{' '}
+                      <code>Promise.then</code>, <code>queueMicrotask</code>, and <code>MutationObserver</code> (DOM edit
+                      watcher) record—even new ones enqueued mid-drain—before returning to the loop!
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Rendering &amp; rAF Gate on VSync
+                      2. VSync Render Gate &amp; Idle Fallback
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      After microtasks drain, if a display <strong>VSync</strong> boundary is due and the page is
-                      visible, the browser executes <code>requestAnimationFrame</code> (<code>rAF</code>) callbacks
-                      first (plus any microtasks they spawn), then runs Style → Layout → Paint → Compositor Commit.
+                      After microtasks drain, if a vertical display sync pulse (<strong>VSync</strong>) is due and the
+                      DOM changed, the browser executes <code>requestAnimationFrame</code> (<code>rAF</code>) callbacks
+                      first, then runs Style → Layout → Paint → <strong>GPU (Graphics Processing Unit)</strong>{' '}
+                      Composite Commit. Only when all queues are empty does <code>requestIdleCallback</code> run.
                     </p>
                   </div>
                 </Fragment>
@@ -254,24 +379,29 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                Unlike a multi-threaded server pool, a browser tab’s main thread shares one execution timeline for
-                parsing HTML, running JavaScript, mutating the <strong>DOM</strong>, and producing painted pixels.
-                The <strong>WHATWG HTML Event Loop</strong> coordinates these sources without races:
+                Follow the three numbered boxes in the SVG diagram from left to right to trace a single Event Loop turn:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Task Sources (Macrotasks):</strong> User input (<code>click</code>, <code>keydown</code>),
-                  timers (<code>setTimeout</code>), network responses, and <code>MessageChannel</code> posts are
-                  placed into prioritized task queues. The browser runs at most <strong>one</strong> macrotask per loop
-                  iteration so high-priority input can interleave between timers.
+                  <strong>Step 1 — Macrotask Queue (Left, Blue):</strong> User input (<code>click</code>,{' '}
+                  <code>keydown</code>), timers (<code>setTimeout</code>), <code>fetch()</code> completions, and{' '}
+                  <code>MessageChannel</code> posts sit in FIFO task queues. The browser runs at most{' '}
+                  <strong>one</strong> macrotask per turn so a fresh user tap can cut ahead of pending timers on the
+                  next turn.
                 </li>
                 <li>
-                  <strong>Microtask Queue:</strong> Promises, <code>async</code>/<code>await</code> continuations,{' '}
-                  <code>queueMicrotask()</code>, and <code>MutationObserver</code> records live in a separate FIFO
-                  microtask queue drained completely at the end of every macrotask (and whenever the JS call stack
-                  becomes empty).
+                  <strong>Step 2 — Microtask Checkpoint (Center, Purple):</strong> As soon as that one macrotask clears
+                  the JS call stack, the loop drains the <em>entire</em> Microtask Queue (<code>Promise.then</code>,{' '}
+                  <code>async</code>/<code>await</code>, <code>queueMicrotask</code>, <code>MutationObserver</code>)
+                  until empty.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 — Render Opportunity &amp; Loop Back (Right, Green + Dashed Return):</strong> If a{' '}
+                  <strong>VSync</strong> deadline has arrived, <code>rAF</code> runs, followed by Style, Layout, Paint,
+                  and a GPU composite commit. Finally, the dashed bottom arrow loops back to pick the next macrotask—or
+                  runs <code>requestIdleCallback</code> if queues are empty.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Infinite Microtask Starvation Freezes the Tab">
                 Because the microtask checkpoint loops <code>while (!microtaskQueue.isEmpty())</code>, a recursive{' '}
                 <code>Promise.resolve().then(loop)</code> starves both rendering (<code>rAF</code>) and user clicks
@@ -292,21 +422,38 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
         {
           id: 'macrotask-vs-microtask-vs-raf',
           title: 'Execution Ordering Trace: Macrotask vs. Microtask vs. rAF',
-          subtitle: 'Step-by-step Call Stack, Microtask Queue, rAF Queue, and Macrotask Queue state transitions',
+          subtitle: 'Worked JS snippet with step-by-step Call Stack, Microtask, rAF, and Macrotask queue transitions',
           tag: 'Concept · State Trace',
           fragments: 2,
           takeaway:
             'Synchronous code runs first, then all nested Microtasks drain before requestAnimationFrame (rAF) paints the frame, while setTimeout(..., 0) waits for a subsequent Event Loop turn.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Worked JavaScript Snippet Under Trace (Click Macrotask at VSync Boundary)
+                </div>
+                <pre style={{ margin: 0, padding: '0.45rem 0.6rem', background: 'var(--bg-code)', borderRadius: 6, fontSize: '0.73rem', overflowX: 'auto' }}>
+                  <code>{`button.addEventListener('click', function clickHandler() {
+  console.log('A');
+  setTimeout(function T() { console.log('T'); }, 0);
+  requestAnimationFrame(function R() { console.log('rAF'); });
+  Promise.resolve().then(function M1() {
+    console.log('M1');
+    queueMicrotask(function M2() { console.log('M2'); });
+  });
+  console.log('B');
+}); // User clicks button → dispatches clickHandler Macrotask`}</code>
+                </pre>
+              </div>
               <StateTrace
-                title="Tracing: click() schedules setTimeout(fn, 0), rAF(paint), and Promise.then(() => queueMicrotask(m2))"
+                title="Tracing clickHandler(): Call Stack, Microtask Queue, rAF List & Macrotask Queue"
                 columns={['Runtime Queue / Output', 'Contents', 'Transition']}
                 steps={[
                   {
                     label: '1. Sync click()',
                     summary:
-                      'click() runs synchronously: logs "A", registers setTimeout(T, 0), rAF(R), and Promise.then(M1), then logs "B".',
+                      'clickHandler() runs synchronously: logs "A", registers setTimeout(T, 0), rAF(R), and Promise.then(M1), then logs "B".',
                     state: {
                       'Call Stack': '[clickHandler]',
                       'Microtask Queue': '[M1 (Promise.then)]',
@@ -370,26 +517,27 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why Nested Microtasks Run Before rAF</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <code>M2</code> is queued inside <code>M1</code>, yet executes in the <em>same</em> turn before{' '}
-                      <code>rAF</code>. This guarantees Promises resolve with consistent state before the browser
-                      snapshots the DOM for paint.
+                      <code>rAF</code>. Because <strong>Blink</strong> (Chromium’s C++ rendering and DOM engine) runs a
+                      microtask checkpoint whenever the V8 call stack empties, Promises finish updating state before the
+                      browser snapshots the DOM for paint.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Subtle Trap: setTimeout(0) vs. rAF Ordering
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Rendering only runs when a VSync deadline is ready (~every 16.6 ms at 60 Hz). If{' '}
-                      <code>click()</code> finished 2 ms into a frame and VSync isn’t due yet, <code>setTimeout(0)</code>{' '}
-                      may fire <em>before</em> <code>rAF</code>! Never rely on <code>setTimeout(0)</code> to synchronize
-                      with paint—always use <code>rAF</code>.
+                      <code>clickHandler()</code> finished 2 ms into a frame and VSync isn’t due yet,{' '}
+                      <code>setTimeout(0)</code> may fire <em>before</em> <code>rAF</code>! Never rely on{' '}
+                      <code>setTimeout(0)</code> to synchronize with paint—always use <code>rAF</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -399,12 +547,28 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle architectural invariant: <strong>every callback invocation</strong> from C++ (Blink)
-                into V8 (including each individual <code>rAF</code> callback or timer callback) triggers a microtask
-                checkpoint when its call stack depth drops back to zero! Thus, if <code>rAF</code> callback #1 resolves
-                a Promise, that Promise’s <code>.then()</code> runs right after callback #1 and <em>before</em>{' '}
-                <code>rAF</code> callback #2 or Style/Layout.
+                Step through the code box and the 5-step <code>StateTrace</code> above to watch every queue transition:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Sync <code>clickHandler</code>):</strong> Lines 2–9 execute straight through on the Call
+                  Stack, logging <code>"A"</code> and <code>"B"</code> while placing <code>T</code> in the Macrotask
+                  Queue, <code>R</code> in the rAF Callback List, and <code>M1</code> in the Microtask Queue.
+                </li>
+                <li>
+                  <strong>Steps 2–3 (Full Microtask Drain):</strong> When <code>clickHandler</code> returns,{' '}
+                  <strong>Blink</strong> (Chromium’s rendering engine) triggers a Microtask Checkpoint. <code>M1</code>{' '}
+                  logs <code>"M1"</code> and pushes <code>M2</code> into the <em>same</em> queue—so <code>M2</code>{' '}
+                  runs immediately (<code>"M2"</code>) before any render step can start.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (VSync Render &amp; Next Macrotask):</strong> With the Microtask Queue empty and a
+                  VSync frame due, <code>rAF</code> runs <code>R</code> (<code>"rAF"</code>) and paints. Only on the
+                  next Event Loop turn does <code>T</code> (<code>setTimeout(..., 0)</code>) run and log{' '}
+                  <code>"T"</code>. Note that every individual <code>rAF</code> callback also runs its own microtask
+                  checkpoint before Style/Layout begins!
+                </li>
+              </ol>
               <Callout kind="production" title="Batching State Updates Without Thrashing">
                 Frameworks like Vue and React use microtasks (<code>queueMicrotask</code> / <code>Promise.resolve</code>)
                 to flush multiple synchronous state mutations in one batch before the browser paints—ensuring users never
@@ -427,6 +591,7 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           title: 'Diagnostic Check: Event Loop & Microtask Queue Drain',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 4.1.1',
+          fragments: 0,
           takeaway:
             'The Microtask Checkpoint drains all queued and newly-enqueued microtasks before Rendering (rAF + Paint) or the next Macrotask.',
           visual: (
@@ -493,8 +658,9 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           subtitle:
             'Why Hertz (Hz) and Frames Per Second (fps) leave only ~4–10 ms of main-thread JavaScript headroom per frame',
           tag: 'Mechanism · Frame Budgets',
+          fragments: 0,
           takeaway:
-            'At 60 Hz (16.67 ms) or 120 Hz (8.33 ms), browser/GPU (Graphics Processing Unit) overhead leaves ~4–10 ms for JS + CSS (Cascading Style Sheets) Layout/Paint; any task > 50 ms violates the RAIL (Response, Animation, Idle, Load) responsiveness model.',
+            'At 60 Hz (16.67 ms) or 120 Hz (8.33 ms), Renderer-to-GPU IPC (Inter-Process Communication) overhead leaves ~4–10 ms for JS + CSS Layout/Paint; any task > 50 ms violates the RAIL (Response, Animation, Idle, Load) responsiveness model.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Derivation
@@ -507,9 +673,9 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
                     note: 'Display hardware scans out a new frame at fixed Vertical Synchronization (VSync) intervals; missing a deadline drops frames (jank).',
                   },
                   {
-                    label: 'Effective Main-Thread Budget After Browser Overhead',
+                    label: 'Effective Main-Thread Budget After Renderer → GPU Process Overhead',
                     tex: 'B_{\\text{main}} = T_{\\text{frame}} - T_{\\text{IPC + GPU}} \\approx 10\\text{ ms (60 Hz) or } 4\\text{ ms (120 Hz)}',
-                    note: 'Compositor commit, IPC (Inter-Process Communication), and GPU rasterization consume ~4–6 ms, leaving tight headroom for JS + Style + Layout + Paint.',
+                    note: 'The tab’s Renderer process sends painted frame tiles over IPC (Inter-Process Communication) to the separate browser GPU (Graphics Processing Unit) process for rasterization and display scanout—consuming ~4–6 ms before JS + Style + Layout + Paint.',
                   },
                   {
                     label: 'Why the Long Tasks API Defines 50 ms as the Stall Threshold',
@@ -519,61 +685,69 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
                 ]}
               />
               <MetricChart
-                title="Main-Thread Frame Budgets vs. Common Browser Work (Log₁₀ / Linear ms)"
+                title="Main-Thread Frame Budgets vs. Common Browser Work (Linear ms)"
                 defaultScale="linear"
                 items={[
                   {
-                    label: '120 Hz VSync Frame Budget (ProMotion / OLED)',
+                    label: '120 Hz VSync Frame Budget (ProMotion / OLED — Organic Light-Emitting Diode)',
                     sublabel: 'Effective JS+Layout budget ≈ 4 ms',
                     value: 8.33,
                     displayValue: '8.33 ms',
                     tone: 'teal',
                   },
                   {
-                    label: '60 Hz VSync Frame Budget (Standard LCD)',
+                    label: '60 Hz VSync Frame Budget (Standard LCD — Liquid Crystal Display)',
                     sublabel: 'Effective JS+Layout budget ≈ 10 ms',
                     value: 16.67,
                     displayValue: '16.67 ms',
                     tone: 'accent',
                   },
                   {
-                    label: 'W3C Long Task Threshold',
+                    label: 'World Wide Web Consortium (W3C) Long Task Threshold',
                     sublabel: 'Blocks input queue > 50% of 100 ms RAIL window',
                     value: 50,
                     displayValue: '50.0 ms',
                     tone: 'warn',
                   },
                   {
-                    label: 'Unchunked SPA Hydration + Major GC',
-                    sublabel: 'Drops 5–11 consecutive 60 Hz frames',
+                    label: 'Unchunked Single-Page Application (SPA) Hydration + Major GC',
+                    sublabel: 'Hydration (attaching JS listeners/state to server HTML) drops 5–11 frames',
                     value: 145,
                     displayValue: '145.0 ms',
                     tone: 'danger',
                   },
                 ]}
-                footnote="Note: CSS transform/opacity animations run on the Compositor thread off the main thread, surviving brief JS stalls—whereas JS scroll/input handlers and Layout still block on the main thread."
+                footnote="Definitions: Single-Page Application (SPA) updates one HTML page dynamically via JS; Hydration attaches JS event listeners and state to server-rendered HTML; CSS transform/opacity animations run on the Compositor thread off the main thread, whereas JS input handlers and Layout block on the main thread."
               />
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice the critical difference between <strong>animation smoothness</strong> and{' '}
-                <strong>input responsiveness</strong>:
+                Walk through the three-step <code>Derivation</code> and the <code>MetricChart</code> bars below it:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Even at 120 Hz (<code>8.33 ms</code>), <strong>CPU (Central Processing Unit)</strong> main-thread
-                  budgets are tiny: by the time Blink executes input dispatch, JS, Style Recalc, Layout, Paint, and
-                  commits a display list to the GPU Compositor, any single synchronous JS loop exceeding{' '}
-                  <code>8–10 ms</code> already causes a dropped frame on 120 Hz mobile displays.
+                  <strong>Derivation Step 1 (60 Hz vs. 120 Hz Period):</strong> Dividing <code>1000 ms</code> by{' '}
+                  <code>60 fps</code> gives <code>16.67 ms</code> per frame on a standard <strong>LCD (Liquid Crystal
+                  Display)</strong>, while <code>120 fps</code> on mobile <strong>OLED (Organic Light-Emitting
+                  Diode)</strong> / ProMotion screens cuts that window in half to <code>8.33 ms</code>.
                 </li>
                 <li>
-                  The <strong>W3C Long Tasks API</strong> sets the diagnostic alarm at <code>50 ms</code> because
-                  human perception registers delays above ~<code>100 ms</code> as sluggish lag. Keeping every task{' '}
-                  <code>&le; 50 ms</code> ensures a queued tap handler starts within 50 ms and finishes within 100 ms.
+                  <strong>Derivation Step 2 (IPC &amp; GPU Overhead):</strong> In multi-process browsers, the tab’s{' '}
+                  <strong>Renderer process</strong> must ship composited layer tiles across{' '}
+                  <strong>IPC (Inter-Process Communication)</strong> to the separate <strong>GPU process</strong>. That
+                  handoff plus rasterization eats <code>~4–6 ms</code>, leaving only <code>~10 ms</code> (60 Hz) or{' '}
+                  <code>~4 ms</code> (120 Hz) for JavaScript, Style Recalc, Layout, and Paint.
                 </li>
-              </ul>
+                <li>
+                  <strong>Derivation Step 3 &amp; MetricChart (50 ms Cliff vs. 145 ms Hydration):</strong> The{' '}
+                  <strong>World Wide Web Consortium (W3C)</strong> sets the Long Task alarm at <code>50 ms</code> so a
+                  user tap arriving mid-task still has <code>50 ms</code> left inside the <code>100 ms</code> RAIL
+                  instant-feel window. By contrast, unchunked <strong>SPA Hydration</strong> plus Garbage Collection
+                  (the red <code>145 ms</code> bar) freezes input and drops up to 11 consecutive 60 Hz frames.
+                </li>
+              </ol>
               <Callout kind="invariant" title="No Preemption Inside a JavaScript Task">
                 The browser main thread runs JS with <strong>run-to-completion</strong> semantics: the OS (Operating
                 System) will not preempt a running JS function to run a click handler. Only explicit{' '}
@@ -601,38 +775,45 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           id: 'v8-execution-and-gc-stalls',
           title: 'Inside V8: Tiered JIT, Hidden-Class Deopts & GC Pauses',
           subtitle:
-            'How Google’s V8 JS/WebAssembly engine compiles hot code—and why megamorphic call sites and Garbage Collection (GC) blow frame budgets',
+            'How Google’s V8 JS / WebAssembly engine compiles hot code—and why megamorphic call sites and Orinoco Garbage Collection (GC) blow frame budgets',
           tag: 'Mechanism · V8 Internals',
           fragments: 2,
           takeaway:
-            'V8’s 4-tier JIT (Just-In-Time) pipeline relies on stable object Shapes (Hidden Classes) for Inline Caches (ICs); polymorphic/megamorphic deoptimizations and Orinoco Old-Gen GC pauses are leading causes of main-thread Long Tasks.',
+            'V8’s 4-tier JIT (Ignition → Sparkplug → Maglev → TurboFan) relies on stable object Shapes for Inline Caches (ICs); monomorphic → polymorphic → megamorphic degradation, speculative Deoptimization, and Orinoco Old-Gen GC compaction trigger > 50 ms Long Tasks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <V8ExecutionAndGcSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      1. Hidden Classes (Maps) &amp; Deopt Bailouts
+                      1. JIT Tiers, Inline Caches (ICs) &amp; Deoptimization
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      V8 assigns every object shape a <strong>Hidden Class (Map)</strong> and caches property offsets in{' '}
-                      <strong>Inline Caches (ICs)</strong>. Mixing 5+ different shapes at one call site turns it{' '}
-                      <strong>megamorphic</strong> (hash-table fallback), and passing an unexpected type to TurboFan
-                      triggers a costly <strong>Deoptimization</strong> back to Ignition!
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Hot functions climb from <strong>Ignition</strong> to <strong>Sparkplug</strong> (1:1 baseline
+                      machine code), <strong>Maglev</strong> (mid-tier JIT using{' '}
+                      <strong>Static Single Assignment (SSA)</strong>—each variable assigned once—and a{' '}
+                      <strong>Control-Flow Graph (CFG)</strong> of branch blocks), and <strong>TurboFan</strong> (top
+                      optimizing compiler for JS and <strong>WebAssembly</strong>, a portable binary format).{' '}
+                      <strong>Inline Caches (ICs)</strong> track object shapes:{' '}
+                      <code>monomorphic (1 shape) → polymorphic (2–4) → megamorphic (5+, slow hash fallback)</code>.
+                      Breaking an assumed type triggers <strong>Deoptimization</strong>—discarding fast machine code
+                      and bailing back to Ignition bytecode!
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      2. Allocation Churn → Major GC Long Tasks
+                      2. Orinoco GC: Young Gen Scavenger vs. Old Gen Compact
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Orinoco runs Minor GC (1–3 ms) in Young Gen and incremental/concurrent marking in Old Gen. Still,
-                      allocating thousands of temporary objects in a hot <code>rAF</code> loop or retaining detached{' '}
-                      DOM subtrees forces a stop-the-world pointer-update/compaction pause (&gt; 50 ms) in{' '}
-                      RAM (Random-Access Memory).
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      V8’s <strong>Orinoco Garbage Collector (GC)</strong> splits heap RAM (Random-Access Memory) into{' '}
+                      <strong>Young Gen</strong> (1–16 MB, cleaned in 1–3 ms by the <strong>Scavenger</strong>{' '}
+                      semi-space copier) and <strong>Old Gen</strong> (long-lived objects cleaned via{' '}
+                      <strong>Mark-Sweep-Compact</strong>). Allocating thousands of temporary objects in hot{' '}
+                      <code>rAF</code> loops or retaining removed DOM nodes promotes garbage into Old Gen—forcing
+                      main-thread compaction pauses (&gt; 50 ms).
                     </p>
                   </div>
                 </Fragment>
@@ -642,22 +823,32 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                Two V8 engine mechanisms frequently ambush web performance engineers:
+                Walk through the three labeled bands (A, B, C) in the SVG diagram and the two detail panels below it:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Inline Cache (IC) Transitions:</strong> An IC starts <em>uninitialized</em>, becomes{' '}
-                  <em>monomorphic</em> (1 Shape = 1 pointer compare + direct field offset load), degrades to{' '}
-                  <em>polymorphic</em> (2–4 Shapes = linear branch chain), and finally collapses to{' '}
-                  <em>megamorphic</em> (&gt; 4 Shapes = global stub cache lookup). Always initialize object properties in
-                  consistent constructor order!
+                  <strong>Band A (4-Tier JIT Pipeline):</strong> Every JS function starts in <strong>Ignition</strong>{' '}
+                  (fast bytecode startup) while recording object shapes in <strong>Inline Caches (ICs)</strong>. Warm
+                  functions compile via <strong>Sparkplug</strong> (1:1 baseline emit without optimization), then{' '}
+                  <strong>Maglev</strong> (fast SSA + CFG optimizations), and finally <strong>TurboFan</strong> (top
+                  speculative machine code alongside WebAssembly).
                 </li>
                 <li>
-                  <strong>Detached DOM Trees &amp; Major GC:</strong> Holding a closure reference to a removed DOM node
-                  keeps the entire detached subtree and its JS wrappers alive across generations—growing Old Space until
-                  Major GC sweeps take tens of milliseconds on the main thread.
+                  <strong>Panel 1 (Why IC Megamorphism &amp; Deopts Hurt Frame Budgets):</strong> An IC starts{' '}
+                  <em>monomorphic</em> (1 shape = single pointer compare + direct offset load), widens to{' '}
+                  <em>polymorphic</em> (2–4 shapes = short branch chain), and degrades to <em>megamorphic</em> (5+
+                  shapes = global hash lookup). Worse, if TurboFan specialized on a number and suddenly receives a
+                  string, <strong>Deoptimization</strong> throws away the compiled code and falls back to Ignition—spiking
+                  CPU mid-frame. Always initialize object properties in consistent constructor order!
                 </li>
-              </ul>
+                <li>
+                  <strong>Bands B &amp; C + Panel 2 (Orinoco Minor vs. Major GC):</strong> Short-lived allocations die
+                  cheaply in <strong>Young Gen</strong> via the parallel <strong>Scavenger</strong> semi-space copy
+                  (Band B, 1–3 ms). However, holding closures over detached DOM subtrees leaks wrappers into{' '}
+                  <strong>Old Gen</strong> (Band C), where <strong>Mark-Sweep-Compact</strong> pointer updates pause the
+                  main thread for <code>20–120 ms</code>.
+                </li>
+              </ol>
             </>
           ),
           terms: ['V8 Inline Cache (IC) & Deoptimization', 'Orinoco Garbage Collector'],
@@ -731,8 +922,8 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Legacy Yield Fallback Pattern</div>
                     <pre style={{ margin: '0 0 0.4rem', padding: '0.45rem', background: 'var(--bg-code)', borderRadius: 6, fontSize: '0.73rem', overflowX: 'auto' }}>
                       <code>{`function yieldToMain() {
@@ -748,8 +939,8 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Promise.resolve() Never Yields!
                     </div>
@@ -766,11 +957,29 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>scheduler.yield()</code> (shipped in Chromium 129+ and standardized in WICG Prioritized
-                Task Scheduling) solves the classic dilemma that stopped teams from chunking work: previously, yielding
-                via <code>setTimeout(0)</code> meant third-party trackers, hydration callbacks, or background tasks could
-                cut in front of your continuation, making total completion time unpredictably slower.
+                Walk through the 4-step <code>SequenceDiagram</code> and the two code/pitfall panels below it:
               </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (Why <code>setTimeout(0)</code> Underperforms):</strong> Yielding with{' '}
+                  <code>setTimeout(r, 0)</code> lets the Browser Scheduler handle a pending tap and paint,{' '}
+                  <em>but</em> puts your Chunk 2 continuation at the back of the generic timer queue (and clamps nested
+                  timers &gt; 5 levels deep to <code>&ge; 4 ms</code>). As Step 2 shows, an already-queued third-party
+                  analytics macrotask cuts in line and adds <code>+30 ms</code> of delay before Chunk 2 resumes.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (How <code>scheduler.yield()</code> Fixes Priority):</strong> Standardized in{' '}
+                  <strong>WICG Prioritized Task Scheduling</strong> (shipped in Chromium 129+),{' '}
+                  <code>await scheduler.yield()</code> still lets urgent user input and VSync painting run first, then
+                  places Chunk 2 in a prioritized continuation lane ahead of unrelated background analytics.
+                </li>
+                <li>
+                  <strong>Panels 1 &amp; 2 (Safe Fallback &amp; Microtask Trap):</strong> Use the feature-detection
+                  wrapper in Panel 1 to fall back to <code>setTimeout(0)</code> on older browsers, and remember Panel 2:
+                  never use <code>await Promise.resolve()</code> to yield, because microtasks drain before input or
+                  paint!
+                </li>
+              </ol>
               <Callout kind="production" title="Avoid Yielding on Every Tiny Iteration">
                 Yielding has context-switch and microtask overhead (~50–200 µs). Check elapsed time with{' '}
                 <code>performance.now() - sliceStart &gt; 5</code> (or <code>isInputPending()</code>) inside batch loops
@@ -799,11 +1008,12 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           title: 'Diagnostic Check: Frame Budgets & Main-Thread Yielding',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 4.1.2',
+          fragments: 0,
           takeaway:
             'Yielding to input and VSync requires deferring across a Macrotask boundary (e.g., scheduler.yield()), never via Promise microtasks.',
           visual: (
             <CheckQuestion
-              scenario="A 120 Hz mobile page runs an 80 ms JSON normalization loop. To keep interactions responsive, an engineer inserts `await Promise.resolve()` every 5 ms inside the async loop."
+              scenario="A 120 Hz mobile page runs an 80 ms JSON normalization loop. To keep interactions responsive, an engineer inserts await Promise.resolve() every 5 ms inside the async loop."
               prompt="What happens to a user tap arriving at t = 10 ms—and which fix actually yields to the tap within the 8.33 ms VSync budget?"
               options={[
                 {
@@ -836,7 +1046,8 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
               <p>
                 Notice Option C is another common misconception: <code>async</code>/<code>await</code> is syntactic
                 sugar over Promises on the <strong>same main thread</strong>—it never moves CPU work to a background
-                thread (that requires a Web Worker, covered in Chapter 7).
+                thread (offloading heavy loops off the main thread requires an explicit <strong>Web Worker</strong>
+                running on a separate OS thread without direct DOM access).
               </p>
             </>
           ),

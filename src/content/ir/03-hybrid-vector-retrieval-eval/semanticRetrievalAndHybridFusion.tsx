@@ -95,11 +95,102 @@ function VocabularyMismatchSvg() {
       <text x="462" y="149" fontSize="10.4" fontWeight="700" fill="var(--danger)">
         Where Dense Embeddings Fail: Unseen IDs &amp; Subwords
       </text>
-      <text x="462" y="168" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        &quot;SKU-9941B&quot; vs &quot;SKU-9941C&quot; -&gt; Out-of-Vocabulary (OOV) blur!
+      <text x="462" y="168" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        &quot;SKU-9941B&quot; vs &quot;SKU-9941C&quot; -&gt; OOV blur!
       </text>
-      <text x="462" y="186" fontSize="9.6" fill="var(--text-secondary)">
-        Subword tokenizers collapse distinct serial numbers into close vectors
+      <text x="462" y="186" fontSize="9.4" fill="var(--text-secondary)">
+        Subword tokens blur distinct serial numbers together
+      </text>
+    </svg>
+  );
+}
+
+function HnswLayersSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 226"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="HNSW multi-layer navigable small world graph descending greedily from sparse Layer 2 highway links to dense Layer 0 beam search of width efSearch"
+    >
+      <defs>
+        <marker id="ir3-hnsw-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ir3-hnsw-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="12" y="10" width="816" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="34" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        Hierarchical Navigable Small World (HNSW, Malkov &amp; Yashunin 2018): Expressways to Local Streets
+      </text>
+
+      {/* Layer 2 */}
+      <rect x="28" y="48" width="490" height="44" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="42" y="74" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Layer 2 (Sparse):
+      </text>
+      <circle cx="195" cy="70" r="8" fill="var(--accent)" />
+      <line x1="205" y1="70" x2="365" y2="70" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ir3-hnsw-arr)" />
+      <circle cx="375" cy="70" r="8" fill="var(--accent)" />
+      <text x="394" y="74" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1-hop greedy leap
+      </text>
+
+      {/* Drop down L2 -> L1 */}
+      <line x1="375" y1="80" x2="375" y2="104" stroke="var(--accent)" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#ir3-hnsw-arr)" />
+
+      {/* Layer 1 */}
+      <rect x="28" y="104" width="490" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="42" y="130" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Layer 1 (Medium):
+      </text>
+      <circle cx="195" cy="126" r="7" fill="var(--text-muted)" />
+      <circle cx="290" cy="126" r="7" fill="var(--text-muted)" />
+      <circle cx="375" cy="126" r="8" fill="var(--accent)" />
+      <line x1="384" y1="126" x2="438" y2="126" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ir3-hnsw-arr)" />
+      <circle cx="448" cy="126" r="8" fill="var(--ok)" />
+
+      {/* Drop down L1 -> L0 */}
+      <line x1="448" y1="136" x2="448" y2="160" stroke="var(--ok)" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#ir3-hnsw-ok)" />
+
+      {/* Layer 0 */}
+      <rect x="28" y="160" width="490" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="42" y="186" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Layer 0 (All N vecs):
+      </text>
+      {[188, 224, 260, 300, 340, 382, 418, 448, 486].map((cx) => (
+        <circle
+          key={cx}
+          cx={cx}
+          cy="182"
+          r={cx === 486 ? 8 : 5.5}
+          fill={cx === 486 ? 'var(--ok)' : 'var(--accent)'}
+        />
+      ))}
+      <line x1="455" y1="182" x2="476" y2="182" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#ir3-hnsw-ok)" />
+
+      {/* Right Parameter Key */}
+      <rect x="536" y="48" width="276" height="156" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="552" y="70" fontSize="10.4" fontWeight="700" fill="var(--text)">
+        Key HNSW Knobs &amp; RAM Formula
+      </text>
+      <text x="552" y="94" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)" fontWeight="700">
+        M: max edges/node (16-64)
+      </text>
+      <text x="552" y="112" fontSize="9" fill="var(--text-secondary)">
+        Layer 0 keeps 2M links; higher M = better recall
+      </text>
+      <text x="552" y="136" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)" fontWeight="700">
+        efSearch: query beam width (&gt;= K)
+      </text>
+      <text x="552" y="154" fontSize="9" fill="var(--text-secondary)">
+        Higher efSearch = higher recall, linear latency
+      </text>
+      <text x="552" y="182" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--purple)" fontWeight="700">
+        RAM/vec ≈ 4d + 8M bytes (in-RAM!)
       </text>
     </svg>
   );
@@ -345,10 +436,23 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
           notes: (
             <>
               <p>
-                Neither lexical nor dense retrieval dominates every query slice. Lexical <strong>Okapi BM25</strong>{' '}
-                excels on navigational queries, exact error strings, part numbers, and rare entities; dense neural
-                models excel on paraphrases, questions, and cross-lingual conceptual similarity.
+                Walk through the two contrasting panels in the diagram above to see why production retrieval fuses both
+                signals rather than picking only one:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Lexical BM25):</strong> Inverted indexes require exact token equality after
+                  stemming. Querying <code>&quot;car battery&quot;</code> against a document titled{' '}
+                  <code>&quot;electric pack&quot;</code> scores <code>0.00</code>—yet for exact identifiers like{' '}
+                  <code>ERR_503_TIMEOUT</code> or <code>SKU-9941B</code>, lexical IDF gives surgical precision.
+                </li>
+                <li>
+                  <strong>Right Panel (Dense Bi-Encoder):</strong> Neural embeddings map synonyms and paraphrases to
+                  nearby points in <MathFormula tex="\mathbb{R}^{768}" /> (<code>cos = 0.87</code>), yet subword
+                  tokenizers often blur unseen serial numbers (<code>SKU-9941B</code> vs. <code>SKU-9941C</code>) into
+                  nearly identical vectors!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Complementary Failure Modes">
                 Treat lexical and dense search as orthogonal signals: exact tokens anchor precision, while semantic
                 embeddings rescue recall when query and document share zero surface words.
@@ -410,12 +514,26 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In an <strong>HNSW</strong> index, querying a 10M-vector corpus visits only a tiny fraction of graph edges
-              using precomputed dot products, achieving sub-10 ms 99th-percentile (<code>p99</code>) latency. By contrast,
-              evaluating a Cross-Encoder on 10M documents takes hours per query—forcing systems to restrict Cross-Encoders
-              to small candidate sets.
-            </p>
+            <>
+              <p>
+                Compare Panel A and Panel B in the diagram above—this architectural split governs how every neural search
+                system budgets compute:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Bi-Encoder):</strong> Encodes every document <MathFormula tex="E_d(D)" /> once
+                  offline and stores its vector inside an <strong>HNSW</strong> index. At query time, the engine encodes
+                  only the query <MathFormula tex="E_q(Q)" /> once and finds top candidates in ~4–8 ms—at the cost of
+                  squeezing an entire document&apos;s meaning into 768 floats before ever seeing the query.
+                </li>
+                <li>
+                  <strong>Panel B (Cross-Encoder):</strong> Concatenates <code>[CLS] Q [SEP] D [SEP]</code> so every
+                  query token attends to every document token across all Transformer layers. That catches negation and
+                  subtle reasoning, yet costs <code>0.35 ms/doc</code>—meaning scanning 10M documents would take{' '}
+                  <strong>3,500 seconds (~1 hour)</strong> per query!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Bi-Encoder / Dense Retrieval', 'Cross-Encoder'],
           references: [
@@ -430,6 +548,85 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
               authors: 'Nogueira, R., & Cho, K.',
               venue: 'arXiv:1901.04085',
               year: 2019,
+            },
+          ],
+        },
+        {
+          id: 'hnsw-graph-m-efsearch',
+          title: 'HNSW Vector Search Internals: Graph Layers, M & efSearch',
+          subtitle:
+            'How Hierarchical Navigable Small World (HNSW) graphs achieve O(log N) Approximate Nearest Neighbor (ANN) lookup—and how M and efSearch trade RAM, latency, and recall',
+          tag: 'Mechanism · HNSW Graph',
+          fragments: 2,
+          takeaway:
+            'HNSW skips across sparse upper expressway layers before running a greedy beam search of width efSearch on Layer 0; memory scales as ~N*(4d + 8M) bytes because random graph hops require RAM.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <HnswLayersSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Build &amp; Search Knobs: M, efConstruction, efSearch
+                    </div>
+                    <MathFormula
+                      tex="\text{RAM}_{\text{HNSW}} \approx N \cdot (4d + 4 \cdot 2M) \text{ bytes (fp32)}"
+                      display
+                    />
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Where <MathFormula tex="N" /> = vectors, <MathFormula tex="d" /> = embedding dims,{' '}
+                      <MathFormula tex="M" /> = max edges/node (<MathFormula tex="16\text{–}64" />; Layer 0 keeps{' '}
+                      <MathFormula tex="2M" /> links), <code>efConstruction</code> = build-time candidate beam width, and{' '}
+                      <code>efSearch</code> = query-time beam width (<MathFormula tex="\ge K" />).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Worked RAM Check &amp; Filter Trap
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      For <MathFormula tex="N = 10^7" /> vectors (<MathFormula tex="d = 768" />,{' '}
+                      <MathFormula tex="M = 32" />): <MathFormula tex="4(768) + 8(32) = 3{,}328\text{ B/vec}" />{' '}
+                      (<MathFormula tex="\approx 33.3\text{ GB RAM}" />!). Raising <code>efSearch</code> from{' '}
+                      <code>40 → 200</code> boosts Recall@10 cleanly at query time with zero re-indexing.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Follow the search path top-to-bottom in the HNSW diagram above—think of it like flying cross-country vs.
+                driving neighborhood streets:
+              </p>
+              <ul>
+                <li>
+                  <strong>Top Layers (<code>Layer 2 → Layer 1</code>):</strong> Only a tiny exponentially decaying subset
+                  of nodes appear in upper layers (just like Skip Lists). Starting at an entry point on the top layer,
+                  the query makes fast greedy jumps across long-range &quot;expressway&quot; links until no neighbor is
+                  closer, then drops down to the next denser layer.
+                </li>
+                <li>
+                  <strong>Bottom Layer (<code>Layer 0</code> + <code>efSearch</code>):</strong> Layer 0 contains all{' '}
+                  <MathFormula tex="N" /> vectors with up to <MathFormula tex="2M" /> neighbors each. Here HNSW runs a
+                  best-first beam search keeping a dynamic priority queue of the <code>efSearch</code> closest candidates
+                  seen so far—so raising <code>efSearch</code> trades more distance evaluations for higher Recall@K.
+                  Remember that HNSW touches random graph links, so unlike sequential SSD scans, keeping the graph in
+                  RAM (or using quantized/DiskANN layouts) is vital to avoid SSD page-fault stalls!
+                </li>
+              </ul>
+            </>
+          ),
+          references: [
+            {
+              label: 'Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs',
+              authors: 'Malkov, Y. A., & Yashunin, D. A.',
+              venue: 'IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 42(4), pp. 824–836',
+              year: 2018,
             },
           ],
         },
@@ -506,11 +703,29 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="production" title="Truncated Stage-3 Budgets">
-              Production search systems tune Stage-1 cutoff <MathFormula tex="K_1" /> (e.g., top-500 or top-1,000) against
-              GPU batch latency: raising <MathFormula tex="K_1" /> improves recall ceiling smoothly while GPU batch cost
-              scales linearly with reranked candidates and sequence length.
-            </Callout>
+            <>
+              <p>
+                Walk down the logarithmic funnel chart above—the horizontal bars span <strong>6 orders of magnitude</strong>{' '}
+                (<code>10,000,000 → 10</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1 (<code>10M → 1,000</code> in ~8 ms):</strong> Fast inverted BM25 + HNSW ANN retrieval
+                  executes in parallel on CPU/RAM. Combining both signals ensures Stage 1 captures both exact identifiers
+                  and paraphrases—crucial because any document missed here can <em>never</em> be recovered downstream!
+                </li>
+                <li>
+                  <strong>Stage 2 → Stage 3 (<code>1,000 → 100 → Top-10</code> in ~38 ms):</strong> Lightweight GBDTs or
+                  late-interaction rankers prune 1,000 down to 100, letting a GPU Cross-Encoder batch 50–100{' '}
+                  <code>(Q, D)</code> pairs inside one forward pass (~28 ms) to meet a strict 50 ms SLA.
+                </li>
+              </ul>
+              <Callout kind="production" title="Truncated Stage-3 Budgets">
+                Production search systems tune Stage-1 cutoff <MathFormula tex="K_1" /> (e.g., top-500 or top-1,000) against
+                GPU batch latency: raising <MathFormula tex="K_1" /> improves recall ceiling smoothly while GPU batch cost
+                scales linearly with reranked candidates and sequence length.
+              </Callout>
+            </>
           ),
           terms: ['Multi-Stage Retrieval Funnel'],
           references: [
@@ -629,11 +844,25 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Even if you tune a static linear weight <MathFormula tex="\alpha" /> on Monday&apos;s queries, swapping the
-              embedding model or changing query length shifts both Cumulative Distribution Functions (<code>CDF</code>),
-              silently invalidating <MathFormula tex="\alpha" />.
-            </p>
+            <>
+              <p>
+                Inspect both halves of the diagram above—they explain why blindly adding BM25 scores and vector cosine
+                scores is one of the most common hybrid-search bugs:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Scale Mismatch):</strong> BM25 sums unbounded IDF weights, easily spanning{' '}
+                  <code>[0, 42.8]</code>, whereas cosine similarities for top candidates cluster tightly in{' '}
+                  <code>[0.72, 0.89]</code> (a tiny <code>0.17</code> spread). Computing <code>0.5*BM25 + 0.5*Cosine</code>{' '}
+                  lets a ±12 BM25 swing completely drown cosine!
+                </li>
+                <li>
+                  <strong>Right Panel (Per-Query Min-Max Amplification):</strong> Normalizing each query&apos;s branch
+                  to <code>[0, 1]</code> fails whenever one branch finds zero good matches—stretching weak lexical
+                  noise <code>[0.11..0.14]</code> up to <code>1.000</code> and flooding the top-10 with garbage!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Score-Scale Incompatibility'],
           references: [
@@ -669,17 +898,17 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
                   {
                     label: 'Replace Raw Scores with Ordinal Ranks',
                     tex: 'r_i(d) = \\text{rank of } d \\text{ in retriever } i \\in \\{1, 2, \\dots, M\\}',
-                    note: 'Any strictly monotonic rescaling of raw BM25 or cosine scores leaves r_i(d) unchanged -> 100% scale-invariant.',
+                    note: 'Where M = number of retrievers (e.g. BM25 + HNSW) and r_i(d) in {1, 2, ...} = 1-based position. Rescaling raw scores leaves r_i(d) 100% invariant!',
                   },
                   {
                     label: 'Apply Damped Reciprocal Decay (k = 60)',
                     tex: '\\text{contrib}_i(d) = \\begin{cases} \\frac{1}{k + r_i(d)} & \\text{if } d \\in \\text{Top-}M_i \\\\ 0 & \\text{otherwise} \\end{cases}, \\quad k = 60',
-                    note: 'Without k (i.e., k=0), rank #1 (1.0) is 2x rank #2 (0.5). Setting k=60 smooths #1 (0.01639) vs #2 (0.01613).',
+                    note: 'Where k = 60 is the rank-smoothing constant and Top-M_i is retriever i candidate cutoff. Smoothing keeps #1 (0.01639) close to #2 (0.01613).',
                   },
                   {
                     label: 'Sum Across All Retrievers R',
                     tex: '\\text{RRF}(d) = \\sum_{i \\in \\mathcal{R}} \\frac{1}{60 + r_i(d)}',
-                    note: 'Absent documents contribute 0 (no penalty imputation needed). Consensus across BM25 + HNSW doubles the numerator.',
+                    note: 'Where R = set of fused retrievers. Absent documents add 0 cleanly, while dual consensus across BM25 + HNSW doubles the score.',
                   },
                   {
                     label: 'Consensus Beats Single-List Rank-1',
@@ -715,11 +944,33 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="research" title="RRF vs. Calibrated Convex Combination">
-              Use <strong>RRF</strong> as your zero-tuning default whenever launching hybrid search or combining
-              uncalibrated retrievers; upgrade to calibrated <strong>Convex Combination</strong> once you have labeled
-              in-domain queries to fit normalization quantiles and <MathFormula tex="\alpha" />.
-            </Callout>
+            <>
+              <p>
+                Walk through the 4 steps of Cormack et al.&apos;s (2009) <code>RRF</code> derivation above—notice why
+                such a tiny formula became the universal zero-tuning default for hybrid search:
+              </p>
+              <ul>
+                <li>
+                  <strong>Scale Invariance (Step 1):</strong> Because <code>RRF</code> looks only at integer ranks{' '}
+                  <MathFormula tex="r_i(d) \in \{1, 2, \dots\}" />, multiplying BM25 scores by 100× or swapping dense
+                  cosine ranges never alters the fusion order!
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="k = 60" /> Prevents Outliers (Steps 2–4):</strong> If{' '}
+                  <MathFormula tex="k = 0" />, Rank 1 gets <MathFormula tex="1.0" /> while Rank 2 gets{' '}
+                  <MathFormula tex="0.5" />—letting a noisy Rank-1 outlier beat a doc ranked #2 in both BM25 and HNSW
+                  (<MathFormula tex="0.5 + 0.5 = 1.0" />). Setting <MathFormula tex="k = 60" /> smooths top ranks so
+                  dual consensus (<MathFormula tex="1/62 + 1/63 = 0.0320" />) easily beats any single-retriever Rank 1 (
+                  <MathFormula tex="1/61 = 0.0164" />)! Once you gather labeled domain queries, upgrade to calibrated{' '}
+                  <strong>Convex Combination</strong> (Bruch et al., 2023).
+                </li>
+              </ul>
+              <Callout kind="research" title="RRF vs. Calibrated Convex Combination">
+                Use <strong>RRF</strong> as your zero-tuning default whenever launching hybrid search or combining
+                uncalibrated retrievers; upgrade to calibrated <strong>Convex Combination</strong> once you have labeled
+                in-domain queries to fit normalization quantiles and <MathFormula tex="\alpha" />.
+              </Callout>
+            </>
           ),
           terms: ['Reciprocal Rank Fusion (RRF)', 'Convex Combination (CC)'],
           references: [
@@ -778,11 +1029,27 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In production pipelines (e.g., OpenSearch or PostgreSQL <code>pgvector</code> + full-text hybrid queries),
-              over-fetch <MathFormula tex="M \ge 5 \cdot K" /> candidates per branch before applying RRF so dual-consensus
-              items sitting around rank 15–40 in each branch still enter the intersection!
-            </p>
+            <>
+              <p>
+                Walk through the 3 steps of <code>reciprocal_rank_fusion</code> above to verify the runtime and tie-break
+                details:
+              </p>
+              <ul>
+                <li>
+                  <strong>Accumulation (<MathFormula tex="O(|\mathcal{R}| \cdot M)" />):</strong> Looping over each
+                  retriever&apos;s sorted list of length <MathFormula tex="M" /> converts 0-indexed positions into
+                  1-indexed ranks (<code>rank = rank_idx + 1</code>) and accumulates <code>1.0 / (k + rank)</code> in a
+                  hash map. Always over-fetch <MathFormula tex="M \ge 5 \cdot K" /> per branch (e.g., top-50 or top-100
+                  for final <MathFormula tex="K=10" />) so strong dual-consensus items at rank 20 in both branches still
+                  enter the intersection!
+                </li>
+                <li>
+                  <strong>Deterministic Tie-Breaking (Line 16):</strong> Two single-list rank-1 documents tie at{' '}
+                  <code>1/61</code>; sorting by <code>(-score, doc_id)</code> guarantees reproducible pagination across
+                  replicas.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {

@@ -214,7 +214,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     poEntryPreview:
       '{ entryType: "event", name: "click", startTime: 20, processingStart: 185, processingEnd: 205, duration: 202 }',
     stepSummaries: [
-      'A 185 ms synchronous task is running on the main thread when the user taps at t = 20 ms. Predict both legacy FID and modern INP.',
+      'A 185 ms synchronous Hydration task (attaching JS event listeners and state to server-rendered HTML) plus Garbage Collection (GC) occupies the main thread when the user taps at t = 20 ms. Predict both legacy FID (First Input Delay) and modern INP (Interaction to Next Paint).',
       'Observe Breakdown: Input Delay is 165 ms (queued until the 185 ms task yields), plus 20 ms event handler Processing (finishes at t = 205 ms).',
       'Explain: Presentation Delay adds 17 ms (Style/Layout/Paint/Composite) so Next Paint lands at t = 222 ms. INP = 222 - 20 = 202 ms (breaches 200 ms), whereas FID stopped counting at 165 ms!',
     ],
@@ -466,7 +466,7 @@ export function CoreWebVitalsLab() {
   return (
     <CustomLab
       title="Interactive Event Loop, Frame Budget & Core Web Vitals Simulator"
-      badge="POE Simulator · Ch 4"
+      badge="Predict → Observe → Explain (POE) · Ch 4"
       actions={
         <>
           <button
@@ -767,7 +767,7 @@ export function CoreWebVitalsLab() {
               const x = timeToX(m.time);
               const palette = TONE_VARS[m.tone];
               const yLabel = 15;
-              const clampedX = Math.max(labelW + 56, Math.min(trackRight - 56, x));
+              const clampedX = Math.max(labelW + 66, Math.min(trackRight - 66, x));
               return (
                 <g key={`mk-${idx}`} className="cwv-anim-target">
                   <line
@@ -780,9 +780,9 @@ export function CoreWebVitalsLab() {
                     strokeDasharray="2 2"
                   />
                   <rect
-                    x={clampedX - 54}
+                    x={clampedX - 64}
                     y={yLabel - 12}
-                    width={108}
+                    width={128}
                     height={16}
                     rx={4}
                     fill={palette.fill}

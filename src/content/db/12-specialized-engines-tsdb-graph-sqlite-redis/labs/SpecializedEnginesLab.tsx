@@ -72,8 +72,8 @@ const TSDB_REGULAR_SAMPLES: TsdbSample[] = [
     dod: 0,
     tsBits: 1,
     tsRule: 'DoD = 0 → bit "0" (1b)',
-    xorNote: 'new window "11" + 5b lead + 6b len + 2b sig (15b)',
-    valBits: 15,
+    xorNote: 'new window "11" + 5b lead + 6b len + 1b sig (14b)',
+    valBits: 14,
   },
   {
     idx: 4,
@@ -99,24 +99,24 @@ const TSDB_JITTER_SAMPLES: TsdbSample[] = [
     dod: 2,
     tsBits: 9,
     tsRule: 'DoD=+2 ∈ [-63,64] → "10" + 7b (9b)',
-    xorNote: 'new window "11" + 5b + 6b + 41b mantissa (54b)',
-    valBits: 54,
+    xorNote: 'new window "11" + 5b + 6b + 43b mantissa (56b)',
+    valBits: 56,
   },
   {
     idx: 3,
     ts: 1700000179,
-    val: 42.82,
+    val: 42.75,
     delta: 57,
     dod: -5,
     tsBits: 9,
     tsRule: 'DoD=-5 ∈ [-63,64] → "10" + 7b (9b)',
-    xorNote: 'reuses prev zero window → "10" + 41b (43b)',
-    valBits: 43,
+    xorNote: 'reuses prev zero window → "10" + 43b (45b)',
+    valBits: 45,
   },
   {
     idx: 4,
     ts: 1700000241,
-    val: 42.82,
+    val: 42.75,
     delta: 62,
     dod: 5,
     tsBits: 9,
@@ -410,25 +410,25 @@ export function SpecializedEnginesLab() {
                   TSDB Compression &amp; Inverted Index Footprint
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.35rem', marginBottom: '0.4rem' }}>
-                  <div className="panel-box" style={{ padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
                     <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Compressed Stream</div>
                     <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--accent)' }}>
                       {tsdbStats.totalBits} bits ({tsdbStats.ratio.toFixed(1)}×)
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
                     <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Avg Bytes / Sample</div>
                     <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--ok)' }}>
                       {tsdbStats.bytesPerSample.toFixed(2)} B (vs 16 B)
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
                     <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Active Series |S|</div>
                     <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: unboundedLabel ? 'var(--danger)' : 'var(--text)' }}>
                       {tsdbStats.activeSeries.toLocaleString()}
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.32rem 0.45rem', background: 'var(--bg-subtle)' }}>
                     <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Head + Postings RAM</div>
                     <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 700, color: unboundedLabel ? 'var(--danger)' : 'var(--ok)' }}>
                       {tsdbStats.headRamMb >= 1024 ? `${(tsdbStats.headRamMb / 1024).toFixed(2)} GB` : `${tsdbStats.headRamMb} MB`}
@@ -502,7 +502,7 @@ export function SpecializedEnginesLab() {
             <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
               <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.7rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                  SQLite File &amp; `-shm` Wal-Index State
+                  SQLite File &amp; <code style={{ textTransform: 'none' }}>-shm</code> Wal-Index State
                 </div>
                 <div className="mono" style={{ fontSize: '0.73rem', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
                   <div>main .db checkpointed mxFrame: <strong>{checkpointedFrame}</strong></div>
@@ -514,7 +514,7 @@ export function SpecializedEnginesLab() {
 
               <div
                 className={`lab-banner ${sqliteBusyFault ? 'lab-banner--danger' : 'lab-banner--ok'}`}
-                style={{ margin: 0, display: 'flex', alignItems: 'center' }}
+                style={{ minWidth: 0, margin: 0, display: 'flex', alignItems: 'center' }}
               >
                 <span style={{ fontSize: '0.78rem' }}>{sqliteLog}</span>
               </div>
@@ -603,7 +603,7 @@ export function SpecializedEnginesLab() {
 
               <div
                 className={`lab-banner ${redisStats.oomRisk ? 'lab-banner--danger' : 'lab-banner--ok'}`}
-                style={{ margin: 0, display: 'flex', alignItems: 'center' }}
+                style={{ minWidth: 0, margin: 0, display: 'flex', alignItems: 'center' }}
               >
                 <span style={{ fontSize: '0.78rem' }}>
                   {!bgsaveActive

@@ -20,7 +20,7 @@ function TransportSpectrumSvg() {
       aria-label="Comparison of Short Polling, Long Polling, Server-Sent Events, WebSockets, and WebRTC across directionality, transport protocol, and use cases"
     >
       <rect x="10" y="8" width="800" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="26" y="30" fontSize="11.2" fontWeight="700" fill="var(--text)">
+      <text x="24" y="30" fontSize="11" fontWeight="700" fill="var(--text)">
         Real-Time Web Transport Matrix (HTTP Polling → SSE → WebSockets → WebRTC &amp; WebTransport)
       </text>
 
@@ -34,15 +34,15 @@ function TransportSpectrumSvg() {
         },
         {
           name: 'Server-Sent Events (SSE)',
-          proto: 'HTTP/2 or HTTP/3 (TCP/QUIC)',
+          proto: 'H2 / H3 (TCP or QUIC)',
           dir: 'Server → Client (Push)',
           fit: 'LLM tokens, feeds, tickers',
           tone: 'ok',
         },
         {
           name: 'WebSockets (RFC 6455)',
-          proto: 'TCP + TLS (or RFC 8441 H2)',
-          dir: 'Full-Duplex (Bidirectional)',
+          proto: 'TCP + TLS (or H2 RFC 8441)',
+          dir: 'Full-Duplex Bidirectional',
           fit: 'Chat, collab cursors, RPC',
           tone: 'accent',
         },
@@ -71,21 +71,21 @@ function TransportSpectrumSvg() {
               x={x + 93}
               y="68"
               textAnchor="middle"
-              fontSize="9.8"
+              fontSize="9.6"
               fontWeight="700"
               fill={`var(--${card.tone})`}
             >
               {card.name}
             </text>
             <rect x={x + 10} y="80" width="166" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-            <text x={x + 93} y="97" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x={x + 93} y="97" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
               {card.proto}
             </text>
             <rect x={x + 10} y="112" width="166" height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-            <text x={x + 93} y="129" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            <text x={x + 93} y="129" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
               {card.dir}
             </text>
-            <text x={x + 93} y="160" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="var(--text)">
+            <text x={x + 93} y="160" textAnchor="middle" fontSize="8.3" fontWeight="600" fill="var(--text)">
               {card.fit}
             </text>
           </g>
@@ -116,80 +116,135 @@ function WebRtcIceStunTurnSvg() {
       </defs>
 
       <rect x="10" y="8" width="800" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="26" y="30" fontSize="11.2" fontWeight="700" fill="var(--text)">
+      <text x="24" y="30" fontSize="11" fontWeight="700" fill="var(--text)">
         WebRTC NAT Traversal: Signaling (SDP) + ICE Candidate Discovery (STUN) + Relay Fallback (TURN)
       </text>
 
       {/* Peer A */}
       <rect x="24" y="64" width="166" height="126" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="107" y="86" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+      <text x="107" y="86" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--accent)">
         Peer A (Behind NAT)
       </text>
-      <text x="107" y="104" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="107" y="104" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         192.168.1.42 (host)
       </text>
-      <text x="107" y="122" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="107" y="122" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--teal)">
         203.0.113.9:51422 (srflx)
       </text>
-      <rect x="36" y="136" width="142" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="107" y="154" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <rect x="34" y="136" width="146" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="107" y="154" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         ICE Priorities:
       </text>
-      <text x="107" y="168" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="107" y="168" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         host &gt; srflx &gt; relay
       </text>
 
       {/* Peer B */}
       <rect x="630" y="64" width="166" height="126" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="713" y="86" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--teal)">
+      <text x="713" y="86" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--teal)">
         Peer B (Symmetric NAT)
       </text>
-      <text x="713" y="104" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="713" y="104" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         10.24.0.18 (host)
       </text>
-      <text x="713" y="122" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="713" y="122" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">
         Port changes per dst!
       </text>
-      <rect x="642" y="136" width="142" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
-      <text x="713" y="154" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <rect x="640" y="136" width="146" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
+      <text x="713" y="154" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         STUN direct check fails
       </text>
-      <text x="713" y="168" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Falls back to TURN relay
+      <text x="713" y="168" textAnchor="middle" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Use TURN relay fallback
       </text>
 
       {/* Center top: Signaling Server */}
-      <rect x="290" y="46" width="240" height="42" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="410" y="65" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+      <rect x="284" y="46" width="252" height="42" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="410" y="65" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--purple)">
         Signaling Server (HTTPS / WS)
       </text>
-      <text x="410" y="80" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Exchanges SDP Offer/Answer + ICE Candidates
+      <text x="410" y="80" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        SDP Offer/Answer + ICE Candidates
       </text>
-      <line x1="190" y1="74" x2="286" y2="67" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#rtc-arr-acc)" />
-      <line x1="630" y1="74" x2="534" y2="67" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#rtc-arr-acc)" />
+      <line x1="190" y1="74" x2="280" y2="67" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#rtc-arr-acc)" />
+      <line x1="630" y1="74" x2="540" y2="67" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="3 3" markerEnd="url(#rtc-arr-acc)" />
 
       {/* Center middle: Direct P2P via STUN */}
-      <rect x="290" y="102" width="240" height="40" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="410" y="120" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">
+      <rect x="284" y="102" width="252" height="40" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="410" y="120" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
         STUN Direct P2P (~80–85% calls)
       </text>
-      <text x="410" y="134" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="410" y="134" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         DTLS-SRTP media + SCTP DataChannel
       </text>
-      <line x1="190" y1="122" x2="286" y2="122" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#rtc-arr-ok)" />
-      <line x1="530" y1="122" x2="626" y2="122" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#rtc-arr-ok)" />
+      <line x1="190" y1="122" x2="280" y2="122" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#rtc-arr-ok)" />
+      <line x1="536" y1="122" x2="626" y2="122" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#rtc-arr-ok)" />
 
       {/* Center bottom: TURN Relay */}
-      <rect x="290" y="154" width="240" height="42" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="410" y="172" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+      <rect x="284" y="154" width="252" height="42" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="410" y="172" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--warn)">
         TURN Relay Server (~15–20% calls)
       </text>
-      <text x="410" y="187" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Relays UDP/TCP/TLS 443 across firewalls
+      <text x="410" y="187" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Relays UDP/TLS 443 across NATs
       </text>
-      <line x1="190" y1="168" x2="286" y2="174" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#rtc-arr-warn)" />
-      <line x1="530" y1="174" x2="626" y2="168" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#rtc-arr-warn)" />
+      <line x1="190" y1="168" x2="280" y2="174" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#rtc-arr-warn)" />
+      <line x1="536" y1="174" x2="626" y2="168" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#rtc-arr-warn)" />
+    </svg>
+  );
+}
+
+function WebRtcDtlsSctpSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 202"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="WebRTC mandatory encryption and transport layering: SRTP media and SCTP DataChannel riding over DTLS over ICE/UDP"
+    >
+      <rect x="10" y="8" width="800" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="24" y="30" fontSize="11" fontWeight="700" fill="var(--text)">
+        WebRTC Security &amp; Multiplexing Stack: Mandatory DTLS-SRTP + Configurable SCTP DataChannel
+      </text>
+
+      {/* Left: Protocol Layer Stack */}
+      <rect x="24" y="46" width="380" height="134" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="38" y="58" width="168" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
+      <text x="122" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        SRTP (Audio / Video)
+      </text>
+      <rect x="220" y="58" width="170" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="305" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        SCTP (DataChannel)
+      </text>
+      <rect x="38" y="98" width="352" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="214" y="117" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        DTLS 1.2 / 1.3 (Key Exchange + Fingerprint Verify)
+      </text>
+      <rect x="38" y="136" width="352" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="214" y="155" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ICE (STUN / TURN) over UDP (TLS 443 Fallback)
+      </text>
+
+      {/* Right: Key Handshake & DataChannel Modes */}
+      <rect x="420" y="46" width="376" height="134" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="436" y="66" fontSize="9.8" fontWeight="700" fill="var(--teal)">
+        Why WebRTC Encryption Is Non-Optional &amp; Per-Channel Tunable
+      </text>
+      <rect x="436" y="76" width="344" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
+      <text x="448" y="94" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
+        • DTLS exports SRTP keys directly P2P (no CA trust needed)
+      </text>
+      <text x="448" y="109" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        • SDP a=fingerprint pins peer cert hash against MitM
+      </text>
+      <rect x="436" y="126" width="344" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="448" y="144" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--purple)">
+        • SCTP Reliable: ordered: true (chat / file transfer)
+      </text>
+      <text x="448" y="159" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
+        • SCTP Unreliable: ordered: false, maxRetransmits: 0
+      </text>
     </svg>
   );
 }
@@ -206,45 +261,45 @@ function WebRtcVsWebTransportStackSvg() {
 
       {/* Left: WebRTC */}
       <rect x="24" y="22" width="376" height="154" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="212" y="42" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+      <text x="212" y="42" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
         A. WebRTC Stack (Peer-to-Peer Media &amp; Data)
       </text>
       <rect x="42" y="54" width="164" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="124" y="73" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="124" y="73" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         SRTP (Audio / Video)
       </text>
       <rect x="218" y="54" width="164" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="300" y="73" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="300" y="73" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         SCTP (DataChannel)
       </text>
       <rect x="42" y="92" width="340" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
-      <text x="212" y="110" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="212" y="110" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         DTLS 1.2 / 1.3 (Key Exchange &amp; Encryption)
       </text>
       <rect x="42" y="128" width="340" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="212" y="147" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="212" y="147" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         ICE (STUN / TURN) over UDP (or TCP 443 fallback)
       </text>
 
       {/* Right: WebTransport */}
       <rect x="420" y="22" width="376" height="154" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="608" y="42" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">
+      <text x="608" y="42" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--purple)">
         B. WebTransport (2024–2026 Client-Server SOTA)
       </text>
       <rect x="438" y="54" width="164" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="520" y="73" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="520" y="73" textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Unreliable Datagrams
       </text>
       <rect x="614" y="54" width="164" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="696" y="73" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="696" y="73" textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Multi-Stream (No HoL)
       </text>
       <rect x="438" y="92" width="340" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="608" y="110" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="608" y="110" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         HTTP/3 Extended CONNECT (No SDP / No ICE!)
       </text>
       <rect x="438" y="128" width="340" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="608" y="147" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="608" y="147" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         QUIC (TLS 1.3 Built-In) over UDP 443
       </text>
     </svg>
@@ -263,54 +318,54 @@ function StickyLbVsStatelessEdgeSvg() {
 
       {/* Left: Sticky LB */}
       <rect x="24" y="22" width="376" height="158" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="40" y="42" fontSize="10.6" fontWeight="700" fill="var(--warn)">
+      <text x="40" y="42" fontSize="10.4" fontWeight="700" fill="var(--warn)">
         A. Sticky Load Balancer (Pinning Anti-Pattern at Scale)
       </text>
       <rect x="40" y="54" width="344" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="212" y="75" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="212" y="75" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         L7 LB (Cookie / IP Hash) → Pod #1 (Hotspots!)
       </text>
       <rect x="40" y="96" width="344" height="70" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="52" y="114" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--danger)">
-        • Autoscaling adds Pod #4, but long-lived sockets stay pinned!
+      <text x="50" y="114" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        • Pod #4 scales out, yet old sockets stay pinned!
       </text>
-      <text x="52" y="131" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--danger)">
-        • Deploying Pod #1 severs 100k sockets simultaneously
+      <text x="50" y="131" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        • Deploying Pod #1 severs 100k sockets at once
       </text>
-      <text x="52" y="148" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        • App business logic coupled to stateful TCP socket lifetime
+      <text x="50" y="148" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        • App logic coupled to stateful TCP socket life
       </text>
 
       {/* Right: Stateless Edge Fan-out + PubSub */}
       <rect x="420" y="22" width="376" height="158" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="436" y="42" fontSize="10.6" fontWeight="700" fill="var(--ok)">
+      <text x="436" y="42" fontSize="10.4" fontWeight="700" fill="var(--ok)">
         B. Stateless Edge Fan-Out + Pub-Sub (Staff Pattern)
       </text>
       <rect x="436" y="54" width="164" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="518" y="73" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="518" y="73" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Anycast Edge Gateways
       </text>
-      <text x="518" y="88" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="518" y="88" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Holds TLS + PING/PONG
       </text>
 
       <rect x="616" y="54" width="164" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="698" y="73" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="698" y="73" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Pub-Sub Bus
       </text>
-      <text x="698" y="88" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="698" y="88" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Redis / NATS / Durable Obj
       </text>
 
       <rect x="436" y="108" width="344" height="58" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="448" y="126" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--ok)">
-        • Backend workers deploy freely with ZERO socket drops
+      <text x="446" y="126" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        • Workers deploy freely with ZERO socket drops
       </text>
-      <text x="448" y="143" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        • Reconnect lands on ANY healthy edge &amp; resubscribes room
+      <text x="446" y="142" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        • Reconnect hits ANY edge &amp; resubscribes room
       </text>
-      <text x="448" y="158" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        • Short-TTL ring buffer replays missed Last-Event-ID tokens
+      <text x="446" y="157" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        • Short-TTL ring buffer replays Last-Event-ID
       </text>
     </svg>
   );
@@ -381,13 +436,46 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'realtime-transport-matrix',
           title: 'The Real-Time Web Transport Matrix: Polling vs. SSE vs. WebSockets vs. WebRTC',
           subtitle:
-            'Choosing between Hypertext Transfer Protocol (HTTP) Polling, Server-Sent Events (SSE), WebSockets (Request for Comments / RFC 6455), and Web Real-Time Communication (WebRTC)',
+            'Choosing between HTTP Polling, Server-Sent Events (SSE), WebSockets (Request for Comments / RFC 6455), WebRTC, and WebTransport across TCP, UDP, and QUIC',
           tag: 'Mechanism · Transport Trade-Offs',
           fragments: 1,
           takeaway:
             'Pick the simplest transport matching your data flow: SSE for unidirectional server-to-client streams (LLM tokens, live feeds), WebSockets for low-latency bidirectional messaging, and WebRTC/WebTransport when UDP/datagram semantics matter.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">On-Canvas Protocol &amp; Transport Glossary</div>
+                <div className="lab-grid-2" style={{ fontSize: '0.76rem', gap: '0.45rem' }}>
+                  <div style={{ minWidth: 0 }} className="kv-list">
+                    <div>
+                      <strong>TCP vs. UDP vs. QUIC:</strong> Transmission Control Protocol (TCP) is a reliable,
+                      in-order byte stream (one lost packet triggers <strong>TCP Head-of-Line / HoL blocking</strong>,
+                      stalling all streams on that socket). User Datagram Protocol (UDP) sends independent packets with
+                      no retransmission stall. <strong>QUIC</strong> is a UDP-based multiplexed, encrypted transport
+                      powering <strong>HTTP/3 (H3)</strong>.
+                    </div>
+                    <div>
+                      <strong>TLS, HTTP/2 (H2) &amp; HPACK:</strong> Transport Layer Security (TLS) encrypts
+                      connections; HTTP/2 (H2) multiplexes streams over TCP using <strong>HPACK</strong> (HTTP/2 header
+                      compression).
+                    </div>
+                  </div>
+                  <div style={{ minWidth: 0 }} className="kv-list">
+                    <div>
+                      <strong>WebRTC &amp; WebTransport Acronyms:</strong> Peer-to-Peer (P2P) Web Real-Time
+                      Communication uses <strong>ICE</strong> (Interactive Connectivity Establishment),{' '}
+                      <strong>DTLS</strong> (Datagram TLS), and <strong>SCTP</strong> (Stream Control Transmission
+                      Protocol).
+                    </div>
+                    <div>
+                      <strong>Workload Terms:</strong> Large Language Model (<strong>LLM</strong>) token streams,
+                      Remote Procedure Call (<strong>RPC</strong>), Continuous Integration (<strong>CI</strong>) build
+                      logs, and bitwise exclusive-OR (<strong>XOR</strong>) frame masking.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <TransportSpectrumSvg />
 
               <Fragment index={1} focusMode="highlight">
@@ -433,10 +521,23 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                A frequent architecture mistake is reaching for WebSockets by default for every live feature. If clients
-                send requests infrequently (e.g., submitting a prompt) and receive high-rate updates (LLM tokens, CI
-                build logs, stock quotes), <strong>SSE over HTTP/2</strong> rides existing TLS connections, passes cleanly
-                through corporate HTTP proxies, and gives automatic reconnect + <code>Last-Event-ID</code> for free.
+                <strong>Walking through the 4 columns of the Transport Matrix SVG:</strong> Moving left to right trades
+                simplicity for lower latency and specialized delivery guarantees. Column 1 (Short/Long Polling) opens
+                repeated HTTP pull requests—simple through legacy firewalls, but wasteful on mobile batteries and radio
+                wakeups. Column 2 (<strong>Server-Sent Events / SSE</strong>) opens one long-lived HTTP response stream
+                for server-to-client push over HTTP/2 (TCP) or HTTP/3 (QUIC). Column 3 (<strong>WebSockets</strong>,
+                RFC 6455) upgrades to a full-duplex bidirectional socket for chat, collaborative cursors, and{' '}
+                <strong>RPC</strong>. Column 4 (<strong>WebRTC &amp; WebTransport</strong>) drops down to UDP/QUIC when
+                losing a single packet must not stall subsequent frames.
+              </p>
+              <p>
+                <strong>Walking through the MetricChart (log scale, 128-byte payload):</strong> Short Polling burns
+                ~650 bytes per tick re-sending full HTTP headers even when zero events occurred. SSE over HTTP/2 keeps
+                the connection open and uses <strong>HPACK</strong> header compression, paying only ~17 B of{' '}
+                <code>id:</code> + <code>data:</code> framing (~145 B total) while giving free browser reconnection.
+                WebSocket server-to-client frames skip <strong>XOR</strong> masking and add just a 2-byte header (130 B
+                total). WebRTC DataChannel adds DTLS + SCTP headers (~170 B total), a tiny tax for eliminating{' '}
+                <strong>TCP Head-of-Line (HoL) blocking</strong> on unordered game or telemetry packets.
               </p>
             </>
           ),
@@ -459,7 +560,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'sse-http2-http3-llm-streaming',
           title: 'Server-Sent Events (SSE) Over HTTP/2 & HTTP/3: Why Large Language Models (LLMs) Prefer It',
           subtitle:
-            'Unicode Transformation Format 8-bit (UTF-8) text/event-stream framing, HTTP/2 stream multiplexing, HTTP/3 Quick UDP Internet Connections (QUIC) resilience, and proxy buffering traps',
+            'Unicode Transformation Format 8-bit (UTF-8) text/event-stream framing, HTTP/2 multiplexing, HTTP/3 QUIC resilience, NAT/ALB keepalives, and End-of-File (EOF) proxy traps',
           tag: 'Mechanism · Streaming AI',
           fragments: 1,
           takeaway:
@@ -467,7 +568,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <CodeWalkthrough
-                title="Production Async SSE Endpoint with Last-Event-ID Replay & Keepalives"
+                title="Production Async SSE Endpoint with Last-Event-ID Replay & NAT/ALB Keepalives"
                 filename="sse_stream.py"
                 language="python"
                 code={SSE_STREAM_PYTHON}
@@ -480,36 +581,37 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                       'EventSource automatically sends Last-Event-ID on reconnect. If present, resume from cursor + 1.',
                   },
                   {
-                    title: 'Set Native retry: 1500 & Replay Buffered Events',
+                    title: 'Set Native retry: 1500 & Replay Short-TTL Buffer',
                     lines: [14, 17, 18, 19],
                     tag: 'Lossless',
                     explanation:
-                      'Server tells browser the reconnect interval (ms) and replays missed tokens from a short-TTL Redis Stream.',
+                      'Server tells browser the reconnect interval (ms) and replays missed tokens from a short Time to Live (TTL) Redis Stream.',
                   },
                   {
                     title: 'Emit SSE Comment Keepalives (: keepalive)',
                     lines: [23, 24, 25],
-                    tag: 'NAT / Proxy',
+                    tag: 'NAT / ALB',
                     explanation:
-                      'Lines starting with ":" are ignored by EventSource.onmessage yet reset idle 30–60s NAT/ALB timers.',
+                      'Lines starting with ":" are ignored by EventSource.onmessage yet reset idle 30–60s Network Address Translation (NAT) and Application Load Balancer (ALB) timers.',
                   },
                   {
                     title: 'Disable Reverse-Proxy Response Buffering',
                     lines: [32, 33, 34, 35],
                     tag: 'Pitfall Fix',
                     explanation:
-                      'Without X-Accel-Buffering: no (Nginx) and Cache-Control: no-cache, proxies hold tokens in 4 KB buffers until EOF!',
+                      'Without X-Accel-Buffering: no (Nginx) and Cache-Control: no-cache, proxies hold tokens in 4 KB buffers until End-of-File (EOF)!',
                   },
                 ]}
               />
 
               <Fragment index={1} focusMode="highlight">
-                <Callout kind="pitfall" title="The HTTP/1.1 6-Connection Tab Freeze Trap">
+                <Callout kind="pitfall" title="The HTTP/1.1 6-Connection Tab Freeze Trap & Text Framing Rules">
                   In HTTP/1.1, browsers allow only <strong>6 concurrent TCP connections per origin</strong>. Opening two
                   browser tabs with 3 SSE streams each exhausts all 6 slots—blocking every subsequent{' '}
                   <code>fetch()</code> and image load across the entire domain! Over <strong>HTTP/2</strong>, 100+ SSE
-                  streams multiplex over a single TCP connection; over <strong>HTTP/3 (QUIC)</strong>, packet loss on one
-                  stream does not even stall the others (zero Head-of-Line / HoL blocking). Also remember native{' '}
+                  streams multiplex over one TCP socket; over <strong>HTTP/3 (QUIC)</strong>, packet loss on one stream
+                  never stalls sibling streams (zero TCP HoL blocking). Also note: SSE carries UTF-8 text delimited by{' '}
+                  <code>\n\n</code> (use <strong>Base64</strong> ASCII encoding for small binary blobs), and native{' '}
                   <code>EventSource</code> only supports <code>GET</code> without custom <code>Authorization</code>{' '}
                   headers—use <code>fetch()</code> + <code>ReadableStream</code> when Bearer headers or{' '}
                   <code>POST</code> bodies are required.
@@ -520,9 +622,26 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>UTF-8 &amp; Base64 note:</strong> SSE strictly carries UTF-8 text separated by{' '}
-                <code>\n\n</code>. Never stream raw binary over SSE (newlines inside payloads break frame boundaries;
-                JSON-encode payloads or Base64-encode small binary blobs).
+                <strong>Walking through <code>sse_stream.py</code> step by step:</strong> Lines 7–13 extract the{' '}
+                <code>Last-Event-ID</code> header sent automatically by browser <code>EventSource</code> after any drop.
+                Line 14 sets <code>retry: 1500</code> (1.5 seconds) so the server controls client reconnect cadence, and
+                Lines 17–19 replay every missed token from a short-<strong>TTL</strong> (Time to Live) Redis Stream
+                without re-running expensive LLM inference.
+              </p>
+              <p>
+                Lines 23–25 emit an SSE comment line (<code>: keepalive\n\n</code>) every 15 seconds while waiting for
+                model tokens; <code>EventSource.onmessage</code> ignores comment lines, yet those bytes reset 30–60s idle
+                timers on home <strong>NAT</strong> routers and cloud <strong>Application Load Balancers (ALBs)</strong>.
+                Lines 32–35 disable proxy buffering via <code>X-Accel-Buffering: no</code> and{' '}
+                <code>Cache-Control: no-cache</code>—otherwise Nginx accumulates chunks in a 4 KB buffer and the user sees
+                zero tokens until <strong>End-of-File (EOF)</strong> when the stream closes!
+              </p>
+              <p>
+                <strong>Reviewing the Callout pitfalls:</strong> Never ship SSE over HTTP/1.1 because of the 6-socket
+                per-origin browser limit. Remember SSE frames strictly use <code>UTF-8</code> text separated by blank
+                lines (<code>\n\n</code>), so binary data must be <strong>Base64</strong>-encoded or JSON-escaped. When
+                sending a <code>POST</code> prompt with an <code>Authorization: Bearer</code> header, bypass{' '}
+                <code>EventSource</code> and parse <code>response.body.getReader()</code> from <code>fetch()</code>.
               </p>
             </>
           ),
@@ -543,14 +662,14 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           tag: 'Mechanism · RFC 6455',
           fragments: 1,
           takeaway:
-            'WebSockets upgrade once via HTTP 101 (or HTTP/2 CONNECT), require client-to-server XOR masking to prevent proxy cache poisoning, and use 2–14 byte binary frames with PING/PONG heartbeats.',
+            'WebSockets upgrade once via HTTP 101 (or HTTP/2 CONNECT), require client-to-server XOR masking to prevent proxy cache poisoning, and use 2-14 byte binary frames with PING/PONG heartbeats.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <SequenceDiagram
                 title="WebSocket Lifecycle: Upgrade Handshake, Masked Data & PING/PONG"
                 actors={[
                   { id: 'cli', label: 'Browser Client', sublabel: 'Mask=1 Required' },
-                  { id: 'pxy', label: 'Reverse Proxy / LB', sublabel: 'Timeout: 60s' },
+                  { id: 'pxy', label: 'Reverse Proxy / LB', sublabel: 'Load Balancer · 60s Idle' },
                   { id: 'srv', label: 'WS Gateway', sublabel: 'RFC 6455' },
                 ]}
                 steps={[
@@ -559,15 +678,15 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                     to: 'srv',
                     label: 'GET /ws (Upgrade: websocket, Sec-WebSocket-Key)',
                     detail:
-                      'HTTP/1.1 upgrade request (or HTTP/2 RFC 8441 Extended CONNECT :protocol=websocket) passes through LB.',
-                    cost: '1 RTT',
+                      'HTTP/1.1 upgrade request (or HTTP/2 RFC 8441 Extended CONNECT :protocol=websocket) passes through the Load Balancer (LB).',
+                    cost: '1 RTT (Round-Trip Time)',
                   },
                   {
                     from: 'srv',
                     to: 'cli',
                     label: '101 Switching Protocols (Sec-WebSocket-Accept)',
                     detail:
-                      'Server hashes Key + RFC 6455 magic GUID (258EAFA5-E914-47DA-95CA-C5AB0DC85B11) with SHA-1 + Base64 to prove WS awareness.',
+                      'Server hashes Key + RFC 6455 magic GUID (Globally Unique Identifier: 258EAFA5-...) with SHA-1 (160-bit legacy hash) + Base64 to prove WebSocket awareness.',
                     kind: 'return',
                   },
                   {
@@ -575,7 +694,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                     to: 'srv',
                     label: 'Client Frame (MASK=1, 32-bit XOR Masking Key)',
                     detail:
-                      'RFC 6455 §5.3 mandates client-to-server XOR masking so attackers cannot forge HTTP GET requests inside WS payloads to poison broken transparent proxies.',
+                      'RFC 6455 §5.3 mandates client-to-server bitwise XOR masking using a 4-byte PRNG (Pseudorandom Number Generator) key so attackers cannot forge HTTP GET requests inside WS payloads to poison broken transparent proxies.',
                   },
                   {
                     from: 'srv',
@@ -608,7 +727,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                       widthWeight: 1.4,
                       value: '000',
                       tone: 'teal',
-                      description: 'Reserved bits; RSV1=1 signals permessage-deflate compression extension (RFC 7692).',
+                      description: 'Reserved bits; RSV1=1 signals permessage-deflate (LZ77 sliding-window compression, RFC 7692).',
                     },
                     {
                       id: 'ws-opcode',
@@ -644,7 +763,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                       widthWeight: 3,
                       value: '4B PRNG',
                       tone: 'danger',
-                      description: '32-bit random key XORed cyclically across every 4 payload bytes (absent server→client).',
+                      description: '32-bit Pseudorandom Number Generator (PRNG) key XORed cyclically across every 4 payload bytes (absent server→client).',
                     },
                   ]}
                 />
@@ -654,11 +773,32 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Compression memory pitfall (<code>permessage-deflate</code>):</strong> Enabling RFC 7692{' '}
-                <code>permessage-deflate</code> saves JSON bandwidth, but each socket allocates sliding LZ77 compression
-                windows (up to ~256 KB per connection with default window bits!). On 100k connections, that consumes{' '}
-                <strong>tens of GB of RAM</strong>—use <code>server_no_context_takeover</code> or disable deflate for
-                small binary frames.
+                <strong>Walking through the SequenceDiagram:</strong> Step 1 sends a 1-RTT HTTP/1.1{' '}
+                <code>Upgrade: websocket</code> request (or an HTTP/2 <code>RFC 8441 Extended CONNECT</code>) through the
+                <strong>Load Balancer (LB)</strong>. In Step 2, the server appends a fixed{' '}
+                <strong>GUID (Globally Unique Identifier)</strong> to the client&apos;s random key, hashes it with{' '}
+                <strong>SHA-1</strong>, <strong>Base64</strong>-encodes the digest into{' '}
+                <code>Sec-WebSocket-Accept</code>, and replies <code>101 Switching Protocols</code>—proving to
+                intermediaries that a genuine WebSocket server accepted the socket. In Step 3, every client-to-server
+                payload is XORed with a fresh 4-byte <strong>PRNG</strong> key so an attacker page cannot smuggle a raw
+                HTTP <code>GET /evil</code> string that confuses legacy transparent caches. Step 4 uses control frames{' '}
+                <code>PING (0x9)</code> / <code>PONG (0xA)</code> to detect silent mobile disconnects.
+              </p>
+              <p>
+                <strong>Walking through the BitField (48-bit client-masked header):</strong> Bit 0 (<code>FIN</code>)
+                marks message completion; bits 1–3 (<code>RSV1-3</code>) stay <code>000</code> unless{' '}
+                <code>permessage-deflate</code> compression sets <code>RSV1=1</code>; bits 4–7 (<code>Opcode</code>)
+                distinguish text (<code>0x1</code>), binary (<code>0x2</code>), close (<code>0x8</code>), and heartbeats;
+                bit 8 (<code>MASK</code>) is <code>1</code> client-to-server (adding bits 16–47 for the 4-byte{' '}
+                <code>Masking-Key</code>) and <code>0</code> server-to-client (making server frames only 2 bytes!). Bits
+                9–15 encode payload length (<code>0–125</code> directly, <code>126</code> for 16-bit length,{' '}
+                <code>127</code> for 64-bit length).
+              </p>
+              <p>
+                <strong>Compression memory pitfall:</strong> Enabling RFC 7692 <code>permessage-deflate</code> allocates
+                per-socket <strong>LZ77</strong> sliding-window compression state (up to ~256 KB per connection!). Across
+                100,000 connections, that burns tens of GB of RAM—use <code>server_no_context_takeover</code> or disable
+                compression for already-compact binary frames.
               </p>
             </>
           ),
@@ -676,6 +816,55 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
             },
           ],
         },
+        {
+          id: 'check-polling-sse-websockets',
+          title: 'Diagnostic Check: SSE vs. WebSockets Framing, Proxies & Recovery',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 8.2.1',
+          fragments: 0,
+          takeaway:
+            'Serve SSE over HTTP/2 or HTTP/3 with X-Accel-Buffering: no and id:/Last-Event-ID recovery; use WebSockets when low-overhead bidirectional framing is needed.',
+          visual: (
+            <CheckQuestion
+              scenario="An AI chat app serves Server-Sent Events (SSE) over HTTP/1.1 through Nginx with default proxy settings. Users report two bugs: (1) tokens arrive all at once in a single chunk after the response finishes, and (2) opening 7 browser tabs freezes all API fetch() calls across the site."
+              prompt="Which pair of root causes and protocol behaviors explains both failures?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Nginx is buffering the SSE stream until EOF (fix with X-Accel-Buffering: no), and HTTP/1.1 caps browsers at 6 TCP connections per origin (fix by serving SSE over HTTP/2 or HTTP/3)',
+                  detail: 'Reverse-proxy response buffers hold small SSE events until 4 KB/EOF unless disabled, and HTTP/1.1 6-socket limits starve tabs.',
+                },
+                {
+                  id: 'b',
+                  label: 'EventSource requires client-to-server XOR masking under RFC 6455, and Nginx blocks UTF-8 text/event-stream unless Base64-encoded',
+                  detail: 'SSE uses WebSocket XOR masking rules over HTTP/1.1.',
+                },
+                {
+                  id: 'c',
+                  label: 'HTTP/2 limits origins to 1 SSE stream total, whereas HTTP/1.1 allows unlimited concurrent EventSource connections',
+                  detail: 'HTTP/2 multiplexing prevents concurrent SSE responses on one origin.',
+                },
+                {
+                  id: 'd',
+                  label: 'WebSocket PING/PONG frames broke Last-Event-ID, forcing EventSource to fall back to Short Polling after 6 tabs',
+                  detail: 'EventSource sends RFC 6455 binary PING frames automatically.',
+                },
+              ]}
+              correctId="a"
+              explanation="Option A nails both production failures: (1) Nginx buffers upstream HTTP responses by default until its buffer fills or the upstream closes (EOF)—adding X-Accel-Buffering: no and Cache-Control: no-cache flushes every SSE token immediately. (2) HTTP/1.1 enforces a strict 6-TCP-connection-per-origin browser limit, so open SSE tabs starve all other fetch() requests; HTTP/2 (multiplexed TCP) or HTTP/3 (QUIC) multiplexes 100+ streams cleanly."
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how cleanly SSE and WebSockets complement each other: SSE gives automatic reconnection +{' '}
+                <code>Last-Event-ID</code> over standard HTTP/2/3 when traffic is server-to-client, while WebSockets
+                minimize per-message framing bytes for bidirectional chat and collaborative state. Next, Section 8.2.2
+                explores UDP-based WebRTC and QUIC-based WebTransport.
+              </p>
+            </>
+          ),
+        },
       ],
     },
     {
@@ -684,7 +873,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
       title: 'WebRTC (ICE / STUN / TURN, DTLS-SRTP) & WebTransport (HTTP/3)',
       depth: 'sota',
       summary:
-        'Peer-to-peer NAT traversal using SDP signaling, ICE connectivity checks, STUN reflexive candidates, and TURN relays; DTLS-SRTP media + SCTP DataChannels; and 2024–2026 WebTransport over HTTP/3 QUIC datagrams.',
+        'Peer-to-peer NAT traversal using SDP signaling, ICE connectivity checks, STUN reflexive candidates, and TURN relays; mandatory DTLS-SRTP media + configurable SCTP DataChannels; and 2024–2026 WebTransport over HTTP/3 QUIC datagrams.',
       terms: [
         'ICE / STUN / TURN',
         'Symmetric NAT',
@@ -697,34 +886,37 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'webrtc-nat-ice-stun-turn',
           title: 'WebRTC NAT Traversal: SDP Signaling, ICE, STUN & TURN',
           subtitle:
-            'Interactive Connectivity Establishment (ICE) discovers Network Address Translation (NAT) mappings via Session Traversal Utilities for NAT (STUN), Session Description Protocol (SDP) offers, and Traversal Using Relays around NAT (TURN)',
+            'Interactive Connectivity Establishment (ICE) discovers Network Address Translation (NAT) paths via Session Traversal Utilities for NAT (STUN), Session Description Protocol (SDP), and Traversal Using Relays around NAT (TURN)',
           tag: 'SOTA · WebRTC Traversal',
           fragments: 1,
           takeaway:
-            'Interactive Connectivity Establishment (ICE) probes host → STUN reflexive (srflx) → TURN relay candidates in parallel; TURN handles the ~15–20% of symmetric NAT/firewall paths and drives infrastructure egress cost.',
+            'ICE probes host -> STUN reflexive (srflx) -> TURN relay candidates in parallel; TURN handles the ~15-20% of Symmetric NAT/firewall paths and drives infrastructure egress cost.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <WebRtcIceStunTurnSvg />
 
               <Fragment index={1} focusMode="highlight">
                 <div className="lab-grid-2">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Why STUN Alone Fails Symmetric NAT</div>
-                    <p style={{ fontSize: '0.79rem', margin: 0, color: 'var(--text-secondary)' }}>
-                      Under Full-Cone / Address-Restricted NAT, the external port learned from the STUN server stays
-                      valid for Peer A. Under <strong>Symmetric NAT</strong> (common on corporate firewalls &amp; 4G/5G
-                      carrier-grade NAT), the router assigns a <em>brand-new external port</em> per destination IP—so
-                      Peer A cannot reach the port STUN saw! Only a <strong>TURN relay</strong> works.
+                    <p style={{ fontSize: '0.78rem', margin: 0, color: 'var(--text-secondary)' }}>
+                      Under <strong>Full-Cone</strong> or <strong>Address-Restricted NAT</strong> (router mapping
+                      private LAN IPs to public ports), the external port learned from the STUN server stays valid for
+                      Peer A. Under <strong>Symmetric NAT</strong> (common on corporate firewalls &amp; 4G/5G
+                      carrier-grade NAT), the router allocates a <em>brand-new external port</em> per destination IP—so
+                      Peer A cannot reach the port STUN observed! Only a <strong>TURN relay</strong> works.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Staff Cost Reality: TURN Egress &amp; SFU Topology
                     </div>
-                    <p style={{ fontSize: '0.79rem', margin: 0, color: 'var(--text-secondary)' }}>
-                      P2P mesh fails past ~4–6 video participants (O(N²) uplinks). Group calls use a{' '}
-                      <strong>Selective Forwarding Unit (SFU)</strong> (e.g., LiveKit / mediasoup) that receives 1
-                      uplink per user and forwards selected simulcast layers—often colocated with TURN over TLS 443.
+                    <p style={{ fontSize: '0.78rem', margin: 0, color: 'var(--text-secondary)' }}>
+                      Full-mesh P2P fails past ~4–6 video callers (<code>O(N²)</code> uplinks). Group calls route
+                      through a <strong>Selective Forwarding Unit (SFU)</strong> (e.g., LiveKit / mediasoup) that
+                      ingests 1 uplink per participant and forwards selected <strong>simulcast</strong> streams
+                      (encoding multiple video resolutions simultaneously so receivers pick what fits their link)—often
+                      colocated with TURN over TLS 443.
                     </p>
                   </div>
                 </div>
@@ -734,10 +926,29 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Trickle ICE optimization:</strong> Instead of waiting for every STUN/TURN timeout before sending
-                the SDP offer (adding 2–5 seconds to call setup), browsers emit ICE candidates incrementally via{' '}
-                <code>onicecandidate</code> over the signaling channel so connectivity checks start within{' '}
-                <code>~100 ms</code>.
+                <strong>Walking through the NAT Traversal SVG step by step:</strong> Browsers live behind home/office{' '}
+                <strong>NAT (Network Address Translation)</strong> routers and do not even know their own public IP
+                addresses. First, both peers exchange <strong>SDP (Session Description Protocol)</strong> offers/answers
+                and candidate addresses through a lightweight <strong>Signaling Server</strong> (HTTPS or WebSocket—WebRTC
+                intentionally leaves signaling transport up to you).
+              </p>
+              <p>
+                Each peer gathers three candidate types ranked by <strong>ICE</strong> priority:{' '}
+                <code>host</code> (local LAN IP like <code>192.168.1.42</code>), <code>srflx</code> (server-reflexive
+                public IP:port learned by pinging a tiny <strong>STUN</strong> server, e.g.{' '}
+                <code>203.0.113.9:51422</code>), and <code>relay</code> (a public IP:port allocated on a{' '}
+                <strong>TURN</strong> relay server). Roughly 80–85% of calls connect direct P2P via STUN. However, when
+                Peer B sits behind <strong>Symmetric NAT</strong>, every destination IP receives a different public port,
+                so direct STUN hole-punching fails and traffic automatically falls back to the TURN relay (15–20% of
+                calls, often tunneling over TCP/TLS port 443 to bypass strict enterprise UDP blocks).
+              </p>
+              <p>
+                <strong>Walking through the two bottom panels &amp; Trickle ICE:</strong> Wait-free{' '}
+                <strong>Trickle ICE</strong> streams each candidate over signaling as soon as it is found (via{' '}
+                <code>onicecandidate</code>), starting checks in <code>~100 ms</code> rather than blocking 2–5 s. For
+                group video (&gt;4 callers), replace <code>O(N²)</code> P2P mesh with a <strong>Selective Forwarding Unit
+                (SFU)</strong> leveraging <strong>simulcast</strong> so slow mobile viewers pull 360p while fiber users
+                pull 1080p.
               </p>
             </>
           ),
@@ -756,42 +967,78 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           ],
         },
         {
-          id: 'webrtc-dtls-sctp-and-webtransport',
-          title: 'DTLS-SRTP, SCTP DataChannels & WebTransport (2024–2026 SOTA)',
+          id: 'webrtc-dtls-sctp-stack',
+          title: 'WebRTC Transport Internals: Mandatory DTLS-SRTP & Configurable SCTP DataChannels',
           subtitle:
-            'Mandatory Datagram Transport Layer Security – Secure Real-time Transport Protocol (DTLS-SRTP) + Stream Control Transmission Protocol (SCTP) vs. WebTransport over HTTP/3 QUIC',
-          tag: '2024–2026 SOTA · Low-Latency Transport',
+            'How Datagram Transport Layer Security (DTLS), Secure Real-time Transport Protocol (SRTP), and Stream Control Transmission Protocol (SCTP) secure media and customize DataChannel reliability over UDP',
+          tag: 'SOTA · WebRTC Protocol Stack',
           fragments: 1,
           takeaway:
-            'WebRTC secures media via DTLS-SRTP and configurable DataChannels via SCTP; 2024–2026 WebTransport brings unreliable QUIC datagrams and HoL-free streams to client-server apps without SDP/ICE.',
+            'WebRTC forbids plaintext traffic: DTLS-SRTP authenticates peer keys via SDP fingerprints for low-latency media, while SCTP lets each RTCDataChannel trade strict ordering for zero HoL blocking.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <WebRtcVsWebTransportStackSvg />
+              <WebRtcDtlsSctpSvg />
 
               <Fragment index={1} focusMode="highlight">
-                <Callout kind="research" title="2024–2026 SOTA: WebTransport (HTTP/3) vs. WebSockets & WebRTC">
-                  In fast-paced multiplayer games, XR/VR telemetry, or live audio, a single lost packet over{' '}
-                  <strong>WebSocket (TCP)</strong> stalls <em>every subsequent message</em> for an entire RTT (TCP
-                  Head-of-Line blocking). <strong>WebTransport</strong> over HTTP/3 (<code>QUIC</code>) offers{' '}
-                  <code>createBidirectionalStream()</code> (reliable, independent streams) AND{' '}
-                  <code>datagrams.writable</code> (unreliable, unordered, zero-HoL frames) using standard TLS 1.3 + URL
-                  endpoints—no SDP/ICE dance needed. <em>Production caveat (2025–2026):</em> Always retain a WebSocket
-                  / SSE fallback when corporate firewalls block UDP port 443 or on older Safari versions.
-                </Callout>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      DTLS-SRTP: Audio &amp; Video Encryption Without TCP Stalls
+                    </div>
+                    <p style={{ fontSize: '0.78rem', margin: 0, color: 'var(--text-secondary)' }}>
+                      Once ICE establishes a UDP path, peers run a <strong>DTLS 1.2/1.3</strong> handshake (TLS adapted
+                      for UDP) and verify each other&apos;s self-signed certificate against the{' '}
+                      <code>a=fingerprint:sha-256</code> hash delivered inside the signaling SDP—preventing
+                      Man-in-the-Middle attacks without requiring public Certificate Authorities on every laptop. DTLS
+                      exports symmetric keys into <strong>SRTP</strong>, encrypting voice/video packets with zero
+                      retransmission stalls.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      SCTP DataChannels: Tunable Reliability Modes
+                    </div>
+                    <div className="kv-list" style={{ fontSize: '0.77rem', gap: '0.3rem' }}>
+                      <div>
+                        <code>&#123; ordered: true &#125;</code> (default): Reliable, in-order delivery for P2P file
+                        transfers and chat messages.
+                      </div>
+                      <div>
+                        <code>&#123; ordered: false, maxRetransmits: 0 &#125;</code>: Unreliable, unordered UDP-like
+                        frames—ideal for 60 Hz player positions or live cursors.
+                      </div>
+                      <div>
+                        <code>&#123; ordered: false, maxPacketLifeTime: 100 &#125;</code>: Timed partial reliability
+                        (drops packets older than 100 ms!).
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice how <code>RTCDataChannel</code> achieves partial reliability via{' '}
-                <code>{'{ ordered: false, maxRetransmits: 0 }'}</code> on top of <strong>SCTP</strong> over DTLS/UDP,
-                whereas WebTransport exposes native <strong>QUIC Unreliable Datagrams (RFC 9221)</strong> directly over
-                a standard client-server HTTP/3 session.
+                <strong>Walking through the WebRTC Layer Stack SVG (left side):</strong> Once ICE selects a winning UDP
+                (or TURN TLS 443) socket pair, WebRTC layers <strong>DTLS 1.2 / 1.3</strong> directly over ICE/UDP. Above
+                DTLS sit two parallel transports: <strong>SRTP</strong> carries real-time audio and video frames, while{' '}
+                <strong>SCTP (Stream Control Transmission Protocol)</strong> multiplexes arbitrary binary/text messages
+                for <code>RTCDataChannel</code>.
+              </p>
+              <p>
+                <strong>Walking through the two bottom panels:</strong> First, why can&apos;t WebRTC use ordinary TLS
+                certificates? Because two laptops behind residential routers don&apos;t own public domain names or CA-signed
+                certs! Instead, each browser generates an ephemeral keypair, embeds its SHA-256 hash in the SDP{' '}
+                <code>a=fingerprint</code> line, and authenticates the <strong>DTLS</strong> handshake against that
+                signaling fingerprint before exporting session keys to <strong>SRTP</strong>. Second, unlike TCP
+                WebSockets (which force strict ordering on every byte), <strong>SCTP</strong> lets you tune reliability
+                per DataChannel—setting <code>ordered: false, maxRetransmits: 0</code> makes stale game telemetry drop
+                cleanly instead of stalling fresher packets.
               </p>
             </>
           ),
-          terms: ['DTLS-SRTP', 'SCTP DataChannel', 'WebTransport (HTTP/3)'],
+          terms: ['DTLS-SRTP', 'SCTP DataChannel'],
           references: [
             {
               label: 'RFC 8831: WebRTC Data Channels & RFC 8825: Overview for WebRTC Protocols',
@@ -799,9 +1046,72 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
               year: 2021,
             },
             {
+              label: 'RFC 5764: Datagram Transport Layer Security (DTLS) Extension for SRTP',
+              venue: 'IETF',
+              year: 2010,
+            },
+          ],
+        },
+        {
+          id: 'webtransport-http3-quic-sota',
+          title: 'WebTransport (2024–2026 SOTA): HTTP/3 QUIC Streams & Unreliable Datagrams',
+          subtitle:
+            'Eliminating TCP Head-of-Line (HoL) blocking and WebRTC SDP/ICE setup in client-server apps using HTTP/3 Extended CONNECT and QUIC Unreliable Datagrams',
+          tag: '2024–2026 SOTA · Low-Latency Transport',
+          fragments: 1,
+          takeaway:
+            'WebTransport brings unreliable QUIC datagrams and HoL-free multiplexed streams to standard client-server URLs over HTTP/3 TLS 1.3—no SDP or ICE dance required.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <WebRtcVsWebTransportStackSvg />
+
+              <Fragment index={1} focusMode="highlight">
+                <Callout kind="research" title="2024–2026 SOTA: WebTransport (HTTP/3) vs. WebSockets & WebRTC">
+                  In fast-paced multiplayer games, <strong>Extended / Virtual Reality (XR/VR)</strong> telemetry, or
+                  live audio ingestion, a single lost packet over <strong>WebSocket (TCP)</strong> stalls{' '}
+                  <em>every subsequent message</em> for an entire Round-Trip Time (TCP HoL blocking).{' '}
+                  <strong>WebTransport</strong> over HTTP/3 (<code>QUIC</code>) offers{' '}
+                  <code>createBidirectionalStream()</code> (reliable, independent streams with zero cross-stream HoL
+                  blocking) AND <code>datagrams.writable</code> (unreliable, unordered <strong>RFC 9221</strong> QUIC
+                  datagrams) using standard TLS 1.3 + URL endpoints—no SDP/ICE dance needed!{' '}
+                  <em>Production caveat (2025–2026):</em> Always retain a WebSocket / SSE fallback when corporate
+                  firewalls block UDP port 443 or on older Safari versions.
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Comparing Stack A (WebRTC) vs. Stack B (WebTransport) in the SVG:</strong> Previously, if a
+                browser client needed unreliable datagrams to talk to a <em>server</em> (not P2P), engineers had to misuse
+                WebRTC DataChannels—dragging in SDP offer/answer signaling, STUN/TURN servers, ICE candidate checks, and
+                SCTP-over-DTLS just to connect to a cloud endpoint!
+              </p>
+              <p>
+                <strong>WebTransport</strong> (Stack B) solves this natively over <strong>HTTP/3</strong> and{' '}
+                <strong>QUIC</strong> on UDP port 443. Because QUIC already includes TLS 1.3 encryption, congestion
+                control, and stream multiplexing in user space, the browser simply opens an{' '}
+                <code>HTTP/3 Extended CONNECT</code> request to a standard <code>https://</code> URL—no SDP, no STUN, no
+                ICE. On that single session, your app gets both independent reliable streams (a packet loss on Stream 1
+                never stalls Stream 2) and native unreliable datagrams (<code>RFC 9221</code>) for sub-frame{' '}
+                <strong>XR/VR</strong> or 60 Hz state telemetry. Just remember the Callout&apos;s production fallback
+                rule: corporate proxies sometimes block outbound UDP 443, so gracefully fall back to WebSockets or
+                HTTP/2 SSE when <code>new WebTransport(url).ready</code> rejects.
+              </p>
+            </>
+          ),
+          terms: ['WebTransport (HTTP/3)'],
+          references: [
+            {
               label: 'RFC 9221: An Unreliable Datagram Extension to QUIC & W3C WebTransport',
               venue: 'IETF / W3C',
               year: 2024,
+            },
+            {
+              label: 'RFC 9297: HTTP Datagrams and the Capsule Protocol',
+              venue: 'IETF',
+              year: 2022,
             },
           ],
         },
@@ -840,7 +1150,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="1) Symmetric NAT maps each destination IP:port to a different external port, so STUN-discovered reflexive candidates fail—only a TURN relay (ideally supporting TCP/TLS 443 fallback) traverses strict corporate firewalls. 2) Over TCP (WebSockets or HTTP/2 SSE), a single dropped packet stalls the entire stream (TCP HoL blocking); WebTransport's unreliable QUIC datagrams deliver the freshest 60 Hz state immediately without waiting for retransmission of obsolete frames."
+              explanation="1) Symmetric NAT maps each destination IP:port to a different external port, so STUN-discovered reflexive candidates fail—only a TURN relay (ideally supporting TCP/TLS 443 fallback) traverses strict corporate firewalls. 2) Over TCP (WebSockets or HTTP/2 SSE), a single dropped packet stalls the entire stream (TCP HoL blocking); WebTransport unreliable QUIC datagrams deliver the freshest 60 Hz state immediately without waiting for retransmission of obsolete frames."
             />
           ),
           notes: (
@@ -848,7 +1158,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
               <p>
                 Now let&apos;s move into Section 8.2.3: Staff/Principal distributed edge fan-out architectures, kernel
                 sizing math, slow-consumer backpressure, mobile handoffs, the interactive POE Lab, and the final
-                synthesis check!
+                synthesis check.
               </p>
             </>
           ),
@@ -873,27 +1183,39 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'sticky-lb-vs-stateless-edge-sizing',
           title: 'Staff Architecture: Sticky Load Balancers vs. Stateless Edge Fan-Out & Sizing',
           subtitle:
-            'Decoupling long-lived Transmission Control Protocol (TCP) / Transport Layer Security (TLS) termination from stateless application workers using Load Balancer (LB) edge fan-out + Pub-Sub',
+            'Decoupling long-lived TCP / TLS sockets from stateless application workers using Layer 7 (L7) Load Balancer (LB) edge fan-out, Anycast edge POPs, and Pub-Sub',
           tag: 'Staff App · Distributed Scale',
           fragments: 1,
           takeaway:
-            'Replace Sticky LB pinning with Stateless Edge Gateways + Redis/NATS Pub-Sub, budget ~48 KiB RAM per idle connection (~4.8 GB per 100k sockets), and allocate multiple backend IPs to bypass the 64k ephemeral port cap.',
+            'Replace Sticky L7 LB pinning with Anycast Stateless Edge Gateways + Redis/NATS Pub-Sub, budget ~48 KiB RAM per idle socket (~4.8 GiB per 100k), and use multiple backend IPs to bypass the 64k 4-Tuple port ceiling.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', fontSize: '0.76rem' }}>
+                <div className="panel-box-title">On-Canvas Infrastructure Terms</div>
+                <div>
+                  <strong>Layer 7 (L7) LB:</strong> Application-layer HTTP Load Balancer. <strong>Anycast:</strong>{' '}
+                  BGP routing where multiple global edge Points of Presence (POPs) share one IP so users hit the nearest
+                  POP. <strong>NATS / Durable Objects:</strong> Distributed high-throughput pub-sub messaging bus /
+                  Cloudflare stateful edge actors. <strong>4-Tuple:</strong>{' '}
+                  <code>(srcIP, srcPort, dstIP, dstPort)</code> uniquely identifying each TCP socket.{' '}
+                  <strong>ulimit -n / EMFILE:</strong> Per-process open file descriptor limit and OS error when full.
+                </div>
+              </div>
+
               <StickyLbVsStatelessEdgeSvg />
 
               <Fragment index={1} focusMode="highlight">
                 <Derivation
-                  title="Gateway Memory Sizing & Linux Ephemeral Port Ceiling"
+                  title="Gateway Memory Sizing & Linux 4-Tuple Ephemeral Port Ceiling"
                   revealAllByDefault={false}
                   steps={[
                     {
                       label: 'Per-Connection RAM Budget (100,000 Concurrent Idle Sockets)',
                       tex: String.raw`M_{\text{100k}} \approx 100{,}000 \times (\underbrace{16\text{ KiB}}_{\text{TLS + buffers}} + \underbrace{20\text{ KiB}}_{\text{kernel rmem/wmem}} + \underbrace{12\text{ KiB}}_{\text{app state}}) \approx 4.8\text{ GiB}`,
-                      note: 'Enabling permessage-deflate with 32 KiB+ LZ77 windows can triple RAM per socket—tune tcp_rmem/wmem and disable context takeover at scale.',
+                      note: 'Enabling permessage-deflate with 32 KiB+ LZ77 (sliding-window dictionary) state can triple RAM per socket—tune tcp_rmem/wmem and disable context takeover at scale.',
                     },
                     {
-                      label: '4-Tuple Ephemeral Port Bound (Proxy → Single Backend IP:Port)',
+                      label: '4-Tuple Ephemeral Port Bound (Proxy IP → Single Backend IP:Port)',
                       tex: String.raw`\text{Max Conns per (Proxy IP, Backend IP, Backend Port)} \le 65{,}535 - 1024 \approx 64{,}511`,
                       note: 'A single NGINX/Envoy proxy IP talking to one backend IP:8080 stalls around ~28k–64k connections (ip_local_port_range)! Fix: bind multiple proxy/backend IPs or terminate TLS directly at multi-IP edge pods.',
                     },
@@ -905,10 +1227,26 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>File Descriptor (FD) check:</strong> On Linux gateways, default <code>ulimit -n</code> (1,024 or
-                4,096) drops new connections under load with <code>EMFILE: Too many open files</code>. Set{' '}
-                <code>LimitNOFILE=1048576</code> in systemd/container specs and raise <code>fs.nr_open</code> +{' '}
-                <code>net.core.somaxconn</code>.
+                <strong>Comparing Panel A vs. Panel B in the SVG:</strong> In Panel A, pinning long-lived WebSockets or
+                SSE streams through a <strong>Layer 7 (L7) Load Balancer</strong> using sticky cookies or IP hashing
+                creates severe scaling headaches: when autoscaling launches Pod #4, existing sockets stay glued to Pod #1
+                (creating CPU/memory hotspots), and rolling a deploy on Pod #1 drops 100,000 sockets simultaneously. In
+                Panel B, thin <strong>Anycast Edge Gateways</strong> hold only TLS, <code>PING/PONG</code>, and room
+                subscriptions, bridging events over a <strong>Pub-Sub Bus</strong> (Redis, <strong>NATS</strong>, or
+                Cloudflare <strong>Durable Objects</strong>). Now backend application workers are 100% stateless and
+                deploy without dropping a single user socket!
+              </p>
+              <p>
+                <strong>Walking through the 2-step Derivation:</strong> Step 1 sums the true per-socket memory cost:
+                ~16 KiB TLS session/record buffers + ~20 KiB Linux kernel <code>rmem/wmem</code> buffers + ~12 KiB
+                userspace struct = <strong>48 KiB/socket</strong>, or <code>4.8 GiB</code> for 100,000 idle sockets
+                (which triples if <strong>LZ77</strong> <code>permessage-deflate</code> windows stay enabled). Step 2
+                explains a classic production wall: a TCP socket is identified by the <strong>4-Tuple</strong>{' '}
+                <code>(srcIP, srcPort, dstIP, dstPort)</code>. Between one proxy IP and one backend{' '}
+                <code>IP:8080</code>, only ~64,511 (often ~28,232 under default Linux <code>ip_local_port_range</code>)
+                ephemeral source ports exist—fix by assigning multiple proxy/backend IPs. Also raise{' '}
+                <code>ulimit -n</code> (<code>LimitNOFILE=1048576</code>) and <code>net.core.somaxconn</code> or new
+                sockets fail with <code>EMFILE: Too many open files</code>.
               </p>
             </>
           ),
@@ -925,11 +1263,11 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'backpressure-mobile-handoff-thundering-herd',
           title: 'Production Failure Modes: Backpressure, Mobile Handoffs & Thundering-Herd Reconnects',
           subtitle:
-            'Preventing Out-of-Memory (OOM) crashes from ws.bufferedAmount, surviving Wi-Fi → 5G drops, and debugging live streams with Command-Line Interface (CLI) tools',
+            'Preventing Out-of-Memory (OOM) crashes from ws.bufferedAmount, surviving Wi-Fi → 5G drops, and debugging live streams with Command-Line Interface (CLI) & Continuous Integration (CI) checks',
           tag: 'Staff App · Diagnostics & Ops',
           fragments: 1,
           takeaway:
-            'Gate writes on ws.bufferedAmount (coalesce deltas & evict slow consumers), heartbeat every 15–25s + resume with Last-Event-ID on mobile handoffs, and stagger gateway drains + Full-Jitter reconnects.',
+            'Gate writes on ws.bufferedAmount (coalesce deltas & evict slow consumers), heartbeat every 15-25s + resume with Last-Event-ID on mobile handoffs, and stagger gateway drains + Full-Jitter reconnects.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <div className="lab-grid-3">
@@ -940,7 +1278,8 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                   <div className="kv-list" style={{ fontSize: '0.78rem', gap: '0.35rem' }}>
                     <div>
                       <strong>Failure:</strong> Producer emits faster than 3G link drains;{' '}
-                      <code>ws.bufferedAmount</code> balloons until tab/pod OOMs.
+                      <code>ws.bufferedAmount</code> balloons until browser tab or pod suffers{' '}
+                      <strong>Out-of-Memory (OOM)</strong>.
                     </div>
                     <div>
                       <strong>Fix:</strong> Enforce high-water mark (e.g., <code>256 KiB</code>); coalesce state
@@ -984,13 +1323,14 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
               </div>
 
               <Fragment index={1} focusMode="highlight">
-                <Callout kind="production" title="Staff CLI Diagnostics & Gateway Observability">
+                <Callout kind="production" title="Staff Command-Line Interface (CLI) Diagnostics & CI Observability">
                   Verify live streaming endpoints and socket ceilings directly from the terminal:{' '}
                   <code>curl -N -H &quot;Last-Event-ID: 43&quot; https://api.example.com/stream</code> (tests unbuffered
                   SSE flush + replay), <code>websocat wss://api.example.com/ws</code> (tests PING/PONG &amp; Close
                   codes), and <code>ss -tanp | wc -l</code> vs. <code>ulimit -n</code> on edge hosts. Alert on{' '}
-                  <code>outbound_queue_bytes_p99</code>, <code>reconnects_per_sec</code>, and{' '}
-                  <code>axe_core_violations == 0</code> in CI.
+                  <code>outbound_queue_bytes_p99</code>, <code>reconnects_per_sec</code>, and enforce{' '}
+                  <code>axe_core_violations == 0</code> (automated accessibility audit violation count from axe-core) in{' '}
+                  <strong>Continuous Integration (CI)</strong>.
                 </Callout>
               </Fragment>
             </div>
@@ -998,10 +1338,37 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Graceful rolling deploy trick:</strong> Before terminating an edge WebSocket pod, stop accepting
-                new upgrades on readiness probe failure, then drip-close existing sockets with RFC 6455 code{' '}
-                <code>1001 Going Away</code> at e.g. <code>2,000 sockets/sec</code> rather than dropping all 100,000
-                simultaneously—turning a vertical spike into a flat background reconnect trickle!
+                <strong>Walking through all 3 production failure cards:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Slow-Consumer Backpressure:</strong> Calling <code>ws.send()</code> never blocks JavaScript—it
+                  copies payloads into an internal queue. If a user on a 3G subway link drains 1 MB/s while your app
+                  emits 6 MB/s, <code>ws.bufferedAmount</code> climbs until <strong>OOM</strong>. Check{' '}
+                  <code>ws.bufferedAmount &lt; 256 * 1024</code> client-side (coalescing intermediate cursor updates into
+                  one latest state) and drop stalled server subscribers with RFC 6455 close codes <code>1008</code> or{' '}
+                  <code>1011</code>.
+                </li>
+                <li>
+                  <strong>Mobile Cellular Handoffs:</strong> Switching from Wi-Fi to 5G silently changes the phone&apos;s
+                  IP without sending a TCP <code>FIN</code>/<code>RST</code>. Wire <code>15–25s</code> heartbeats (close
+                  after 1 missed reply), listen to browser <code>online</code> events, and recover gaps via{' '}
+                  <code>Last-Event-ID</code>.
+                </li>
+                <li>
+                  <strong>Thundering-Herd Reconnect:</strong> Never drop 100,000 sockets at once during a deploy! Fail
+                  the load-balancer readiness probe first, then drip-close existing sockets with RFC 6455 code{' '}
+                  <code>1001 Going Away</code> at ~2,000 sockets/sec while clients wait{' '}
+                  <strong>Full-Jitter Exponential Backoff</strong>—flattening a catastrophic TLS/auth spike into a
+                  gentle trickle.
+                </li>
+              </ol>
+              <p>
+                <strong>Walking through the CLI &amp; CI Callout:</strong> Use <code>curl -N</code> (disable output
+                buffering) to confirm SSE tokens flush immediately, <code>websocat</code> to test close codes, and{' '}
+                <code>ss -tanp | wc -l</code> against <code>ulimit -n</code> on edge nodes. In <strong>CI</strong>,
+                gate PRs on <code>axe_core_violations == 0</code> so accessibility regressions fail builds just like
+                broken unit tests.
               </p>
             </>
           ),
@@ -1065,7 +1432,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           ],
         },
         {
-          id: 'check-final-chapter-7-synthesis',
+          id: 'check-final-chapter-8-synthesis',
           title: 'Final Synthesis Check: Accessible Real-Time AI & Resilient Upload Architecture',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 8.2.3',
@@ -1099,7 +1466,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Option D integrates every Chapter 8 invariant: (1) 10 MiB tus/S3 presigned chunks with SHA-256 and jittered backoff eliminate app-server OOM and 1.5 GB restart waste; (2) HTTP/2 SSE avoids the 6-connection HTTP/1.1 cap and uses Last-Event-ID for lossless Wi-Fi→5G replay, paired with aria-live='polite' sentence-level commits so Screen Readers are never interrupted per token; (3) Stateless WS edge gateways + Pub-Sub decouple socket termination from workers while ws.bufferedAmount high-water coalescing prevents slow-consumer OOM."
+              explanation="Option D integrates every Chapter 8 invariant: (1) 10 MiB tus/S3 presigned chunks with SHA-256 and jittered backoff eliminate app-server OOM and 1.5 GB restart waste; (2) HTTP/2 SSE avoids the 6-connection HTTP/1.1 cap and uses Last-Event-ID for lossless Wi-Fi->5G replay, paired with aria-live='polite' sentence-level commits so Screen Readers are never interrupted per token; (3) Stateless WS edge gateways + Pub-Sub decouple socket termination from workers while ws.bufferedAmount high-water coalescing prevents slow-consumer OOM."
             />
           ),
           notes: (

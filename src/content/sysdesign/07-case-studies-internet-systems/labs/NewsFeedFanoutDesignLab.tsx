@@ -424,7 +424,7 @@ export function NewsFeedFanoutDesignLab() {
               stroke={writeTone}
               strokeWidth="1.5"
             />
-            <text x="211" y="173" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={writeTone}>
+            <text x="211" y="173" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill={writeTone}>
               {preset.fanoutMode === 'pull'
                 ? 'Outbox Writer Only (No Follower Fan-Out)'
                 : preset.fanoutMode === 'hybrid'
@@ -595,6 +595,38 @@ export function NewsFeedFanoutDesignLab() {
               {step < 3 ? 'Use Next or step pills above to advance simulation' : `Final P99: ${effectiveP99}`}
             </text>
           </svg>
+        </div>
+
+        {/* Plain-English Lab Legend (Zero External Lookup) */}
+        <div
+          className="panel-box"
+          style={{
+            padding: '0.5rem 0.75rem',
+            background: 'var(--bg-subtle)',
+            fontSize: '0.75rem',
+            lineHeight: 1.48,
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <div className="panel-box-title" style={{ marginBottom: '0.3rem' }}>
+            Lab Terms (Plain English)
+          </div>
+          <div className="lab-grid-2" style={{ gap: '0.25rem 0.85rem' }}>
+            <div style={{ minWidth: 0 }}>
+              <strong>SLO &amp; P99:</strong> <code>SLO</code> (Service Level Objective) = target latency budget (&lt;
+              30 ms); <code>P99</code> = 99th-percentile latency (99% of requests complete faster).
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>ZSET, ZADD &amp; ZREVRANGE:</strong> <code>ZSET</code> = Redis Sorted Set storing{' '}
+              <code>(post_id, timestamp)</code>; <code>ZADD</code> inserts a post ID; <code>ZREVRANGE</code> reads the
+              newest IDs in reverse order.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>MGET &amp; VIP:</strong> <code>MGET</code> = Redis Multi-Get fetching 50 hydrated post payloads in
+              1 round-trip; <code>VIP</code> = Very Important Person celebrity (&gt; 100k followers) served via Pull
+              outbox.
+            </div>
+          </div>
         </div>
 
         {/* POE Step Summary & Verdict */}

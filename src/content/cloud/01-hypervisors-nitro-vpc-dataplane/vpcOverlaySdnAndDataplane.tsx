@@ -238,14 +238,29 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
         {
           id: 'underlay-vs-vpc-overlay-sdn',
           title: 'Physical Underlay vs. VPC Overlay Software-Defined Networking (SDN)',
-          subtitle:
-            'Why Top-of-Rack (ToR) switches route only substrate addresses while Nitro cards use Elastic Network Interfaces (ENIs), Virtual Extensible LAN (VXLAN) or Geneve, Equal-Cost Multi-Path (ECMP), Direct Memory Access (DMA) Virtual Functions (VFs), Security Groups (SGs), and User Datagram Protocol (UDP) tunnels',
+          subtitle: 'Separating physical rack routing from virtual tenant ENI addresses via encapsulation and mapping',
           tag: 'Internals · Overlay SDN',
           fragments: 2,
           takeaway:
             'Separating an immutable substrate underlay from a tunneled VPC overlay lets millions of tenants reuse 10.0.0.0/16 without polluting physical ToR/BGP routing tables.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Acronym Primer:</strong> <strong>ToR</strong> = Top-of-Rack switch; <strong>BGP</strong> = Border
+                Gateway Protocol; <strong>ECMP</strong> = Equal-Cost Multi-Path routing across spine links;{' '}
+                <strong>ENI</strong> = Elastic Network Interface (VM virtual NIC); <strong>SG</strong> = Security Group
+                firewall; <strong>VXLAN / Geneve</strong> = UDP tunnel protocols wrapping tenant frames inside outer
+                substrate headers.
+              </div>
               <VpcOverlayArchitectureSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -279,20 +294,26 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <strong>Underlay / Overlay split</strong> scales cloud datacenters:
+                <strong>Walk through the two-layer packet journey in the diagram above:</strong>
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Zero tenant-induced BGP churn:</strong> Physical spine/leaf routers only learn per-rack or
-                  per-host substrate routes (typically IPv6). Even if 10,000 customers launch overlapping{' '}
-                  <code>10.0.0.0/16</code> VPCs at the exact same second, ToR switches see zero new prefixes!
+                  <strong>Inner Packet Emission:</strong> Tenant VM A sends a normal IPv4 packet{' '}
+                  <code>10.0.1.5 → 10.0.2.9</code> through its ENI directly to <em>Nitro VPC Card A</em>.
                 </li>
                 <li>
-                  <strong>Local-cache miss path:</strong> The Nitro VPC card caches active flow mappings in SRAM/DRAM on
-                  the card; only the very first packet of an unseen destination queries the regional mapping service (or
-                  triggers a control-plane push).
+                  <strong>Mapping Lookup &amp; Encapsulation:</strong> Nitro Card A enforces outbound Security Groups,
+                  queries the <em>Distributed IP Mapping Service</em> for <code>(VPC_42, 10.0.2.9)</code>, learns it
+                  lives on substrate host <code>2001:db8::B</code>, and wraps the inner packet inside an outer UDP/Geneve
+                  header. Physical ToR and spine switches route purely on <code>::A → ::B</code> using ECMP—never
+                  learning millions of tenant <code>10.0.0.0/16</code> prefixes.
                 </li>
-              </ul>
+                <li>
+                  <strong>Decapsulation at Destination:</strong> <em>Nitro VPC Card B</em> validates the VPC ID and
+                  ingress Security Group, strips the outer Geneve envelope, and DMAs the clean inner frame into Tenant
+                  VM B’s Virtual Function.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Anti-Spoofing at the Hardware Edge">
                 Because the Nitro card owns the ENI’s identity, even a compromised guest kernel with raw socket privileges
                 cannot spoof another tenant’s VPC ID or source IP on the physical fabric.
@@ -465,7 +486,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
                 {
                   label: 'Why PMTUD Blackholes Stall Bulk Transfers Silently',
                   tex: '\\text{TCP SYN/ACK (60 B)} < 1500\\text{ B (passes)} \\quad \\text{vs.} \\quad \\text{TLS/HTTP Data (1500 B} + 50\\text{ B)} > 1500\\text{ B} \\xrightarrow{\\text{ICMP 3/4 blocked}} \\text{RTO Hang}',
-                  note: 'With Don’t Fragment (DF=1) set, routers drop oversized frames and send ICMP Type 3 Code 4; if a firewall drops ICMP, TCP handshakes succeed yet large responses stall forever.',
+                  note: 'With Don’t Fragment (DF=1) set, routers drop oversized frames and send ICMP Type 3 Code 4; if a firewall drops ICMP, TCP handshakes succeed yet large responses stall in a Retransmission Timeout (RTO) hang.',
                 },
               ]}
             />
@@ -541,9 +562,23 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           notes: (
             <>
               <p>
-                Also watch out for the classic trap in Option D: standard 802.1Q VLANs only support 4,096 IDs (not 16M)
-                and cannot span Layer-3 routed spines across a datacenter.
+                <strong>Walk through why Option A resolves the blackhole and why Options B, C, and D fail:</strong>
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A holds:</strong> Small control packets like TCP <code>SYN/ACK</code> (~60 B) fit
+                  comfortably inside the 1,500 B WAN link, so connections appear healthy. Once TLS sends a 1,500 B
+                  certificate segment, Geneve encapsulation adds 50+ B (<code>&gt;= 1,550 B</code>), exceeding the
+                  1,500 B physical MTU. With the IP Don’t Fragment (<code>DF=1</code>) bit set, routers drop the packet
+                  and return ICMP Type 3 Code 4 (<em>Fragmentation Needed</em>)—which the firewall silently discards.
+                  Clamping TCP MSS (or lowering inner interface MTU) keeps encapsulated frames ≤ 1,500 B.
+                </li>
+                <li>
+                  <strong>Why Options B, C, and D fail:</strong> Disabling outer UDP source-port hashing ruins ECMP load
+                  balancing without shrinking packet size (B); underlay switches never read inner <code>10.0.0.0/16</code>{' '}
+                  prefixes (C); and 802.1Q VLANs max out at 4,096 IDs rather than 16 million (D).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -568,8 +603,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
         {
           id: 'eni-routing-and-hairpin-cost-traps',
           title: 'Production Traps: Multi-ENI Asymmetry, NAT Gateway & TGW Hairpins',
-          subtitle:
-            'Tracing Elastic Network Interface (ENI) Reverse Path Filter (rp_filter) drops plus Network Address Translation (NAT) Gateway, Internet Gateway (IGW), and Transit Gateway (TGW) cross-Availability Zone (AZ) taxes to Amazon S3',
+          subtitle: 'Diagnosing Linux rp_filter drops and eliminating cross-AZ NAT Gateway and TGW fees',
           tag: 'SOTA · Routing & FinOps Traps',
           fragments: 0,
           takeaway:
@@ -667,8 +701,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
         {
           id: 'sota-dpus-srd-and-ebpf-dataplanes',
           title: 'State of the Art (SOTA): DPUs, Scalable Reliable Datagram (SRD) & eBPF/XDP',
-          subtitle:
-            'Hyperscaler Data Processing Units (DPUs), Scalable Reliable Datagram (SRD) Equal-Cost Multi-Path (ECMP) spraying, and host Extended Berkeley Packet Filter (eBPF) / eXpress Data Path (XDP) bypassing O(N) iptables',
+          subtitle: 'How DPUs, multi-path SRD packet spraying, and host eBPF/XDP eliminate tail-latency stalls',
           tag: 'SOTA · Modern Fabrics',
           fragments: 3,
           takeaway:
@@ -828,10 +861,27 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Walk through how Option C removes both network surcharges and why A, B, and D fail:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option C holds:</strong> Attaching a free VPC Gateway Endpoint for Amazon S3 injects an
+                  S3 prefix-list route straight into the Nitro VPC dataplane—bypassing both the{' '}
+                  <code>$0.045/GB</code> NAT Gateway processing charge and the <code>$0.01/GB</code> cross-AZ hop (saving{' '}
+                  <code>$4,400/mo</code>). Replacing Transit Gateway between the two high-volume same-AZ VPCs with
+                  direct VPC Peering eliminates the <code>$0.02/GB</code> TGW processing fee (saving <code>$800/mo</code>).
+                </li>
+                <li>
+                  <strong>Why Options A, B, and D fail:</strong> Strict <code>rp_filter=1</code> breaks dual-ENI routing
+                  and S3 still needs a Gateway Endpoint (A); routing through a NAT Gateway still incurs{' '}
+                  <code>$0.045/GB</code> processing even when zone-local (B); and swapping VFIO for QEMU/bastions adds
+                  latency without waiving AWS transfer billing (D).
+                </li>
+              </ul>
+              <p>
                 With bare-metal Nitro virtualization and VPC overlay dataplanes locked in, Chapter 3 builds Cloud Storage
                 (EBS, S3 &amp; EFS) atop Nitro NVMe/SRD, while Chapter 7 moves up to{' '}
-                <strong>Kubernetes Control Plane &amp; CNI/CSI Internals</strong> (<code>etcd</code> MVCC quotas,
-                API Server watch caches, scheduler filters, and Cilium eBPF socket bypass).
+                <strong>Kubernetes Control Plane &amp; CNI/CSI Internals</strong>.
               </p>
             </>
           ),

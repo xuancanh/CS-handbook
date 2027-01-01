@@ -276,15 +276,28 @@ export const managedRdsAuroraOwnershipAndQuorumTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <ResponsibilitySplitSvg />
+              <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.3rem' }}>
+                  Key Terms on This Canvas
+                </div>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>DBaaS (Database-as-a-Service):</strong> provider-managed database control plane (e.g.,{' '}
+                  <strong>Amazon RDS</strong> — Relational Database Service — or Google Cloud SQL).{' '}
+                  <strong>WAL (Write-Ahead Log):</strong> sequential durability log of every page change before data
+                  files update. <strong>Multi-AZ (Multi-Availability Zone):</strong> synchronous replication to a
+                  standby in a separate physical data-center zone. <strong>CDC (Change Data Capture):</strong> streaming
+                  committed row changes from the WAL to downstream clones or analytics.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">1. Worked Comparison: 3-Node Postgres</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Running self-managed PostgreSQL across 3 VMs requires configuring <strong>Patroni + etcd</strong>{' '}
-                      leader leases, <code>pgBackRest</code> Write-Ahead Log (WAL) shipping, kernel hugepages, and
-                      automated block-device fencing. Switching to <strong>Amazon RDS / Cloud SQL Multi-AZ</strong>{' '}
-                      hands those control loops to the provider’s fleet automation.
+                      leader leases, <code>pgBackRest</code> WAL shipping, kernel hugepages, and automated block-device
+                      fencing. Switching to <strong>Amazon RDS / Cloud SQL Multi-AZ</strong> hands those control loops
+                      to the provider’s fleet automation.
                     </p>
                   </div>
                 </Fragment>
@@ -306,11 +319,20 @@ export const managedRdsAuroraOwnershipAndQuorumTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the spectrum from left to right: <strong>EC2 + EBS</strong> gives total kernel control (custom
-                extensions, local NVMe RAID) at high SRE cost; <strong>RDS / Cloud SQL</strong> automates single-primary
-                relational operations; <strong>Amazon Aurora</strong> replaces EBS replication with a cloud-native
-                distributed storage quorum; and <strong>DynamoDB / Cloud Spanner</strong> manage horizontal sharding and
-                automatic partition splitting natively.
+                Walk across the three columns of the diagram from left to right to see how operational ownership shifts.
+                In <strong>Column 1 (Self-Managed on VMs)</strong>, running PostgreSQL on raw EC2 + EBS gives full OS
+                and kernel control (custom extensions, local NVMe RAID), but your team owns OS patching, Patroni/etcd
+                quorum fencing, and <code>pgBackRest</code> WAL shipping scripts. In{' '}
+                <strong>Column 2 (Managed Relational DBaaS)</strong>, RDS, Cloud SQL, and Aurora take over OS patching,
+                Multi-AZ failover, continuous S3 WAL backups for Point-in-Time Recovery (PITR), and Blue-Green engine
+                upgrades. In <strong>Column 3 (Distributed Serverless DB)</strong>, DynamoDB and Cloud Spanner also
+                automate horizontal sharding, Paxos/Raft quorums, and zero-downtime rolling upgrades.
+              </p>
+              <p>
+                Yet look at the bottom line in every single column: <em>schema, indexes, queries, and connection-pool
+                sizing</em> remain <strong>YOU</strong>. Panel 1 contrasts the 3-node Patroni toil that DBaaS removes,
+                while Panel 2 flags the database-engine hazards (missing indexes, <code>max_connections</code> storms,
+                transaction-ID wraparound, hot partition keys) that still cause outages on managed platforms.
               </p>
               <Callout kind="invariant" title="Managed Storage ≠ Managed Concurrency">
                 Even on fully managed RDS or Aurora, the database engine still runs inside a bounded Linux VM with
@@ -391,9 +413,35 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
           notes: (
             <>
               <p>
-                Notice step 4: a classic managed-DB outage is <code>storage-full</code> caused not by table data, but by
-                an inactive CDC replication slot preventing PostgreSQL from recycling old WAL files.
+                Work through the four commands above to separate <strong>control-plane metadata</strong> (steps 1–2,
+                queried from the cloud API) from <strong>data-plane engine state</strong> (steps 3–4, queried over SQL):
               </p>
+              <ol>
+                <li>
+                  <strong>Topology &amp; PITR Watermark (Lines 1–4):</strong> <code>aws rds describe-db-instances</code>{' '}
+                  reveals which Availability Zone hosts the primary (<code>AvailabilityZone</code>) versus standby (
+                  <code>SecondaryAvailabilityZone</code>) and reports <code>LatestRestorableTime</code>—confirming that
+                  continuous S3 WAL shipping is healthy within ~5 minutes of wall clock.
+                </li>
+                <li>
+                  <strong>Control-Plane Drift (Lines 6–8):</strong>{' '}
+                  <code>describe-pending-maintenance-actions</code> flags upcoming OS kernel or minor engine patches.
+                  Mandatory maintenance triggers an automated failover during your maintenance window unless staged
+                  ahead of time.
+                </li>
+                <li>
+                  <strong>Writer vs. Standby &amp; Connection State (Lines 10–11):</strong> Inside PostgreSQL,{' '}
+                  <code>pg_is_in_recovery()</code> returns <code>false</code> on the writable primary and{' '}
+                  <code>true</code> on read replicas. Grouping <code>pg_stat_activity</code> by state immediately exposes{' '}
+                  <code>idle in transaction</code> leaks or active lock pileups.
+                </li>
+                <li>
+                  <strong>Orphaned CDC Slots (Lines 13–14):</strong> A classic managed-DB outage is{' '}
+                  <code>storage-full</code> caused not by table rows, but by an inactive Change Data Capture (CDC)
+                  logical replication slot (<code>active = false</code>) pinning old WAL segments until local storage
+                  hits 100% and the primary halts.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Control Plane vs. Data Plane', 'Multi-AZ Replication'],
@@ -437,10 +485,39 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
             />
           ),
           notes: (
-            <p>
-              With the operational boundary clear, Section 4.1.2 formalizes the mathematical bounds governing DBaaS
-              durability (<code>RPO</code>/<code>RTO</code> quorums) and connection-pool saturation (Little’s Law).
-            </p>
+            <>
+              <p>
+                Walk carefully through the scenario: migrating from EC2 + Patroni to RDS Multi-AZ removes infrastructure
+                toil, yet an abandoned CDC slot and 1,200 idle connections still took the database down. Evaluate each
+                choice against the responsibility split:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (b) is correct:</strong> AWS owns OS patching, Multi-AZ failover orchestration, and
+                  continuous S3 WAL archival, whereas replication-slot hygiene (dropping dead CDC slots so WAL can
+                  recycle) and connection pooling (preventing 1,200 idle backends from exhausting{' '}
+                  <code>max_connections</code> and RAM) remain customer-owned engine responsibilities.
+                </li>
+                <li>
+                  <strong>Option (a) is wrong:</strong> Managed relational DBaaS never rewrites bad SQL or drops
+                  application replication slots automatically, because the control plane cannot guess whether a paused
+                  CDC consumer plans to resume.
+                </li>
+                <li>
+                  <strong>Option (c) is wrong:</strong> RDS Multi-AZ runs a single-writer relational engine with a
+                  standby, not a horizontally sharded distributed database like Spanner or DynamoDB.
+                </li>
+                <li>
+                  <strong>Option (d) is wrong:</strong> RDS does not grant SSH root access or ask teams to run Patroni
+                  and <code>pgBackRest</code> manually.
+                </li>
+              </ul>
+              <p>
+                With the operational boundary clear, Section 4.1.2 next formalizes the mathematical bounds governing
+                DBaaS durability (<code>RPO</code>/<code>RTO</code> quorums) and connection-pool saturation (Little’s
+                Law).
+              </p>
+            </>
           ),
         },
       ],
@@ -470,41 +547,74 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
           takeaway:
             'A database guarantees RPO = 0 across k failures only when every commit synchronously intersects future read quorums (Vw + Vr > V), whereas RTO is lower-bounded by failure detection, fencing, WAL recovery, and endpoint cutover.',
           visual: (
-            <Derivation
-              title="Multi-AZ Quorum Intersection (RPO) & Failover Latency (RTO)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Strict Quorum Intersection Invariant',
-                  tex: 'V_w + V_r > V \\quad \\text{and} \\quad V_w > \\frac{V}{2}',
-                  note: 'With V storage replicas, requiring V_w write ACKs and V_r read responses guarantees at least V_w + V_r - V >= 1 up-to-date node survives in every read/recovery quorum.',
-                },
-                {
-                  label: 'Amazon Aurora 6-Copy, 3-AZ Quorum',
-                  tex: 'V = 6,\\; V_w = 4,\\; V_r = 3 \\implies V_w + V_r = 7 > 6',
-                  note: 'Each AZ holds 2 copies. Losing an entire AZ (2 copies) leaves 4 copies >= V_w (writes continue!), and losing AZ + 1 more node (3 lost) leaves 3 copies >= V_r for full RPO = 0 recovery.',
-                },
-                {
-                  label: 'Asynchronous Cross-Region RPO Bound',
-                  tex: '\\text{RPO}_{\\text{async}} \\le \\Delta t_{\\text{WAL\\_lag}} + \\Delta t_{\\text{shipping}}',
-                  note: 'Async read replicas or cross-region DR replicas avoid WAN commit RTTs, bounding data loss by the unshipped WAL tail delta t_WAL_lag at the instant of primary crash.',
-                },
-                {
-                  label: 'End-to-End Failover RTO Decomposition',
-                  tex: '\\text{RTO} = T_{\\text{detect}} + T_{\\text{fence}} + T_{\\text{WAL\\_redo}} + T_{\\text{DNS/proxy}}',
-                  note: 'Detection (10-30s) + epoch/STONITH fencing (1-5s) + standby WAL redo/crash recovery (2-30s) + DNS TTL / connection drain (1-60s) yields typical Multi-AZ RTO ~ 30-120 seconds.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
+                  Durability &amp; Recovery Definitions
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>RPO (Recovery Point Objective):</strong> maximum tolerable data loss measured in time after a
+                  crash (<code>RPO = 0</code> means zero committed transactions lost).{' '}
+                  <strong>RTO (Recovery Time Objective):</strong> maximum tolerable outage duration from primary failure
+                  until applications resume normal writes.
+                </p>
+              </div>
+              <Derivation
+                title="Multi-AZ Quorum Intersection (RPO) & Failover Latency (RTO)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Strict Quorum Intersection Invariant',
+                    tex: 'V_w + V_r > V \\quad \\text{and} \\quad V_w > \\frac{V}{2}',
+                    note: 'Where V = total storage replicas, V_w = synchronous write acknowledgments (ACKs) required to commit, and V_r = read/recovery responses required. By pigeonhole intersection, at least V_w + V_r - V >= 1 up-to-date replica is present in every read/recovery quorum.',
+                  },
+                  {
+                    label: 'Amazon Aurora 6-Copy, 3-AZ Quorum',
+                    tex: 'V = 6,\\; V_w = 4,\\; V_r = 3 \\implies V_w + V_r = 7 > 6',
+                    note: 'Each Availability Zone (AZ) stores 2 of the V = 6 copies. Losing an entire AZ (2 copies) leaves 4 >= V_w copies so writes continue; losing 1 AZ + 1 extra node (3 lost) still leaves 3 >= V_r copies for full RPO = 0 recovery.',
+                  },
+                  {
+                    label: 'Asynchronous Cross-Region RPO Bound',
+                    tex: '\\text{RPO}_{\\text{async}} \\le \\Delta t_{\\text{WAL\\_lag}} + \\Delta t_{\\text{shipping}}',
+                    note: 'Where RPO_async = worst-case data loss on async Disaster Recovery (DR) replicas, Δt_WAL_lag = age of unshipped WAL tail on the primary, and Δt_shipping = Wide Area Network (WAN) transit + archival delay. Avoids WAN commit Round-Trip Time (RTT) at the cost of non-zero data loss.',
+                  },
+                  {
+                    label: 'End-to-End Failover RTO Decomposition',
+                    tex: '\\text{RTO} = T_{\\text{detect}} + T_{\\text{fence}} + T_{\\text{WAL\\_redo}} + T_{\\text{DNS/proxy}}',
+                    note: 'Where T_detect = heartbeat failure-detection delay (10-30s), T_fence = old-primary fencing via STONITH (Shoot The Other Node In The Head) or storage epoch bump (1-5s), T_WAL_redo = standby WAL crash-recovery time (2-30s), and T_DNS/proxy = DNS TTL expiration or proxy re-route + connection drain (1-60s), totaling ~30-120s.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Contrast synchronous Multi-AZ quorum (<code>RPO = 0</code>, paying ~0.5–1.5 ms cross-AZ network RTT on
-                commit) with asynchronous cross-region replication (0 cross-region commit latency,{' '}
-                <code>RPO &gt; 0</code>). In <strong>Cloud Spanner</strong>, Paxos quorums span 3+ zones or regions and
-                use TrueTime uncertainty intervals to serialize global transactions without stale reads.
+                Step through all four equations in the derivation to connect durability math to real cloud topologies:
               </p>
+              <ol>
+                <li>
+                  <strong>Quorum Intersection (Step 1):</strong> Requiring <code>V_w + V_r &gt; V</code> guarantees
+                  mathematically that any set of <code>V_w</code> write-acknowledged replicas overlaps with any set of{' '}
+                  <code>V_r</code> recovery-read replicas by at least one node—preventing committed writes from ever
+                  disappearing across failovers.
+                </li>
+                <li>
+                  <strong>Aurora 6-Copy Quorum (Step 2):</strong> With 2 storage nodes in each of 3 AZs (<code>V = 6</code>
+                  ), setting <code>V_w = 4</code> and <code>V_r = 3</code> means an entire AZ outage leaves 4 healthy
+                  copies so writes do not even stall!
+                </li>
+                <li>
+                  <strong>Async DR Trade-Off (Step 3):</strong> Cross-region replication skips synchronous WAN round
+                  trips, bounding <code>RPO</code> by the unshipped WAL tail (<code>Δt_WAL_lag</code>) plus shipping
+                  delay (<code>Δt_shipping</code>).
+                </li>
+                <li>
+                  <strong>Failover RTO Budget (Step 4):</strong> Total outage time sums detection, fencing, WAL redo, and
+                  client re-routing. Note that <strong>Cloud Spanner</strong> runs Paxos quorums across 3+ zones or
+                  regions and uses TrueTime uncertainty intervals to serialize global transactions without stale reads.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Recovery Point Objective (RPO)', 'Recovery Time Objective (RTO)', 'Storage Quorum Intersection'],
@@ -543,17 +653,17 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
                       {
                         label: 'Little’s Law for Active DB Backends',
                         tex: 'L_{\\text{active}} = \\lambda_{\\text{qps}} \\cdot W_{\\text{query}}',
-                        note: 'At lambda = 20,000 QPS with average query service time W = 2 ms, only L = 20,000 * 0.002 = 40 backends are actively executing SQL at any instant!',
+                        note: 'Where L_active = average concurrently executing SQL backends, λ_qps = query arrival rate (queries/sec), and W_query = mean query service time (sec). At λ_qps = 20,000 QPS and W_query = 0.002 s (2 ms), only L_active = 40 backends are busy at once!',
                       },
                       {
                         label: 'Process-Per-Connection RAM Ceiling',
                         tex: 'M_{\\text{conn}} \\approx N_{\\text{conn}} \\times 10\\text{ MiB} + \\text{work\\_mem}',
-                        note: 'PostgreSQL forks a backend process per TCP connection (~9-12 MiB RSS each). 5,000 direct app connections burn ~50 GiB RAM before running a single query.',
+                        note: 'Where M_conn = total connection memory, N_conn = open client connections, ~10 MiB = per-backend Resident Set Size (RSS) forked by PostgreSQL, and work_mem = per-sort/hash working memory. 5,000 direct connections burn ~50 GiB RAM before running a single query.',
                       },
                       {
                         label: 'Optimal Pool Concurrency Heuristic',
                         tex: 'N_{\\text{opt}} \\approx 2 \\cdot N_{\\text{vCPU}} + N_{\\text{effective\\_spindles}}',
-                        note: 'Beyond ~100-200 active backends on a 32-vCPU instance, OS context switches and PostgreSQL ProcArrayLock / LWLock contention cause throughput to collapse while P99 spikes.',
+                        note: 'Where N_opt = optimal active backend pool count, N_vCPU = virtual CPU cores, and N_effective_spindles = concurrent storage I/O channels. Beyond ~100-200 active backends on a 32-vCPU host, OS context switches and ProcArrayLock / LWLock contention collapse throughput.',
                       },
                     ]}
                   />
@@ -601,13 +711,31 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
           notes: (
             <>
               <p>
-                Here is the deadly <strong>slow-query feedback loop</strong>: suppose a lock stall increases{' '}
-                <code>W_query</code> from <code>2 ms</code> to <code>200 ms</code>. By Little’s Law, <code>L</code> wants
-                to jump 100×. App pools panic and open up to <code>MaxClients</code> (e.g., 400 pods × 20 conns = 8,000),
-                crashing PostgreSQL into OOM or 100% spinlock CPU. A bounded connection proxy queues excess transactions
-                in lightweight user-space memory while keeping PostgreSQL at <code>80–120</code> active backends so it
-                can clear the backlog quickly.
+                Read the left derivation alongside the right <code>MetricChart</code> to see why connection-pool sizing
+                is physics, not guesswork:
               </p>
+              <ol>
+                <li>
+                  <strong>Queueing Physics (Left Derivation):</strong> At <code>20,000 QPS</code> and{' '}
+                  <code>2 ms</code> per query, Little’s Law says only <code>40</code> backends are actually executing
+                  SQL at any moment. Yet PostgreSQL forks a separate OS process (~10 MiB RSS) per TCP connection, so
+                  keeping 5,000 idle app sockets open directly wastes ~50 GiB of RAM.
+                </li>
+                <li>
+                  <strong>Throughput Cliff (Right Chart):</strong> On a 32-vCPU primary, <code>32</code> and{' '}
+                  <code>80</code> pooled backends hit <code>38k</code> and <code>46k QPS</code> with <code>1.1–1.9 ms</code>{' '}
+                  P99 latency. Push concurrency to <code>500</code> backends and lock contention cuts goodput in half (
+                  <code>24k QPS</code>); push to <code>3,000</code> backends and <code>ProcArrayLock</code> + context
+                  switching collapse throughput to <code>4k QPS</code> at <code>420 ms</code> P99!
+                </li>
+                <li>
+                  <strong>The Slow-Query Feedback Loop:</strong> If a lock stall raises <code>W_query</code> from{' '}
+                  <code>2 ms</code> to <code>200 ms</code>, <code>L</code> wants to jump 100×. Unpooled app pods open
+                  up to <code>MaxClients</code> (e.g., 400 pods × 20 = 8,000 sockets) and OOM-crash the DB. A bounded
+                  proxy queues excess work in lightweight user-space RAM while holding DB backends near{' '}
+                  <code>80–120</code> so the primary clears the backlog cleanly.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Little’s Law Queueing Bound'],
@@ -651,10 +779,36 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
             />
           ),
           notes: (
-            <p>
-              Next, Section 4.1.3 opens the black box of the DBaaS control plane itself: automated Multi-AZ failover
-              sequencing, continuous WAL shipping to object storage for PITR, and zero-downtime Blue-Green upgrades.
-            </p>
+            <>
+              <p>
+                Apply Little’s Law directly to the numbers in the scenario: <code>λ = 10,000 QPS</code> and{' '}
+                <code>W = 0.004 s</code> gives <code>L = 10,000 × 0.004 = 40</code> active backends in steady state:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (c) is correct:</strong> Steady state needs only <code>40</code> active SQL backends,
+                  whereas allowing <code>250 × 20 = 5,000</code> direct PostgreSQL processes burns ~50 GiB of the 64
+                  GiB host RAM (~10 MiB/process) and triggers <code>ProcArrayLock</code>/context-switch collapse when a
+                  100 ms lock spike wakes hundreds of backends simultaneously.
+                </li>
+                <li>
+                  <strong>Option (a) is wrong:</strong> Idle PostgreSQL backend processes still hold ~10 MiB RSS each,
+                  and raising <code>max_connections</code> invites OOM and lock thrash rather than eliminating queueing.
+                </li>
+                <li>
+                  <strong>Option (b) is wrong:</strong> Concurrency depends on QPS × service time, not pod count; pods
+                  do not require 1.6 active backends each, and lock spikes hurt the primary directly.
+                </li>
+                <li>
+                  <strong>Option (d) is wrong:</strong> <code>L = 4</code> undercounts by 10×, and lock spikes on a
+                  single-writer primary do not trigger storage quorum split-brain.
+                </li>
+              </ul>
+              <p>
+                Next, Section 4.1.3 opens the black box of the DBaaS control plane itself: automated Multi-AZ failover
+                sequencing, continuous WAL shipping to object storage for PITR, and zero-downtime Blue-Green upgrades.
+              </p>
+            </>
           ),
         },
       ],
@@ -684,75 +838,115 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
           takeaway:
             'Safe automated failover strictly fences the old primary (hypervisor power-off or storage epoch bump) BEFORE promoting the standby and flipping DNS/proxy routing.',
           visual: (
-            <SequenceDiagram
-              title="Multi-AZ Failover State Machine (Primary AZ-a → Standby AZ-b)"
-              actors={[
-                { id: 'app', label: 'App / Proxy', sublabel: 'DB Clients' },
-                { id: 'pri', label: 'Primary (AZ-a)', sublabel: 'Old Writer' },
-                { id: 'cp', label: 'DBaaS Control Plane', sublabel: 'Observer Quorum' },
-                { id: 'stby', label: 'Standby (AZ-b)', sublabel: 'Sync Replica' },
-                { id: 'dns', label: 'DNS / VIP', sublabel: '5–60s TTL' },
-              ]}
-              steps={[
-                {
-                  from: 'pri',
-                  to: 'stby',
-                  label: 'Sync WAL / Block Mirror',
-                  detail: 'In healthy state, every COMMIT replicates synchronously across AZ-a and AZ-b before ACK to client.',
-                  cost: '~0.8 ms RTT',
-                  kind: 'normal',
-                },
-                {
-                  from: 'pri',
-                  to: 'cp',
-                  label: 'Heartbeat Loss (AZ-a Fault)',
-                  detail: 'Observer quorum in AZ-b and AZ-c misses N consecutive health probes from Primary AZ-a.',
-                  cost: '10–30 s detect',
-                  kind: 'fault',
-                },
-                {
-                  from: 'cp',
-                  to: 'pri',
-                  label: 'Fence Old Primary (STONITH / Epoch)',
-                  detail: 'Control plane revokes storage lease / bumps epoch E+1 or stops Nitro VM so Primary AZ-a cannot write stale commits.',
-                  cost: '1–5 s fence',
-                  kind: 'fault',
-                },
-                {
-                  from: 'cp',
-                  to: 'stby',
-                  label: 'Promote Standby + WAL Redo',
-                  detail: 'Standby AZ-b replays any remaining WAL tail, opens read-write mode (pg_is_in_recovery() = false), and takes new epoch E+1.',
-                  cost: '5–25 s redo',
-                  kind: 'normal',
-                },
-                {
-                  from: 'cp',
-                  to: 'dns',
-                  label: 'Update CNAME / Proxy Route',
-                  detail: 'Control plane points prod-db.rds.amazonaws.com CNAME to Standby AZ-b IP (or notifies RDS Proxy topology cache).',
-                  cost: '5–60 s TTL',
-                  kind: 'return',
-                },
-                {
-                  from: 'app',
-                  to: 'stby',
-                  label: 'Reconnect & Resume Writes',
-                  detail: 'Clients honoring DNS TTL (or routed via RDS Proxy) land on AZ-b. Note: AZ-b buffer pool starts cold unless pre-warmed!',
-                  cost: 'RPO = 0',
-                  kind: 'return',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <SequenceDiagram
+                title="Multi-AZ Failover State Machine (Primary AZ-a → Standby AZ-b)"
+                actors={[
+                  { id: 'app', label: 'App / Proxy', sublabel: 'DB Clients' },
+                  { id: 'pri', label: 'Primary (AZ-a)', sublabel: 'Old Writer' },
+                  { id: 'cp', label: 'DBaaS Control Plane', sublabel: 'Observer Quorum' },
+                  { id: 'stby', label: 'Standby (AZ-b)', sublabel: 'Sync Replica' },
+                  { id: 'dns', label: 'DNS / VIP', sublabel: '5–60s TTL' },
+                ]}
+                steps={[
+                  {
+                    from: 'pri',
+                    to: 'stby',
+                    label: 'Sync WAL / Block Mirror',
+                    detail: 'In healthy state, every COMMIT replicates synchronously across AZ-a and AZ-b before ACK to client.',
+                    cost: '~0.8 ms RTT',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'pri',
+                    to: 'cp',
+                    label: 'Heartbeat Loss (AZ-a Fault)',
+                    detail: 'Observer quorum in AZ-b and AZ-c misses N consecutive health probes from Primary AZ-a.',
+                    cost: '10–30 s detect',
+                    kind: 'fault',
+                  },
+                  {
+                    from: 'cp',
+                    to: 'pri',
+                    label: 'Fence Old Primary (STONITH / Epoch)',
+                    detail: 'Control plane revokes storage lease / bumps epoch E+1 or stops Nitro VM (STONITH: Shoot The Other Node In The Head) so Primary AZ-a cannot write stale commits.',
+                    cost: '1–5 s fence',
+                    kind: 'fault',
+                  },
+                  {
+                    from: 'cp',
+                    to: 'stby',
+                    label: 'Promote Standby + WAL Redo',
+                    detail: 'Standby AZ-b replays any remaining WAL tail, opens read-write mode (pg_is_in_recovery() = false), and takes new epoch E+1.',
+                    cost: '5–25 s redo',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'cp',
+                    to: 'dns',
+                    label: 'Update CNAME / Proxy Route',
+                    detail: 'Control plane points prod-db.rds.amazonaws.com DNS CNAME (or Virtual IP, VIP) to Standby AZ-b IP and notifies RDS Proxy topology cache.',
+                    cost: '5–60 s TTL',
+                    kind: 'return',
+                  },
+                  {
+                    from: 'app',
+                    to: 'stby',
+                    label: 'Reconnect & Resume Writes',
+                    detail: 'Clients honoring DNS TTL (Time to Live) or routed via RDS Proxy land on AZ-b. Note: AZ-b buffer pool starts cold unless pre-warmed!',
+                    cost: 'RPO = 0',
+                    kind: 'return',
+                  },
+                ]}
+              />
+              <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
+                  Key Failover Acronyms on This Diagram
+                </div>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>STONITH (Shoot The Other Node In The Head):</strong> hard hypervisor power-off or storage
+                  reservation fence ensuring the old primary cannot commit stale writes.{' '}
+                  <strong>VIP (Virtual IP):</strong> floating IP address reassigned to the new primary.{' '}
+                  <strong>TTL (Time to Live):</strong> duration in seconds that client DNS resolvers cache the database
+                  IP before re-querying.
+                </p>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                Two subtle production details here: (1) on <strong>RDS Multi-AZ (2-node EBS)</strong>, the standby
-                actually recovers from a cold crash-recovery checkpoint unless using <strong>RDS Multi-AZ DB Cluster</strong>{' '}
-                (3 nodes with readable standbys) or <strong>Aurora</strong> (continuous warm read replicas with shared
-                storage); (2) during failover, every open TCP connection is reset—apps must implement bounded
-                exponential-backoff retries with jitter.
+                Trace the six steps of the <code>SequenceDiagram</code> in strict causal order—never skipping step 3:
+              </p>
+              <ol>
+                <li>
+                  <strong>Synchronous Mirror (Step 1):</strong> During normal operation, every transaction{' '}
+                  <code>COMMIT</code> waits ~0.8 ms for cross-AZ WAL/block acknowledgment from Standby AZ-b, locking in{' '}
+                  <code>RPO = 0</code>.
+                </li>
+                <li>
+                  <strong>Quorum Detection (Step 2):</strong> An observer quorum across healthy AZs waits 10–30 s of
+                  missed heartbeats before declaring AZ-a dead (preventing false failovers on brief packet drops).
+                </li>
+                <li>
+                  <strong>Mandatory Fencing (Step 3):</strong> Before promoting AZ-b, the control plane fences AZ-a via
+                  STONITH (hypervisor stop / EBS detach) or an epoch bump (<code>E → E+1</code>) so an isolated old
+                  primary cannot write divergent commits.
+                </li>
+                <li>
+                  <strong>Standby Promotion &amp; Redo (Step 4):</strong> AZ-b finishes replaying any remaining WAL tail
+                  and opens read-write mode.
+                </li>
+                <li>
+                  <strong>Endpoint Cutover &amp; Reconnect (Steps 5–6):</strong> DNS CNAME / VIP flips (subject to
+                  5–60 s TTL unless using a proxy), and every open client TCP socket resets—so apps must use bounded
+                  exponential-backoff retries with jitter.
+                </li>
+              </ol>
+              <p>
+                Subtle production detail: on <strong>2-node RDS Multi-AZ (EBS)</strong>, the standby recovers from a cold
+                buffer pool, whereas <strong>RDS Multi-AZ DB Cluster</strong> (3 nodes with readable standbys) and{' '}
+                <strong>Aurora</strong> keep standby caches warm.
               </p>
             </>
           ),
@@ -775,10 +969,10 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
                   <div className="panel-box">
                     <div className="panel-box-title">1. PITR Hydration &amp; Lazy Warmup Trap</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Restoring a <code>4 TiB</code> database via PITR creates a new instance in ~15 minutes by cloning
-                      the latest S3 EBS snapshot and replaying WAL up to <code>recovery_target_time</code>. However, EBS
-                      blocks hydrate <em>lazily</em> from S3 on first read—so initial table scans suffer 5–15× higher
-                      read latency unless pre-warmed.
+                      Restoring a <code>4 TiB</code> database via <strong>Point-in-Time Recovery (PITR)</strong> creates
+                      a new instance in ~15 minutes by cloning the latest S3 EBS snapshot and replaying WAL up to{' '}
+                      <code>recovery_target_time</code>. However, EBS blocks hydrate <em>lazily</em> from S3 on first
+                      read—so initial table scans suffer 5–15× higher read latency unless pre-warmed.
                     </p>
                   </div>
                 </Fragment>
@@ -790,8 +984,9 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Running in-place <code>pg_upgrade</code> on a 10 TiB database with millions of tables/files can
                       lock out traffic for 20+ minutes. A <strong>Blue-Green Deployment</strong> clones storage, runs{' '}
-                      <code>pg_upgrade</code> offline on Green, catches up via logical/CDC replication, verifies lag =
-                      0, and flips endpoints in &lt; 60 seconds.
+                      <code>pg_upgrade</code> offline on Green, catches up via logical Change Data Capture (CDC)
+                      replication, verifies lag = 0, and flips endpoints in &lt; 60 seconds (freeze Data Definition
+                      Language, DDL, during catch-up).
                     </p>
                   </div>
                 </Fragment>
@@ -800,6 +995,16 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
           ),
           notes: (
             <>
+              <p>
+                Compare the two sides of the diagram: <strong>Side A (PITR)</strong> pairs a periodic base snapshot at{' '}
+                <code>T0</code> with 16 MiB WAL segments shipped continuously to S3 every &le; 5 minutes—letting you
+                spin up a separate restored instance at any second before an accidental <code>DROP TABLE</code>, though
+                lazy EBS block hydration slows first-touch table scans until blocks warm from S3.{' '}
+                <strong>Side B (Blue-Green)</strong> eliminates 20-minute major-version upgrade outages by running{' '}
+                <code>pg_upgrade</code> on an isolated Green clone, streaming live writes via logical CDC until
+                replication lag hits zero, blocking Blue writes briefly, and swapping CNAME endpoints in under 60
+                seconds.
+              </p>
               <p>
                 Watch out for two operational caveats on Blue-Green upgrades: (1) PostgreSQL logical replication does{' '}
                 <strong>not</strong> replicate DDL statements (<code>ALTER TABLE</code>) automatically—schemas must be
@@ -862,10 +1067,38 @@ psql "$DB_URL" -c "SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_c
             />
           ),
           notes: (
-            <p>
-              Topic 4.2 next examines the data-plane components around the primary: connection-proxy fleets, Aurora/Neon
-              compute-storage disaggregation, split-brain failure modes, 2024–2026 SOTA, and live SQL triage.
-            </p>
+            <>
+              <p>
+                Notice that the scenario poses two distinct goals—upgrading a 6 TiB primary with &lt; 90 seconds of
+                downtime, and recovering a dropped table from 2 hours ago without discarding recent production writes:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (a) is correct:</strong> Blue-Green clones storage, runs <code>pg_upgrade</code> on
+                  Green offline with DDL frozen, executes <code>ANALYZE</code> before cutover, and switches endpoints in
+                  &lt; 60 seconds. Meanwhile, PITR always creates a <em>new</em> isolated instance at{' '}
+                  <code>T_drop - 1m</code> from base snapshot + archived S3 WAL so you can export the dropped table
+                  back into prod safely.
+                </li>
+                <li>
+                  <strong>Option (b) is wrong:</strong> PITR never rolls back a live volume in-place, and doing so would
+                  erase the last 2 hours of valid commits.
+                </li>
+                <li>
+                  <strong>Option (c) is wrong:</strong> Copying raw v14 data-directory pages over S3 cannot convert
+                  PostgreSQL system catalogs to v16 format.
+                </li>
+                <li>
+                  <strong>Option (d) is wrong:</strong> PostgreSQL logical replication does not stream DDL (schema
+                  changes break catch-up), and <code>pg_upgrade</code> does not preserve planner stats.
+                </li>
+              </ul>
+              <p>
+                Topic 4.2 next examines the data-plane components around the primary: connection-proxy fleets,
+                Aurora/Neon compute-storage disaggregation, split-brain failure modes, 2024–2026 SOTA, and live SQL
+                triage.
+              </p>
+            </>
           ),
         },
       ],

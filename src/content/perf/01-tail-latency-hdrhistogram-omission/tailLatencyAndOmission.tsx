@@ -20,11 +20,11 @@ function BimodalVsTightDistributionSvg() {
     >
       {/* Left: Service A (Tight Unimodal) */}
       <rect x="14" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="30" y="33" fontSize="12" fontWeight="700" fill="var(--ok)">
-        A. Service A (Tight Unimodal) — Mean = 12 ms, P₅₀ = 10 ms
+      <text x="30" y="32" fontSize="11" fontWeight="700" fill="var(--ok)">
+        A. Service A (Unimodal) — Mean 12 ms, P₅₀ 10 ms
       </text>
-      <text x="30" y="49" fontSize="10" fill="var(--text-muted)">
-        99% of requests finish under 24 ms; predictable Service Level Objective (SLO)
+      <text x="30" y="48" fontSize="9.1" fill="var(--text-muted)">
+        99% finish under 24 ms; predictable Service Level Objective (SLO)
       </text>
 
       {/* Axes */}
@@ -70,11 +70,11 @@ function BimodalVsTightDistributionSvg() {
 
       {/* Right: Service B (Bimodal Tail) */}
       <rect x="420" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
-      <text x="436" y="33" fontSize="12" fontWeight="700" fill="var(--danger)">
-        B. Service B (Bimodal Tail) — Mean = 12 ms, P₅₀ = 10 ms
+      <text x="436" y="32" fontSize="11" fontWeight="700" fill="var(--danger)">
+        B. Service B (Bimodal) — Mean 12 ms, P₅₀ 10 ms
       </text>
-      <text x="436" y="49" fontSize="10" fill="var(--text-muted)">
-        Identical mean &amp; median! Yet 1.5% hit a 500 ms Garbage Collection (GC) pause
+      <text x="436" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Same mean &amp; median, yet 1.5% hit a 500 ms GC pause!
       </text>
 
       {/* Axes */}
@@ -151,11 +151,11 @@ function ServiceVsResponseTimeSvg() {
 
       {/* Wait segment W */}
       <rect x="74" y="72" width="380" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.7" />
-      <text x="264" y="88" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        W = 485 ms (First-In, First-Out Queue + Socket Backlog)
+      <text x="264" y="88" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        W = 485 ms (FIFO Queue + Socket Backlog)
       </text>
-      <text x="264" y="102" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Invisible to in-handler timers! Stalled behind earlier requests or GC pause
+      <text x="264" y="102" textAnchor="middle" fontSize="8.7" fill="var(--text-secondary)">
+        Hidden from handler timers! Stuck behind earlier work or GC pause
       </text>
 
       {/* Handler starts */}
@@ -203,11 +203,11 @@ function ClosedVsOpenLoopSvg() {
     >
       {/* Left: Closed-Loop (wrk) */}
       <rect x="14" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
-      <text x="30" y="32" fontSize="11.8" fontWeight="700" fill="var(--danger)">
+      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         A. Closed-Loop (wrk) — Coordinated Omission (CO)
       </text>
-      <text x="30" y="48" fontSize="9.8" fill="var(--text-muted)">
-        Client waits for reply before sending next request → synchronizes with stall!
+      <text x="30" y="48" fontSize="9" fill="var(--text-muted)">
+        Client waits for reply before next send → locks step with stall!
       </text>
 
       {[0, 1, 2].map((i) => (
@@ -224,10 +224,10 @@ function ClosedVsOpenLoopSvg() {
       ))}
       {/* One stalled request spanning 500 ms */}
       <rect x="112" y="76" width="168" height="28" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
-      <text x="196" y="94" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        1 stalled req (500 ms)
+      <text x="196" y="94" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        1 stalled (500 ms)
       </text>
-      <text x="196" y="122" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="196" y="122" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         ✗ 49 expected arrivals NEVER SENT
       </text>
       {[0, 1, 2].map((i) => (
@@ -244,11 +244,11 @@ function ClosedVsOpenLoopSvg() {
       ))}
 
       <rect x="30" y="138" width="354" height="38" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="207" y="155" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">
+      <text x="207" y="155" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--danger)">
         1 slow / 151 total = 0.66% → P₉₉ = 10 ms (LIES!)
       </text>
-      <text x="207" y="169" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Load generator politely stopped sending during the outage
+      <text x="207" y="169" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Load generator politely paused sending during the outage
       </text>
 
       {/* Right: Open-Loop (wrk2) */}
@@ -256,8 +256,8 @@ function ClosedVsOpenLoopSvg() {
       <text x="436" y="32" fontSize="11.8" fontWeight="700" fill="var(--ok)">
         B. Open-Loop (wrk2) — Fixed Arrival Rate (100 RPS)
       </text>
-      <text x="436" y="48" fontSize="9.8" fill="var(--text-muted)">
-        Client fires on strict 10 ms clock ticks, independent of server pauses
+      <text x="436" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Client fires on strict 10 ms ticks, independent of stalls
       </text>
 
       {[0, 1, 2].map((i) => (
@@ -593,9 +593,18 @@ export const tailLatencyAndOmissionTopic: Topic = {
           notes: (
             <>
               <p>
-                Option C is a common trap: probabilities don’t add linearly (<code>50 × 1%</code>)—they compound as{' '}
-                <MathFormula tex="1 - (1 - p)^N" />. And Service Time <MathFormula tex="S" /> strictly excludes queue
-                wait time <MathFormula tex="W" />.
+                <strong>Walk through the math step by step:</strong> With <MathFormula tex="N = 50" /> independent
+                parallel RPCs each failing their <code>100 ms</code> target with probability{' '}
+                <MathFormula tex="p = 0.01" />, all 50 succeed within <code>100 ms</code> with probability{' '}
+                <MathFormula tex="0.99^{50} \approx 0.605" />—so <MathFormula tex="1 - 0.605 = 39.5\%" /> of parent
+                requests miss! Option C is a common trap: independent probabilities do not add linearly (
+                <code>50 × 1%</code>), they compound multiplicatively via <MathFormula tex="1 - (1 - p)^N" />.
+              </p>
+              <p>
+                Meanwhile, backend handler middleware timers start only <em>after</em> the OS kernel accepts the
+                connection and a thread pulls the request off the worker queue—so they measure Service Time{' '}
+                <MathFormula tex="S = 5\text{ ms}" /> while missing the <code>195 ms</code> Wait Time{' '}
+                <MathFormula tex="W" />!
               </p>
             </>
           ),
@@ -754,11 +763,25 @@ export const tailLatencyAndOmissionTopic: Topic = {
           notes: (
             <>
               <p>
-                Look at Step 4 vs. Step 5: in the closed-loop run, the server was frozen for{' '}
-                <code>25%</code> of the total wall-clock test duration (<code>500 ms / 2,000 ms</code>), yet{' '}
-                <code>P₉₉</code> reported <code>10 ms</code>! Only <code>Max = 500 ms</code> hinted that anything went
-                wrong, and many dashboards filter out <code>Max</code> as a "single noisy outlier."
+                Trace this 2-second sequence diagram row by row so the arithmetic clicks cleanly. Before{' '}
+                <code>t = 500 ms</code>, both clients issue 50 healthy <code>10 ms</code> requests. At{' '}
+                <code>t = 500 ms</code>, the server enters a <code>500 ms</code> Stop-The-World (STW) Garbage
+                Collection pause:
               </p>
+              <ul>
+                <li>
+                  <strong>Closed-loop (<code>wrk</code>):</strong> Blocks waiting for request #50 until{' '}
+                  <code>t = 1,000 ms</code>, skipping the 49 scheduled ticks at <code>510..990 ms</code>. Over 2 seconds,
+                  it records only 151 samples (1 slow out of 151 = <code>0.66%</code>), so{' '}
+                  <code>P₉₉ = 10 ms</code>!
+                </li>
+                <li>
+                  <strong>Open-loop (<code>wrk2</code>):</strong> Keeps firing every <code>10 ms</code>, queuing all 50
+                  arrivals behind the freeze. When the server wakes up at <code>1,000 ms</code>, those 50 requests
+                  complete with response times <code>510, 500, ..., 20 ms</code> (25% of 200 samples), exposing{' '}
+                  <code>P₉₉ = 490 ms</code>!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -881,10 +904,16 @@ for (int i = 0; i < total_reqs; i++) {
           notes: (
             <>
               <p>
-                Notice why Options A, B, and C all fail: scaling closed-loop goroutines increases healthy samples in the
-                exact same proportion as stalled ones; busy-waiting still blocks on <code>callAPI()</code>; and
-                in-handler server timers measure Service Time <MathFormula tex="S" /> while missing queue wait{' '}
-                <MathFormula tex="W" />.
+                Walk through why Option D is the exact root cause and fix: inside each of the 32 goroutines,{' '}
+                <code>time.Sleep(10 ms)</code> only begins <em>after</em> <code>callAPI()</code> returns. During a{' '}
+                <code>400 ms</code> pause, every goroutine stops calling <code>callAPI()</code> and misses ~40 scheduled
+                ticks—classic Coordinated Omission.
+              </p>
+              <p>
+                Notice why Options A, B, and C all fail: scaling closed-loop goroutines from 32 to 512 increases healthy
+                samples in the exact same proportion as stalled ones (still ~0.66% slow); busy-waiting still blocks on{' '}
+                <code>callAPI()</code>; and in-handler server timers measure Service Time <MathFormula tex="S" /> while
+                missing queue wait <MathFormula tex="W" />.
               </p>
             </>
           ),

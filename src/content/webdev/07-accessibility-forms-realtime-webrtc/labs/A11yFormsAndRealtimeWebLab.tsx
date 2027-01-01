@@ -40,7 +40,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Modal Focus Trapping (inert) vs. Streaming aria-live Politeness',
     snippet: '<dialog aria-modal="true"> + background[inert] | #ai-stream[aria-live="assertive"]',
     questionStem:
-      'A modal dialog traps Tab/Shift+Tab between its Close and Save buttons while background DOM is marked inert. Meanwhile, an Artificial Intelligence (AI) token stream appends words into an aria-live="assertive" div. What happens when the user presses Tab on Save, then Escape?',
+      'A modal dialog traps Tab/Shift+Tab between its Close and Save buttons while the background Document Object Model (DOM) is marked inert. Meanwhile, an Artificial Intelligence (AI) token stream appends words into an aria-live="assertive" div. What happens when the user presses Tab on Save, then Escape?',
     options: [
       {
         id: 'trap-ok-politeness-bug',
@@ -83,7 +83,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'resume-12mib',
-        label: 'Resumes PATCH at 12 MiB because TCP ACKed 2 MiB of Chunk 3 before the 503',
+        label: 'Resumes PATCH at 12 MiB because Transmission Control Protocol (TCP) ACKed 2 MiB of Chunk 3 before the 503',
       },
     ],
     correctId: 'resume-10mib',
@@ -102,7 +102,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Server-Sent Events (SSE) Over HTTP/2 & Cellular Handoff Recovery',
     snippet: 'Content-Type: text/event-stream | retry: 1500 | events id: 42, 43 → Wi-Fi drops',
     questionStem:
-      'An LLM token stream over Server-Sent Events (SSE) sends retry: 1500 and events id: 42, id: 43 before a Wi-Fi to 5G cellular handoff drops TCP. When native EventSource reconnects, what happens?',
+      'A Large Language Model (LLM) token stream over Server-Sent Events (SSE) sends retry: 1500 and events id: 42, id: 43 before a Wi-Fi to 5G cellular handoff drops Transmission Control Protocol (TCP). When native EventSource reconnects, what happens?',
     options: [
       {
         id: 'no-resume',
@@ -121,7 +121,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the HTTP/2 SSE stream: events id: 42 ("Hello") and id: 43 (" world") arrived; id: 44–45 are queued on the server when the phone switches from Wi-Fi to 5G cellular.',
       'Step 1 — Native Retry Timer: EventSource detects EOF/network change, waits the server-configured retry: 1500 ms (no custom JS timer needed), and opens a new HTTP/2 GET request.',
-      'Step 2 — Automatic Last-Event-ID Header: The browser automatically attaches Last-Event-ID: 43. The stateless SSE edge reads events > 43 from its short-TTL Redis Stream / ring buffer.',
+      'Step 2 — Automatic Last-Event-ID Header: The browser automatically attaches Last-Event-ID: 43. The stateless SSE edge reads events > 43 from its short Time to Live (TTL) Redis Stream via XREAD (stream consumer read command).',
       'Step 3 — Seamless Replay & Verdict: Tokens id: 44 and id: 45 stream immediately without duplicating 42–43 or re-invoking the expensive LLM inference pass.',
     ],
     verdictText:
@@ -141,11 +141,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'ws-drops-old',
-        label: 'RFC 6455 automatically discards older queued frames when RTT exceeds 200 ms',
+        label: 'RFC 6455 automatically discards older queued frames when Round-Trip Time (RTT) exceeds 200 ms',
       },
       {
         id: 'buffer-grows',
-        label: 'ws.bufferedAmount grows by ~54 KiB/tick (~10.8 MB in 2s), risking OOM unless gated by a high-water mark',
+        label: 'ws.bufferedAmount grows by ~54 KiB/tick (~10.8 MB in 2s), risking Out-of-Memory (OOM) unless gated by a high-water mark',
       },
     ],
     correctId: 'buffer-grows',
@@ -408,25 +408,25 @@ export function A11yFormsAndRealtimeWebLab() {
                   &lt;dialog aria-modal=&quot;true&quot;&gt;
                 </text>
 
-                <rect x="284" y="60" width="106" height="42" rx="6" fill="var(--bg-elevated)" stroke={showStep1 ? 'var(--ok)' : 'var(--accent-border)'} strokeWidth={showStep1 ? 2 : 1.3} />
-                <text x="337" y="80" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                <rect x="278" y="60" width="114" height="42" rx="6" fill="var(--bg-elevated)" stroke={showStep1 ? 'var(--ok)' : 'var(--accent-border)'} strokeWidth={showStep1 ? 2 : 1.3} />
+                <text x="335" y="80" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                   [Close] (First)
                 </text>
-                <text x="337" y="94" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--ok)' : 'var(--text-muted)'}>
+                <text x="335" y="94" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--ok)' : 'var(--text-muted)'}>
                   {showStep1 ? 'Tab wraps here ✓' : 'tabIndex=0'}
                 </text>
 
-                <rect x="414" y="60" width="108" height="42" rx="6" fill="var(--bg-elevated)" stroke={!showStep1 ? 'var(--accent)' : 'var(--border-strong)'} strokeWidth={!showStep1 ? 2 : 1.3} />
-                <text x="468" y="80" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                <rect x="412" y="60" width="114" height="42" rx="6" fill="var(--bg-elevated)" stroke={!showStep1 ? 'var(--accent)' : 'var(--border-strong)'} strokeWidth={!showStep1 ? 2 : 1.3} />
+                <text x="469" y="80" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                   [Save] (Last)
                 </text>
-                <text x="468" y="94" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">
+                <text x="469" y="94" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
                   {!showStep1 ? 'activeElement' : 'Tab wraps ←'}
                 </text>
 
                 {/* Wrap arrow */}
                 <path
-                  d="M 468 106 L 468 134 L 337 134 L 337 106"
+                  d="M 469 106 L 469 134 L 335 134 L 335 106"
                   fill="none"
                   stroke={showStep1 ? 'var(--ok)' : 'var(--accent)'}
                   strokeWidth="1.7"
@@ -464,22 +464,22 @@ export function A11yFormsAndRealtimeWebLab() {
                   #ai-stream (Live Region)
                 </text>
                 <rect x="574" y="60" width="206" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-                <text x="677" y="79" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                <text x="677" y="79" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                   {showVerdict ? 'aria-live="polite"' : 'aria-live="assertive"'}
                 </text>
-                <text x="677" y="94" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  {showVerdict ? 'aria-atomic="false" + sentence buffer' : 'Mutated every ~40 ms token'}
+                <text x="677" y="94" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                  {showVerdict ? 'aria-atomic="false" · sentence buf' : 'Mutated every ~40 ms token'}
                 </text>
 
                 <rect x="574" y="116" width="206" height="52" rx="6" fill="var(--bg-elevated)" stroke={showStep2 && !showVerdict ? 'var(--danger)' : 'var(--border)'} />
-                <text x="677" y="136" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill={showStep2 && !showVerdict ? 'var(--danger)' : showVerdict ? 'var(--ok)' : 'var(--text-secondary)'}>
+                <text x="677" y="136" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill={showStep2 && !showVerdict ? 'var(--danger)' : showVerdict ? 'var(--ok)' : 'var(--text-secondary)'}>
                   {showVerdict
                     ? 'Speaks after focus settles ✓'
                     : showStep2
                     ? 'INTERRUPT: "Clo—" cut off!'
                     : 'Screen Reader Speech Queue'}
                 </text>
-                <text x="677" y="154" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                <text x="677" y="154" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   {showVerdict
                     ? 'Zero modal announcement clash'
                     : showStep2
@@ -660,7 +660,7 @@ export function A11yFormsAndRealtimeWebLab() {
                   : !showStep2
                   ? 'Step 1: EventSource waits 1500 ms automatically → opens new HTTP/2 GET /chat/stream.'
                   : !showVerdict
-                  ? 'Step 2: Request includes header [Last-Event-ID: 43] → Server queries XREAD/ring buffer for id > 43.'
+                  ? 'Step 2: Request includes [Last-Event-ID: 43] → Server runs Redis XREAD (stream read) for id > 43.'
                   : 'Step 3: Events 44 & 45 resume seamlessly! Zero duplicate tokens and zero wasted LLM re-inference.'}
               </text>
               <text x="42" y="194" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -690,10 +690,10 @@ export function A11yFormsAndRealtimeWebLab() {
                 <text x="131" y="70" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                   App Producer
                 </text>
-                <text x="131" y="89" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+                <text x="131" y="89" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
                   {showVerdict ? 'Checks bufferedAmount < 256 KiB' : 'ws.send(64 KiB) / 10 ms'}
                 </text>
-                <text x="131" y="106" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                <text x="131" y="106" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   {showVerdict ? 'Coalesces deltas when full ✓' : 'Rate = 6.4 MB/s (non-blocking)'}
                 </text>
 

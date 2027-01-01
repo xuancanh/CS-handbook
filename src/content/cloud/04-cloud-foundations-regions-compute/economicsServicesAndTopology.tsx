@@ -317,6 +317,113 @@ function GlobalTopologySvg() {
   );
 }
 
+function VpcSubnetRoutingBasicsSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 246"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Virtual Private Cloud CIDR block split into an AZ-a Public Subnet with Internet Gateway and NAT Gateway and an AZ-b Private Subnet with an ENI and Route Table"
+    >
+      <defs>
+        <marker id="vpc1-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="vpc1-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="8" y="8" width="824" height="230" rx="11" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="24" y="30" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        Virtual Private Cloud (VPC) · CIDR: 10.0.0.0/16 (65,536 Private IPs inside one Region)
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Stateful Security Groups (SGs) wrap every ENI
+      </text>
+
+      {/* Public Subnet AZ-a */}
+      <rect x="24" y="46" width="248" height="176" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="148" y="66" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Public Subnet · AZ-a (10.0.1.0/24)
+      </text>
+      <text x="148" y="81" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Route: 0.0.0.0/0 → Internet Gateway (IGW)
+      </text>
+      <rect x="40" y="94" width="216" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="148" y="113" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        NAT Gateway (10.0.1.10)
+      </text>
+      <text x="148" y="129" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Translates private outbound IP → Public IP
+      </text>
+      <rect x="40" y="150" width="216" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="148" y="170" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Public Load Balancer / ENI
+      </text>
+      <text x="148" y="186" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+        ENI Private IP: 10.0.1.12
+      </text>
+      <text x="148" y="199" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+        Accepts inbound HTTPS from IGW
+      </text>
+
+      {/* Private Subnet AZ-b */}
+      <rect x="296" y="46" width="248" height="176" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="420" y="66" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        Private Subnet · AZ-b (10.0.2.0/24)
+      </text>
+      <text x="420" y="81" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Route: 0.0.0.0/0 → NAT Gateway
+      </text>
+      <rect x="312" y="94" width="216" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.2" />
+      <text x="420" y="113" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        App VM + Elastic Network Interface
+      </text>
+      <text x="420" y="129" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--accent)">
+        ENI IP: 10.0.2.25 (No Public IP!)
+      </text>
+      <text x="420" y="143" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        SG allows port 8080 from 10.0.1.0/24
+      </text>
+      <rect x="312" y="164" width="216" height="42" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="182" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
+        VPC Route Table (Evaluated Always)
+      </text>
+      <text x="420" y="197" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        10.0.0.0/16 → local (Direct across AZs)
+      </text>
+
+      {/* Internet / IGW column */}
+      <rect x="572" y="46" width="244" height="176" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="694" y="68" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--text)">
+        VPC Edge &amp; Internet Routing
+      </text>
+      <rect x="588" y="84" width="212" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="694" y="105" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Internet Gateway (IGW)
+      </text>
+      <text x="694" y="122" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        1:1 NAT for Public IPs ↔ Internet
+      </text>
+      <rect x="588" y="152" width="212" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="694" y="172" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+        Two Packet Rules in Practice
+      </text>
+      <text x="694" y="188" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        10.0.1.12 → 10.0.2.25: local (0 hops)
+      </text>
+      <text x="694" y="200" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        10.0.2.25 → Internet: via NAT → IGW
+      </text>
+
+      {/* Arrows */}
+      <line x1="272" y1="178" x2="310" y2="128" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#vpc1-arr-accent)" />
+      <line x1="544" y1="112" x2="586" y2="112" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#vpc1-arr-ok)" />
+    </svg>
+  );
+}
+
 export const economicsServicesAndTopologyTopic: Topic = {
   id: 'economics-services-and-topology',
   number: '1.1',
@@ -343,14 +450,28 @@ export const economicsServicesAndTopologyTopic: Topic = {
         {
           id: 'on-prem-vs-cloud-economics',
           title: 'On-Premise CapEx vs. Cloud OpEx: Elasticity, Peaks & Provisioning Lag',
-          subtitle:
-            'Why sizing private datacenters for peak traffic wastes Capital Expenditure (CapEx) while elastic Operating Expenditure (OpEx) trades unit price for agility',
+          subtitle: 'Why fixed hardware racks waste Capital Expenditure while elastic cloud capacity matches demand per second',
           tag: 'Concept · Cloud Economics',
           fragments: 2,
           takeaway:
             'Cloud economics turn fixed upfront CapEx and multi-month rack procurement into variable OpEx billed per second—winning whenever average-to-peak utilization is low or demand is unpredictable.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Vocabulary Primer:</strong> <strong>CapEx</strong> (Capital Expenditure) = buying physical racks
+                up front; <strong>OpEx</strong> (Operating Expenditure) = renting Virtual Machines (<strong>VMs</strong>,
+                isolated software computers) by the second; <strong>Spot Instance</strong> = spare provider capacity sold
+                at 60–90% off with a 2-minute reclaim warning.
+              </div>
               <EconomicsUtilizationSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -381,21 +502,24 @@ export const economicsServicesAndTopologyTopic: Topic = {
           notes: (
             <>
               <p>
-                Cloud computing is often misframed as "always cheaper per CPU hour than owning servers." In reality,
-                if a team runs a perfectly flat 24/7 workload at 90% utilization for 3+ years with predictable growth,
-                dedicated bare-metal colocation or long-term cloud commitments (Reserved Instances / Savings Plans)
-                beat On-Demand hourly prices.
+                <strong>How to read the diagram above:</strong> On the left (Panel A), an on-premise team buys a fixed
+                horizontal dashed line of servers sized for peak traffic. Whenever demand drops into the trough, the
+                orange shaded box (<em>65% Idle Waste</em>) represents hardware you already paid for sitting unused;
+                whenever a viral spike rises above the dashed line, users hit HTTP 503 errors because physical rack
+                delivery takes weeks. On the right (Panel B), the cloud matches supply to the blue demand curve in real
+                time—covering steady baseline load with discounted 1–3 year Savings Plans (green floor) and bursting onto
+                cheap Spot capacity (teal peak).
               </p>
               <ul>
                 <li>
-                  <strong>CapEx vs. OpEx:</strong> Owning hardware locks capital into 3–5 year depreciation schedules
-                  and forces sizing for peak demand plus provisioning lead time. Cloud OpEx converts compute into
-                  elastic per-second API calls with zero upfront hardware commitment.
+                  <strong>CapEx vs. OpEx nuance:</strong> Cloud is not automatically cheaper per CPU-hour than owned
+                  hardware. If a workload runs flat at 90% utilization 24/7 for 3+ years, dedicated colocation or
+                  committed Savings Plans beat On-Demand hourly rates.
                 </li>
                 <li>
-                  <strong>Statistical Multiplexing:</strong> Across millions of customers whose daily/seasonal peaks
-                  occur in different time zones and industries, a cloud provider achieves far higher aggregate cluster
-                  utilization than any single enterprise datacenter.
+                  <strong>Statistical Multiplexing:</strong> Across millions of customers whose daily and seasonal peaks
+                  occur in different time zones, a hyperscaler achieves far higher aggregate cluster utilization than
+                  any single enterprise datacenter.
                 </li>
               </ul>
               <Callout kind="production" title="The Cloud Repatriation Nuance">
@@ -480,8 +604,7 @@ export const economicsServicesAndTopologyTopic: Topic = {
         {
           id: 'service-ownership-spectrum',
           title: 'The Service Ownership Spectrum: IaaS, PaaS, FaaS & SaaS Boundaries',
-          subtitle:
-            'How Infrastructure as a Service (IaaS), Platform as a Service (PaaS), Function as a Service (FaaS), and Software as a Service (SaaS) shift operational burden',
+          subtitle: 'How IaaS, PaaS, FaaS, and SaaS shift OS, runtime, and scaling ownership to the provider',
           tag: 'Concept · Service Models',
           fragments: 2,
           takeaway:
@@ -598,11 +721,30 @@ export const economicsServicesAndTopologyTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always match pricing tier and service abstraction to <strong>workload shape</strong>: stateful 24/7
-              databases need managed PaaS + committed discounts, whereas stateless/checkpointable bursts belong on
-              autoscaled Spot fleets.
-            </p>
+            <>
+              <p>
+                Let us trace the arithmetic behind this scenario step by step:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Check the break-even utilization threshold:</strong>{' '}
+                  <code>u* = c_own / c_od = $0.30 / $0.50 = 60%</code>. Because the spiky transcoding pipeline averages{' '}
+                  <code>u = 18% &lt; 60%</code>, buying 200 peak on-premise racks leaves 82% of hardware idle every day—so{' '}
+                  <strong>Option A</strong> wastes CapEx.
+                </li>
+                <li>
+                  <strong>2. Match pricing tier to fault tolerance:</strong> Because video transcoding can checkpoint
+                  frames and handle a 2-minute reclaim notice, Spot Instances (<code>$0.11/hr</code>) slash worker cost by
+                  78% versus On-Demand, making <strong>Option B</strong> optimal—whereas <strong>Option C</strong> locks
+                  3-year reservations onto 4-hour bursts (paying 24/7 for 4-hour demand) and misplaces PostgreSQL into
+                  ephemeral FaaS.
+                </li>
+                <li>
+                  <strong>3. Avoid unnecessary hypervisor toil (Option D):</strong> Running 200 On-Demand servers 24/7
+                  and building a custom database hypervisor throws away both elasticity and managed PaaS automation.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -625,8 +767,7 @@ export const economicsServicesAndTopologyTopic: Topic = {
         {
           id: 'regions-azs-edge-topology',
           title: 'Global Cloud Topology: Regions, Availability Zones (AZs) & Edge Zones',
-          subtitle:
-            'Physical fault domains: independent Regional Control Planes, sub-100 km Availability Zones (AZs) with separate power/cooling/fiber, and Edge Points of Presence (POPs)',
+          subtitle: 'Physical fault domains across Regions, sub-100 km Availability Zones, and Edge POPs',
           tag: 'Mechanism · Fault Domains',
           fragments: 3,
           takeaway:
@@ -782,14 +923,29 @@ export const economicsServicesAndTopologyTopic: Topic = {
         {
           id: 'multi-az-quorum-vs-wan-sequence',
           title: 'Write Path Comparison: Intra-Region Multi-AZ Quorum vs. Async Cross-Region DR',
-          subtitle:
-            'Tracing synchronous Raft consensus inside one Region alongside asynchronous Disaster Recovery (DR) replication',
+          subtitle: 'Tracing synchronous 3-AZ Raft commits alongside asynchronous Disaster Recovery replication',
           tag: 'Mechanism · Consensus & DR',
           fragments: 0,
           takeaway:
             'Decoupling synchronous Multi-AZ quorum (1.4 ms, RPO = 0) from asynchronous Cross-Region shipping (84 ms background stream) delivers both low latency and regional Disaster Recovery.',
           visual: (
-            <SequenceDiagram
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>DR Metrics Defined:</strong> <strong>RPO (Recovery Point Objective)</strong> = maximum tolerable
+                data loss measured in time (e.g., <code>RPO = 0</code> means zero lost commits);{' '}
+                <strong>RTO (Recovery Time Objective)</strong> = maximum tolerable downtime from outage start until
+                service recovery.
+              </div>
+              <SequenceDiagram
               title="Hybrid Write Flow: Synchronous 3-AZ Quorum + Asynchronous Cross-Region Ship"
               actors={[
                 { id: 'client', label: 'Client / Edge', sublabel: 'TLS @ Edge POP' },
@@ -816,7 +972,7 @@ export const economicsServicesAndTopologyTopic: Topic = {
                   from: 'azb',
                   to: 'leader',
                   label: '3. Quorum Committed',
-                  detail: 'AZ-b persists to Non-Volatile Memory Express (NVMe) log and ACKs. Even if AZ-a loses utility power immediately after, committed state survives (Recovery Point Objective RPO = 0).',
+                  detail: 'AZ-b persists to Non-Volatile Memory Express (NVMe) log and ACKs. Even if AZ-a loses utility power immediately after, committed state survives (RPO = 0; failover completes within seconds = low RTO).',
                   kind: 'return',
                   cost: 'Durable',
                 },
@@ -836,26 +992,101 @@ export const economicsServicesAndTopologyTopic: Topic = {
                   cost: '84 ms async',
                 },
               ]}
-            />
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice why this hybrid pattern is the gold standard for globally distributed transactional services:
+                <strong>Walk through the five sequence arrows above:</strong>
               </p>
               <ul>
                 <li>
-                  <strong>AZ-level failure:</strong> Zero committed data lost (<code>RPO = 0</code>), and AZ-b wins
-                  leader election in seconds without human intervention.
+                  <strong>Steps 1–4 (Synchronous Intra-Region Quorum):</strong> The client request reaches the AZ-a leader,
+                  which replicates the Write-Ahead Log (WAL) over sub-2 ms metro dark fiber to AZ-b and AZ-c. Once a
+                  majority (2 of 3) flushes to NVMe, the write is durable against any single-AZ outage (<code>RPO = 0</code>
+                  ) and the client immediately receives <code>200 OK</code>—with automatic standby promotion keeping
+                  failover downtime (<code>RTO</code>) to seconds.
                 </li>
                 <li>
-                  <strong>Full-Region failure:</strong> Rare (~once per several years), handled by failing over DNS to
-                  <code>eu-west-1</code> with ~1 second async replication lag (<code>RPO ≈ 1s</code>), keeping
-                  steady-state latency 60× faster than synchronous global consensus.
+                  <strong>Step 5 (Asynchronous Cross-Region DR):</strong> The 84 ms transatlantic hop runs strictly in the
+                  background so global users never pay 84+ ms per commit, while still giving the remote region an ~1 s
+                  <code>RPO</code> recovery copy if an entire primary Region goes dark.
                 </li>
               </ul>
             </>
           ),
+        },
+        {
+          id: 'vpc-ip-subnets-and-routing-basics',
+          title: 'First Principles: VPC IP Addressing, Subnets, Route Tables & ENIs',
+          subtitle: 'How private CIDR blocks, per-AZ subnets, Route Tables, IGW/NAT, and ENIs isolate cloud networks',
+          tag: 'Mechanism · VPC Foundations',
+          fragments: 2,
+          takeaway:
+            'A VPC carves an isolated private CIDR block into AZ-pinned subnets wired by Route Tables, attaching VMs via Elastic Network Interfaces (ENIs) wrapped in stateful Security Groups.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <VpcSubnetRoutingBasicsSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. VPC, CIDR &amp; AZ-Pinned Subnets</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Virtual Private Cloud (VPC)</strong> is your isolated virtual network inside one Region,
+                      sized by a <strong>CIDR</strong> (Classless Inter-Domain Routing) range such as{' '}
+                      <code>10.0.0.0/16</code> (65,536 private IPs). You slice it into <strong>Subnets</strong>—each
+                      pinned to <em>one</em> AZ (e.g., <code>10.0.1.0/24</code> in AZ-a, <code>10.0.2.0/24</code> in
+                      AZ-b) so a subnet never spans two fault domains.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Route Tables, IGW/NAT, ENIs &amp; Security Groups
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Each VM attaches via an <strong>Elastic Network Interface (ENI)</strong>—a virtual NIC holding a
+                      private IP and wrapped in a stateful <strong>Security Group (SG)</strong> firewall. Subnet{' '}
+                      <strong>Route Tables</strong> keep <code>10.0.0.0/16 → local</code> private across AZs while
+                      sending <code>0.0.0.0/0</code> to an <strong>Internet Gateway (IGW)</strong> (public) or{' '}
+                      <strong>NAT Gateway</strong> (outbound-only private).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Trace the two concrete packet paths in the diagram above:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>East–West Private Traffic (<code>10.0.1.12 → 10.0.2.25</code>):</strong> The public load
+                  balancer ENI in AZ-a sends an HTTP request to the app VM ENI in AZ-b. Because{' '}
+                  <code>10.0.2.25</code> matches the VPC Route Table’s <code>10.0.0.0/16 → local</code> rule, traffic
+                  never touches the Internet Gateway or NAT Gateway—the cloud network fabric delivers it directly
+                  between AZs once the Security Group permits port <code>8080</code>.
+                </li>
+                <li>
+                  <strong>Private Outbound Patching (<code>10.0.2.25 → 0.0.0.0/0</code>):</strong> The app VM has no
+                  public IP, so inbound Internet connections cannot reach it. When it needs an OS security update, its
+                  subnet Route Table matches the default <code>0.0.0.0/0</code> route to the NAT Gateway in the public
+                  subnet, which translates the source IP and exits through the Internet Gateway.
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Foundation Before Chapter 2 Overlay Internals">
+                Every higher cloud abstraction—Kubernetes Pod networking (Container Network Interface, CNI), Network and
+                Application Load Balancers (NLB/ALB), and Multi-Account
+                Landing Zones—rides directly on VPC CIDR ranges, AZ-scoped subnets, Route Tables, and ENIs. Chapter 2
+                reveals how Nitro hardware cards implement this entire virtual network using Geneve packet encapsulation.
+              </Callout>
+            </>
+          ),
+          terms: ['Virtual Private Cloud (VPC)', 'CIDR', 'Elastic Network Interface (ENI)', 'Security Group (SG)'],
         },
         {
           id: 'check-global-topology-and-azs',
@@ -895,11 +1126,27 @@ export const economicsServicesAndTopologyTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always verify <code>aws ec2 describe-availability-zones</code> for the physical <code>ZoneId</code> (
-              <code>use1-az*</code>) when co-locating latency-critical cross-account services—and never put synchronous
-              consensus across continents unless your latency budget allows 100+ ms per commit.
-            </p>
+            <>
+              <p>
+                <strong>Walk through why Option D is correct and why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option D holds:</strong> AWS randomizes logical AZ names (<code>us-east-1a</code>,{' '}
+                  <code>us-east-1b</code>) independently per account to spread tenant load across physical buildings.
+                  Comparing physical <code>az-id</code> (<code>ZoneId</code> via{' '}
+                  <code>aws ec2 describe-availability-zones</code>, e.g., <code>use1-az4</code>) reveals that Account
+                  #1111 and Account #2222 actually landed in two different physical datacenters—explaining the 1.5 ms
+                  fiber RTT and <code>$0.02/GB</code> round-trip cross-AZ fee. Meanwhile, synchronous consensus must stay
+                  within one Region’s &lt;2 ms metro dark fiber rather than spanning an 84 ms transatlantic WAN.
+                </li>
+                <li>
+                  <strong>Why Options A, B, and C fail:</strong> Cross-account VPC peering does not add artificial
+                  1.5 ms Edge POP penalties (A); intra-AZ rack hops are ~0.15 ms, not 1.5 ms (B); and inter-Region WAN
+                  links are even more expensive than cross-AZ traffic while adding ~84 ms latency per commit (C).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

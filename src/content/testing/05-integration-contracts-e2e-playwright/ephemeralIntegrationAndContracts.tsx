@@ -4,6 +4,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   SequenceDiagram,
   CheckQuestion,
 } from '@/primitives';
@@ -391,7 +392,10 @@ export const ephemeralIntegrationAndContractsTopic: Topic = {
                         <strong>Schema Constraints:</strong> <code>NOT NULL</code>, <code>CHECK</code>, <code>FOREIGN KEY</code>, and <code>UNIQUE</code> violations never fire inside a Python <code>dict</code> or stub.
                       </li>
                       <li>
-                        <strong>MVCC Locking &amp; Isolation:</strong> <code>SELECT ... FOR UPDATE</code>, deadlocks, and serialization anomalies (<code>40001</code>) cannot be simulated faithfully by sequential mocks.
+                        <strong>MVCC Locking &amp; Isolation:</strong> In PostgreSQL,{' '}
+                        <strong>Multi-Version Concurrency Control (MVCC)</strong> gives each transaction a consistent
+                        row-version snapshot—so <code>SELECT ... FOR UPDATE</code> locks, deadlocks, and serialization
+                        conflicts (<code>40001</code>) cannot be simulated faithfully by sequential mocks.
                       </li>
                       <li>
                         <strong>ORM &amp; Wire Serialization:</strong> Lazy-loaded <code>DetachedInstanceError</code> and <code>UUID</code>/<code>Decimal</code> JavaScript Object Notation (JSON) encoding surface only across real driver round-trips.
@@ -760,9 +764,17 @@ def db_session(pg_engine):
           notes: (
             <>
               <p>
-                Keep a tiny smoke suite in staging if you want deployment-wiring checks, but never rely on shared
-                staging to discover Application Programming Interface (API) schema breaks across teams.{' '}
-                <strong>CDCT</strong> shifts schema break detection from multi-service staging down to fast, isolated
+                Compare Panels A and B in <code>StagingVsPactSvg</code>. In Panel A, four services share one live staging
+                cluster: a single broken deployment of <code>auth-svc</code> halts unrelated pull requests in{' '}
+                <code>orders-web</code>, <code>orders-api</code>, and <code>billing-svc</code> (with{' '}
+                <MathFormula tex="O(M^2)" /> cross-service breakage).
+              </p>
+              <p>
+                In Panel B, <strong>Consumer-Driven Contract Testing (CDCT)</strong> breaks that runtime lockstep:
+                Consumer Continuous Integration (CI) runs against a local mock server and publishes a{' '}
+                <code>pact.json</code> contract to the <strong>Pact Broker</strong>, while Provider CI later replays that
+                recorded contract in isolation against its own local ephemeral database. Keep a tiny smoke suite in
+                staging if you want deployment-wiring checks, but push API schema validation down into asynchronous
                 Provider CI.
               </p>
             </>
@@ -880,6 +892,14 @@ def db_session(pg_engine):
           notes: (
             <>
               <p>
+                Walk through the 5-step <code>SequenceDiagram</code> above: first, <code>orders-web</code> declares a
+                precondition state (<code>&quot;order ord-9 is PAID&quot;</code>) and hits the local Pact Mock Server,
+                which records the request and response matchers into a contract file tagged with Git hash{' '}
+                <code>@f01d</code>. Later and completely independently, <code>orders-api</code> downloads that contract,
+                runs its own <code>setup()</code> callback against an ephemeral Testcontainers DB, and replays the exact{' '}
+                <code>GET /v1/orders/ord-9</code> request—failing immediately if <code>totalCents</code> was renamed.
+              </p>
+              <p>
                 Notice a subtle Pact best practice: <strong>never assert exact dynamic values</strong> (like UUIDs or
                 timestamps) in Consumer contracts unless business logic depends on a specific enum or constant. Use
                 structural type matchers (<code>integer</code>, <code>string</code>, <code>regex</code>) so Provider
@@ -977,11 +997,22 @@ buf breaking --against 'https://github.com/acme/contracts.git#branch=main'`}
           notes: (
             <>
               <p>
-                Notice how <code>can-i-deploy</code> solves the classic microservice ordering hazard: even if Consumer
-                and Provider are developed in separate repositories, neither can be promoted to{' '}
-                <code>production</code> until the Broker matrix shows green compatibility with every counterpart
-                currently running in <code>production</code>.
+                Read the <code>PactMatrixSvg</code> table row by row to see how <code>can-i-deploy</code> prevents
+                split-version outages:
               </p>
+              <ul>
+                <li>
+                  <strong>Row 1 (<code>web @f01d</code> currently live in prod):</strong> Passes against{' '}
+                  <code>api @a11f</code> (also in prod), but <strong>FAILS</strong> against candidate{' '}
+                  <code>api @b29c</code> because <code>totalCents</code> was removed—so <code>can-i-deploy</code>{' '}
+                  blocks <code>api @b29c</code> from deploying alone.
+                </li>
+                <li>
+                  <strong>Row 2 (<code>web @c88e</code> on a feature branch):</strong> Expects the new{' '}
+                  <code>total_cents</code> field, so it passes only with <code>api @b29c</code>. Deploying both together
+                  (or keeping both fields temporarily via expand-and-contract) turns the release matrix green!
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -1078,11 +1109,13 @@ oasdiff breaking openapi-main.yaml openapi-pr.yaml`}</code>
           notes: (
             <>
               <p>
-                In large engineering organizations, the biggest operational failure when rolling out{' '}
-                <code>Testcontainers</code> is not correctness—it is <strong>CI runner memory exhaustion</strong> and
-                nested Docker-in-Docker (<code>DinD</code>) permission errors. Always measure{' '}
-                <code>docker stats</code> peak working set under load and size <code>-n</code> worker counts
-                explicitly.
+                Walk through the CLI commands on the left and the 2024–2026 architectures on the right: in large
+                organizations, the #1 operational failure when rolling out <code>Testcontainers</code> is{' '}
+                <strong>CI runner memory exhaustion</strong> (Linux Out-Of-Memory killer exit code <code>137</code>) when
+                unbounded parallel workers each boot a database container. Use <code>docker stats</code> to measure
+                per-container working set, cap parallel workers explicitly, or offload container creation to remote
+                daemons and <strong>Copy-on-Write (CoW) database branching</strong> (<code>Neon</code>/<code>Dolt</code>)
+                for sub-second multi-gigabyte test clones.
               </p>
             </>
           ),

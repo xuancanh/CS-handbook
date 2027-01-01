@@ -31,7 +31,7 @@ function WalVsShadowPagingSvg() {
         System R Shadow Paging (Lorie, 1977)
       </text>
       <text x="207" y="42" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
-        Copy-on-Write Page Table · Root Pointer Swap on Commit (No WAL)
+        Copy-on-Write (CoW) Page Table · Root Swap on Commit (No WAL)
       </text>
 
       <rect x="28" y="54" width="160" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
@@ -56,10 +56,10 @@ function WalVsShadowPagingSvg() {
         1. Force-at-commit: must flush P1 + full Page Table path before root swap.
       </text>
       <text x="40" y="175" fontSize="8.3" fill="var(--text-secondary)">
-        2. Physical clustering shattered: adjacent P1, P2 scatter across random blocks.
+        2. Clustering shattered: adjacent P1, P2 scatter to random blocks.
       </text>
       <text x="40" y="189" fontSize="8.3" fill="var(--text-secondary)">
-        3. Single root table blocks concurrent writers &amp; needs orphaned-block GC.
+        3. Single root blocks concurrent writers &amp; needs garbage collection.
       </text>
 
       {/* Right: WAL + Modern CoW Engines */}
@@ -68,7 +68,7 @@ function WalVsShadowPagingSvg() {
         WAL (In-Place) &amp; Modern CoW Rebirth
       </text>
       <text x="613" y="42" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
-        Keep sequential commit I/O + preserve clustering or separate WAL from CoW
+        Keep sequential commit I/O + clustering, or separate WAL from CoW
       </text>
 
       <rect x="434" y="54" width="358" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
@@ -87,13 +87,13 @@ function WalVsShadowPagingSvg() {
         Modern CoW Engines That Overcame System R’s Limits:
       </text>
       <text x="446" y="156" fontSize="8.3" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--text)">LMDB (B+Tree CoW):</tspan> Accepts 1-writer mutex for lock-free zero-copy
+        • <tspan fontWeight="700" fill="var(--text)">LMDB (B+Tree CoW):</tspan> Uses 1-writer mutex for lock-free zero-copy
       </text>
       <text x="454" y="169" fontSize="8.3" fill="var(--text-secondary)">
         readers &amp; crash-safe root-meta toggle (no WAL needed!).
       </text>
       <text x="446" y="185" fontSize="8.3" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--text)">Neon Pageserver:</tspan> Compute writes WAL only; async S3 CoW layers offload GC!
+        • <tspan fontWeight="700" fill="var(--text)">Neon Pageserver:</tspan> Compute logs WAL only; async S3 CoW layers do GC!
       </text>
     </svg>
   );
@@ -157,7 +157,7 @@ function CrashTransferFailureSvg() {
       {/* RAM Box Left */}
       <rect x="30" y="60" width="354" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="42" y="76" fontSize="9.2" fontWeight="700" fill="var(--accent)">
-        Volatile DRAM Buffer Pool (Lost on Power Cut ⚡)
+        Volatile Main Memory (DRAM) Buffer Pool (Lost on Power Cut ⚡)
       </text>
       <rect x="42" y="84" width="154" height="26" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="119" y="101" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -165,7 +165,7 @@ function CrashTransferFailureSvg() {
       </text>
       <rect x="210" y="84" width="162" height="26" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="291" y="101" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        P2 (B): $500 (not yet +$100)
+        P2 (B): $500 (not +$100)
       </text>
 
       {/* Arrow flush P1 */}
@@ -207,7 +207,7 @@ function CrashTransferFailureSvg() {
       {/* RAM Box Right */}
       <rect x="436" y="60" width="354" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="448" y="76" fontSize="9.2" fontWeight="700" fill="var(--ok)">
-        Volatile DRAM Buffer Pool (T1 COMMITTED ✓ — Wiped by ⚡)
+        Volatile Main Memory (DRAM): T1 COMMITTED ✓ — Wiped by ⚡
       </text>
       <rect x="448" y="84" width="154" height="26" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="525" y="101" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -233,7 +233,7 @@ function CrashTransferFailureSvg() {
         Disk P1 (A) = $500   |   Disk P2 (B) = $500
       </text>
       <text x="448" y="206" fontSize="9" fill="var(--text-secondary)">
-        Client got &quot;Transfer Confirmed&quot;, yet disk forgot it! We MUST REDO T1.
+        Client got &quot;Confirmed&quot;, yet disk forgot it! We MUST REDO T1.
       </text>
     </svg>
   );
@@ -303,7 +303,7 @@ function StealForceMatrixSvg() {
         ✗ Slowest runtime: random page I/O on every commit
       </text>
       <text x="192" y="126" fontSize="9.1" fill="var(--danger)">
-        ✗ Txns larger than Buffer Pool RAM crash with OOM!
+        ✗ Txns larger than Buffer Pool RAM hit Out-of-Memory!
       </text>
 
       {/* Cell 2: STEAL + FORCE */}
@@ -315,7 +315,7 @@ function StealForceMatrixSvg() {
         ✓ Handles huge transactions (&gt; Buffer Pool RAM)
       </text>
       <text x="496" y="110" fontSize="9.1" fill="var(--danger)">
-        ✗ Commit stalls on random data-page writes (poor OLTP)
+        ✗ Commit stalls on random page writes (slow OLTP)
       </text>
       <text x="496" y="126" fontSize="9.1" fill="var(--text-muted)">
         Needs Undo log to erase stolen uncommitted pages
@@ -351,7 +351,7 @@ function StealForceMatrixSvg() {
         ★ STEAL + NO-FORCE (Production Standard)
       </text>
       <text x="496" y="197" fontSize="9.2" fontWeight="600" fill="var(--text)">
-        Undo + Redo Required (WAL Protocol)
+        Undo + Redo via Write-Ahead Log (WAL)
       </text>
       <text x="496" y="215" fontSize="9" fill="var(--text-secondary)">
         ✓ Fastest OLTP: sequential WAL append on commit
@@ -360,7 +360,7 @@ function StealForceMatrixSvg() {
         ✓ Unlimited txn size: dirty pages evicted freely
       </text>
       <text x="506" y="248" fontSize="8.6" fill="var(--text-muted)">
-        (InnoDB &amp; SQL Server: ARIES; PG: Redo WAL + MVCC)
+        (PostgreSQL, MySQL InnoDB, SQL Server)
       </text>
     </svg>
   );
@@ -478,8 +478,8 @@ function WalTwoGoldenRulesSvg() {
 
       {/* Rule 2 Gate: WAL -> Client ACK */}
       <path d="M 370 198 C 560 198, 693 150, 693 95" fill="none" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#wal61_ruleOk)" />
-      <rect x="572" y="114" width="222" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="683" y="130" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
+      <rect x="562" y="114" width="236" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="680" y="130" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">
         RULE 2: ACK client ONLY after COMMIT fsync!
       </text>
     </svg>
@@ -700,11 +700,11 @@ function LsnAnatomySvg() {
 
       {/* flushedLSN Vertical Barrier */}
       <line x1="645" y1="36" x2="645" y2="132" stroke="var(--danger)" strokeWidth="2.4" strokeDasharray="4 2" />
-      <rect x="572" y="18" width="146" height="19" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="645" y="31" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="566" y="18" width="158" height="19" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="645" y="31" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--danger)">
         flushedLSN = 60 (On Disk)
       </text>
-      <text x="724" y="31" textAnchor="start" fontSize="8.2" fill="var(--text-muted)">
+      <text x="729" y="31" textAnchor="start" fontSize="8.2" fill="var(--text-muted)">
         RAM only ↓
       </text>
 
@@ -744,7 +744,7 @@ function LsnAnatomySvg() {
       {/* Bottom Right: Buffer Pool Page P2 (Blocked if pageLSN > flushedLSN) */}
       <rect x="544" y="152" width="262" height="100" rx="8" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="675" y="172" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
-        Hypothetical Page P9 (LSN 75)
+        Unflushed Page P9 (LSN 75 in RAM WAL)
       </text>
       <rect x="560" y="182" width="230" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
       <text x="675" y="198" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
@@ -787,22 +787,22 @@ function SharpVsFuzzyCheckpointSvg() {
         T1, T2 running…
       </text>
 
-      <rect x="214" y="46" width="376" height="56" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="402" y="67" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">
+      <rect x="206" y="46" width="388" height="56" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="400" y="67" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">
         ⛔ FREEZE ALL NEW TRANSACTIONS
       </text>
-      <text x="402" y="83" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        1. Drain active txns  →  2. Flush ALL dirty pages (GBs!)  →  3. Write CKPT
+      <text x="400" y="83" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        1. Drain active txns  →  2. Flush ALL dirty pages (GBs!)  →  3. Write Checkpoint
       </text>
-      <text x="402" y="96" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="400" y="96" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--danger)">
         Unusable in production OLTP!
       </text>
 
-      <rect x="602" y="52" width="180" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="692" y="71" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+      <rect x="604" y="52" width="178" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="693" y="71" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
         OLTP Resumes
       </text>
-      <text x="692" y="86" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="693" y="86" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Users already timed out!
       </text>
 
@@ -996,9 +996,10 @@ export const walAndDurabilityTopic: Topic = {
                       1. Undo Problem (Atomicity)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      If the buffer pool evicts dirty page <code>P1</code> belonging to an{' '}
-                      <strong>uncommitted</strong> transaction and power fails, disk reflects half a
-                      transfer. Recovery must <strong>Undo</strong> it.
+                      If the buffer pool evicts dirty page <code>P1</code> (holding Account A)
+                      belonging to an <strong>uncommitted</strong> transaction <code>T1</code> and
+                      power fails, disk reflects half a transfer. Recovery must{' '}
+                      <strong>Undo</strong> it.
                     </div>
                   </div>
                 </Fragment>
@@ -1008,9 +1009,10 @@ export const walAndDurabilityTopic: Topic = {
                       2. Redo Problem (Durability)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      If a transaction returns <code>COMMIT OK</code> while its dirty pages sit in
-                      RAM and power fails before disk flush, those edits vanish. Recovery must{' '}
-                      <strong>Redo</strong> them.
+                      If transaction <code>T1</code> returns <code>COMMIT OK</code> while dirty
+                      pages <code>P1</code> (A) and <code>P2</code> (B) sit only in volatile{' '}
+                      <strong>DRAM</strong> (main memory) and power fails, those edits vanish.
+                      Recovery must <strong>Redo</strong> them.
                     </div>
                   </div>
                 </Fragment>
@@ -1041,26 +1043,29 @@ export const walAndDurabilityTopic: Topic = {
               </p>
               <p>
                 Consider a classic <code>$100</code> bank transfer <code>T1</code> moving money from
-                Account A (on page <code>P1</code>) to Account B (on page <code>P2</code>):
+                Account A (stored on page <code>P1</code>) to Account B (stored on page{' '}
+                <code>P2</code>), illustrated in the two panels above:
               </p>
               <ul>
                 <li>
-                  <strong>Failure Mode A (Broken Atomicity):</strong> <code>T1</code> debits Account
-                  A (<code>$500 → $400</code>) in RAM. Before <code>T1</code> credits Account B or
-                  commits, memory pressure forces the buffer pool to evict dirty page{' '}
-                  <code>P1</code> to disk. Power fails immediately afterward. On reboot, Account A is{' '}
-                  <code>$400</code> and Account B is <code>$500</code> — <code>$100</code> was
-                  destroyed! The recovery manager needs enough durable information to{' '}
-                  <strong>Undo</strong> (roll back) <code>T1</code>&apos;s partial effect.
+                  <strong>Left Panel — Hazard A (Broken Atomicity):</strong> <code>T1</code> debits
+                  Account A (<code>$500 → $400</code>) in the volatile DRAM buffer pool. Before{' '}
+                  <code>T1</code> credits Account B or commits, memory pressure forces the buffer
+                  pool to evict dirty page <code>P1</code> to disk. Power fails immediately
+                  afterward. On reboot, disk shows <code>P1 = $400</code> and <code>P2 = $500</code>{' '}
+                  (total <code>$900 ≠ $1,000</code>) — <code>$100</code> vanished! The recovery
+                  manager needs enough durable information to <strong>Undo</strong> (roll back){' '}
+                  <code>T1</code>&apos;s partial effect.
                 </li>
                 <li>
-                  <strong>Failure Mode B (Lost Durability):</strong> <code>T1</code> updates both{' '}
-                  <code>P1</code> and <code>P2</code> in RAM and tells the client{' '}
-                  <code>COMMIT OK</code>. Because writing random data pages to disk is slow, the
-                  buffer pool holds <code>P1</code> and <code>P2</code> dirty in RAM. Power fails 5
-                  milliseconds later. On reboot, both accounts still hold <code>$500</code>. The
-                  recovery manager must <strong>Redo</strong> (re-apply) <code>T1</code>&apos;s
-                  committed edits.
+                  <strong>Right Panel — Hazard B (Lost Durability):</strong> <code>T1</code> updates
+                  both <code>P1 ($400)</code> and <code>P2 ($600)</code> in DRAM and tells the
+                  client <code>COMMIT OK</code>. Because writing random data pages to disk is slow,
+                  the buffer pool holds <code>P1</code> and <code>P2</code> dirty in RAM. Power
+                  fails 5 milliseconds later before the background flush runs. On reboot, both disk
+                  accounts still hold <code>$500</code> even though the client saw{' '}
+                  <code>Confirmed</code>. The recovery manager must <strong>Redo</strong> (re-apply){' '}
+                  <code>T1</code>&apos;s committed edits.
                 </li>
               </ul>
               <Callout kind="invariant" title="Crash Recovery’s Formal Goal">
@@ -1197,34 +1202,34 @@ export const walAndDurabilityTopic: Topic = {
                 items={[
                   {
                     label: 'Force (HDD)',
-                    sublabel: '5 random 8 KiB seeks (~8 ms each)',
+                    sublabel: 'Hard Disk Drive: 5 random 8 KiB seeks (~8 ms each)',
                     value: 40000,
                     displayValue: '~40,000 µs',
                     tone: 'danger',
                   },
                   {
                     label: 'Force (NVMe SSD)',
-                    sublabel: '5 random 8 KiB page writes + flush',
+                    sublabel: 'Non-Volatile Memory Express SSD: 5 random writes + flush',
                     value: 900,
                     displayValue: '~900 µs',
                     tone: 'warn',
                   },
                   {
                     label: 'No-Force + WAL (NVMe)',
-                    sublabel: '1 sequential 400 B log append + fsync',
+                    sublabel: '1 sequential 400 B log append + fsync() OS disk flush',
                     value: 180,
                     displayValue: '~180 µs',
                     tone: 'accent',
                   },
                   {
                     label: 'No-Force + Group Commit',
-                    sublabel: '100 commits amortized over 1 fsync',
+                    sublabel: '100 commits amortized over 1 fsync() (transactions/sec: TPS)',
                     value: 2,
                     displayValue: '~2 µs / txn',
                     tone: 'ok',
                   },
                 ]}
-                footnote="Illustrative commit-path storage latency. No-Force also coalesces 1,000 updates to a hot counter page into ONE eventual disk write!"
+                footnote="Illustrative commit-path storage latency for Online Transaction Processing (OLTP). No-Force also coalesces 1,000 updates to a hot counter page into ONE eventual disk write!"
               />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -1348,8 +1353,9 @@ export const walAndDurabilityTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Flush all WAL records of a transaction — including its <code>COMMIT</code>{' '}
-                      record — to stable disk <strong>BEFORE</strong> acknowledging{' '}
-                      <code>COMMIT</code> to the client. Guarantees we can always{' '}
+                      record — to stable disk via <code>fsync()</code> (the OS durable disk-flush
+                      barrier) <strong>BEFORE</strong> sending the commit acknowledgment (
+                      <code>ACK</code>) to the client. Guarantees we can always{' '}
                       <strong>Redo</strong> it!
                     </div>
                   </div>
@@ -1410,103 +1416,134 @@ export const walAndDurabilityTopic: Topic = {
           id: 'wal-worked-transfer-trace',
           title: 'Worked Trace: How WAL Repairs Hazard A & Hazard B',
           subtitle:
-            'Step through the $100 transfer (P1: $500→$400, P2: $500→$600) to see exact before/after log records undo an uncommitted eviction and redo a lost commit.',
+            'Step through the $100 transfer (P1: $500→$400, P2: $500→$600) with concrete Log Sequence Numbers (LSN 10, 20, 30) and page/dirty-table states.',
           tag: 'Worked Trace',
           takeaway:
-            'Each WAL update carries both a before-image (Undo) and an after-image (Redo), allowing recovery to repair both stolen uncommitted pages and lost RAM commits.',
+            'Each WAL update carries an LSN, before-image (Undo), and after-image (Redo); pageLSN and flushedLSN enforce Rule 1 before eviction and guide idempotent Redo after a commit.',
           visual: (
-            <StateTrace
-              title="Tracing $100 Transfer T1 Through WAL Rule 1 (Undo) & Rule 2 (Redo)"
-              columns={['Storage Component', 'Current State', 'Change']}
-              steps={[
-                {
-                  label: '1. RAM Edits',
-                  summary:
-                    'T1 modifies P1 & P2 in the Buffer Pool and appends two before/after WAL records to the RAM Log Buffer (not yet committed).',
-                  state: {
-                    'RAM Buffer Pool': 'P1=$400 (dirty), P2=$600 (dirty)',
-                    'RAM WAL Buffer': '[Rec#1: T1, P1, $500→$400], [Rec#2: T1, P2, $500→$600]',
-                    'Disk WAL File': 'empty',
-                    'Disk Data Pages': 'P1=$500, P2=$500',
-                    'Client Status': 'T1 in progress (no COMMIT)',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="lab-banner" style={{ padding: '0.45rem 0.72rem', fontSize: '0.78rem' }}>
+                <span>
+                  <strong>Key Counters:</strong> Each log entry gets a sequential{' '}
+                  <strong>LSN (Log Sequence Number)</strong> (<code>10, 20, 30</code>). Each page
+                  header stores <code>pageLSN</code> (newest edit applied); RAM tracks{' '}
+                  <code>flushedLSN</code> (newest WAL durable on disk) and the{' '}
+                  <strong>Dirty Page Table (DPT)</strong> (un-flushed pages + earliest{' '}
+                  <code>recLSN</code>).
+                </span>
+              </div>
+              <StateTrace
+                title="Tracing $100 Transfer T1 Through WAL Rule 1 (Undo) & Rule 2 (Redo)"
+                columns={['Storage Component', 'Current State', 'Change']}
+                steps={[
+                  {
+                    label: '1. RAM Edits',
+                    summary:
+                      'T1 debits P1 (Account A: $500→$400, LSN 10) and credits P2 (Account B: $500→$600, LSN 20) in RAM. Both pages enter the Dirty Page Table (DPT).',
+                    state: {
+                      'RAM Buffer Pool': 'P1=$400 (dirty, pageLSN=10), P2=$600 (dirty, pageLSN=20)',
+                      'Dirty Page Table (RAM)': '{ P1: recLSN=10, P2: recLSN=20 }',
+                      'RAM WAL Buffer': '[LSN 10: T1, P1, $500→$400], [LSN 20: T1, P2, $500→$600]',
+                      'Disk WAL (flushedLSN)': 'empty (flushedLSN = 0)',
+                      'Disk Data Pages': 'P1=$500 (pageLSN=0), P2=$500 (pageLSN=0)',
+                      'Client Status': 'T1 in progress (no COMMIT)',
+                    },
                   },
-                },
-                {
-                  label: '2. Hazard A (Steal)',
-                  status: 'fault',
-                  summary:
-                    'Eviction steals P1 to disk! Rule 1 forces Rec#1 to Disk WAL BEFORE P1 is written. Power fails before T1 commits.',
-                  state: {
-                    'RAM Buffer Pool': 'WIPED by power loss!',
-                    'RAM WAL Buffer': 'WIPED (Rec#2 lost; T1 never committed)',
-                    'Disk WAL File': '[Rec#1: T1, P1, before=$500, after=$400]',
-                    'Disk Data Pages': 'P1=$400 (stolen!), P2=$500',
-                    'Client Status': 'No COMMIT ACK — must UNDO',
+                  {
+                    label: '2. Hazard A (Steal)',
+                    status: 'fault',
+                    summary:
+                      'Eviction steals P1 to disk! Rule 1 checks P1.pageLSN (10) > flushedLSN (0), forcing LSN 10 to Disk WAL (flushedLSN=10) BEFORE P1 writes. Power fails before T1 commits!',
+                    state: {
+                      'RAM Buffer Pool': 'WIPED by power loss!',
+                      'Dirty Page Table (RAM)': 'WIPED (rebuilt on reboot)',
+                      'RAM WAL Buffer': 'WIPED (LSN 20 lost; T1 never committed)',
+                      'Disk WAL (flushedLSN)': '[LSN 10: T1, P1, before=$500, after=$400] (flushedLSN = 10)',
+                      'Disk Data Pages': 'P1=$400 (pageLSN=10, stolen!), P2=$500 (pageLSN=0)',
+                      'Client Status': 'No COMMIT ACK — must UNDO LSN 10',
+                    },
                   },
-                },
-                {
-                  label: '3. Hazard A Fixed',
-                  status: 'ok',
-                  summary:
-                    'On reboot, recovery sees Rec#1 in Disk WAL with NO COMMIT record. It restores Rec#1 before-image ($500) onto P1 — Atomicity restored!',
-                  state: {
-                    'RAM Buffer Pool': 'Warm recovery buffer',
-                    'RAM WAL Buffer': '—',
-                    'Disk WAL File': '[Rec#1: T1, P1, before=$500, after=$400] (No COMMIT)',
-                    'Disk Data Pages': 'P1=$500 (UNDONE!), P2=$500 (Total = $1,000)',
-                    'Client Status': 'T1 cleanly rolled back',
+                  {
+                    label: '3. Hazard A Fixed',
+                    status: 'ok',
+                    summary:
+                      'On reboot, recovery sees LSN 10 in Disk WAL with NO COMMIT record. It applies LSN 10’s before-image ($500) onto P1 — Atomicity restored!',
+                    state: {
+                      'RAM Buffer Pool': 'Warm recovery buffer',
+                      'Dirty Page Table (RAM)': 'Clean after recovery',
+                      'RAM WAL Buffer': '—',
+                      'Disk WAL (flushedLSN)': '[LSN 10: T1, P1, before=$500, after=$400] (No COMMIT)',
+                      'Disk Data Pages': 'P1=$500 (UNDONE!), P2=$500 (Total = $1,000)',
+                      'Client Status': 'T1 cleanly rolled back',
+                    },
                   },
-                },
-                {
-                  label: '4. Hazard B (No-Force)',
-                  status: 'fault',
-                  summary:
-                    'Now suppose T1 appends [Rec#3: T1 COMMIT]. Rule 2 fsync()s Rec#1..#3 to Disk WAL and ACKs client, while P1/P2 stay dirty in RAM. Power fails!',
-                  state: {
-                    'RAM Buffer Pool': 'WIPED (dirty P1=$400, P2=$600 lost!)',
-                    'RAM WAL Buffer': 'Flushed before ACK',
-                    'Disk WAL File': '[Rec#1: P1 $500→$400], [Rec#2: P2 $500→$600], [Rec#3: T1 COMMIT]',
-                    'Disk Data Pages': 'P1=$500, P2=$500 (stale on disk!)',
-                    'Client Status': 'Received COMMIT OK! (Must REDO)',
+                  {
+                    label: '4. Hazard B (No-Force)',
+                    status: 'fault',
+                    summary:
+                      'Now suppose T1 appends [LSN 30: T1 COMMIT]. Rule 2 fsync()s LSN 10, 20, 30 to Disk WAL (flushedLSN=30) and ACKs client, while P1/P2 stay dirty in RAM. Power fails!',
+                    state: {
+                      'RAM Buffer Pool': 'WIPED (dirty P1=$400, P2=$600 lost!)',
+                      'Dirty Page Table (RAM)': 'Was { P1:10, P2:20 } — WIPED',
+                      'RAM WAL Buffer': 'Flushed to disk before ACK',
+                      'Disk WAL (flushedLSN)': '[LSN 10: P1 $500→$400], [LSN 20: P2 $500→$600], [LSN 30: COMMIT] (flushedLSN=30)',
+                      'Disk Data Pages': 'P1=$500 (pageLSN=0), P2=$500 (pageLSN=0) — stale!',
+                      'Client Status': 'Received COMMIT OK! (Must REDO LSN 10 & 20)',
+                    },
                   },
-                },
-                {
-                  label: '5. Hazard B Fixed',
-                  status: 'ok',
-                  summary:
-                    'On reboot, recovery sees [Rec#3: T1 COMMIT] in Disk WAL. It replays Rec#1 and Rec#2 after-images onto P1 and P2 — Durability restored!',
-                  state: {
-                    'RAM Buffer Pool': 'Reconstructed P1=$400, P2=$600',
-                    'RAM WAL Buffer': '—',
-                    'Disk WAL File': '[Rec#1..#3] (T1 COMMIT durable)',
-                    'Disk Data Pages': 'P1=$400, P2=$600 (REDONE! Total = $1,000)',
-                    'Client Status': 'COMMIT OK 100% honored',
+                  {
+                    label: '5. Hazard B Fixed',
+                    status: 'ok',
+                    summary:
+                      'On reboot, recovery sees [LSN 30: T1 COMMIT] and disk pageLSN (0) < 10, 20. It replays LSN 10 & 20 after-images onto P1 and P2 — Durability restored!',
+                    state: {
+                      'RAM Buffer Pool': 'Reconstructed P1=$400 (pageLSN=10), P2=$600 (pageLSN=20)',
+                      'Dirty Page Table (RAM)': 'Clean after flush',
+                      'RAM WAL Buffer': '—',
+                      'Disk WAL (flushedLSN)': '[LSN 10, 20, 30] (T1 COMMIT durable)',
+                      'Disk Data Pages': 'P1=$400 (pageLSN=10), P2=$600 (pageLSN=20) — Total $1,000',
+                      'Client Status': 'COMMIT OK 100% honored',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           terms: ['before-image', 'after-image', 'Undo', 'Redo'],
           notes: (
             <>
               <p>
-                Notice why every update log record must carry <strong>both</strong> an{' '}
-                <em>Undo before-image</em> (<code>$500</code>) and a <em>Redo after-image</em> (
-                <code>$400</code>):
+                Walk step-by-step through the five states in the trace above to see how{' '}
+                <code>LSN 10</code>, <code>LSN 20</code>, and <code>LSN 30</code> coordinate with{' '}
+                <code>pageLSN</code>, <code>flushedLSN</code>, and the Dirty Page Table (DPT) to
+                guarantee both Atomicity and Durability:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  In <strong>Hazard A</strong>, Rule 1 ensured <code>Rec#1</code> reached the disk
-                  WAL before <code>P1</code> was stolen to disk, so recovery had the{' '}
-                  <code>$500</code> before-image needed to undo the uncommitted write.
+                  <strong>Step 1 (RAM Edits):</strong> <code>T1</code> updates <code>P1</code> (
+                  <code>$500 → $400</code>, creating <code>LSN 10</code>) and <code>P2</code> (
+                  <code>$500 → $600</code>, creating <code>LSN 20</code>) only in DRAM. Both pages
+                  enter the DPT with their first dirtying LSNs (<code>P1: recLSN=10</code>,{' '}
+                  <code>P2: recLSN=20</code>), while <code>flushedLSN</code> on disk is still{' '}
+                  <code>0</code>.
                 </li>
                 <li>
-                  In <strong>Hazard B</strong>, Rule 2 ensured <code>Rec#1</code>,{' '}
-                  <code>Rec#2</code>, and <code>Rec#3 (COMMIT)</code> reached disk WAL before{' '}
-                  <code>COMMIT OK</code> returned, so recovery had the after-images needed to redo
-                  the committed transfer even though the data pages never left RAM.
+                  <strong>Steps 2–3 (Hazard A — Steal &amp; Undo):</strong> When eviction steals
+                  uncommitted <code>P1</code>, WAL Rule 1 checks <code>P1.pageLSN (10) &gt; flushedLSN (0)</code>{' '}
+                  and forces <code>LSN 10</code> to disk first (advancing <code>flushedLSN = 10</code>
+                  ). After power fails, reboot finds <code>LSN 10</code> in the Disk WAL without any{' '}
+                  <code>COMMIT</code> record, so recovery applies <code>LSN 10</code>&apos;s{' '}
+                  <code>$500</code> before-image onto <code>P1</code>.
                 </li>
-              </ul>
+                <li>
+                  <strong>Steps 4–5 (Hazard B — No-Force &amp; Redo):</strong> When <code>T1</code>{' '}
+                  instead commits, it appends <code>LSN 30 (COMMIT)</code>, and WAL Rule 2 calls{' '}
+                  <code>fsync()</code> so <code>flushedLSN</code> reaches <code>30</code> before the
+                  client receives <code>COMMIT OK</code>. After power wipes RAM, reboot sees{' '}
+                  <code>LSN 30 (COMMIT)</code> and checks disk <code>pageLSN (0) &lt; 10, 20</code>,
+                  replaying both after-images cleanly.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -1567,7 +1604,7 @@ export const walAndDurabilityTopic: Topic = {
               <p>
                 Recall from Chapter 3 that inside a <strong>Slotted Page</strong>, tuples can be
                 physically shifted toward the end of the page during{' '}
-                <strong>in-page compaction</strong> while keeping their slot number (<code>RID =
+                <strong>in-page compaction</strong> while keeping their Record ID (<code>RID =
                 (page_id, slot_num)</code>) invariant.
               </p>
               <p>
@@ -1603,7 +1640,7 @@ export const walAndDurabilityTopic: Topic = {
                 Because a physiological record operates logically on a page&apos;s internal slot
                 directory, the page itself must be in a <strong>physically consistent</strong>{' '}
                 (non-torn) state before a physiological Redo/Undo is applied. We will see in Section
-                6.2.2 how PostgreSQL (<code>full_page_writes</code>) and InnoDB (Doublewrite Buffer)
+                7.2.2 how PostgreSQL (<code>full_page_writes</code>) and InnoDB (Doublewrite Buffer)
                 guarantee this against partial sector writes!
               </Callout>
             </>
@@ -1659,6 +1696,11 @@ export const walAndDurabilityTopic: Topic = {
                 Walk through why every distractor is wrong:
               </p>
               <ul>
+                <li>
+                  <strong>Why (B) is right:</strong> Because <code>P4</code> hit disk before its WAL
+                  record left RAM, recovery finds <code>$0</code> on disk with no before-image in the
+                  WAL to restore <code>$1,000</code> — permanently breaking Atomicity.
+                </li>
                 <li>
                   <strong>Why not (A)?</strong> <code>T9</code> never committed, so Durability does
                   not apply to <code>T9</code> — Atomicity does.
@@ -1803,6 +1845,15 @@ export const walAndDurabilityTopic: Topic = {
                   entire log from LSN 0.
                 </li>
               </ul>
+              <p>
+                Walk through the diagram above to verify how every number connects: the Master Record
+                points to <code>LSN 40</code> (the last completed checkpoint); <code>T2</code>&apos;s
+                record at <code>LSN 60</code> links backward via <code>prevLSN = 30</code>; the
+                red barrier shows <code>flushedLSN = 60</code> (so <code>LSN 70</code> is still only
+                in RAM); <code>P1</code> (<code>pageLSN = 60 ≤ 60</code>) is safe to evict under
+                WAL Rule 1, whereas dirty <code>P9</code> (<code>pageLSN = 75 &gt; 60</code>) is
+                blocked until the WAL flushes through at least <code>LSN 75</code>.
+              </p>
               <Callout kind="production" title="Inspecting LSNs Live in PostgreSQL">
                 In PostgreSQL, run <code>SELECT pg_current_wal_lsn(), pg_current_wal_flush_lsn();</code>{' '}
                 to observe the gap between the WAL write pointer and <code>flushedLSN</code> in real
@@ -1843,9 +1894,11 @@ export const walAndDurabilityTopic: Topic = {
                       How LMDB &amp; Neon Pageserver Overcome CoW Limits
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-                      <strong>LMDB</strong> embraces a single writer (zero-copy mmap readers, dual meta-pages);{' '}
-                      <strong>Neon</strong> keeps a pure sequential WAL on the write path and materializes immutable CoW
-                      page layers asynchronously in the Pageserver!
+                      <strong>LMDB</strong> (Lightning Memory-Mapped Database) embraces a single writer
+                      (zero-copy memory-mapped <code>mmap</code> readers, dual meta-pages);{' '}
+                      <strong>Neon</strong> keeps a pure sequential WAL on the write path and
+                      materializes immutable Copy-on-Write (<code>CoW</code>) page layers
+                      asynchronously in the Pageserver, offloading garbage collection (<code>GC</code>)!
                     </div>
                   </div>
                 </Fragment>
@@ -2226,22 +2279,32 @@ export const walAndDurabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the fast commit path (Steps 1–5) is completely decoupled from
-                random data-page I/O (Step 6):
+                Walk step-by-step through the sequence diagram above to see how the fast commit path
+                (Steps 1–5) is completely decoupled from random data-page I/O (Step 6):
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Between Step 2 and Step 4, if the buffer pool tried to evict <code>P2</code>{' '}
-                  (because of memory pressure / <code>STEAL</code>), the buffer pool would check{' '}
-                  <code>P2.pageLSN (50) &gt; flushedLSN (40)</code> and force a WAL flush up to at
-                  least LSN 50 first — automatically enforcing WAL Rule 1!
+                  <strong>Steps 1–2 (In-Memory Update + WAL Append):</strong> <code>T1</code> latches{' '}
+                  <code>P2</code> in the DRAM Buffer Pool, updates Slot 1 (<code>$500 → $650</code>
+                  ), appends physiological record <code>LSN 50</code> to the RAM WAL Buffer, and
+                  stamps <code>P2.pageLSN = 50</code> while <code>flushedLSN</code> on disk is
+                  still <code>40</code>.
                 </li>
                 <li>
-                  Between Step 5 and Step 6, if power fails, <code>P2</code> is lost from RAM, but{' '}
-                  <code>LSN 50</code> and <code>LSN 70 (COMMIT)</code> are safe on disk, so Redo
-                  recovery restores <code>P2</code> cleanly.
+                  <strong>Steps 3–5 (WAL Rule 2 + Group Commit):</strong> <code>T1</code> appends{' '}
+                  <code>LSN 70 (COMMIT, prevLSN = 50)</code> and joins the active Group Commit
+                  batch. One batched <code>write() + fsync()</code> advances{' '}
+                  <code>flushedLSN = 70</code>, allowing <code>COMMIT OK</code> to return to the
+                  client even though dirty <code>P2</code> still sits only in RAM (No-Force).
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 6 (WAL Rule 1 + Lazy Background Flush):</strong> Later, the
+                  background writer checks <code>P2.pageLSN (50) ≤ flushedLSN (70)</code> and
+                  safely writes <code>P2</code> to the heap file. Note that if memory pressure had
+                  forced eviction of <code>P2</code> between Steps 2 and 4,{' '}
+                  <code>50 &gt; 40</code> would have triggered an immediate WAL flush first!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -2288,16 +2351,25 @@ export const walAndDurabilityTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  Any transaction or dirty page that existed <em>before</em>{' '}
-                  <code>BEGIN_CHECKPOINT (1000)</code> is captured in the{' '}
-                  <code>END_CHECKPOINT</code> ATT/DPT tables (unless it already finished and flushed
-                  before the snapshot).
+                  <strong>Why (B) is right:</strong> Any transaction or dirty page that existed{' '}
+                  <em>before</em> <code>BEGIN_CHECKPOINT (1000)</code> is captured in the{' '}
+                  <code>END_CHECKPOINT (1050)</code> ATT/DPT snapshot (unless it already finished and
+                  flushed). Any event that happened <em>after</em> <code>BEGIN_CHECKPOINT (1000)</code>{' '}
+                  — including <code>T7</code> starting at <code>1010</code>, dirtying{' '}
+                  <code>P9</code> at <code>1020</code>, and committing at <code>1080</code> —
+                  appears in the WAL at <code>LSN &gt; 1000</code> and is therefore discovered during
+                  the forward recovery scan from <code>masterRecord = 1000</code>!
                 </li>
                 <li>
-                  Any event that happened <em>after</em> <code>BEGIN_CHECKPOINT (1000)</code> — even
-                  while the checkpoint itself was in progress — appears in the WAL at{' '}
-                  <code>LSN &gt; 1000</code> and is therefore discovered during the forward recovery
-                  scan from <code>LSN 1000</code>!
+                  <strong>Why not (A) or (C)?</strong> Fuzzy Checkpoints specifically avoid freezing
+                  new transactions (unlike Sharp Checkpoints), and they never drop in-flight work
+                  precisely because <code>masterRecord</code> points to{' '}
+                  <code>BEGIN_CHECKPOINT</code>, not <code>END_CHECKPOINT</code>.
+                </li>
+                <li>
+                  <strong>Why not (D)?</strong> Scanning every terabyte-scale data file on disk
+                  looking for dirty pages would defeat the entire purpose of checkpointing; the WAL
+                  scan reconstructs the Dirty Page Table in seconds.
                 </li>
               </ul>
             </>

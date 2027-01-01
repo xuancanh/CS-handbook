@@ -139,9 +139,9 @@ function NalsdHardwareBomSvg() {
       </text>
 
       {/* ToR Switch */}
-      <rect x="54" y="110" width="316" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="212" y="130" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        ToR Switch: 24 × 25 GbE Host Ports (1 Rack = 1 Fault Domain)
+      <rect x="34" y="110" width="356" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="212" y="130" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        ToR Switch: 24 × 25 GbE Ports (1 Rack = 1 Fault Domain)
       </text>
 
       {/* Server Nodes */}
@@ -255,6 +255,88 @@ export const requirementsAndCapacityBoeTopic: Topic = {
       ],
       slides: [
         {
+          id: 'why-metrics-need-slis-slos-vocab',
+          title: 'From Vague Uptime Wishes to Quantified Reliability: Vocabulary Primer',
+          subtitle:
+            'Why "keep the site fast and always up" breaks engineering trade-offs—and how small round numbers turn reliability into an engineering budget',
+          tag: 'Concept · First Principles On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Without numeric targets and an Error Budget, teams either freeze every release chasing 100% uptime or page engineers endlessly over harmless blips.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.7rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Small-Number Worked Example: What Does 99.9% Actually Allow?
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  A 30-day month has <MathFormula tex="30 \times 24 \times 60 = 43{,}200\text{ minutes}" />. If your
+                  target is <strong>99.9%</strong> success, your allowed failure budget is{' '}
+                  <MathFormula tex="1 - 0.999 = 0.001" /> (<code>0.1%</code>), which equals{' '}
+                  <strong>43.2 minutes</strong> of full-outage equivalent—or out of <code>1,000,000</code> requests, up
+                  to <code>1,000</code> failed/slow requests before halting risky deploys!
+                </p>
+              </div>
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. SLI vs. SLO vs. SLA</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>SLI</strong> (Service Level Indicator) is the measured ratio (e.g.,{' '}
+                      <code>good / valid</code> requests). <strong>SLO</strong> (Objective) is your internal goal (e.g.,{' '}
+                      <code>SLI &ge; 99.9%</code>). <strong>SLA</strong> (Agreement) is the legal contract with customer
+                      refunds (e.g., <code>99.5%</code>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Error Budget &amp; Burn Rate</div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>Error Budget</strong> (<MathFormula tex="1 - \text{SLO}" />) is the failure allowance
+                      you spend on releases and maintenance. <strong>Burn Rate</strong> measures how fast you spend it:{' '}
+                      <code>1×</code> burns 100% in 30 days; <code>14.4×</code> burns 2% in 1 hour!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Back-of-the-Envelope (BOE) Sizing
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <strong>BOE</strong> estimation converts daily user traffic into peak <strong>RPS</strong> (Requests
+                      Per Second), disk bytes with <strong>3× replication</strong>, network <strong>Gbps</strong>, and
+                      hot <strong>RAM</strong> working set before buying hardware.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Why start with small-number reliability math?</strong> Every architectural choice—adding a cache,
+                paying for Multi-AZ synchronous replication, or rejecting excess traffic—depends on two questions:{' '}
+                <em>how fast</em> must requests finish, and <em>how much failure</em> can we tolerate?
+              </p>
+              <p>
+                Trace the worked example in the top box first: multiply <code>30 days × 24 hours × 60 minutes</code> to
+                get <code>43,200 minutes</code> in a month. Multiplying by <code>0.001</code> (for a <code>99.9%</code>{' '}
+                target) yields <code>43.2 minutes</code> of error budget. Notice why <code>99.99%</code> is 10× harder
+                (only <code>4.32 minutes/month</code>)—so you only pay for four nines where customer impact justifies
+                the engineering cost.
+              </p>
+              <p>
+                Read the three cards below from left to right: <strong>SLI</strong> is the sensor reading,{' '}
+                <strong>SLO</strong> is the internal alarm line, and <strong>SLA</strong> is the legal penalty line.
+                Next, we connect all three visually in the reliability stack diagram.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'requirements-and-reliability-stack',
           title: 'Requirements & the Reliability Stack: SLIs, SLOs, and SLAs',
           subtitle:
@@ -297,29 +379,20 @@ export const requirementsAndCapacityBoeTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Guided walkthrough of the diagram above:</strong> Read the three boxes left to right along the
+                arrows: (1) <strong>Box 1 (SLI)</strong> defines the exact telemetry ratio measured at the load balancer
+                or client—<code>good_events / valid_events</code>, such as HTTP 2xx finishing under 150 ms, excluding
+                synthetic health checks. (2) <strong>Box 2 (SLO)</strong> applies a threshold and rolling window (e.g.,{' '}
+                <code>&ge; 99.9% over 30 days</code>), creating a concrete <code>43.2 min</code> error budget that
+                governs release velocity. (3) <strong>Box 3 (SLA)</strong> sits looser on the far right (e.g.,{' '}
+                <code>&ge; 99.5%</code>) as the legal customer contract—so engineering SLO alerts fire long before
+                financial penalties trigger.
+              </p>
+              <p>
                 Every real system design review starts by bounding the problem. Without numeric targets for traffic,
                 data retention, consistency, and tail latency, any architecture looks equally plausible—and equally
                 wrong.
               </p>
-              <p>
-                Notice the strict layering between the three reliability terms:
-              </p>
-              <ul>
-                <li>
-                  <strong>Service Level Indicator (SLI):</strong> A concrete ratio measured over good vs. valid events
-                  (e.g., percentage of non-synthetic API requests returning HTTP 2xx/3xx in under 200 ms).
-                </li>
-                <li>
-                  <strong>Service Level Objective (SLO):</strong> The internal reliability threshold over a rolling
-                  window (for example, <code>99.9%</code> over 30 days). Always set your internal SLO stricter than your
-                  external SLA so engineers see trouble early.
-                </li>
-                <li>
-                  <strong>Service Level Agreement (SLA):</strong> The customer-facing legal contract with refunds or
-                  service credits if breached. Not every internal microservice needs an SLA, but every critical service
-                  needs an SLO.
-                </li>
-              </ul>
               <Callout kind="invariant" title="Measure SLIs as Close to the User as Possible">
                 Server-side logs miss failures that die at the load balancer, TLS proxy, or DNS layer. Whenever possible,
                 measure availability and latency SLIs at the edge proxy or client SDK so dark failures still consume
@@ -409,6 +482,15 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the code steps 1–4:</strong> In <strong>Step 1</strong> (lines 1–2), a 99.9% SLO sets{' '}
+                <code>ERROR_BUDGET = 0.001</code>. In <strong>Step 2</strong> (lines 4–6), dividing the observed error
+                ratio by <code>ERROR_BUDGET</code> yields the normalized <code>burn_rate</code>. In{' '}
+                <strong>Step 3</strong> (lines 7–8), <code>should_page</code> requires <em>both</em> the long window
+                (1h) and short window (5m) to exceed the threshold—preventing stale pages for 55 minutes after an
+                outage recovers. In <strong>Step 4</strong> (lines 10–13), <code>14.4×</code> pages immediately (2%
+                monthly budget burned in 1 hour), while <code>6.0×</code> catches slower 6-hour drains.
+              </p>
               <p>
                 Naive alerting rules like <em>“page if 5xx rate &gt; 1% for 5 minutes”</em> cause chronic alert fatigue:
                 a low-traffic endpoint or transient deploy blip triggers pages that consume almost no monthly error
@@ -505,9 +587,16 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
           notes: (
             <>
               <p>
-                Back-of-the-Envelope (BOE) estimation is not about predicting exact decimals—it is about detecting
-                which physical bottleneck (CPU cores, Random Access Memory, disk I/O operations per second, or network
-                egress) breaks first by an order of magnitude.
+                <strong>Walking the chart &amp; sizing cards:</strong> Read the Log₁₀ chart top-to-bottom: L1/L2 CPU
+                cache hits take <code>1–4 ns</code>, DRAM takes <code>~100 ns</code>, a random 4 KB NVMe SSD read takes{' '}
+                <code>~100 μs</code> (1,000× slower than RAM!), a same-AZ TCP round trip takes <code>~0.5 ms</code>, and
+                a cross-region WAN round trip takes <code>~40 ms</code> (400,000× slower than RAM!). Toggle Linear view
+                to feel that physical cliff visually.
+              </p>
+              <p>
+                Below the chart, apply the two round-number shortcuts: divide daily requests by <code>10⁵</code>{' '}
+                (since 1 day = 86,400 s) and multiply by 3×–5× for peak traffic, then multiply{' '}
+                <code>peak RPS × payload bytes × 8</code> to check NIC bandwidth limits before anything else.
               </p>
               <Callout kind="invariant" title="Power-of-Two Shortcuts Worth Memorizing">
                 <code>86,400 s/day ≈ 10⁵ s</code>; <code>1M requests/day ≈ 12 RPS</code>; <code>1B requests/day ≈ 11.6k RPS</code>;
@@ -556,10 +645,14 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
           notes: (
             <>
               <p>
-                Notice how each step eliminates impossible single-node designs immediately: <code>5.68 PB/year</code>{' '}
-                forces partitioned storage across dozens of NVMe hosts, <code>25.6 Gbps</code> forces horizontal ingress/egress
-                fan-out, and <code>864 GB</code> hot RAM identifies how many Redis/Memcached shards keep NVMe I/O off the
-                critical read path.
+                <strong>Walking Steps 1–4 of the derivation:</strong> Start with <strong>Step 1</strong>: 50,000 avg
+                writes/sec × 86,400 s = <code>4.32 billion</code> writes/day, and a 4× peak multiplier gives{' '}
+                <code>200k W/s</code> and <code>800k R/s</code>. In <strong>Step 2</strong>, multiplying{' '}
+                <code>4.32 TB/day</code> by 3 replicas and 1.2 index overhead yields <code>15.55 TB/day</code>, or{' '}
+                <code>5.68 PB/year</code>—proving one database host cannot hold it. In <strong>Step 3</strong>,{' '}
+                <code>800k R/s × 4 KB × 8 bits = 25.6 Gbps</code> egress—exceeding a 10 Gbps NIC. In{' '}
+                <strong>Step 4</strong>, caching the hot 20% working set needs <code>864 GB RAM</code> (~16 × 64 GB
+                cache nodes) so reads stay off disk.
               </p>
               <Callout kind="pitfall" title="Common BOE Blind Spots">
                 Engineers routinely forget (1) <strong>3× replication</strong> across Availability Zones, (2){' '}
@@ -794,9 +887,11 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
           notes: (
             <>
               <p>
-                Notice how Option A misses by a factor of 10 on the error budget (<code>0.1% × 43,200 min = 43.2 min</code>,
-                not 432 min) and underestimates peak write bandwidth (<code>80k × 1 KB × 8 = 640 Mbps</code> raw, or{' '}
-                <code>1.92 Gbps</code> with 3× replication fan-out).
+                <strong>Answer breakdown:</strong> Option C correctly computes both peak rate (<code>20k × 4 = 80k RPS</code>)
+                and 3× replicated daily storage (<code>20k × 86,400 × 1 KB × 3 = 5.184 TB/day</code>). Option A misses by
+                10× on both egress (actually 640 Mbps raw, 1.92 Gbps with 3× replication) and the monthly 99.9% budget (
+                <code>0.1% × 43,200 min = 43.2 min</code>, not 432 min). Option B ignores the 1-hour stale alert tail
+                of single-window checks, and Option D mistakenly tries to fit 100% of 365-day cold storage in DRAM.
               </p>
             </>
           ),

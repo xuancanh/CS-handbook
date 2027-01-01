@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   StateTrace,
 } from '@/primitives';
@@ -208,59 +209,59 @@ function QueueVsLogTopologySvg() {
       </text>
 
       {/* Partitions */}
-      <rect x="434" y="70" width="176" height="66" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="522" y="90" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="430" y="70" width="194" height="66" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="527" y="90" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         Partition 0 (key hash)
       </text>
-      <text x="522" y="112" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="527" y="112" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
         [off 0] [off 1] [off 2] [off 3]
       </text>
-      <text x="522" y="128" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="527" y="128" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Retained 7 days (non-destructive)
       </text>
 
-      <rect x="434" y="150" width="176" height="66" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="522" y="170" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="430" y="150" width="194" height="66" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="527" y="170" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         Partition 1 (key hash)
       </text>
-      <text x="522" y="192" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="527" y="192" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
         [off 0] [off 1] [off 2] [off 3]
       </text>
-      <text x="522" y="208" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="527" y="208" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Max 1 reader per group per partition
       </text>
 
       {/* Consumer Groups */}
-      <line x1="610" y1="96" x2="646" y2="96" stroke="var(--teal)" strokeWidth="1.8" markerEnd="url(#ql-arr-teal)" />
-      <line x1="610" y1="180" x2="646" y2="180" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#ql-arr-purp)" />
+      <line x1="624" y1="96" x2="652" y2="96" stroke="var(--teal)" strokeWidth="1.8" markerEnd="url(#ql-arr-teal)" />
+      <line x1="624" y1="180" x2="652" y2="180" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#ql-arr-purp)" />
 
-      <rect x="652" y="70" width="158" height="64" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="731" y="92" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="658" y="70" width="154" height="64" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="735" y="92" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Group A (Billing)
       </text>
-      <text x="731" y="110" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="735" y="110" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
         P0@off=3, P1@off=3
       </text>
-      <text x="731" y="125" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="735" y="125" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Real-time offset cursor
       </text>
 
-      <rect x="652" y="150" width="158" height="64" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="731" y="172" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="658" y="150" width="154" height="64" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="735" y="172" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Group B (Analytics)
       </text>
-      <text x="731" y="190" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="735" y="190" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         P0@off=1, P1@off=0
       </text>
-      <text x="731" y="205" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="735" y="205" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Can rewind to offset 0!
       </text>
 
-      <rect x="434" y="236" width="376" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="622" y="256" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
+      <rect x="430" y="236" width="382" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="621" y="256" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         Multi-Subscriber Replay · Total Order Per Partition
       </text>
-      <text x="622" y="274" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+      <text x="621" y="274" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         Zero-copy sendfile + sequential disk I/O; parallelism ≤ P
       </text>
     </svg>
@@ -427,29 +428,59 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           tag: 'Concept · First Principles',
           takeaway:
             'Synchronous RPC multiplies availability failures across hops and traps caller worker threads behind the slowest downstream dependency; asynchronous queues isolate failure domains.',
-          visual: <SyncVsAsyncDecouplingSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Plain-English Vocabulary &amp; Notation Primer
+                </div>
+                <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <li>
+                      <strong>Temporal &amp; Availability Coupling:</strong> Calling a downstream service synchronously forces the caller to wait for its latency (temporal) and fail whenever it goes down (availability).
+                    </li>
+                    <li>
+                      <strong>P99 (99th-Percentile Latency):</strong> The slowest 1% latency threshold—99% of requests finish faster, while 1 in 100 hits or exceeds this bound.
+                    </li>
+                    <li>
+                      <strong>RPS:</strong> Requests Per Second arriving at the API.
+                    </li>
+                  </ul>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <li>
+                      <strong>Little’s Law (<MathFormula tex="L = \lambda \cdot W" />):</strong> Average concurrent busy threads (<MathFormula tex="L" />) equals arrival rate (<MathFormula tex="\lambda" />) times average response duration (<MathFormula tex="W" />).
+                    </li>
+                    <li>
+                      <strong>HTTP 503 Service Unavailable:</strong> Server error returned when worker threads or upstream dependencies saturate.
+                    </li>
+                    <li>
+                      <strong>HTTP 202 Accepted &amp; Queue Lag:</strong> Caller receives an immediate acknowledgment that work is durably queued; downstream slowdowns only grow backlog (<strong>Queue Lag</strong>), not Checkout errors.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <SyncVsAsyncDecouplingSvg />
+            </div>
+          ),
           notes: (
             <>
               <p>
-                Suppose Checkout calls Order, which synchronously calls an external Email/PDF invoice provider before
-                returning <code>200 OK</code> to the browser. Three first-principles failures trigger together:
+                Walk the two lanes in the diagram from left to right to see how a durable queue breaks synchronous failure propagation:
               </p>
               <ul>
                 <li>
-                  <strong>Availability multiplication:</strong> If 4 sequential services each hit <code>99.9%</code>{' '}
-                  availability, composite availability drops to <code>0.999^4 = 99.6%</code>—four times the downtime
-                  budget!
+                  <strong>Lane A (Synchronous RPC Chain):</strong> <code>Checkout API</code> calls <code>Order Service</code> (<code>15 ms</code>), which blocks synchronously on an external <code>Email / PDF Provider</code> degraded to <code>2,500 ms (P99)</code>. Two failures strike simultaneously:
+                  <ul>
+                    <li>
+                      <em>Availability multiplication:</em> If 4 sequential services each hit <code>99.9%</code> availability, composite availability drops to <code>0.999^4 = 99.6%</code>—four times the downtime budget!
+                    </li>
+                    <li>
+                      <em>Little’s Law thread exhaustion:</em> At <code>λ = 500 RPS</code>, increasing wait time <code>W</code> from <code>0.02 s</code> to <code>2.5 s</code> spikes in-flight Checkout threads from <code>10</code> to <code>L = 500 × 2.5 = 1,250</code> blocked threads, exhausting the worker pool and returning <code>HTTP 503 Service Unavailable</code> on core purchases.
+                    </li>
+                  </ul>
                 </li>
                 <li>
-                  <strong>Little’s Law thread exhaustion:</strong> At <code>500</code> requests/second, if the PDF
-                  provider degrades from <code>20 ms</code> to <code>2,500 ms</code>, in-flight Checkout threads jump
-                  from <code>10</code> to <code>500 × 2.5 = 1,250</code> blocked threads, exhausting the upstream pool
-                  and returning <code>503 Service Unavailable</code> for core purchases!
-                </li>
-                <li>
-                  <strong>Burst intolerance:</strong> A <code>10×</code> flash-sale spike hits downstream databases
-                  immediately over synchronous RPC, whereas a durable queue absorbs the burst on disk and lets workers
-                  drain at a controlled rate.
+                  <strong>Lane B (Asynchronous Durable Buffer):</strong> <code>Checkout API</code> writes the order event to a disk-replicated <code>Durable Queue / Log</code> and returns <code>HTTP 202 Accepted</code> in <code>12 ms</code>. Even during a <code>10×</code> flash-sale spike or a downstream Email/PDF outage, workers pull at a steady <code>100/s</code> pace—turning a site-wide <code>503</code> outage into harmless, temporary <strong>Queue Lag</strong>.
                 </li>
               </ul>
             </>
@@ -481,6 +512,18 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             'Async queues remove non-critical hops from the critical-path availability product; in asynchronous networks, "Effectively-Once" equals At-Least-Once delivery plus idempotent consumers.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>Variable &amp; Term Legend:</strong>{' '}
+                  <MathFormula tex="A_{\text{sync}}" /> = composite availability of a synchronous chain (product of each hop <MathFormula tex="A_i" />);{' '}
+                  <MathFormula tex="\lambda" /> = arrival rate (RPS); <MathFormula tex="W" /> = average wait/processing duration;{' '}
+                  <MathFormula tex="L_{\text{before}}, L_{\text{degraded}}" /> = concurrent busy threads before vs. during slowdown;{' '}
+                  <MathFormula tex="A_{\text{async}}, A_{\text{API}}, A_{\text{broker}}" /> = critical-path async availability (API tier × durable broker);{' '}
+                  <MathFormula tex="W_{\text{API}}, L_{\text{API}}" /> = decoupled Checkout API wait time and thread count;{' '}
+                  <strong>Ack (Acknowledgment)</strong> = consumer signal telling the broker a message was durably processed and can be deleted or its offset committed.
+                </div>
+              </div>
+
               <Derivation
                 title="Worked Example: Availability & Little's Law Coupling Removal"
                 revealAllByDefault={false}
@@ -508,7 +551,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. At-Most-Once</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Fire-and-forget (ack before processing, or no retry). Zero duplicates, but any worker crash
+                      Fire-and-forget (Acknowledgment / Ack sent before processing, or no retry). Zero duplicates, but any worker crash
                       silently loses the event. Valid only for non-critical metrics/telemetry.
                     </p>
                   </div>
@@ -519,7 +562,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                       2. At-Least-Once (Standard)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Broker persists message to disk and retries until consumer commits ack/offset. Zero data loss,
+                      Broker persists message to disk and retries until consumer commits its Ack or offset. Zero data loss,
                       but crashes or timeouts cause duplicate deliveries.
                     </p>
                   </div>
@@ -530,7 +573,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                       3. Effectively-Once State
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Since network packets can always drop after ack, end-to-end "Exactly-Once" means{' '}
+                      Since network packets can always drop after an Ack, end-to-end "Exactly-Once" means{' '}
                       <strong>At-Least-Once delivery + Idempotent Consumer</strong> (unique key / conditional update).
                     </p>
                   </div>
@@ -541,23 +584,36 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>When NOT to go asynchronous:</strong> Asynchronous messaging is <em>not</em> free—it trades
-                immediate user feedback for eventual consistency and operational complexity (brokers, lag alerts, Dead
-                Letter Queues). Keep an operation synchronous when:
+                <strong>Step-by-step walkthrough of the quantitative derivation:</strong>
               </p>
-              <ul>
+              <ol>
                 <li>
-                  The caller <strong>needs the result immediately</strong> to render the next UI frame (e.g., search
-                  results, authentication check, inventory lock before showing "Order Confirmed").
+                  <strong>Step 1 (Synchronous Chain Availability):</strong> Multiplying four sequential hops at{' '}
+                  <code>99.9%</code> (<MathFormula tex="A_{\text{sync}} = 0.999^4" />) cuts uptime to <code>99.6%</code>{' '}
+                  (<code>43.8 min/week</code> downtime). One flaky PDF provider at <code>99.0%</code> sinks the entire checkout SLA.
                 </li>
                 <li>
-                  The downstream call is an ultra-fast, local, in-VPC lookup (<code>&lt; 2 ms</code> Redis/DB read)
-                  where broker serialization adds more latency than it saves.
+                  <strong>Step 2 (Thread Saturation via Little’s Law):</strong> At <MathFormula tex="\lambda = 500\text{ req/s}" />, normal{' '}
+                  <code>20 ms</code> responses occupy only <MathFormula tex="L_{\text{before}} = 10" /> threads; a downstream stall to{' '}
+                  <code>2.5 s</code> balloons concurrency to <MathFormula tex="L_{\text{degraded}} = 1,250" /> threads, overflowing a 400-thread pool.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 (Async Queue Decoupling):</strong> Putting a durable broker between Checkout and slow side effects drops critical-path latency to{' '}
+                  <MathFormula tex="W_{\text{API}} \approx 12\text{ ms}" /> (<MathFormula tex="L_{\text{API}} = 6" /> threads) and keeps{' '}
+                  <MathFormula tex="A_{\text{async}} = A_{\text{API}} \cdot A_{\text{broker}} \ge 0.9999" />.
+                </li>
+              </ol>
+              <p>
+                <strong>Comparing the three delivery semantics (Fragments 1–3):</strong>{' '}
+                <strong>At-Most-Once</strong> (Fragment 1) drops data on crash; <strong>At-Least-Once</strong> (Fragment 2) is the production default that guarantees zero data loss via disk persistence + Ack retries; and{' '}
+                <strong>Effectively-Once State</strong> (Fragment 3) pairs At-Least-Once delivery with idempotent consumers so redeliveries never corrupt state.
+              </p>
+              <p>
+                <strong>When NOT to go asynchronous:</strong> Keep an operation synchronous when the caller <strong>needs the result immediately</strong> to render the next UI frame (search, auth, inventory lock before "Order Confirmed") or when it is an ultra-fast in-VPC lookup (<code>&lt; 2 ms</code> Redis/DB read).
+              </p>
               <Callout kind="invariant" title="There Is No Free Exactly-Once Delivery Over an Asynchronous Network">
                 If a worker finishes writing to PostgreSQL and crashes 1 millisecond before sending its offset commit or{' '}
-                <code>DeleteMessage</code> ack to the broker, the broker <em>must</em> redeliver the message. Only an
+                <code>DeleteMessage</code> Ack to the broker, the broker <em>must</em> redeliver the message. Only an
                 idempotent consumer (or atomic offset+state commit in the same database) makes duplicate delivery
                 harmless.
               </Callout>
@@ -584,7 +640,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Keep FraudCheck + CardCharge synchronous; emit an OrderPaid event (via Outbox) to decouple LoyaltyPoints & ReceiptEmailer',
+                  label: 'Keep FraudCheck + CardCharge synchronous; emit an OrderPaid event (via Transactional Outbox — atomic DB + outbox table commit) to decouple LoyaltyPoints & ReceiptEmailer',
                   detail: 'Critical-path correctness stays synchronous while slow, retryable side effects drain asynchronously.',
                 },
                 {
@@ -603,11 +659,25 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how option <strong>B</strong> pairs <strong>synchronous user-facing correctness</strong> with{' '}
-              <strong>asynchronous side-effect isolation</strong>—and relies on the Transactional Outbox pattern from
-              Chapter 3 so <code>OrderPaid</code> is never lost after <code>CardCharge</code> commits.
-            </p>
+            <>
+              <p>
+                <strong>Option-by-option breakdown:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option B (Correct):</strong> Pairs <strong>synchronous user-facing correctness</strong> (<code>FraudCheck</code> + <code>CardCharge</code> must complete before confirming the order) with <strong>asynchronous side-effect isolation</strong> (<code>LoyaltyPoints</code> + <code>ReceiptEmailer</code>). Using the <strong>Transactional Outbox</strong> (writing the order and outbox event in the same local database transaction) guarantees <code>OrderPaid</code> is never lost after <code>CardCharge</code> commits.
+                </li>
+                <li>
+                  <strong>Option A (Incorrect):</strong> Defers the payment verdict users actually need while keeping the slowest <code>900 ms</code> <code>99.0%</code>-available email call blocking the HTTP thread.
+                </li>
+                <li>
+                  <strong>Option C (Incorrect):</strong> <code>At-Most-Once</code> avoids duplicates only by silently dropping loyalty points and receipts on any worker crash or network timeout.
+                </li>
+                <li>
+                  <strong>Option D (Incorrect):</strong> Expanding the pool to <code>5,000</code> threads masks queue buildup briefly, then exhausts memory, file descriptors, and database connections under Little’s Law (<MathFormula tex="L = \lambda \cdot W" />).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -629,6 +699,99 @@ export const queuesLogsAndBackpressureTopic: Topic = {
       ],
       slides: [
         {
+          id: 'queues-vs-logs-motivating-primer',
+          title: 'Why Task Queues Delete Jobs While Event Logs Keep History: Primer & Vocabulary',
+          subtitle:
+            'Motivating problem, 3-message offset trace, and plain-English vocabulary contrasting work queues with partitioned logs',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Point-to-point queues hand each message to one competing worker and delete it on acknowledgment; partitioned logs retain an immutable offset-indexed history so multiple consumer groups can read and rewind independently.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Motivating Question: Delete on Completion vs. Replayable History
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  Suppose your backend generates <code>OrderPlaced</code> events. For <strong>sending a confirmation email</strong>, you want <em>exactly one</em> worker to pop the task and erase it once done—there is no reason to keep old email jobs forever. For <strong>Billing, Fraud Analytics, and Search Indexing</strong>, three separate teams all need the <em>same</em> stream—and if Analytics deploys a bug on Tuesday, they must rewind to Monday’s position and replay the events!
+                </p>
+              </div>
+
+              <div className="panel-box" style={{ borderColor: 'var(--teal-border)', padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  Tiny 3-Message Trace (m0, m1, m2): Queue Erasure vs. Log Offset Cursors
+                </div>
+                <div className="lab-grid-2" style={{ gap: '0.65rem' }}>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <strong>Point-to-Point Queue:</strong>{' '}
+                    <code>[m0: deleted ✓]</code> <code>[m1: leased to W1]</code> <code>[m2: waiting]</code>. Once Worker 1 finishes and deletes <code>m1</code>, no other service can read <code>m0</code> or <code>m1</code> again.
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <strong>Partitioned Log:</strong>{' '}
+                    <code>[0: m0] [1: m1] [2: m2]</code> stays stored on disk. <strong>Billing Group</strong> sits at <code>offset = 2</code> (caught up), while <strong>Analytics Group</strong> sits independently at <code>offset = 0</code> (or rewinds back to <code>0</code>!).
+                  </div>
+                </div>
+              </div>
+
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Work Queue Vocabulary (Plain English)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Point-to-Point Queue:</strong> A shared buffer where each message is delivered to and completed by a single worker, then removed.
+                    </li>
+                    <li>
+                      <strong>Competing Consumers:</strong> Multiple identical worker processes pulling from the same queue in parallel to share load.
+                    </li>
+                    <li>
+                      <strong>SQS (Simple Queue Service):</strong> AWS’s managed distributed message queue for decoupled background jobs.
+                    </li>
+                    <li>
+                      <strong>VisibilityTimeout Lease:</strong> A temporary lock window hiding an in-flight message from other workers until deleted or expired.
+                    </li>
+                  </ul>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    Event Log Vocabulary (Plain English)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Partitioned Log:</strong> An append-only sequence of records split into ordered shards (partitions) and retained for days or indefinitely.
+                    </li>
+                    <li>
+                      <strong>Offset:</strong> The monotonically increasing integer position (<code>0, 1, 2, ...</code>) of a message inside one partition.
+                    </li>
+                    <li>
+                      <strong>Consumer Group:</strong> A named team of consumers sharing a topic; each group tracks its own committed offset cursor independently of other groups.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Keep this structural contrast in mind throughout Section 5.1.2:
+              </p>
+              <ul>
+                <li>
+                  <strong>Work Queue (SQS / RabbitMQ):</strong> Tracks state <em>per message</em> (via a <code>VisibilityTimeout Lease</code>). In our 3-message trace, once <code>m0</code> is acknowledged, the broker deletes it—so scaling <strong>Competing Consumers</strong> is effortless, but historical replay is impossible.
+                </li>
+                <li>
+                  <strong>Partitioned Log (Kafka / Pulsar):</strong> Tracks only an integer <strong>Offset</strong> per <strong>Consumer Group</strong>. Because <code>[0: m0] [1: m1] [2: m2]</code> remains immutable on disk, Billing (<code>offset = 2</code>) and Analytics (<code>offset = 0</code>) never interfere with one another.
+                </li>
+              </ul>
+              <p>
+                Next, we trace how SQS visibility leases fail during a worker pause, and then examine how Kafka partitions scale and rebalance.
+              </p>
+            </>
+          ),
+          terms: ['Competing Consumers', 'Consumer Group'],
+        },
+        {
           id: 'point-to-point-queues-sqs-rabbitmq',
           title: 'Point-to-Point Queues: Competing Consumers, Visibility Leases & FIFO Groups',
           subtitle:
@@ -637,50 +800,73 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           takeaway:
             'Point-to-point queues track state per message via visibility leases and delete on ack—giving unlimited worker scaling for unordered jobs, or MessageGroupId ordering in FIFO mode.',
           visual: (
-            <StateTrace
-              title="Step-by-Step Trace: SQS VisibilityTimeout (30 s) Under Worker GC Pause"
-              columns={['Queue / Worker Field', 'State', 'Transition']}
-              steps={[
-                {
-                  label: 'ReceiveMessage',
-                  summary:
-                    'Worker W1 pulls msg-42 (job: resize 4K video). Broker flips msg-42 state from VISIBLE to IN-FLIGHT with lease_expires = t=30s.',
-                  state: {
-                    'msg-42 visibility': 'IN-FLIGHT (expires t=30s)',
-                    'ReceiveCount': '1',
-                    'Worker W1': 'Processing frame 1..400',
-                    'Worker W2': 'Polls queue → empty (msg-42 hidden)',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Vocabulary:</strong>{' '}
+                  <strong>GC (Garbage Collection)</strong> = runtime memory cleanup that can freeze all worker threads for seconds (“stop-the-world pause”);{' '}
+                  <strong>Checkpointing</strong> = saving intermediate job progress (e.g., frames 1–400 already uploaded) to durable storage so any retry resumes from the checkpoint instead of restarting from zero.
+                </div>
+              </div>
+              <StateTrace
+                title="Step-by-Step Trace: SQS VisibilityTimeout (30 s) Under Worker Garbage Collection (GC) Pause"
+                columns={['Queue / Worker Field', 'State', 'Transition']}
+                steps={[
+                  {
+                    label: '1. ReceiveMessage',
+                    summary:
+                      'Worker W1 pulls msg-42 (job: resize 4K video). Broker flips msg-42 state from VISIBLE to IN-FLIGHT with lease_expires = t=30s.',
+                    state: {
+                      'msg-42 visibility': 'IN-FLIGHT (expires t=30s)',
+                      'ReceiveCount': '1',
+                      'Worker W1': 'Processing frame 1..400',
+                      'Worker W2': 'Polls queue → empty (msg-42 hidden)',
+                    },
                   },
-                },
-                {
-                  label: 'GC Pause (t=15..47s)',
-                  summary:
-                    'W1 hits a 32-second Garbage Collection (GC) pause. Without a background heartbeat calling ChangeMessageVisibility(+30s), the lease timer ticks to zero.',
-                  status: 'fault',
-                  state: {
-                    'msg-42 visibility': 'EXPIRED at t=30s → VISIBLE!',
-                    'ReceiveCount': '1 → 2 (redelivered)',
-                    'Worker W1': 'FROZEN in GC pause (t=31s)',
-                    'Worker W2': 'Receives msg-42 at t=31s!',
+                  {
+                    label: '2. Garbage Collection (GC) Pause (t=15..47s)',
+                    summary:
+                      'W1 hits a 32-second Garbage Collection (GC) pause. Without a background heartbeat calling ChangeMessageVisibility(+30s), the lease timer ticks to zero.',
+                    status: 'fault',
+                    state: {
+                      'msg-42 visibility': 'EXPIRED at t=30s → VISIBLE!',
+                      'ReceiveCount': '1 → 2 (redelivered)',
+                      'Worker W1': 'FROZEN in GC pause (t=31s)',
+                      'Worker W2': 'Receives msg-42 at t=31s!',
+                    },
                   },
-                },
-                {
-                  label: 'Lease Heartbeat Fix',
-                  summary:
-                    'With a lease-renewal thread calling ChangeMessageVisibility every 10s (or shorter VisibilityTimeout + checkpointing), W2 never sees msg-42 while W1 is alive; W1 calls DeleteMessage on completion.',
-                  status: 'ok',
-                  state: {
-                    'msg-42 visibility': 'EXTENDED (t=60s) → DELETED on ack',
-                    'ReceiveCount': '1 (no spurious retry)',
-                    'Worker W1': 'Completes & calls DeleteMessage ✓',
-                    'Worker W2': 'Pulls msg-43 cleanly',
+                  {
+                    label: '3. Lease Heartbeat + Checkpointing Fix',
+                    summary:
+                      'With a lease-renewal thread calling ChangeMessageVisibility every 10s (plus checkpointing completed frames), W2 never sees msg-42 while W1 is alive; W1 calls DeleteMessage on completion.',
+                    status: 'ok',
+                    state: {
+                      'msg-42 visibility': 'EXTENDED (t=60s) → DELETED on ack',
+                      'ReceiveCount': '1 (no spurious retry)',
+                      'Worker W1': 'Completes & calls DeleteMessage ✓',
+                      'Worker W2': 'Pulls msg-43 cleanly',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the 3-step VisibilityTimeout trace:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (ReceiveMessage):</strong> Worker <code>W1</code> pulls <code>msg-42</code>. SQS marks it <code>IN-FLIGHT</code> for <code>30 s</code> so Worker <code>W2</code> sees an empty poll and does not grab the same job.
+                </li>
+                <li>
+                  <strong>Step 2 (Garbage Collection Pause, t=15..47s):</strong> When <code>W1</code> freezes for <code>32 s</code> in a stop-the-world GC pause, the <code>30 s</code> lease expires at <code>t=31 s</code>. SQS flips <code>msg-42</code> back to <code>VISIBLE</code> and delivers it to <code>W2</code>—causing both workers to process <code>msg-42</code> once <code>W1</code> wakes up!
+                </li>
+                <li>
+                  <strong>Step 3 (Lease Heartbeat + Checkpointing Fix):</strong> A background heartbeat calling <code>ChangeMessageVisibility(+30s)</code> every <code>10 s</code> keeps the lease alive while <code>W1</code> is healthy (or if <code>W1</code> actually crashes, durable <strong>checkpointing</strong> lets <code>W2</code> resume from frame 400).
+                </li>
+              </ol>
               <p>
                 <strong>Point-to-point queue mechanics (SQS &amp; RabbitMQ):</strong>
               </p>
@@ -692,7 +878,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                   <em>best-effort</em> across messages.
                 </li>
                 <li>
-                  <strong>First-In, First-Out (FIFO) Queues (`SQS FIFO`):</strong> Preserves strict per-key ordering via{' '}
+                  <strong>First-In, First-Out (FIFO) Queues (<code>SQS FIFO</code>):</strong> Preserves strict per-key ordering via{' '}
                   <code>MessageGroupId</code> (e.g., <code>account_id</code>) and deduplicates identical retries within
                   a 5-minute window via <code>MessageDeduplicationId</code>. Only <em>one</em> consumer can process a
                   given <code>MessageGroupId</code> at a time—preventing concurrent out-of-order updates for the same
@@ -727,6 +913,18 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             'Partitioned logs store immutable sequential segments with per-group integer offsets, unlocking multi-team replay and OS page-cache zero-copy throughput capped at P active consumers per group.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--teal-border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>On-Canvas Vocabulary &amp; Symbols:</strong>{' '}
+                  <strong>Ack (Acknowledgment)</strong> = consumer confirmation deleting a queue job (or committing a log offset);{' '}
+                  <strong>Partition</strong> = one ordered, append-only shard of a topic;{' '}
+                  <strong>Offset</strong> = sequential record index (<code>0, 1, 2, ...</code>) inside a partition;{' '}
+                  <strong>I/O (Input/Output)</strong> = reading/writing disk or network bytes;{' '}
+                  <strong>Zero-Copy <code>sendfile</code></strong> = Linux kernel syscall streaming bytes directly from page cache to the network socket without copying into user-space memory;{' '}
+                  <MathFormula tex="P" /> = total partition count;{' '}
+                  <strong><code>mod</code> (modulo)</strong> = integer remainder operator (e.g., <code>hash(key) mod P</code> picks partition <code>0 .. P-1</code>).
+                </div>
+              </div>
               <QueueVsLogTopologySvg />
               <Derivation
                 title="Worked Sizing: Partition Count P & Retention Disk Math"
@@ -753,6 +951,20 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the two topology panels and 3 sizing derivation steps:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Point-to-Point Queue):</strong> Workers <code>W1</code> and <code>W2</code> hold individual <code>VisibilityTimeout</code> leases on <code>m1</code> and <code>m2</code> while <code>m3</code> waits. Calling <code>DeleteMessage</code> erases the record—great for elastic job scaling, zero replay.
+                </li>
+                <li>
+                  <strong>Panel B (Partitioned Append-Only Log):</strong> Records stay immutable for 7 days across <code>Partition 0</code> and <code>Partition 1</code>. <code>Group A (Billing)</code> tracks real-time cursors (<code>P0@off=3, P1@off=3</code>), while <code>Group B (Analytics)</code> reads independently at <code>P0@off=1, P1@off=0</code> and can rewind to offset <code>0</code> anytime.
+                </li>
+                <li>
+                  <strong>Derivation Steps 1–3:</strong> Step 1 proves why active consumers per group never exceed <MathFormula tex="P" />; Step 2 sizes <MathFormula tex="P_{\min} = \lceil 20{,}000 / 2{,}500 \rceil = 8" /> (provision <code>16–32</code> up front so <code>hash(key) mod P</code> stays stable); Step 3 computes 7-day replicated storage (<MathFormula tex="\approx 36.3\text{ TB}" /> raw with <code>RF = 3</code>).
+                </li>
+              </ul>
               <p>
                 <strong>How Kafka achieves millions of messages/sec on commodity disks:</strong>
               </p>
@@ -806,13 +1018,22 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             'Cooperative Sticky / KIP-848 eliminates fleet-wide rebalance freezes, log compaction turns Kafka into a durable changelog keyed by entity, and replayable offsets let new services backfill from t=0.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Vocabulary:</strong>{' '}
+                  <strong>KIP (Kafka Improvement Proposal)</strong> = Apache Kafka’s formal design-specification process (e.g., <strong>KIP-848</strong>);{' '}
+                  <strong><code>__consumer_offsets</code></strong> = Kafka’s internal compacted topic storing each consumer group’s last committed partition offset;{' '}
+                  <strong>DLQ (Dead Letter Queue)</strong> = a quarantine topic/queue where unprocessable poison-pill messages are routed so healthy traffic keeps flowing.
+                </div>
+              </div>
+
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">1. Consumer Group Rebalance</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Eager:</strong> Revokes ALL partitions across every worker during rolling deploys (global
-                      stop-the-world). <strong>Cooperative Sticky / KIP-848:</strong> Only revokes partitions that
+                      stop-the-world). <strong>Cooperative Sticky / KIP-848 (Kafka Improvement Proposal 848):</strong> Only revokes partitions that
                       actually move, keeping unaffected partitions streaming uninterrupted.
                     </p>
                   </div>
@@ -845,7 +1066,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
               </div>
 
               <CodeWalkthrough
-                title="Safe Manual-Commit Consumer With Cooperative Sticky & DLQ"
+                title="Safe Manual-Commit Consumer With Cooperative Sticky & Dead Letter Queue (DLQ)"
                 filename="kafka_worker.py"
                 language="python"
                 code={KAFKA_CONSUMER_CODE}
@@ -855,7 +1076,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                     lines: [6, 7],
                     tag: 'Safety',
                     explanation:
-                      'enable.auto.commit=True commits offsets every 5s in the background—even if your worker crashed mid-batch! Disabling it ensures offsets advance only after durable DB + DLQ writes.',
+                      'enable.auto.commit=True commits offsets every 5s in the background—even if your worker crashed mid-batch! Disabling it ensures offsets advance only after durable DB + Dead Letter Queue (DLQ) writes.',
                   },
                   {
                     title: 'Cooperative Sticky + Poll Bounds',
@@ -869,7 +1090,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                     lines: [18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
                     tag: 'Correctness',
                     explanation:
-                      'Database writes use idempotency keys (e.g., INSERT ... ON CONFLICT DO NOTHING); permanent schema/deserialization errors route to a Dead Letter Queue instead of halting the partition.',
+                      'Database writes use idempotency keys (e.g., INSERT ... ON CONFLICT DO NOTHING); permanent schema/deserialization errors route to a Dead Letter Queue (DLQ) instead of halting the partition.',
                   },
                   {
                     title: 'Synchronous Offset Commit',
@@ -885,11 +1106,22 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Log compaction caveat:</strong> Compaction is asynchronous and applies only to closed (non-active)
-                log segments—consumers reading from offset 0 may still briefly observe older values in the active head
-                segment before the cleaner runs. Also, <em>compacted topics must always carry a non-null message key</em>,
-                otherwise the broker rejects produces!
+                <strong>Walking the 3 Fragment cards and 4 CodeWalkthrough steps:</strong>
               </p>
+              <ul>
+                <li>
+                  <strong>Fragment 1 (Consumer Group Rebalance):</strong> Eager rebalancing stops all partitions globally on every deploy; Cooperative Sticky and <strong>KIP-848</strong> migrate only the reassigned partitions so unaffected streams keep flowing.
+                </li>
+                <li>
+                  <strong>Fragment 2 (Log Compaction &amp; Tombstones):</strong> Compaction keeps the latest value per key (using <code>value=null</code> tombstones for deletions), turning Kafka into a durable changelog. Note the caveat: compaction runs asynchronously on closed segments only, and compacted topics require non-null keys.
+                </li>
+                <li>
+                  <strong>Fragment 3 (Time-Travel Replayability):</strong> Seeking offsets inside <code>__consumer_offsets</code> via <code>offsetsForTimes()</code> lets teams backfill or reprocess bugs from yesterday.
+                </li>
+                <li>
+                  <strong>CodeWalkthrough Steps 1–4:</strong> Step 1 disables <code>enable.auto.commit</code> (preventing premature commits before DB writes); Step 2 pairs <code>cooperative-sticky</code> with <code>max.poll.records=50</code> inside <code>max.poll.interval.ms</code>; Step 3 applies events idempotently (<code>ON CONFLICT DO NOTHING</code>) and flushes bad schemas to the <code>orders.events.dlq</code> Dead Letter Queue; Step 4 synchronously commits <code>__consumer_offsets</code> only after all writes succeed.
+                </li>
+              </ul>
               <Callout kind="production" title="Static Membership (group.instance.id) for Stateful Consumers">
                 During rolling Kubernetes restarts, setting a deterministic <code>group.instance.id</code> plus a
                 tuned <code>session.timeout.ms</code> (e.g., 45 s) tells Kafka to hold the consumer’s partition
@@ -945,11 +1177,30 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact tension—needing <strong>Kafka’s multi-group replay</strong> for events AND{' '}
-              <strong>SQS-style per-message worker scaling</strong> for slow 30-second jobs—is why teams often consume
-              from Kafka into an internal SQS work queue (or adopt Kafka KIP-932 Share Groups, covered in Section 5.2.2).
-            </p>
+            <>
+              <p>
+                <strong>Option-by-option breakdown:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option D (Correct):</strong> Classic Kafka Consumer Groups enforce at most one consumer per partition per group, so <code>12 - 6 = 6</code> consumers in <code>group-billing</code> sit idle; meanwhile, Kafka’s non-destructive retention lets Team B create a new group and rewind to 48 hours ago.
+                </li>
+                <li>
+                  <strong>Option A (Incorrect):</strong> Kafka does not round-robin individual messages across multiple consumers in a single group inside one partition (unless using KIP-932 Share Groups), and SQS deletes messages immediately upon <code>DeleteMessage</code>.
+                </li>
+                <li>
+                  <strong>Option B (Incorrect):</strong> Kafka never auto-splits partitions when consumers join (doing so would break key-hash ordering), and SQS has no offset rewind.
+                </li>
+                <li>
+                  <strong>Option C (Incorrect):</strong> Extra consumers sit idle rather than duplicating Partition 0, and SQS supports multiple queues via SNS fan-out—though not retroactive replay for a brand-new team.
+                </li>
+              </ul>
+              <p>
+                This exact tension—needing <strong>Kafka’s multi-group replay</strong> for events AND{' '}
+                <strong>SQS-style per-message worker scaling</strong> for slow 30-second jobs—is why teams often consume
+                from Kafka into an internal SQS work queue (or adopt Kafka KIP-932 Share Groups, covered in Section 5.2.2).
+              </p>
+            </>
           ),
         },
       ],
@@ -978,29 +1229,62 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           tag: 'Internals · Failure Isolation',
           takeaway:
             'Never retry poison pills synchronously in-line; route transient errors to exponential-backoff retry queues and quarantine persistent failures to a DLQ after maxReceiveCount.',
-          visual: <PoisonPillDlqPipelineSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem', borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  Plain-English Vocabulary &amp; Small-Number Retry/Redrive Trace
+                </div>
+                <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <li>
+                      <strong>Poison Pill:</strong> A malformed or unprocessable message that deterministically crashes or fails every delivery attempt.
+                    </li>
+                    <li>
+                      <strong>HoL (Head-of-Line Blocking):</strong> One stuck message at the front of an ordered queue/partition freezing every healthy message behind it.
+                    </li>
+                    <li>
+                      <strong>DLQ (Dead Letter Queue):</strong> Isolated quarantine queue/topic holding failed messages after retries exhaust.
+                    </li>
+                    <li>
+                      <strong>4xx:</strong> HTTP/client validation or schema errors (e.g., invalid JSON) that will never succeed on retry.
+                    </li>
+                  </ul>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.5, minWidth: 0 }}>
+                    <li>
+                      <strong>Jitter:</strong> Random timing spread added to retry backoff (e.g., <code>5s ± 2s</code>) so thousands of failed jobs do not wake up in one thundering herd.
+                    </li>
+                    <li>
+                      <strong><code>maxReceiveCount</code>:</strong> Maximum delivery attempts (e.g., <code>3</code> or <code>5</code>) before the broker moves a message to the DLQ.
+                    </li>
+                    <li>
+                      <strong>Redrive &amp; Tiny Trace:</strong> Replaying DLQ items after deploying a bug fix. Trace (<code>maxReceiveCount = 2</code>): <code>bad-msg</code> fails attempt <code>1</code> → retry <code>5s</code> → fails attempt <code>2</code> → quarantined to DLQ while <code>ok-2, ok-3</code> finish in <code>10 ms</code>; later redriven at <code>50 msg/s</code> after parser v2 ships.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <PoisonPillDlqPipelineSvg />
+            </div>
+          ),
           notes: (
             <>
               <p>
-                A <strong>poison pill</strong> is a message that repeatedly fails processing—due to malformed JSON/Protobuf
-                bytes, an unhandled <code>NullPointerException</code>, a missing foreign key, or an expired external
-                resource. Look at how its blast radius differs by topology:
+                <strong>Walking the 4 stages of the Poison-Pill Isolation Pipeline:</strong>
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>In a FIFO queue or ordered Kafka partition:</strong> If a worker refuses to advance the offset
-                  until <code>msg-1</code> succeeds, <em>every valid message behind it stalls forever</em> (Head-of-Line
-                  blocking). Even worse, if the poison pill causes an Out-of-Memory crash before error handling runs, the
-                  entire consumer fleet enters a crash loop!
+                  <strong>Stage 1 (Primary Topic / Queue):</strong> Holds <code>[bad-msg] [ok-2] [ok-3]</code>. Because the worker hands failures off asynchronously instead of blocking, the primary offset advances cleanly.
                 </li>
                 <li>
-                  <strong>Tiered Retry Topics + DLQ Pattern:</strong> Catch non-retryable (<code>4xx</code>/schema) errors
-                  immediately → publish straight to the <strong>Dead Letter Queue (DLQ)</strong> with trace ID and stack
-                  trace. For transient (<code>5xx</code>/timeout) errors, publish to delayed retry queues (e.g.,{' '}
-                  <code>retry-5s</code> → <code>retry-30s</code> → <code>retry-5m</code> with full jitter) so the primary
-                  partition keeps moving.
+                  <strong>Stage 2 (Primary Worker):</strong> Commits <code>ok-2</code> and <code>ok-3</code> to the DB immediately. When a <code>4xx</code>/schema error hits, it never calls <code>sleep()</code> inside the consumer loop—which would freeze the partition (HoL blocking) and risk poll timeouts.
                 </li>
-              </ul>
+                <li>
+                  <strong>Stage 3 (Healthy Sink) vs. Retry Tiers:</strong> Healthy traffic flows to Stage 3 with zero HoL blocking, while transient <code>5xx</code>/timeout errors route to separate delayed retry tiers (<code>5s → 30s → 5m + Jitter</code>).
+                </li>
+                <li>
+                  <strong>Stage 4 (Dead Letter Queue Quarantine):</strong> Once <code>attempt &gt; maxReceiveCount</code> (e.g., <code>5</code>), the message moves to the DLQ alongside <code>trace_id</code>, exception details, and <code>schema_ver</code> for operator inspection and rate-limited redrive.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Redrive Storms: Never Dump 100,000 DLQ Messages Back at Peak Traffic">
                 When operators fix a bug and blindly redrive a 100,000-message DLQ back into the primary topic at full
                 speed, the sudden burst starves live traffic and triggers cascading timeouts. Always{' '}
@@ -1021,6 +1305,20 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             'Alert on time-to-drain lag SLAs rather than raw message counts, and keep batch processing time strictly below max.poll.interval.ms to avoid rebalance death spirals.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>On-Canvas Variable &amp; Control Legend:</strong>{' '}
+                  <strong>Backpressure</strong> = mechanism where slow consumers signal or pace upstream senders so memory queues do not overflow;{' '}
+                  <MathFormula tex="L_p(t)" /> = unread message backlog on partition <MathFormula tex="p" /> at time <MathFormula tex="t" />;{' '}
+                  <MathFormula tex="L_0" /> = initial backlog size at start of recovery;{' '}
+                  <MathFormula tex="\mu_{\text{drain}}" /> = total consumer processing rate (msg/s);{' '}
+                  <MathFormula tex="\lambda_{\text{in}}" /> = producer arrival rate (msg/s);{' '}
+                  <strong><code>acks=all</code></strong> = producer waits until all in-sync replicas write the batch;{' '}
+                  <strong><code>linger.ms=5</code></strong> = producer waits up to 5 ms to coalesce records into a larger batch;{' '}
+                  <strong>Long-Poll</strong> = SQS <code>ReceiveMessage</code> waiting up to 20 s for messages to arrive before returning empty.
+                </div>
+              </div>
+
               <Derivation
                 title="Consumer Lag L(t) & Time-to-Drain SLA Derivation"
                 revealAllByDefault={false}
@@ -1028,7 +1326,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                   {
                     label: 'Consumer Lag Definition (Per Partition)',
                     tex: 'L_p(t) = \\text{LEO}_p(t) - \\text{CommittedOffset}_p(t), \\qquad L_{\\text{group}}(t) = \\sum_{p=0}^{P-1} L_p(t)',
-                    note: 'LEO (Log End Offset) is the newest appended offset on the broker;CommittedOffset is the last durable checkpoint written by the consumer group.',
+                    note: 'LEO (Log End Offset) is the newest appended offset on the broker; CommittedOffset is the last durable checkpoint written by the consumer group.',
                   },
                   {
                     label: 'Drain Time Under Recovery (Drain Rate μ_drain > Arrival Rate λ_in)',
@@ -1089,6 +1387,20 @@ export const queuesLogsAndBackpressureTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walking the lag derivation &amp; throughput/latency controls:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Lag Definition):</strong> Partition lag <MathFormula tex="L_p(t)" /> is the gap between broker <code>LEO</code> and the group’s <code>CommittedOffset</code>; total group lag sums across all <MathFormula tex="P" /> partitions.
+                </li>
+                <li>
+                  <strong>Step 2 (Drain Time):</strong> Catch-up time equals backlog divided by <em>net</em> drain excess (<MathFormula tex="\mu_{\text{drain}} - \lambda_{\text{in}}" />)—so if <MathFormula tex="L_0 = 1.2\text{M}" />, <MathFormula tex="\lambda_{\text{in}} = 2{,}000\text{ /s}" />, and <MathFormula tex="\mu_{\text{drain}} = 3{,}000\text{ /s}" />, recovery still takes 20 minutes!
+                </li>
+                <li>
+                  <strong>Step 3 (Time-Lag Alerts) &amp; MetricChart:</strong> Raw message counts mislead across low- vs. high-volume topics; alert on estimated lag age (<MathFormula tex="L(t)/\lambda_{\text{in}}" />). In the chart, Kafka trades explicit partition management (<code>acks=all + linger.ms=5</code>) for <code>1M+ msg/s</code> throughput and <code>5–25 ms</code> P99 latency, while SQS Long-Poll trades slightly higher <code>20–80 ms</code> coordination latency for zero cluster ops.
+                </li>
+              </ol>
               <p>
                 <strong>Push vs. Pull Backpressure:</strong>
               </p>
@@ -1164,11 +1476,30 @@ export const queuesLogsAndBackpressureTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With messaging queues, partitioned logs, DLQs, and backpressure SLAs solid, Topic 5.2 moves up one level
-              of abstraction: orchestrating <strong>multi-service business workflows</strong> across crashes and partial
-              failures using Sagas and Durable Execution.
-            </p>
+            <>
+              <p>
+                <strong>Option-by-option breakdown:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A (Correct):</strong> <code>500 × 0.8s = 400s &gt; 300s</code> (<code>max.poll.interval.ms</code>). The background heartbeat keeps running, yet the coordinator evicts each worker at 300s before any offsets commit—causing an infinite zero-progress rebalance storm. Dropping <code>max.poll.records</code> to <code>50</code> shrinks batch duration to <code>40s</code>, keeping <code>poll()</code> safely inside the 300s ceiling.
+                </li>
+                <li>
+                  <strong>Option B (Incorrect):</strong> The background heartbeat thread runs independently of HTTP I/O, and log compaction only deduplicates closed segments by key—it does not fix slow batch processing.
+                </li>
+                <li>
+                  <strong>Option C (Incorrect):</strong> <code>LEO</code> never wraps to zero on lag, and Eager rebalancing worsens pauses without fixing the 400s batch duration.
+                </li>
+                <li>
+                  <strong>Option D (Incorrect):</strong> Enabling <code>enable.auto.commit=True</code> silently commits unprocessed offsets after 5 seconds, causing permanent data loss if the worker crashes mid-batch.
+                </li>
+              </ul>
+              <p>
+                With queues, partitioned logs, DLQs, and backpressure SLAs solid, Topic 5.2 moves up one level of
+                abstraction: orchestrating <strong>multi-service business workflows</strong> across crashes and partial
+                failures using Sagas and Durable Execution.
+              </p>
+            </>
           ),
         },
       ],

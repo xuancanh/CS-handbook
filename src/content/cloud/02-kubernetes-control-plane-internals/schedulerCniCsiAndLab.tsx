@@ -74,7 +74,7 @@ function SchedulerPipelineSvg() {
         Filter
       </text>
       <text x="344" y="85" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
-        Compute/Mem/Taint
+        CPU/Mem/Taint
       </text>
 
       <line x1="390" y1="73" x2="404" y2="73" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#k8s-sched-arr)" />
@@ -84,7 +84,7 @@ function SchedulerPipelineSvg() {
         Score
       </text>
       <text x="452" y="85" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
-        Spread/Binpack
+        Spread / Pack
       </text>
 
       <line x1="496" y1="73" x2="510" y2="73" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#k8s-sched-arr)" />
@@ -98,11 +98,11 @@ function SchedulerPipelineSvg() {
       </text>
 
       <rect x="298" y="108" width="296" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="446" y="126" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        If Filter finds 0 nodes -&gt; PostFilter (Preemption / PDB check)
+      <text x="446" y="126" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        0 nodes -&gt; PostFilter (Preemption / PDB)
       </text>
-      <text x="446" y="140" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-        Marks nominatedNodeName or pushes Pod to unschedulablePods
+      <text x="446" y="140" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+        Sets nominatedNodeName or parks in unschedulablePods
       </text>
 
       {/* Connector Scheduling Cycle -> Binding Cycle */}
@@ -126,11 +126,11 @@ function SchedulerPipelineSvg() {
         const y = 68 + idx * 40;
         return (
           <g key={st.title}>
-            <rect x="666" y={y} width="146" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-            <text x="676" y={y + 14} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x="664" y={y} width="150" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+            <text x="678" y={y + 14} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {st.title}
             </text>
-            <text x="676" y={y + 26} fontSize="8.4" fill="var(--text-muted)">
+            <text x="678" y={y + 26} fontSize="8.4" fill="var(--text-muted)">
               {st.sub}
             </text>
           </g>
@@ -146,9 +146,9 @@ function SchedulerPipelineSvg() {
         strokeDasharray="4 3"
         markerEnd="url(#k8s-sched-warn)"
       />
-      <rect x="330" y="180" width="218" height="22" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" />
+      <rect x="306" y="179" width="266" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" />
       <text x="439" y="195" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        On Bind/PreBind error -&gt; Unreserve &amp; backoffQ
+        Bind/PreBind fail -&gt; Unreserve &amp; backoffQ
       </text>
     </svg>
   );
@@ -271,7 +271,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'scheduler-queues-and-cycles',
           title: 'Scheduler Queues (activeQ, backoffQ, unschedulablePods) & Dual Cycles',
           subtitle:
-            'Separating the serial in-memory Scheduling Cycle (Filter, PostFilter Pod Disruption Budget [PDB] preemption, Score, Reserve) from the async Binding Cycle',
+            'Separating the serial in-memory Scheduling Cycle (Filter, Score, Reserve) from the asynchronous Binding Cycle',
           tag: 'Mechanism · Scheduling',
           fragments: 2,
           takeaway:
@@ -310,11 +310,30 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the role of <strong>PostFilter preemption</strong>: when zero nodes pass <code>Filter</code>,
-                <code>kube-scheduler</code> simulates evicting lower-priority Pods per node while respecting{' '}
-                <strong>Pod Disruption Budgets (PDBs)</strong>, sets <code>status.nominatedNodeName</code>, and initiates
-                graceful termination—without bypassing the queue for the pending Pod.
+                Read the pipeline from left to right across three stages:
               </p>
+              <ol>
+                <li>
+                  <strong>Scheduling Queues (Left):</strong> Pods ready to place sit in the priority-ordered{' '}
+                  <code>activeQ</code> heap. Pods that fail transient preconditions wait in <code>backoffQ</code>{' '}
+                  (1s → 2s → 10s cap), while Pods that cannot fit anywhere park in <code>unschedulablePods</code> until
+                  an Informer event matching a <code>QueueingHint</code> wakes them up.
+                </li>
+                <li>
+                  <strong>Serial Scheduling Cycle (Center):</strong> One Pod at a time runs <code>Filter</code>{' '}
+                  (hard predicates like CPU, memory, taints/tolerations), then <code>Score</code> (soft preferences like
+                  topology spread or binpacking), then <code>Reserve</code> (<code>Assume(node)</code> in RAM). If{' '}
+                  <code>Filter</code> returns 0 feasible nodes, <code>PostFilter</code> checks whether evicting
+                  lower-priority Pods respects <strong>Pod Disruption Budgets (PDBs)</strong> and sets{' '}
+                  <code>status.nominatedNodeName</code>.
+                </li>
+                <li>
+                  <strong>Async Binding Cycle (Right):</strong> Separate goroutines run <code>1. Permit</code>,{' '}
+                  <code>2. PreBind</code> (such as waiting for CSI volume attach), <code>3. Bind</code> (writing{' '}
+                  <code>POST /binding</code> to <code>kube-apiserver</code>), and <code>4. PostBind</code>. Any error
+                  follows the dashed return path to <code>Unreserve</code> and re-queues the Pod in <code>backoffQ</code>.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Permit & PreBind Keep Slow I/O Out of the Critical Section">
                 Plugins such as VolumeBinding (waiting for cloud disk provisioning) or gang schedulers block inside{' '}
                 <code>Permit</code> or <code>PreBind</code> goroutines during the Binding Cycle rather than freezing the
@@ -335,7 +354,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'scheduler-sampling-and-optimistic-cache',
           title: 'Node Sampling (percentageOfNodesToScore) & Optimistic Cache Assumptions',
           subtitle:
-            'Bounding Central Processing Unit (CPU) scheduling latency on 5,000-node clusters and rolling back Assume() reservations if Bind fails',
+            'Bounding scheduling latency on 5,000-node clusters and rolling back optimistic reservations when binding fails',
           tag: 'Mechanism · Scale & Rollback',
           fragments: 0,
           takeaway:
@@ -353,7 +372,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
                 {
                   label: 'Adaptive Feasible-Node Cutoff',
                   tex: 'k_{\\text{min}}(N) = \\max\\!\\left(50,\\; N \\cdot \\text{pct}(N)\\right), \\quad \\text{pct}(N) = \\text{clamp}\\!\\left(50\\% - \\frac{N}{125}\\%,\\; 5\\%,\\; 50\\%\\right)',
-                  note: 'By default, kube-scheduler stops evaluating nodes once it finds 50% feasible nodes at N<=100, scaling linearly down to 5% (min 50 nodes) at N=5,000—rotating its starting cursor every cycle.',
+                  note: 'By default, kube-scheduler stops scanning once it finds 50% feasible nodes at N<=100, scaling linearly to 10% (500 feasible nodes) at N=5,000 and clamping at the 5% floor above 5,625 nodes (min 50 nodes)—rotating its starting cursor every cycle.',
                 },
                 {
                   label: 'Optimistic Assume() & ForgetPod Rollback',
@@ -366,12 +385,29 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Rotating the node-inspection cursor across scheduling cycles ensures the same 5% of nodes do not absorb
-                all scheduling attempts. On heterogeneous clusters with rare GPU nodes, remember that{' '}
-                <code>Filter</code> still inspects nodes until <em>feasible</em> count reaches{' '}
-                <code>percentageOfNodesToScore</code>—so if only 4 nodes have GPUs, <code>Filter</code> scans all nodes
-                and scores all 4.
+                Walk through the three derivation steps carefully:
               </p>
+              <ol>
+                <li>
+                  <strong>Brute-Force Cost (Step 1):</strong> Evaluating expensive inter-pod affinity and topology spread
+                  across every node scales linearly with <code>N_nodes × M_pods/node</code>, bottlenecking large clusters.
+                </li>
+                <li>
+                  <strong>Adaptive Feasible-Node Cutoff (Step 2):</strong> Plug in <code>N = 5,000</code> into{' '}
+                  <code>pct(N) = clamp(50% - N/125%, 5%, 50%)</code>: <code>50% - 5000/125% = 10%</code>, giving{' '}
+                  <code>k_min = 500</code> feasible nodes (and hitting the <code>5%</code> floor at{' '}
+                  <code>N &gt;= 5,625</code>). Crucially, <code>Filter</code> counts <em>feasible</em> nodes—not total
+                  nodes visited—so on a heterogeneous cluster with only 4 GPU nodes, <code>Filter</code> scans all 5,000
+                  nodes and passes all 4 GPU nodes to <code>Score</code>. Rotating the starting cursor each cycle keeps
+                  load spread fairly across nodes.
+                </li>
+                <li>
+                  <strong>Optimistic Reserve &amp; Unreserve (Step 3):</strong> Updating the in-memory cache immediately
+                  via <code>Assume()</code> keeps the serial Scheduling Cycle lock-free across slow API writes; if{' '}
+                  <code>PreBind</code> or <code>Bind</code> later fails, <code>Unreserve</code> restores the subtracted
+                  CPU/memory and pushes the Pod into <code>backoffQ</code>.
+                </li>
+              </ol>
               <Callout kind="production" title="Scheduler QPS Limits vs. Large Batch Bursts">
                 Raising <code>kubeAPIQPS</code> and <code>kubeAPIBurst</code> on <code>kube-scheduler</code> (defaults
                 are conservative, e.g., 50 QPS / 100 burst) prevents <code>POST /binding</code> goroutines from
@@ -387,6 +423,82 @@ export const schedulingNetworkingStorageTopic: Topic = {
               venue: 'kubernetes.io/docs/concepts/scheduling-eviction/scheduler-perf-tuning/',
             },
           ],
+        },
+        {
+          id: 'check-kube-scheduler-framework',
+          title: 'Diagnostic Check: Scheduler Queues, Sampling & Optimistic Rollback',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 7.2.1',
+          fragments: 0,
+          takeaway:
+            'percentageOfNodesToScore counts feasible nodes (scanning all nodes if scarce like GPUs), and PreBind/Bind errors run Unreserve to free cached node capacity before retrying in backoffQ.',
+          visual: (
+            <CheckQuestion
+              scenario="A 5,000-node cluster has only 4 GPU nodes (and 4,996 CPU-only nodes). A Pod requesting 1 GPU pops from activeQ, passes Filter on Node-GPU-2, enters Reserve (Assume), and enters the async Binding Cycle—where PreBind fails due to a CSI volume timeout."
+              prompt="What happens to (1) the GPU node inspection scope during Filter and (2) the failed Pod's cached reservation and retry queue?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Filter stops after 500 random nodes; on failure the Pod stays in activeQ',
+                  detail: 'percentageOfNodesToScore caps total nodes visited and activeQ retries immediately.',
+                },
+                {
+                  id: 'b',
+                  label: 'Filter scans all 5,000 nodes (4 < 500); Unreserve frees Node-GPU-2 and moves Pod to backoffQ',
+                  detail: 'Cutoff counts feasible nodes, and Unreserve reverts the optimistic Assume() cache.',
+                },
+                {
+                  id: 'c',
+                  label: 'Scheduler holds a cluster lock on Node-GPU-2 until PreBind succeeds or Pod deletes',
+                  detail: 'Serial Scheduling Cycle pauses all other Pods until CSI attach finishes.',
+                },
+                {
+                  id: 'd',
+                  label: 'Score picks the top 10% nodes first; on failure the Pod moves to unschedulablePods forever',
+                  detail: 'Binding failures bypass backoffQ and wait indefinitely in unschedulablePods.',
+                },
+              ]}
+              correctId="b"
+              explanation="At N=5,000, pct(5000) = 50% - 5000/125% = 10% (k_min = 500 feasible nodes). Because only 4 nodes pass the GPU Filter predicate (4 < 500), Filter inspects all 5,000 nodes and passes all 4 feasible nodes to Score. After Reserve optimistically deducts GPU capacity on Node-GPU-2, the async PreBind failure triggers Unreserve (restoring Node-GPU-2's cached GPU) and returns the Pod to backoffQ with exponential backoff."
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the numbers and state transitions step by step:
+              </p>
+              <ul>
+                <li>
+                  <strong>Sampling Calculation:</strong> Using the adaptive formula{' '}
+                  <code>pct(N) = clamp(50% - N/125%, 5%, 50%)</code> at <code>N = 5,000</code> gives{' '}
+                  <code>50% - 40% = 10%</code>, so <code>k_min = 500</code> <em>feasible</em> nodes. Since only 4
+                  nodes have GPUs, <code>Filter</code> never hits 500 feasible nodes and therefore scans the entire
+                  5,000-node fleet before passing those 4 nodes to <code>Score</code>.
+                </li>
+                <li>
+                  <strong>Why A is wrong:</strong> <code>percentageOfNodesToScore</code> caps <em>feasible</em> nodes
+                  found, not total nodes visited—otherwise GPU Pods would randomly miss scarce GPU nodes! Also, failed
+                  bindings go to <code>backoffQ</code>, not directly back to <code>activeQ</code>, to prevent tight CPU
+                  retry loops.
+                </li>
+                <li>
+                  <strong>Why B is right:</strong> All 5,000 nodes are checked by <code>Filter</code>,{' '}
+                  <code>Reserve</code> updates the in-memory cache optimistically, and when <code>PreBind</code> fails,{' '}
+                  <code>Unreserve</code> restores Node-GPU-2’s capacity and moves the Pod to <code>backoffQ</code>.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> The Scheduling Cycle is serial only for in-memory{' '}
+                  <code>Filter -&gt; Score -&gt; Reserve</code>; <code>PreBind</code> runs asynchronously in a separate
+                  goroutine without stalling other Pods.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> <code>Filter</code> always runs before <code>Score</code>, and{' '}
+                  <code>PreBind</code>/<code>Bind</code> errors retry via <code>backoffQ</code> (whereas{' '}
+                  <code>unschedulablePods</code> is for Pods with 0 feasible nodes during <code>Filter</code>).
+                </li>
+              </ul>
+            </>
+          ),
         },
       ],
     },
@@ -414,23 +526,45 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'cni-veth-iptables-vs-ebpf',
           title: 'CNI Packet Path: veth + iptables O(N) vs. Cilium eBPF O(1) Maps',
           subtitle:
-            'Container Network Interface (CNI) virtual Ethernet (veth) pairs + Linux network namespace (netns) Virtual IP (VIP) Destination NAT (DNAT) vs. extended Berkeley Packet Filter (eBPF) XDP/TC & Network Interface Card (NIC) bypass',
+            'Comparing Pod virtual Ethernet and iptables NAT packet chains against Cilium eBPF socket and XDP bypass',
           tag: 'Internals · CNI Dataplane',
           fragments: 2,
           takeaway:
             'kube-proxy iptables walks O(N) netfilter rules per packet and holds global locks on updates, whereas Cilium eBPF hooks socket connect() via bpf_sock_ops with O(1) BPF hash maps.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem', borderLeft: '3px solid var(--teal)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.35rem' }}>
+                  On-Canvas Networking &amp; Kernel Acronym Primer
+                </div>
+                <div className="lab-grid-2" style={{ gap: '0.4rem 0.85rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong>CNI (Container Network Interface):</strong> Plugin spec that allocates Pod IP addresses and wires Pod interfaces at container creation.
+                  </div>
+                  <div>
+                    <strong>netns (Linux Network Namespace):</strong> Isolated kernel network stack (interfaces, routes, sockets) owned by each Pod.
+                  </div>
+                  <div>
+                    <strong>veth (Virtual Ethernet):</strong> Virtual network cable pair connecting a Pod’s <code>netns</code> to the host kernel stack.
+                  </div>
+                  <div>
+                    <strong>DNAT (Destination Network Address Translation):</strong> Rewriting a packet’s destination Service Virtual IP (VIP) to a live backend Pod IP.
+                  </div>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <strong>eBPF (extended Berkeley Packet Filter):</strong> Sandboxed, verified bytecode running inside the Linux kernel on socket, Traffic Control (TC), and eXpress Data Path (XDP) hooks without kernel modules.
+                  </div>
+                </div>
+              </div>
               <CniIptablesVsEbpfSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">1. Pod netns, veth &amp; iptables O(N)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Every Pod runs inside an isolated Linux <code>netns</code> bridged to the host via a{' '}
-                      <code>veth</code> pair. In <code>iptables</code> mode, packets traverse host{' '}
-                      <code>netfilter</code> hooks walking sequential <code>KUBE-SERVICES</code> and{' '}
-                      <code>KUBE-SVC-*</code> rules for Destination Network Address Translation (DNAT) to a Virtual IP
+                      Every Pod runs inside an isolated Linux <code>netns</code> (Linux Network Namespace) bridged to
+                      the host via a <code>veth</code> (Virtual Ethernet) pair. In <code>iptables</code> mode, packets
+                      traverse host <code>netfilter</code> hooks walking sequential <code>KUBE-SERVICES</code> and{' '}
+                      <code>KUBE-SVC-*</code> rules for DNAT (Destination Network Address Translation) to a Virtual IP
                       (VIP) backend.
                     </p>
                   </div>
@@ -441,11 +575,10 @@ export const schedulingNetworkingStorageTopic: Topic = {
                       2. Cilium eBPF Socket &amp; TC/XDP Bypass
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      With <strong>Cilium eBPF</strong> <code>kube-proxy</code> replacement, kernel{' '}
-                      <code>cgroup/sock_addr</code> and <code>bpf_sock_ops</code> programs intercept{' '}
-                      <code>connect()</code> and <code>sendmsg()</code>, translating VIP → Pod IP once in an{' '}
-                      <strong>O(1) BPF hash map</strong>, while Traffic Control (TC) / eXpress Data Path (XDP) hooks
-                      route packets directly across interfaces.
+                      With <strong>Cilium eBPF</strong> (extended Berkeley Packet Filter) <code>kube-proxy</code>{' '}
+                      replacement, kernel <code>cgroup/sock_addr</code> and <code>bpf_sock_ops</code> programs
+                      intercept <code>connect()</code> and <code>sendmsg()</code>, translating VIP → Pod IP once in an{' '}
+                      <strong>O(1) BPF hash map</strong>, while TC / XDP hooks route packets directly across interfaces.
                     </p>
                   </div>
                 </Fragment>
@@ -455,10 +588,17 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why socket-level eBPF load balancing is fundamentally faster than packet-level NAT: for an entire
-                long-lived TCP or gRPC stream, <code>connect()</code> runs the Service map lookup <strong>once</strong>,
-                and subsequent packets flow directly to the backend Pod IP without per-packet NAT rewrites or{' '}
-                <code>conntrack</code> lock contention.
+                Trace both packet pipelines in the diagram from left to right. In <strong>Row A (iptables)</strong>,
+                every packet leaves the Pod <code>netns</code> across <code>veth0</code> into the host kernel’s{' '}
+                <code>netfilter PREROUTING</code> chain, linearly scanning <code>O(N)</code> <code>KUBE-SVC-*</code>{' '}
+                rules and inserting/updating a locked <code>conntrack</code> entry for DNAT before reaching the backend
+                Pod.
+              </p>
+              <p>
+                In <strong>Row B (Cilium eBPF)</strong>, the translation happens once at socket syscall time (
+                <code>connect()</code> via <code>cgroup/sock_addr</code>): an <code>O(1)</code> eBPF hash map resolves
+                the Service VIP directly to the backend Pod IP, and <code>bpf_sock_ops</code> / TC-BPF short-circuits
+                host <code>netfilter</code> completely for every subsequent packet on that TCP or gRPC stream.
               </p>
               <Callout kind="production" title="When conntrack Table Exhaustion Strikes">
                 Under <code>iptables</code> mode, every Service packet creates a kernel <code>nf_conntrack</code> entry.
@@ -480,7 +620,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'cni-service-scaling-cliffs',
           title: 'Service Lookup Scaling: iptables vs. IPVS vs. Cilium eBPF Socket LB',
           subtitle:
-            'Comparing IP Virtual Server (IPVS) hash tables against iptables-restore lock contention and eBPF Requests Per Second (RPS) scaling',
+            'Comparing iptables-restore lock stalls, IPVS kernel hash tables, and Cilium eBPF incremental map updates',
           tag: 'Internals · Dataplane Cost',
           fragments: 2,
           takeaway:
@@ -550,10 +690,30 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                In modern Kubernetes deployments, <code>EndpointSlice</code> objects shard endpoints (100 endpoints per
-                slice by default) so the <em>control plane</em> avoids shipping 10 MB <code>Endpoints</code> blobs on
-                every Pod churn. Pairing <code>EndpointSlice</code> with <code>Cilium eBPF</code> eliminates the{' '}
-                <em>node dataplane</em> bottleneck as well.
+                Walk through the 4 bars in the log-scale chart to separate <strong>rule-sync overhead</strong> from{' '}
+                <strong>per-packet lookup overhead</strong>:
+              </p>
+              <ul>
+                <li>
+                  <strong>100 vs. 10,000 Services (iptables):</strong> At 100 Services (~650 rules),{' '}
+                  <code>iptables-restore</code> finishes in ~18 ms. At 10,000 Services (~40,000+ rules), every single
+                  Pod endpoint change re-uploads the entire table under the kernel’s global <code>xtables</code> lock,
+                  stalling syncs for ~4.2 seconds while packets pay ~215 µs walking linear chains.
+                </li>
+                <li>
+                  <strong>IPVS Mode:</strong> IP Virtual Server (IPVS) hashes Service VIPs in <code>O(1)</code> (~4 µs
+                  lookup and ~14 ms incremental netlink updates), yet packets still pay full <code>netfilter</code> and{' '}
+                  <code>conntrack</code> traversal costs.
+                </li>
+                <li>
+                  <strong>Cilium eBPF Socket LB:</strong> Updates only the changed BPF map key via a sub-millisecond
+                  syscall and resolves Services at <code>connect()</code>, cutting per-lookup latency to ~1.4 µs.
+                </li>
+              </ul>
+              <p>
+                On the control-plane side, modern Kubernetes also pairs this with <code>EndpointSlice</code> objects
+                (sharding 100 endpoints per slice by default) so <code>kube-apiserver</code> avoids shipping 10 MB{' '}
+                <code>Endpoints</code> blobs on every Pod churn.
               </p>
             </>
           ),
@@ -570,80 +730,124 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'csi-attach-stage-publish',
           title: 'CSI Volume Lifecycle: ControllerPublish -> NodeStage -> NodePublish',
           subtitle:
-            'Container Storage Interface (CSI) PersistentVolumeClaim (PVC) -> PersistentVolume (PV) -> Elastic Block Store (EBS) / Non-Volatile Memory Express (NVMe) attach & ReadWriteOnce (RWO) fencing',
+            'Tracing block storage from PVC creation through cloud disk attach, node staging, and Pod bind mounts',
           tag: 'Internals · CSI Storage',
           fragments: 0,
           takeaway:
             'CSI splits volume attachment into a cloud-level ControllerPublishVolume (VolumeAttachment) and two node-level kubelet RPCs: NodeStageVolume (format + global mount) and NodePublishVolume (Pod bind mount).',
           visual: (
-            <SequenceDiagram
-              title="CSI Dynamic Provisioning, Attach, Stage & Pod Bind-Mount Lifecycle"
-              actors={[
-                { id: 'ctrl', label: 'CSI Provisioner / Attacher', sublabel: 'Control plane sidecars' },
-                { id: 'api', label: 'kube-apiserver', sublabel: 'PVC / PV / VolumeAttachment' },
-                { id: 'cloud', label: 'Cloud Storage API', sublabel: 'e.g., AWS EBS Control Plane' },
-                { id: 'klt', label: 'kubelet + CSI Node', sublabel: 'Target worker node' },
-              ]}
-              steps={[
-                {
-                  from: 'ctrl',
-                  to: 'cloud',
-                  label: '1. CreateVolume (StorageClass)',
-                  cost: 'Provision',
-                  detail:
-                    'external-provisioner watches unbound PVC (with WaitForFirstConsumer after Pod scheduling picks an Availability Zone), calls CSI CreateVolume, and binds a new PV object.',
-                },
-                {
-                  from: 'ctrl',
-                  to: 'api',
-                  label: '2. attachdetach-controller -> VolumeAttachment',
-                  detail:
-                    'Once kube-scheduler assigns the Pod to Node-7, attachdetach-controller creates a VolumeAttachment linking PV -> Node-7.',
-                },
-                {
-                  from: 'ctrl',
-                  to: 'cloud',
-                  label: '3. ControllerPublishVolume(volId, nodeId)',
-                  cost: 'EBS Attach -> NVMe',
-                  detail:
-                    'external-attacher invokes CSI ControllerPublishVolume; cloud API attaches the block volume to Node-7 (appearing as /dev/nvme1n1).',
-                },
-                {
-                  from: 'klt',
-                  to: 'klt',
-                  label: '4. NodeStageVolume -> mkfs + Global Mount',
-                  cost: '1x per node',
-                  detail:
-                    'kubelet sees VolumeAttachment.Status.Attached=true and calls CSI NodeStageVolume to format (if empty) and mount the block device at a global node staging path.',
-                },
-                {
-                  from: 'klt',
-                  to: 'klt',
-                  label: '5. NodePublishVolume -> Pod Bind Mount',
-                  cost: 'Per Pod mount',
-                  kind: 'return',
-                  detail:
-                    'kubelet calls CSI NodePublishVolume to bind-mount the staged filesystem into /var/lib/kubelet/pods/<uid>/volumes/kubernetes.io~csi/.../mount before starting the container.',
-                },
-                {
-                  from: 'ctrl',
-                  to: 'cloud',
-                  label: 'Trap: Ungraceful Node Loss -> RWO Multi-Attach',
-                  kind: 'fault',
-                  detail:
-                    'If Node-7 partitions or kernel-panics, VolumeAttachment stays bound until NodeLease expires + pod-eviction + CSI ControllerUnpublishVolume—blocking RWO Pod reschedule!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem', borderLeft: '3px solid var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.35rem' }}>
+                  On-Canvas Storage Acronym Primer
+                </div>
+                <div className="lab-grid-3" style={{ gap: '0.45rem 0.85rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong>CSI (Container Storage Interface):</strong> Standard gRPC plugin API separating cloud volume
+                    attachment from node-level formatting and mounting.
+                  </div>
+                  <div>
+                    <strong>PVC / PV (PersistentVolumeClaim / PersistentVolume):</strong> A <code>PVC</code> is a Pod’s
+                    storage request (capacity + access mode like <code>ReadWriteOnce</code> [RWO]); a <code>PV</code> is
+                    the bound backing disk resource.
+                  </div>
+                  <div>
+                    <strong>VolumeAttachment:</strong> Cluster-scoped API record tracking which worker node currently
+                    has a block volume attached.
+                  </div>
+                </div>
+              </div>
+              <SequenceDiagram
+                title="CSI Dynamic Provisioning, Attach, Stage & Pod Bind-Mount Lifecycle"
+                actors={[
+                  { id: 'ctrl', label: 'CSI Provisioner / Attacher', sublabel: 'Control plane sidecars' },
+                  { id: 'api', label: 'kube-apiserver', sublabel: 'PVC / PV / VolumeAttachment' },
+                  { id: 'cloud', label: 'Cloud Storage API', sublabel: 'e.g., AWS EBS Control Plane' },
+                  { id: 'klt', label: 'kubelet + CSI Node', sublabel: 'Target worker node' },
+                ]}
+                steps={[
+                  {
+                    from: 'ctrl',
+                    to: 'cloud',
+                    label: '1. CreateVolume (StorageClass)',
+                    cost: 'Provision',
+                    detail:
+                      'external-provisioner watches unbound PVC (with WaitForFirstConsumer after Pod scheduling picks an Availability Zone), calls CSI CreateVolume, and binds a new PV object.',
+                  },
+                  {
+                    from: 'ctrl',
+                    to: 'api',
+                    label: '2. attachdetach-controller -> VolumeAttachment',
+                    detail:
+                      'Once kube-scheduler assigns the Pod to Node-7, attachdetach-controller creates a VolumeAttachment linking PV -> Node-7.',
+                  },
+                  {
+                    from: 'ctrl',
+                    to: 'cloud',
+                    label: '3. ControllerPublishVolume(volId, nodeId)',
+                    cost: 'EBS Attach -> NVMe',
+                    detail:
+                      'external-attacher invokes CSI ControllerPublishVolume; cloud API attaches the block volume to Node-7 (appearing as /dev/nvme1n1).',
+                  },
+                  {
+                    from: 'klt',
+                    to: 'klt',
+                    label: '4. NodeStageVolume -> mkfs + Global Mount',
+                    cost: '1x per node',
+                    detail:
+                      'kubelet sees VolumeAttachment.Status.Attached=true and calls CSI NodeStageVolume to format (if empty) and mount the block device at a global node staging path.',
+                  },
+                  {
+                    from: 'klt',
+                    to: 'klt',
+                    label: '5. NodePublishVolume -> Pod Bind Mount',
+                    cost: 'Per Pod mount',
+                    kind: 'return',
+                    detail:
+                      'kubelet calls CSI NodePublishVolume to bind-mount the staged filesystem into /var/lib/kubelet/pods/<uid>/volumes/kubernetes.io~csi/.../mount before starting the container.',
+                  },
+                  {
+                    from: 'ctrl',
+                    to: 'cloud',
+                    label: 'Trap: Ungraceful Node Loss -> RWO Multi-Attach',
+                    kind: 'fault',
+                    detail:
+                      'If Node-7 partitions or kernel-panics, VolumeAttachment stays bound until NodeLease expires + pod-eviction + CSI ControllerUnpublishVolume—blocking RWO Pod reschedule!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Why does Kubernetes separate <code>NodeStageVolume</code> from <code>NodePublishVolume</code>? Because
-                multiple Pods on the <em>same</em> node can mount the same <code>PVC</code>: formatting and mounting the
-                underlying block device happens <strong>once</strong> in <code>NodeStageVolume</code>, and each Pod
-                receives a lightweight Linux bind mount via <code>NodePublishVolume</code>.
+                Follow the 5-step CSI sequence diagram top to bottom to see why cloud block storage requires distinct
+                control-plane and node-level RPC phases:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Provision):</strong> With <code>WaitForFirstConsumer</code>,{' '}
+                  <code>external-provisioner</code> waits until <code>kube-scheduler</code> picks a node’s Availability
+                  Zone (AZ) before calling <code>CreateVolume</code> and binding the <code>PVC</code> to a{' '}
+                  <code>PV</code>.
+                </li>
+                <li>
+                  <strong>Steps 2–3 (Attach):</strong> <code>attachdetach-controller</code> writes a{' '}
+                  <code>VolumeAttachment</code> object, prompting <code>external-attacher</code> to call{' '}
+                  <code>ControllerPublishVolume</code> against the cloud API so the disk appears as{' '}
+                  <code>/dev/nvme1n1</code> on Node-7.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (Stage &amp; Publish):</strong> On Node-7, <code>kubelet</code> calls{' '}
+                  <code>NodeStageVolume</code> <em>once per node</em> to run <code>mkfs</code> and mount the device at a
+                  global staging directory, then calls <code>NodePublishVolume</code> <em>per Pod</em> to create a
+                  lightweight Linux bind mount into the container’s filesystem.
+                </li>
+                <li>
+                  <strong>Fault Trap:</strong> If Node-7 crashes ungracefully, the <code>VolumeAttachment</code> stays
+                  pinned to Node-7 until fencing/eviction completes, stalling any rescheduled ReadWriteOnce (RWO) Pod.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="fsGroup Recursive chown & Non-Graceful Node Shutdown">
                 <ul>
                   <li>
@@ -712,9 +916,34 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Kubernetes added <strong>Non-Graceful Node Shutdown</strong> (<code>node.kubernetes.io/out-of-service</code>{' '}
-                taint) specifically so operators or external node-health controllers can safely fence a dead node and
-                trigger <code>ControllerUnpublishVolume</code> immediately.
+                Walk through the CSI state machine during an ungraceful node power loss:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> <code>Cilium eBPF</code> (<code>bpf_sock_ops</code>) handles Pod
+                  network socket routing inside CNI; it has nothing to do with CSI block storage attachment locks.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> <code>kube-scheduler</code> already placed the Pod onto Node-B; the
+                  Pod is stuck later in the lifecycle inside <code>attachdetach-controller</code> before{' '}
+                  <code>kubelet</code> on Node-B ever sees the disk.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> <code>NodeStageVolume</code> (which runs <code>mkfs</code> and the
+                  global mount) can only run <em>after</em> <code>ControllerPublishVolume</code> attaches the EBS block
+                  device to Node-B, not before.
+                </li>
+                <li>
+                  <strong>Why D is right:</strong> Because Node-A died silently without confirming{' '}
+                  <code>NodeUnpublishVolume</code>, <code>attachdetach-controller</code> refuses to risk split-brain
+                  corruption on a ReadWriteOnce (RWO) filesystem and keeps the <code>VolumeAttachment</code> pinned to
+                  Node-A.
+                </li>
+              </ul>
+              <p>
+                Kubernetes introduced <strong>Non-Graceful Node Shutdown</strong> (applying the{' '}
+                <code>node.kubernetes.io/out-of-service</code> taint) so operators or node-health controllers can safely
+                fence an unreachable node and trigger <code>ControllerUnpublishVolume</code> immediately.
               </p>
             </>
           ),
@@ -728,25 +957,26 @@ export const schedulingNetworkingStorageTopic: Topic = {
       depth: 'sota',
       summary:
         'Survey 2024–2026 Kubernetes control-plane State of the Art (SOTA), predict and observe etcd/Watch/eBPF dynamics in K8sControlPlaneLab, and synthesize end-to-end failure diagnostics.',
-      prerequisites: ['Sections 6.1.1–6.2.2 (API Server, etcd, Scheduler, CNI, CSI)'],
+      prerequisites: ['Sections 7.1.1–7.2.2 (API Server, etcd, Scheduler, CNI, CSI)'],
       terms: [
         'ValidatingAdmissionPolicy (CEL)',
         'ConsistentListFromCache',
         'Gateway API',
+        'IRSA (IAM Roles for Service Accounts)',
         'APF Priority Shedding',
       ],
       slides: [
         {
           id: 'k8s-sota-control-plane-frontiers',
-          title: '2024–2026 Control-Plane SOTA: CEL Policies, Cache Reads & Gateway API',
+          title: '2024–2026 Control-Plane SOTA: CEL, Cache Reads, Gateway API & IRSA',
           subtitle:
-            'Moving Common Expression Language (CEL) admission in-process, serving consistent LISTs from Watch Cache, and replacing ingress/iptables with eBPF + Gateway API',
+            'In-process CEL admission, consistent watch-cache reads, eBPF Gateway API routing, and IRSA or Pod Identity',
           tag: 'SOTA · Modern Control Planes',
-          fragments: 3,
+          fragments: 4,
           takeaway:
-            'Modern Kubernetes removes external webhook hops via in-process CEL ValidatingAdmissionPolicy, serves consistent LISTs from kube-apiserver RAM, and unifies L4/L7 routing under Gateway API + eBPF.',
+            'Modern Kubernetes removes external webhook hops via in-process CEL, serves consistent LISTs from apiserver RAM, routes L4/L7 via Gateway API + eBPF, and scopes IAM per Pod via IRSA or EKS Pod Identity.',
           visual: (
-            <div className="lab-grid-3">
+            <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box">
                   <div className="panel-box-title">1. In-Process CEL Admission</div>
@@ -780,29 +1010,60 @@ export const schedulingNetworkingStorageTopic: Topic = {
                   </p>
                 </div>
               </Fragment>
+              <Fragment index={4} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    4. Workload Identity: IRSA &amp; EKS Pod Identity
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <strong>IRSA (IAM Roles for Service Accounts)</strong> projects short-lived OpenID Connect (OIDC)
+                    ServiceAccount tokens into Pods so AWS STS <code>AssumeRoleWithWebIdentity</code> issues per-Pod
+                    IAM credentials—eliminating shared EC2 Instance Metadata Service (IMDS) node roles.{' '}
+                    <strong>EKS Pod Identity</strong> streamlines this via a node-local agent endpoint (
+                    <code>169.254.170.23</code>), removing per-cluster OIDC trust sprawl.
+                  </p>
+                </div>
+              </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Together, these production evolutions attack the exact three scaling cliffs covered in Chapter 7:
+                Review how these four modern production evolutions directly eliminate Chapter 7’s core control-plane,
+                dataplane, and security boundaries:
               </p>
               <ul>
                 <li>
-                  <strong>Admission Cliff:</strong> Out-of-process webhook tail latency → in-process CEL evaluation.
+                  <strong>1. Admission Cliff (CEL):</strong> Moving policy checks from out-of-process HTTPS webhooks to
+                  in-process <code>ValidatingAdmissionPolicy</code> removes TLS certificate outages and{' '}
+                  <code>kube-system</code> deadlock hazards.
                 </li>
                 <li>
-                  <strong>etcd Memory/Read Cliff:</strong> Large paginated LISTs hitting <code>bbolt</code> →{' '}
-                  <code>ConsistentListFromCache</code> + Watch Bookmarks.
+                  <strong>2. etcd Read Cliff (ConsistentListFromCache + KMS v2):</strong> Verifying the latest revision
+                  via a single lightweight check lets <code>kube-apiserver</code> serve strongly consistent{' '}
+                  <code>LIST</code> snapshots from its B-tree RAM cacher while KMS v2 caches local DEKs.
                 </li>
                 <li>
-                  <strong>Node Dataplane Cliff:</strong> <code>O(N)</code> <code>iptables</code> reloads →{' '}
-                  <code>O(1)</code> <code>eBPF</code> maps + <code>Gateway API</code>.
+                  <strong>3. Dataplane &amp; Storage Cliff (eBPF + Gateway API + CSI Fencing):</strong> Cilium eBPF +
+                  Gateway API removes <code>iptables</code> bottlenecks, while <code>ReadWriteOncePod</code> and
+                  non-graceful shutdown fencing prevent multi-attach corruption.
+                </li>
+                <li>
+                  <strong>4. Workload Identity Boundary (IRSA &amp; EKS Pod Identity):</strong> Without{' '}
+                  <strong>IRSA (IAM Roles for Service Accounts)</strong>, every Pod on a worker node inherits the EC2
+                  node’s broad IAM role over IMDS. IRSA binds a Kubernetes <code>ServiceAccount</code> annotation to an
+                  IAM role via OIDC JWT projection, and <strong>EKS Pod Identity</strong> replaces per-cluster OIDC
+                  trust policies with a cluster-agnostic node agent for rapid credential rotation across fleets.
                 </li>
               </ul>
             </>
           ),
-          terms: ['ValidatingAdmissionPolicy (CEL)', 'ConsistentListFromCache', 'Gateway API'],
+          terms: [
+            'ValidatingAdmissionPolicy (CEL)',
+            'ConsistentListFromCache',
+            'Gateway API',
+            'IRSA (IAM Roles for Service Accounts)',
+          ],
           references: [
             {
               label: 'Kubernetes ValidatingAdmissionPolicy (CEL) & Gateway API Docs',
@@ -824,21 +1085,25 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Use this Predict → Observe → Explain lab to test your mental model on three classic Kubernetes staff-level
-                incident patterns:
+                Work through all three interactive presets using the <strong>Predict → Observe → Explain</strong> loop
+                before revealing each verdict:
               </p>
               <ol>
                 <li>
-                  <strong>etcd 8 GiB Quota Wall:</strong> Observe why <code>etcdctl compact</code> alone leaves the{' '}
-                  <code>bbolt</code> file at 8.0 GiB until <code>defrag</code> + <code>alarm disarm</code> complete.
+                  <strong>1. etcd 8 GiB Quota Wall:</strong> Lock in your prediction first, then toggle between{' '}
+                  <code>compact only</code> and <code>compact + defrag + alarm disarm</code> to observe why physical{' '}
+                  <code>dbSize</code> stays pinned at 8.0 GiB (and <code>NOSPACE</code> remains armed) until{' '}
+                  <code>defrag</code> rewrites the <code>bbolt</code> file.
                 </li>
                 <li>
-                  <strong>Watch Bookmark &amp; 410 Storm:</strong> Toggle Watch Bookmarks to see how idle filtered
-                  kubelet streams avoid <code>410 Gone</code> full-cluster <code>LIST</code> thundering herds.
+                  <strong>2. Watch Bookmark &amp; 410 Storm:</strong> Compare 5,000 reconnecting kubelets with{' '}
+                  <code>allowWatchBookmarks</code> disabled versus enabled, watching how unadvanced filtered watches
+                  trigger <code>410 Gone</code> full-cluster <code>LIST</code> saturation on <code>kube-apiserver</code>.
                 </li>
                 <li>
-                  <strong>Cilium eBPF vs. iptables:</strong> Scale Services from 100 to 10,000 and compare{' '}
-                  <code>O(N)</code> netfilter traversal against <code>O(1)</code> socket-level eBPF hash maps.
+                  <strong>3. Cilium eBPF vs. iptables:</strong> Step Services from 100 up to 10,000 and observe how{' '}
+                  <code>iptables-restore</code> sync stalls and <code>O(N)</code> rule chains explode compared to{' '}
+                  <code>O(1)</code> socket-level eBPF hash maps.
                 </li>
               </ol>
             </>
@@ -885,11 +1150,33 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every component in Chapter 7 interacts as one coupled control system: <code>etcd</code>{' '}
-                compaction windows affect <code>kube-apiserver</code> watch resumption, webhook latency consumes{' '}
-                <code>APF</code> concurrency seats, and <code>kube-scheduler</code>/<code>CNI</code>/<code>CSI</code>{' '}
-                all depend on healthy watch streams to converge cluster state.
+                Decompose the cascading outage into its two coupled failure loops and verify why each option works or
+                fails:
               </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> <code>kube-scheduler</code> does not process kubelet{' '}
+                  <code>LIST</code> calls or Pod status updates, and raising <code>percentageOfNodesToScore</code> to
+                  100% would worsen CPU latency rather than fixing <code>410 Gone</code> watch resets.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> Switching <code>kube-proxy</code> to <code>IPVS</code> optimizes
+                  Service VIP packet routing on worker nodes; it does not reduce <code>kube-apiserver</code> JSON{' '}
+                  <code>LIST</code> memory pressure or resolve webhook deadlocks.
+                </li>
+                <li>
+                  <strong>Why C is right:</strong> Idle-node kubelets without <code>allowWatchBookmarks=true</code>{' '}
+                  expire past <code>etcd</code> compaction and flood <code>kube-apiserver</code> with 3,000 full{' '}
+                  <code>LIST</code>s on restart, while a <code>failurePolicy: Fail</code> webhook covering all
+                  namespaces self-deadlocks recovery of <code>kube-system</code> Pods. Exempting{' '}
+                  <code>kube-system</code> (or moving to CEL) plus Watch Bookmarks resolves both failures.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> Disabling <code>resourceVersion</code> OCC checks breaks concurrent
+                  write safety (causing silent lost updates) and has no effect on watch <code>410 Gone</code> storms or
+                  admission webhooks.
+                </li>
+              </ul>
             </>
           ),
         },

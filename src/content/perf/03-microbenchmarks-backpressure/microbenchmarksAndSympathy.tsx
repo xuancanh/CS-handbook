@@ -556,7 +556,7 @@ taskset -c 2 ./target/release/my_bench`}
             'Always pair black_box on both inputs and outputs with post-warmup steady-state measurement under a locked CPU frequency.',
           visual: (
             <CheckQuestion
-              scenario="An engineer benchmarks a pure Rust CRC32 checksum function in a tight 1,000,000-iteration loop on a laptop: `for i in 0..1_000_000 { crc32(0x1234, i); }`. The run finishes in 2 ns total (~0.000002 ns/op). After fixing the loop, throughput is initially high for 20 seconds, then drops by 35% and stays lower."
+              scenario="An engineer benchmarks a pure Rust CRC32 checksum function in a tight 1,000,000-iteration loop on a laptop: for i in 0..1_000_000 { crc32(0x1234, i); }. The run finishes in 2 ns total (~0.000002 ns/op). After fixing the loop, throughput is initially high for 20 seconds, then drops by 35% and stays lower."
               prompt="Which pair of root causes explains BOTH the 2 ns initial run and the 35% drop after 20 seconds?"
               options={[
                 {
@@ -581,14 +581,23 @@ taskset -c 2 ./target/release/my_bench`}
                 },
               ]}
               correctId="a"
-              explanation="First, because `crc32(0x1234, i)` is pure and its result is discarded, LLVM Dead-Code Elimination (DCE) deletes the entire loop—leaving 2 ns of empty timer overhead. Second, once `black_box` forces real execution, the laptop CPU boosts to a higher PL2 Turbo frequency for ~20 seconds before thermally throttling down to its sustained PL1 clock, reducing throughput by ~35%."
+              explanation="First, because crc32(0x1234, i) is pure and its result is discarded, LLVM Dead-Code Elimination (DCE) deletes the entire loop—leaving 2 ns of empty timer overhead. Second, once black_box forces real execution, the laptop CPU boosts to a higher PL2 Turbo frequency for ~20 seconds before thermally throttling down to its sustained PL1 clock, reducing throughput by ~35%."
             />
           ),
           notes: (
-            <p>
-              Rust compiles ahead-of-time via LLVM (no OSR JIT, no GC), eliminating Options B and C immediately. And
-              constant folding happens at compile time, never "for 20 seconds" at runtime (eliminating Option D).
-            </p>
+            <>
+              <p>
+                <strong>Walk through both phases step by step:</strong> Whenever a benchmark returns a sub-nanosecond
+                per-iteration cost (<code>0.000002 ns/op</code>), the optimizing compiler deleted the pure loop because
+                its return value escaped nowhere. Once <code>std::hint::black_box</code> forces real CPU work, Intel/AMD
+                power controllers grant a short Power Limit 2 (<code>PL2</code>) Turbo Boost burst (~20 seconds) before
+                thermally throttling down to steady-state <code>PL1</code> base frequency.
+              </p>
+              <p>
+                Rust compiles ahead-of-time via LLVM (no OSR JIT, no GC), eliminating Options B and C immediately. And
+                constant folding happens at compile time, never "for 20 seconds" at runtime (eliminating Option D).
+              </p>
+            </>
           ),
         },
       ],
@@ -808,7 +817,7 @@ int hex_val_branchless(uint8_t c) {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       1. Why 4 KiB Thrashing Hurts Random Lookups
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -879,7 +888,7 @@ cat /sys/kernel/mm/transparent_hugepage/defrag    # defer+madvise avoids sync st
             'Use #[repr(align(64))] to stop false sharing, small L1-resident LUTs for unpredictable branches, and THP=madvise for large random-access arenas.',
           visual: (
             <CheckQuestion
-              scenario="A 64 MiB in-memory key-value index suffers 19% dTLB-load-misses under 4 KiB pages. After an operator sets Transparent Huge Pages globally to `THP=always` and `defrag=always`, average throughput improves by 18%, but P99.9 latency spikes randomly to 85 ms under memory pressure."
+              scenario="A 64 MiB in-memory key-value index suffers 19% dTLB-load-misses under 4 KiB pages. After an operator sets Transparent Huge Pages globally to THP=always and defrag=always, average throughput improves by 18%, but P99.9 latency spikes randomly to 85 ms under memory pressure."
               prompt="What caused the 85 ms P99.9 spikes, and what is the production-safe remedy?"
               options={[
                 {
@@ -904,14 +913,23 @@ cat /sys/kernel/mm/transparent_hugepage/defrag    # defer+madvise avoids sync st
                 },
               ]}
               correctId="b"
-              explanation="With `THP=always` and `defrag=always`, any random 2 MiB fault under fragmented memory blocks the requesting thread while the kernel performs synchronous memory compaction—producing tens-of-milliseconds tail stalls. Switching to `THP=madvise` (with `defrag=defer+madvise`) and calling `madvise(..., MADV_HUGEPAGE)` only on the dense 64 MiB index keeps the 512x TLB reach win without blocking other allocations."
+              explanation="With THP=always and defrag=always, any random 2 MiB fault under fragmented memory blocks the requesting thread while the kernel performs synchronous memory compaction—producing tens-of-milliseconds tail stalls. Switching to THP=madvise (with defrag=defer+madvise) and calling madvise(..., MADV_HUGEPAGE) only on the dense 64 MiB index keeps the 512x TLB reach win without blocking other allocations."
             />
           ),
           notes: (
-            <p>
-              Cache coherency always operates at 64-byte cache-line granularity regardless of virtual page size (ruling
-              out Option A), and TLBs are dedicated address-translation caches separate from L1i (ruling out Option C).
-            </p>
+            <>
+              <p>
+                <strong>Walk through the trade-off cleanly:</strong> Moving a <code>64 MiB</code> index from{' '}
+                <code>4 KiB</code> to <code>2 MiB</code> pages expands L2 TLB reach by <code>512×</code> (from{' '}
+                <code>6 MiB</code> to <code>3 GiB</code>), explaining the <code>+18%</code> throughput boost. However,
+                <code>THP=always</code> + <code>defrag=always</code> forces allocating threads to block synchronously
+                while the kernel compacts fragmented 4 KiB frames into contiguous 2 MiB chunks!
+              </p>
+              <p>
+                Cache coherency always operates at 64-byte cache-line granularity regardless of virtual page size (ruling
+                out Option A), and TLBs are dedicated address-translation caches separate from L1i (ruling out Option C).
+              </p>
+            </>
           ),
         },
       ],

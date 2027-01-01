@@ -191,8 +191,8 @@ function ConflictSerializabilitySvg() {
         A, B
       </text>
 
-      <rect x="30" y="206" width="330" height="24" rx="6" fill="var(--ok-soft)" />
-      <text x="195" y="222" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--ok)">
+      <rect x="22" y="206" width="346" height="24" rx="6" fill="var(--ok-soft)" />
+      <text x="195" y="222" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--ok)">
         Zero cycles! Swapping non-conflicting ops yields serial T1; T2
       </text>
 
@@ -249,7 +249,7 @@ function ConflictSerializabilitySvg() {
 function WorkedConflictExampleSvg() {
   return (
     <svg
-      viewBox="0 0 780 236"
+      viewBox="0 0 780 262"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Numerical conflict serializability trace with A=100, B=100, T1 transferring 50 and T2 applying 10 percent interest: S1 yields 220 dollars via non-conflicting swaps, S2 loses 5 dollars yielding 215, plus a 3-transaction topological sort DAG"
@@ -265,70 +265,76 @@ function WorkedConflictExampleSvg() {
 
       {/* Top Setup Strip */}
       <rect x="10" y="6" width="760" height="28" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="390" y="24" textAnchor="middle" fontSize="10.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        Start: A=$100, B=$100 ($200) · T1: Transfer $50 (A-50, B+50) · T2: +10% Interest (A×1.1, B×1.1) · Any Serial = $220!
+      <text x="390" y="24" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        Start: A=$100, B=$100 ($200) · T1: Transfer $50 (A-50, B+50) · T2: +10% Interest (×1.1) · Any Serial = $220!
       </text>
 
       {/* Left: Adjacent Non-Conflicting Swap Proof for S1 */}
-      <rect x="10" y="44" width="376" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.6" />
+      <rect x="10" y="44" width="376" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.6" />
       <text x="198" y="64" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         S1 Swaps Into Serial T1; T2 → A=$55, B=$165 ($220 ✓)
       </text>
-      <text x="24" y="86" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        1. Start S1:  R1(A) W1(A=50)  [R2(A) W2(A=55)]  [R1(B) W1(B=150)]  R2(B) W2(B=165)
+      <text x="24" y="83" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1. Start S1: R1(A) W1(A=50) [R2(A) W2(A=55)]
       </text>
-      <rect x="24" y="96" width="348" height="34" rx="6" fill="var(--ok-soft)" />
-      <text x="198" y="111" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <text x="24" y="96" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        {'             '}[R1(B) W1(B=150)] R2(B) W2(B=165)
+      </text>
+      <rect x="24" y="106" width="348" height="34" rx="6" fill="var(--ok-soft)" />
+      <text x="198" y="121" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         Swap adjacent ops on DIFFERENT items (A ≠ B):
       </text>
-      <text x="198" y="124" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
-        Move R1(B), W1(B) left past R2(A), W2(A) — zero conflicts crossed!
+      <text x="198" y="134" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Move R1(B), W1(B) past R2(A), W2(A) — zero conflicts!
       </text>
-      <text x="24" y="148" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <text x="24" y="158" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         2. Serial T1: R1(A=100) W1(A=50) R1(B=100) W1(B=150)
       </text>
-      <text x="24" y="166" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
-        3. Serial T2: R2(A=50)  W2(A=55) R2(B=150) W2(B=165)
+      <text x="24" y="175" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+        3. Serial T2: R2(A=50) W2(A=55) R2(B=150) W2(B=165)
       </text>
-      <rect x="24" y="180" width="348" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="198" y="196" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-        Contrast S2 (Cycle): T1 writes A=50 → T2 writes A=55, B=110 → T1 adds +50 to B=160
+      <rect x="24" y="187" width="348" height="56" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="198" y="203" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        Contrast S2 (Cycle): T1: A=50 → T2: A=55, B=110
       </text>
-      <text x="198" y="210" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Final S2: A=$55, B=$160 → Total = $215 ($5 VANISHED! Neither T1;T2 nor T2;T1!)
+      <text x="198" y="217" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        → T1 adds +50 to B=160 (T1→T2 on A, T2→T1 on B)
+      </text>
+      <text x="198" y="232" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        Final S2: A=$55, B=$160 → $215 ($5 VANISHED!)
       </text>
 
       {/* Right: 3-Transaction Precedence Graph & Topological Sort */}
-      <rect x="398" y="44" width="372" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.6" />
+      <rect x="398" y="44" width="372" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.6" />
       <text x="584" y="64" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
         3-Txn Precedence Graph → Topological Sort
       </text>
-      <text x="584" y="81" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="584" y="83" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Conflicts: W1(A)→R2(A), W2(B)→R3(B), W1(C)→W3(C)
       </text>
 
       {/* Nodes T1, T2, T3 */}
-      <circle cx="460" cy="134" r="22" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="460" y="138" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T1</text>
+      <circle cx="460" cy="144" r="22" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="460" y="148" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T1</text>
 
-      <circle cx="584" cy="112" r="22" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="2" />
-      <text x="584" y="116" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T2</text>
+      <circle cx="584" cy="122" r="22" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="2" />
+      <text x="584" y="126" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T2</text>
 
-      <circle cx="708" cy="134" r="22" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="2" />
-      <text x="708" y="138" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T3</text>
+      <circle cx="708" cy="144" r="22" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="2" />
+      <text x="708" y="148" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">T3</text>
 
       {/* Edges */}
-      <line x1="482" y1="128" x2="559" y2="115" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#wk-ok)" />
-      <text x="518" y="112" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">A</text>
+      <line x1="482" y1="138" x2="559" y2="125" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#wk-ok)" />
+      <text x="518" y="122" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">A</text>
 
-      <line x1="606" y1="115" x2="683" y2="128" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#wk-ok)" />
-      <text x="646" y="112" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">B</text>
+      <line x1="606" y1="125" x2="683" y2="138" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#wk-ok)" />
+      <text x="646" y="122" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">B</text>
 
-      <path d="M 480 146 Q 584 176 686 146" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#wk-acc)" />
-      <text x="584" y="172" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">C (T1 → T3)</text>
+      <path d="M 480 156 Q 584 186 686 156" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#wk-acc)" />
+      <text x="584" y="182" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">C (T1 → T3)</text>
 
-      <rect x="416" y="188" width="336" height="28" rx="6" fill="var(--ok-soft)" />
-      <text x="584" y="206" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <rect x="412" y="206" width="344" height="28" rx="6" fill="var(--ok-soft)" />
+      <text x="584" y="224" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         No cycle! Unique topological sort ⇒ Serial T1 ; T2 ; T3
       </text>
     </svg>
@@ -522,21 +528,21 @@ function SnapshotIsolationFcwSvg() {
       </text>
 
       <rect x="24" y="66" width="344" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="34" y="83" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <text x="36" y="83" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         T1: SELECT qty→5 · UPDATE sku='X' SET qty=4 · COMMIT ✓
       </text>
-      <text x="34" y="100" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        WriteSet(T1) = {'{sku=X}'} · Committed at t=12 (1st Committer!)
+      <text x="36" y="100" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        WriteSet(T1) = {'{sku=X}'} · Committed @ t=12 (1st!)
       </text>
 
       <rect x="24" y="120" width="344" height="54" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="34" y="137" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="36" y="137" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         T2: SELECT qty→5 · UPDATE sku='X' SET qty=4 → ABORT!
       </text>
-      <text x="34" y="153" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="153" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
         WriteSet(T1) ∩ WriteSet(T2) = {'{sku=X}'} ≠ ∅
       </text>
-      <text x="34" y="167" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="36" y="167" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         ERROR: SQLSTATE 40001 (serialization_failure)
       </text>
 
@@ -560,21 +566,21 @@ function SnapshotIsolationFcwSvg() {
       </text>
 
       <rect x="412" y="66" width="344" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="422" y="83" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <text x="424" y="83" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         T1: COUNT(*)→2 · UPDATE Alice=false · COMMIT ✓
       </text>
-      <text x="422" y="100" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="424" y="100" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         WriteSet(T1) = {'{Alice}'} · Committed at t=12
       </text>
 
       <rect x="412" y="120" width="344" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="422" y="137" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <text x="424" y="137" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         T2: COUNT(*)→2 · UPDATE Bob=false · COMMIT ✓?!
       </text>
-      <text x="422" y="153" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="424" y="153" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
         WriteSet(T1) ∩ WriteSet(T2) = {'{Alice} ∩ {Bob}'} = ∅
       </text>
-      <text x="422" y="167" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="424" y="167" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         Zero WW overlap → FCW approves BOTH commits!
       </text>
 
@@ -592,7 +598,7 @@ function SnapshotIsolationFcwSvg() {
 function AdyaTaxonomySvg() {
   return (
     <svg
-      viewBox="0 0 780 228"
+      viewBox="0 0 780 242"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Adya 1999 lock-independent Direct Serialization Graph taxonomy showing ww, wr, and rw edges and the G0, G1, G2-item, and G2 anomaly classes"
@@ -610,9 +616,12 @@ function AdyaTaxonomySvg() {
       </defs>
 
       {/* Edge Legend Bar */}
-      <rect x="10" y="6" width="760" height="28" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="390" y="24" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text)">
-        Direct Serialization Graph (DSG) Edges:  ww (T2 overwrites T1)  ·  wr (T2 reads T1’s write)  ·  rw (anti-dep: T1 read BEFORE T2 overwrote)
+      <rect x="10" y="6" width="760" height="40" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="390" y="21" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+        Direct Serialization Graph (DSG) Edges
+      </text>
+      <text x="390" y="37" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ww (T2 overwrites T1) · wr (T2 reads T1’s write) · rw (anti-dep: T1 read BEFORE T2 overwrote)
       </text>
 
       {/* 4 Cards across */}
@@ -652,7 +661,7 @@ function AdyaTaxonomySvg() {
           edge1: 'rw (row X)',
           edge2: 'rw / wr / ww',
           rule: 'Cycle w/ ≥1 item rw-edge (Write Skew!)',
-          level: 'Allowed by SI! Blocked by SER.',
+          level: 'Allowed by SI! Needs SERIALIZABLE',
           marker: 'url(#adya-p)',
           dashed: true,
         },
@@ -671,51 +680,51 @@ function AdyaTaxonomySvg() {
         },
       ].map((card) => (
         <g key={card.code}>
-          <rect x={card.x} y="44" width="178" height="176" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-          <rect x={card.x} y="44" width="178" height="36" rx="9" fill={card.bg} />
-          <text x={card.x + 89} y="60" textAnchor="middle" fontSize="11" fontWeight="700" fill={card.color}>
+          <rect x={card.x} y="56" width="178" height="178" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+          <rect x={card.x} y="56" width="178" height="36" rx="9" fill={card.bg} />
+          <text x={card.x + 89} y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill={card.color}>
             {card.code}
           </text>
-          <text x={card.x + 89} y="74" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x={card.x + 89} y="86" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {card.sub}
           </text>
 
           {/* Mini 2-node cycle */}
-          <circle cx={card.x + 42} cy="116" r="15" fill="var(--bg-subtle)" stroke={card.color} strokeWidth="1.6" />
-          <text x={card.x + 42} y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">T1</text>
+          <circle cx={card.x + 42} cy="128" r="15" fill="var(--bg-subtle)" stroke={card.color} strokeWidth="1.6" />
+          <text x={card.x + 42} y="132" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">T1</text>
 
-          <circle cx={card.x + 136} cy="116" r="15" fill="var(--bg-subtle)" stroke={card.color} strokeWidth="1.6" />
-          <text x={card.x + 136} y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">T2</text>
+          <circle cx={card.x + 136} cy="128" r="15" fill="var(--bg-subtle)" stroke={card.color} strokeWidth="1.6" />
+          <text x={card.x + 136} y="132" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">T2</text>
 
           <path
-            d={`M ${card.x + 58} 107 Q ${card.x + 89} 90 ${card.x + 119} 107`}
+            d={`M ${card.x + 58} 119 Q ${card.x + 89} 102 ${card.x + 119} 119`}
             fill="none"
             stroke={card.color}
             strokeWidth="1.7"
             strokeDasharray={card.dashed ? '4 2' : undefined}
             markerEnd={card.marker}
           />
-          <text x={card.x + 89} y="95" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill={card.color}>
+          <text x={card.x + 89} y="107" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill={card.color}>
             {card.edge1}
           </text>
 
           <path
-            d={`M ${card.x + 120} 125 Q ${card.x + 89} 142 ${card.x + 59} 125`}
+            d={`M ${card.x + 120} 137 Q ${card.x + 89} 154 ${card.x + 59} 137`}
             fill="none"
             stroke={card.color}
             strokeWidth="1.7"
             strokeDasharray={card.dashed ? '4 2' : undefined}
             markerEnd={card.marker}
           />
-          <text x={card.x + 89} y="147" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill={card.color}>
+          <text x={card.x + 89} y="159" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill={card.color}>
             {card.edge2}
           </text>
 
-          <text x={card.x + 89} y="172" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+          <text x={card.x + 89} y="184" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
             {card.rule}
           </text>
-          <rect x={card.x + 10} y="184" width="158" height="24" rx="5" fill={card.bg} />
-          <text x={card.x + 89} y="200" textAnchor="middle" fontSize="8.3" fontWeight="700" fill={card.color}>
+          <rect x={card.x + 10} y="196" width="158" height="24" rx="5" fill={card.bg} />
+          <text x={card.x + 89} y="212" textAnchor="middle" fontSize="8" fontWeight="700" fill={card.color}>
             {card.level}
           </text>
         </g>
@@ -770,7 +779,19 @@ export const acidAndAnomaliesTopic: Topic = {
           tag: 'Core Abstraction',
           takeaway:
             'Latches (Ch 4) protect physical page bytes for nanoseconds; transactions coordinate logical multi-row operations across COMMIT or ABORT.',
-          visual: <TransactionLifecycleSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="lab-banner" style={{ padding: '0.45rem 0.7rem', fontSize: '0.78rem' }}>
+                <div>
+                  <strong>What Is a Transaction?</strong> One indivisible logical unit of work (<code>BEGIN</code> →{' '}
+                  <code>COMMIT</code> or <code>ABORT</code>). Unlike physical <strong>latches</strong> (nanosecond RAM
+                  byte locks protecting one 8 KiB page), transactions enforce multi-row business rules across crashes
+                  and concurrent clients.
+                </div>
+              </div>
+              <TransactionLifecycleSvg />
+            </div>
+          ),
           terms: ['Transaction', 'BEGIN', 'COMMIT', 'ABORT', 'Rollback'],
           notes: (
             <>
@@ -815,8 +836,8 @@ export const acidAndAnomaliesTopic: Topic = {
             'A, I, and D are enforced by database subsystems (WAL + concurrency control); C is an application invariant that ACID only preserves if every transaction obeys it.',
           visual: (
             <div className="lab-grid-2">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     A — Atomicity (All-or-Nothing)
                   </div>
@@ -825,13 +846,13 @@ export const acidAndAnomaliesTopic: Topic = {
                     <code>ABORT</code> or power failure, the DBMS undoes every partial write.
                   </p>
                   <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent)' }}>
-                    Not CPU compare-and-swap (CAS)! Better word: "Abortability" (Ch 7 WAL)
+                    Not CPU compare-and-swap (CAS, a hardware atomic instruction)! Means &quot;Abortability&quot; via WAL undo
                   </div>
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--warn-border)' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%', borderColor: 'var(--warn-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     C — Consistency (Application Invariants)
                   </div>
@@ -845,8 +866,8 @@ export const acidAndAnomaliesTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%' }}>
+              <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     I — Isolation (Concurrent ≡ Serial)
                   </div>
@@ -860,8 +881,8 @@ export const acidAndAnomaliesTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={3} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%' }}>
+              <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     D — Durability (Survives Crashes)
                   </div>
@@ -870,7 +891,7 @@ export const acidAndAnomaliesTopic: Topic = {
                     and power loss via non-volatile storage.
                   </p>
                   <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--ok)' }}>
-                    Enforced by Write-Ahead Logging (WAL) + fsync crash recovery (Ch 7)
+                    Enforced by Write-Ahead Logging (WAL — append-only disk log) + fsync crash recovery (Ch 7)
                   </div>
                 </div>
               </Fragment>
@@ -1085,17 +1106,18 @@ export const acidAndAnomaliesTopic: Topic = {
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ padding: '0.55rem 0.75rem', borderColor: 'var(--accent-border)', background: 'var(--bg-subtle)' }}>
                   <div className="lab-grid-2" style={{ gap: '0.6rem', alignItems: 'center' }}>
-                    <div className="mono" style={{ fontSize: '0.72rem', background: 'var(--bg-code)', padding: '0.45rem 0.58rem', borderRadius: 6, lineHeight: 1.5 }}>
+                    <div className="mono" style={{ minWidth: 0, fontSize: '0.72rem', background: 'var(--bg-code)', padding: '0.45rem 0.58rem', borderRadius: 6, lineHeight: 1.5 }}>
                       <strong style={{ color: 'var(--purple)' }}>Blind-Write Example (In VSR, NOT in CSR!):</strong><br />
                       S: R1(X) · W2(X) · W1(X) · W3(X)<br />
                       Cycle in Precedence Graph: <span style={{ color: 'var(--danger)' }}>T1 ↔ T2</span> (RW + WW)<br />
                       Yet View-Equivalent to Serial: <span style={{ color: 'var(--ok)', fontWeight: 700 }}>T1 ; T2 ; T3 ✓</span>
                     </div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                    <div style={{ minWidth: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong style={{ color: 'var(--danger)' }}>Papadimitriou (JACM 1979):</strong> Testing{' '}
                       <strong>VSR</strong> membership encodes each blind write as a disjunctive choice pair in a{' '}
                       <strong>Polygraph</strong> — deciding if an acyclic choice exists is{' '}
-                      <strong>NP-complete</strong>! Thus every practical scheduler (2PL, SSI, OCC) enforces{' '}
+                      <strong>NP-complete</strong>! Thus every practical scheduler (Two-Phase Locking [2PL],
+                      Serializable Snapshot Isolation [SSI], Optimistic Concurrency Control [OCC]) enforces{' '}
                       <strong>CSR</strong> (or its subsets).
                     </div>
                   </div>
@@ -1210,29 +1232,57 @@ export const acidAndAnomaliesTopic: Topic = {
           tag: 'Write Skew',
           takeaway:
             'Write Skew happens when two concurrent transactions read an overlapping precondition and update DISJOINT rows — bypassing every same-row write conflict check.',
-          visual: <WriteSkewTimelineSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <WriteSkewTimelineSvg />
+              <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', fontSize: '0.78rem', marginBottom: '0.18rem' }}>
+                    Write Skew Defined (Disjoint-Row Race)
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                    <strong>Write Skew</strong> occurs when two concurrent transactions read an overlapping precondition,
+                    then update <strong>disjoint rows</strong> — bypassing same-row write locks and breaking a
+                    multi-row invariant.
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.78rem', marginBottom: '0.18rem' }}>
+                    Isomorphic Trace: Checking + Savings Overdraft
+                  </div>
+                  <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--text)', lineHeight: 1.44 }}>
+                    checking=$600, savings=$600 (rule: sum &gt;= $0)<br />
+                    T1 reads $1,200 → checking -= $1,000 ($-400)<br />
+                    T2 reads $1,200 → savings -= $1,000 ($-400) → sum = -$800!
+                  </div>
+                </div>
+              </div>
+            </div>
+          ),
           terms: ['Write Skew', 'Disjoint Write Set', 'Multi-Row Invariant'],
           notes: (
             <>
               <p>
                 <strong>Write Skew</strong> is a generalization of Lost Update across <em>two or more distinct rows</em>.
-                In the classic hospital on-call example (popularized by Fekete et al. and Martin Kleppmann):
+                Trace both classic scenarios step-by-step to see the exact same structural bug:
               </p>
               <ol>
                 <li>
-                  Both Alice and Bob are currently on call (<code>on_call = true</code>). Hospital policy requires at
-                  least one doctor on call at all times.
+                  <strong>Hospital On-Call Trace:</strong> Both Alice and Bob are on call (<code>on_call = true</code>),
+                  and policy requires <code>COUNT(on_call = true) &gt;= 1</code>. Both click &quot;Leave Shift&quot;
+                  concurrently: each runs <code>SELECT COUNT(*)</code>, sees <code>2</code>, assumes the other doctor
+                  covers, and updates <em>only its own row</em> (<code>T1</code> sets Alice false; <code>T2</code> sets
+                  Bob false). Because <code>{'{Alice} ∩ {Bob} = ∅'}</code>, both commit and <strong>0 doctors</strong>{' '}
+                  remain on call!
                 </li>
                 <li>
-                  Both click "Leave Shift" at the same millisecond. Each transaction checks{' '}
-                  <code>SELECT COUNT(*) FROM doctors WHERE on_call = true</code>, receives <code>2</code>, concludes the
-                  other doctor will cover, and updates <em>only its own row</em>.
-                </li>
-                <li>
-                  Because <code>T1</code> modifies Alice’s row and <code>T2</code> modifies Bob’s row, their write sets
-                  are completely <strong>disjoint</strong> (<code>{'{Alice} ∩ {Bob} = ∅'}</code>). Even a database that
-                  gives each transaction a frozen point-in-time snapshot and blocks same-row write collisions (
-                  <em>Snapshot Isolation</em>, formalized in Section 6.1.2) sees zero conflict!
+                  <strong>Checking + Savings Overdraft Trace:</strong> Suppose <code>checking = $600</code> and{' '}
+                  <code>savings = $600</code> with a shared overdraft rule <code>checking + savings &gt;= $0</code>.
+                  Concurrent withdrawals of <code>$1,000</code> each query <code>SUM(bal)</code>, observe{' '}
+                  <code>$1,200 &gt;= $1,000</code>, and deduct from <em>different accounts</em> (<code>T1</code> debits{' '}
+                  <code>checking</code> to <code>-$400</code>; <code>T2</code> debits <code>savings</code> to{' '}
+                  <code>-$400</code>). Again, their write sets are disjoint (<code>{'{checking} ∩ {savings} = ∅'}</code>),
+                  so same-row conflict checks approve both commits — leaving <code>-$800</code> total!
                 </li>
               </ol>
               <Callout kind="pitfall" title="Where Write Skew Hides in Real Production Apps">
@@ -1269,7 +1319,7 @@ export const acidAndAnomaliesTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario={`Account state: checking = $600, savings = $600 (Invariant: checking + savings >= $0).\nBoth T1 and T2 read a frozen, consistent committed view of both accounts:\nT1: SELECT SUM(bal) → $1,200 >= $1,000 → UPDATE checking SET bal = bal - 1000 → COMMIT.\nT2: SELECT SUM(bal) → $1,200 >= $1,000 → UPDATE savings  SET bal = bal - 1000 → COMMIT.\nFinal committed state: checking = -$400, savings = -$400 (total = -$800!).`}
+              scenario="Account state: checking = $600, savings = $600 (Invariant: checking + savings >= $0). Both T1 and T2 read a frozen, consistent committed view of both accounts: T1 runs SELECT SUM(bal) -> $1,200 >= $1,000 -> UPDATE checking SET bal = bal - 1000 -> COMMIT. T2 runs SELECT SUM(bal) -> $1,200 >= $1,000 -> UPDATE savings SET bal = bal - 1000 -> COMMIT. Final committed state: checking = -$400, savings = -$400 (total = -$800!)."
               prompt="Which isolation anomaly occurred, and why did same-row write-conflict checks fail to stop it?"
               options={[
                 {
@@ -1301,9 +1351,17 @@ export const acidAndAnomaliesTopic: Topic = {
           notes: (
             <>
               <p>
-                Recognizing the sharp boundary between <strong>Lost Update</strong> (two transactions overwrite the{' '}
-                <em>same</em> row) and <strong>Write Skew</strong> (two transactions read overlapping rows and write{' '}
-                <em>disjoint</em> rows) is the foundation for understanding Snapshot Isolation in Section 6.1.2!
+                Walk through why every alternative fails here: it is <strong>not a Dirty Read</strong> because both{' '}
+                <code>T1</code> and <code>T2</code> read the committed <code>$600 + $600</code> state and neither
+                aborted; it is <strong>not a Non-Repeatable Read</strong> because neither transaction queried the same
+                row twice; and it is <strong>not a Lost Update</strong> because <code>T1</code> modified{' '}
+                <code>checking</code> while <code>T2</code> modified <code>savings</code>.
+              </p>
+              <p>
+                Recognizing that boundary between <strong>Lost Update</strong> (same-row write collision) and{' '}
+                <strong>Write Skew</strong> (overlapping reads + disjoint writes,{' '}
+                <code>{'WriteSet(T1) ∩ WriteSet(T2) = ∅'}</code>) explains why Snapshot Isolation alone cannot enforce
+                multi-row invariants in Section 6.1.2.
               </p>
             </>
           ),
@@ -1359,7 +1417,7 @@ export const acidAndAnomaliesTopic: Topic = {
                       { level: 'READ UNCOMMITTED', dr: 'Possible', nr: 'Possible', ph: 'Possible', lu: 'Possible', ws: 'Possible', hi: false },
                       { level: 'READ COMMITTED', dr: 'Prevented', nr: 'Possible', ph: 'Possible', lu: 'Possible', ws: 'Possible', hi: false },
                       { level: 'REPEATABLE READ (ANSI)', dr: 'Prevented', nr: 'Prevented', ph: 'Possible', lu: 'Ambiguous!', ws: 'Possible', hi: false },
-                      { level: 'SNAPSHOT ISOLATION*', dr: 'Prevented', nr: 'Prevented', ph: 'Prevented†', lu: 'Prevented', ws: 'POSSIBLE!', hi: true },
+                      { level: 'SNAPSHOT ISOLATION (SI)*', dr: 'Prevented', nr: 'Prevented', ph: 'Prevented†', lu: 'Prevented', ws: 'POSSIBLE!', hi: true },
                       { level: 'SERIALIZABLE', dr: 'Prevented', nr: 'Prevented', ph: 'Prevented', lu: 'Prevented', ws: 'Prevented', hi: false },
                     ].map((row) => (
                       <tr
@@ -1397,8 +1455,8 @@ export const acidAndAnomaliesTopic: Topic = {
               </div>
 
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.52rem 0.7rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.52rem 0.7rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', fontSize: '0.8rem' }}>
                       Flaw #1: Lock-Centric Blind Spots
                     </div>
@@ -1409,8 +1467,8 @@ export const acidAndAnomaliesTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.52rem 0.7rem' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.52rem 0.7rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.8rem' }}>
                       Flaw #2: Snapshot Isolation Breaks the Ladder
                     </div>
@@ -1697,6 +1755,13 @@ export const acidAndAnomaliesTopic: Topic = {
             'Time-of-Check-to-Time-of-Use (TOCTOU) races under READ COMMITTED let attackers double-spend balances via parallel HTTP bursts; defend with atomic SQL predicates, UNIQUE constraints, FOR UPDATE, or SERIALIZABLE.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="lab-banner lab-banner--warn" style={{ padding: '0.4rem 0.68rem', fontSize: '0.78rem' }}>
+                <div>
+                  <strong>TOCTOU (Time-of-Check-to-Time-of-Use):</strong> A concurrency security race where an app checks
+                  a condition (e.g., <code>bal &gt;= 100</code>) and acts on it later — after a parallel request has
+                  already invalidated the checked state.
+                </div>
+              </div>
               <SequenceDiagram
                 title="ACIDRain Attack: 2 Parallel POST /withdraw Requests Under READ COMMITTED"
                 actors={[
@@ -1722,7 +1787,7 @@ export const acidAndAnomaliesTopic: Topic = {
                     from: 'db',
                     to: 'api',
                     label: 'Returns $100 to BOTH T1 and T2 (check passes twice!)',
-                    detail: 'App code checks `if (bal >= 100)` — BOTH workers pass the Time-of-Check!',
+                    detail: 'App code checks if (bal >= 100) — BOTH workers pass the Time-of-Check!',
                     kind: 'fault',
                   },
                   {
@@ -1797,7 +1862,7 @@ export const acidAndAnomaliesTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario={`PostgreSQL running at REPEATABLE READ (Snapshot Isolation). Initial row: inventory(sku='X', qty=5).\nT1 (xid=201): BEGIN; UPDATE inventory SET qty = qty - 1 WHERE sku = 'X'; COMMIT;  -- commits qty=4\nT2 (xid=202, started BEFORE T1 committed): BEGIN; SELECT qty FROM inventory WHERE sku='X'; -- sees 5\n  Next, T2 runs: UPDATE inventory SET qty = qty - 1 WHERE sku = 'X';`}
+              scenario="PostgreSQL running at REPEATABLE READ (Snapshot Isolation). Initial row: inventory(sku='X', qty=5). T1 (xid=201): BEGIN; UPDATE inventory SET qty = qty - 1 WHERE sku = 'X'; COMMIT; -- commits qty=4. T2 (xid=202, started BEFORE T1 committed): BEGIN; SELECT qty FROM inventory WHERE sku='X'; -- sees 5. Next, T2 runs: UPDATE inventory SET qty = qty - 1 WHERE sku = 'X';"
               prompt="What happens to T2 when it executes the UPDATE on sku='X' under PostgreSQL REPEATABLE READ?"
               options={[
                 {
@@ -1829,10 +1894,16 @@ export const acidAndAnomaliesTopic: Topic = {
           notes: (
             <>
               <p>
-                Two common myths busted in one question: (1) Snapshot Isolation eliminates reader–writer blocking,{' '}
-                <em>not</em> writer–writer coordination on the same row; (2) PostgreSQL <code>REPEATABLE READ</code>{' '}
-                requires a retry loop for <code>SQLSTATE 40001</code> (<code>serialization_failure</code>) just like{' '}
-                <code>SERIALIZABLE</code>, because First-Committer-Wins aborts concurrent overlapping updates!
+                Trace what happened inside PostgreSQL step-by-step to bust two persistent myths at once: (1) Snapshot
+                Isolation eliminates reader–writer blocking, <em>not</em> writer–writer row locks — if <code>T1</code>{' '}
+                had still been uncommitted when <code>T2</code> ran <code>UPDATE</code>, <code>T2</code> would have
+                waited behind <code>T1</code>’s row lock (First-Updater-Wins) until <code>T1</code> committed or aborted.
+                (2) Because <code>T1</code> already committed <code>qty = 4</code> after <code>T2</code>’s frozen
+                snapshot started, PostgreSQL refuses to silently re-read <code>qty = 4</code> (unlike{' '}
+                <code>READ COMMITTED</code>’s <code>EvalPlanQual</code> re-evaluation in Option C) and aborts{' '}
+                <code>T2</code> with <code>SQLSTATE 40001</code> (<code>serialization_failure</code>). Therefore,
+                applications using PostgreSQL <code>REPEATABLE READ</code> must wrap transactions in a retry loop just
+                like <code>SERIALIZABLE</code>!
               </p>
             </>
           ),

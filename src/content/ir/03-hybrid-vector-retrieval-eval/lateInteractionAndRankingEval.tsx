@@ -269,10 +269,28 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              ColBERT also performs implicit <em>query augmentation</em> by padding queries up to 32 tokens with{' '}
-              <code>[MASK]</code> tokens—allowing the Transformer to emit soft expansion vectors for missing synonyms!
-            </p>
+            <>
+              <p>
+                Trace the ColBERT diagram left-to-right to see how <strong>Late Interaction</strong> captures the sweet
+                spot between single-vector Bi-Encoders and slow Cross-Encoders:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (Decoupled Encoding):</strong> Like a Bi-Encoder, document tokens{' '}
+                  <MathFormula tex="d_1 \dots d_m" /> are encoded into compact 128-dim vectors once offline (no Transformer
+                  pass per candidate at query time!), while query tokens <MathFormula tex="q_1, q_2, q_3" /> run once
+                  online (padded to 32 tokens with <code>[MASK]</code> tokens so BERT emits soft synonym expansions).
+                </li>
+                <li>
+                  <strong>Middle (<code>MaxSim</code> Matrix):</strong> For each query token (<code>&quot;gpu&quot;</code>,{' '}
+                  <code>&quot;memory&quot;</code>, <code>&quot;leak&quot;</code>), take the <em>maximum</em> dot
+                  product against every token in the document (<code>0.91</code>, <code>0.88</code>, <code>0.97</code>),
+                  and sum those maxima (<MathFormula tex="2.76" />). Even if a 150-token troubleshooting doc mostly
+                  discusses CUDA streams, the single sharp match on <code>&quot;leak&quot;</code> survives at full{' '}
+                  <code>0.97</code> strength!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Contextualized Late Interaction over BERT (ColBERT)', 'Maximum Similarity (MaxSim)'],
           references: [
@@ -302,22 +320,22 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
                   {
                     label: 'Project & Normalize Token Embeddings',
                     tex: 'E_q \\in \\mathbb{R}^{|Q| \\times 128}, \\quad E_d \\in \\mathbb{R}^{|D| \\times 128}, \\quad \\|q_i\\|_2 = \\|d_j\\|_2 = 1',
-                    note: 'A linear layer projects 768-dim BERT hidden states down to compact 128-dim unit vectors.',
+                    note: 'Where |Q|, |D| = query/doc token counts, and q_i, d_j = unit-normalized 128-d token embeddings projected from 768-d BERT states.',
                   },
                   {
                     label: 'Compute Per-Query-Token MaxSim',
                     tex: 'S_{\\text{ColBERT}}(Q, D) = \\sum_{i=1}^{|Q|} \\max_{j=1..|D|} \\left( q_i \\cdot d_j^\\top \\right)',
-                    note: 'Each query token independently matches its single best document token; summing rewards covering ALL query constraints.',
+                    note: 'Each query token q_i independently finds its best-matching doc token d_j; summing over i rewards covering ALL query constraints.',
                   },
                   {
                     label: 'Diagnose ColBERTv1 Storage Footprint (FP16)',
                     tex: '150\\text{ tokens} \\times 128\\text{ dims} \\times 2\\text{ bytes (FP16)} = 38.4\\text{ KB/doc} \\implies 384\\text{ GB for } 10\\text{M docs}',
-                    note: 'Storing one matrix per document multiplies RAM 25x over a single 768-dim FP16 vector (1.5 KB/doc)!',
+                    note: 'Storing one matrix per doc multiplies RAM 25x over a single 768-dim FP16 vector (1.5 KB/doc)!',
                   },
                   {
                     label: 'ColBERTv2 Centroid + Residual Quantization',
                     tex: 'd_j \\approx c_{\\text{id}(j)} + r_j, \\quad \\text{centroid ID (16 bits)} + 128 \\times 2\\text{ bits} = 34\\text{ bytes/token}',
-                    note: 'Storing K-means centroid ID + 2-bit quantized residuals cuts index footprint 6x–10x while preserving MaxSim quality.',
+                    note: 'Where c_{id(j)} = nearest K-means cluster centroid and r_j = 2-bit residual vector—cutting footprint 6x-10x while keeping MaxSim accuracy.',
                   },
                 ]}
               />
@@ -348,11 +366,31 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="production" title="When to Choose ColBERT vs. Single-Vector Bi-Encoder">
-              Choose single-vector Bi-Encoders when RAM/disk budget is tightest; deploy <strong>ColBERTv2</strong> when
-              queries contain compositional multi-constraint requirements (e.g., legal clauses, code/API troubleshooting,
-              multi-hop QA) that single-vector pooling loses.
-            </Callout>
+            <>
+              <p>
+                Walk through the 4 derivation steps above to see both the accuracy secret of ColBERT and the exact math
+                behind ColBERTv2&apos;s compression:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (Why <code>MaxSim</code> Works):</strong> By taking <MathFormula tex="\max_j" /> over
+                  document tokens and summing over query tokens <MathFormula tex="i" />, every query constraint gets
+                  matched cleanly without long-document dilution.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Solving the 384 GB Memory Wall):</strong> Raw 16-bit floating-point (FP16) token
+                  vectors take <MathFormula tex="150 \times 128 \times 2 = 38.4\text{ KB/doc}" />. ColBERTv2 clusters all
+                  token vectors into <MathFormula tex="K" />-means centroids and stores only a 2-byte centroid ID plus
+                  2-bit quantized residual differences (<code>34 bytes/token</code> instead of <code>256 bytes/token</code>)
+                  —cutting storage 7.5× while using centroid inverted lists to prune candidates!
+                </li>
+              </ul>
+              <Callout kind="production" title="When to Choose ColBERT vs. Single-Vector Bi-Encoder">
+                Choose single-vector Bi-Encoders when RAM/disk budget is tightest; deploy <strong>ColBERTv2</strong> when
+                queries contain compositional multi-constraint requirements (e.g., legal clauses, code/API troubleshooting,
+                multi-hop QA) that single-vector pooling loses.
+              </Callout>
+            </>
           ),
           terms: ['ColBERTv2 Residual Compression'],
           references: [
@@ -451,22 +489,22 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
                   {
                     label: 'Precision@K (Order-Blind Set Accuracy)',
                     tex: '\\text{Precision@}K = \\frac{1}{K} \\sum_{i=1}^{K} \\mathbb{I}[\\text{rel}_i > 0]',
-                    note: 'Placing the best doc at rank #1 vs rank #K gives the exact same Precision@K!',
+                    note: 'Where K = result cutoff and rel_i = relevance grade at rank i. Putting the gold doc at #1 vs #K gives the exact same score!',
                   },
                   {
                     label: 'Mean Reciprocal Rank (MRR — First Binary Hit)',
                     tex: '\\text{MRR} = \\frac{1}{|Q|} \\sum_{q \\in Q} \\frac{1}{\\text{rank}_1(q)}',
-                    note: 'Great for single-answer navigational lookup, but ignores all hits after rank_1 and ignores graded quality.',
+                    note: 'Where |Q| = test queries and rank_1(q) = rank of first relevant hit. Ideal for single-answer lookup, blind to hits below rank_1.',
                   },
                   {
                     label: 'Discounted Cumulative Gain (DCG@K)',
                     tex: '\\text{DCG@}K = \\sum_{i=1}^{K} \\frac{2^{\\text{rel}_i} - 1}{\\log_2(i + 1)}, \\quad \\text{rel}_i \\in \\{0, 1, 2, 3\\}',
-                    note: 'Exponential numerator (0, 1, 3, 7) strongly rewards rel=3 gold hits; log2(i+1) penalizes burying them deep.',
+                    note: 'Exponential gain (0, 1, 3, 7) rewards rel=3 gold hits strongly; log2(i+1) discounts deep positions smoothly.',
                   },
                   {
                     label: 'Normalize by Ideal DCG (IDCG@K -> NDCG@K)',
                     tex: '\\text{NDCG@}K = \\frac{\\text{DCG@}K}{\\text{IDCG@}K} \\in [0, 1]',
-                    note: 'IDCG@K sorts the query’s judged documents in descending relevance order so scores normalize cleanly across queries.',
+                    note: 'Where IDCG@K = DCG of judged docs sorted descending—putting all queries on the same [0, 1] scale.',
                   },
                 ]}
               />
@@ -499,11 +537,27 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Remember Järvelin &amp; Kekäläinen (2002): dividing by <MathFormula tex="\text{IDCG@}K" /> ensures a query
-              with 1 relevant document can still score <code>1.0</code>—making mean <code>NDCG@K</code> fair to average
-              across heterogeneous query sets.
-            </p>
+            <>
+              <p>
+                Walk through the 4 metric definitions above to match the right offline metric to each stage of your
+                hybrid search stack:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1 vs. Stage 3 Metrics:</strong> Measure <code>Recall@100</code> on Stage 1 (Hybrid BM25
+                  + HNSW) because missing a document there kills your ceiling; measure <code>NDCG@10</code> or{' '}
+                  <code>NDCG@3</code> after Stage-2/3 reranking because users and LLMs care heavily about top-slot
+                  ordering.
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="\text{IDCG@}K" /> Normalization Matters (Järvelin &amp; Kekäläinen, 2002):</strong>{' '}
+                  A query with only 1 relevant document has a maximum possible DCG of <MathFormula tex="7.0" />, while a
+                  broad query has a much larger DCG. Dividing by <MathFormula tex="\text{IDCG@}K" /> guarantees both
+                  queries score <code>1.0</code> when perfectly ordered—and watch out for unjudged neural hits being
+                  falsely penalized as <code>rel = 0</code>!
+                </li>
+              </ul>
+            </>
           ),
           terms: [
             'Precision at Rank K (Precision@K)',
@@ -570,11 +624,30 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Offline NDCG vs. Online Click Disagreement">
-              Never ship solely on offline <code>NDCG@10</code> gains or raw <code>CTR</code> spikes: a ranker that
-              pushes clickbait titles raises short-term CTR while hurting downstream conversion and session success.
-              Pair interleaving with dwell-time-weighted clicks and business KPI guardrails!
-            </Callout>
+            <>
+              <p>
+                Walk through the Team-Draft Interleaving protocol left-to-right in the SVG above:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Coin-Flip Draft (Center Box):</strong> Here Ranker B won the coin flip, so Team B drafts its
+                  top choice <code>D3</code> into Slot 1. Team A then drafts its top unplaced doc <code>D1</code> into
+                  Slot 2. On the next turn, Team B&apos;s second item <code>D1</code> is already placed, so B skips it
+                  and drafts <code>D5</code> into Slot 3—and when the user clicks Slot 3, Team B wins the credit!
+                </li>
+                <li>
+                  <strong>2. Why It Saves 10×–100× Traffic (Right Box):</strong> Both rankers get equal 50/50 odds of
+                  drafting Slot 1, and both are evaluated on the <em>exact same user and query</em>, cancelling
+                  user-to-user variance completely. Still pair interleaving with dwell-time filters and full bucketed A/B
+                  tests whenever UI snippets or retention matter!
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Offline NDCG vs. Online Click Disagreement">
+                Never ship solely on offline <code>NDCG@10</code> gains or raw <code>CTR</code> spikes: a ranker that
+                pushes clickbait titles raises short-term CTR while hurting downstream conversion and session success.
+                Pair interleaving with dwell-time-weighted clicks and business KPI guardrails!
+              </Callout>
+            </>
           ),
           terms: ['Team-Draft Interleaving'],
           references: [

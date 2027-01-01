@@ -54,7 +54,7 @@ function ScanSelectionCrossoverSvg() {
       {/* Zone labels */}
       <text x="117" y="64" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--ok)">Index</text>
       <text x="226" y="64" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--purple)">Bitmap Heap</text>
-      <text x="404" y="64" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--accent)">Seq Scan Wins!</text>
+      <text x="415" y="76" textAnchor="middle" fontSize="8.4" fontWeight="750" fill="var(--accent)">Seq Scan Wins!</text>
 
       {/* Curve 1: Seq Scan (flat horizontal line) */}
       <line x1="78" y1="112" x2="508" y2="112" stroke="var(--accent)" strokeWidth="2.6" />
@@ -64,7 +64,7 @@ function ScanSelectionCrossoverSvg() {
 
       {/* Curve 2: Index Scan (steep linear random I/O) */}
       <path d="M 78 172 L 155 142 L 240 100 L 315 54" fill="none" stroke="var(--danger)" strokeWidth="2.6" />
-      <text x="278" y="54" textAnchor="start" fontSize="9.2" fontWeight="750" fill="var(--danger)">
+      <text x="322" y="58" textAnchor="start" fontSize="9" fontWeight="750" fill="var(--danger)">
         Index Scan (random I/O!)
       </text>
 
@@ -85,7 +85,7 @@ function ScanSelectionCrossoverSvg() {
       </text>
 
       <text x="544" y="88" fontSize="8.7" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--danger)">Index Scan:</tspan> Follows TID pointers
+        • <tspan fontWeight="700" fill="var(--danger)">Index Scan:</tspan> Follows TID (Tuple ID)
       </text>
       <text x="552" y="101" fontSize="8.4" fill="var(--text-muted)">
         in key order → random 8 KiB seeks &amp;
@@ -342,7 +342,7 @@ function EnvelopeEncryptionSvg() {
         Wraps/Unwraps 32B DEK
       </text>
       <text x="364" y="159" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        via audited IAM API calls
+        via audited IAM access APIs
       </text>
 
       {/* Arrow KMS <-> DB Engine */}
@@ -367,8 +367,8 @@ function EnvelopeEncryptionSvg() {
 
       {/* Disk / NVMe / Backups */}
       <rect x="502" y="120" width="272" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="638" y="139" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)" className="mono">
-        Disk / Snapshots / WAL Archives
+      <text x="638" y="139" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--text)" className="mono">
+        Disk / Snapshots / Write-Ahead Log
       </text>
       <text x="638" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)" className="mono">
         [ Ciphertext Pages ] + [ KEK(DEK) Wrapped ]
@@ -413,14 +413,14 @@ function OnlineSchemaLockPoisoningSvg() {
       <line x1="444" y1="58" x2="420" y2="58" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#ddl-arr-danger)" />
 
       <rect x="448" y="35" width="330" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeDasharray="4 2" strokeWidth="1.4" />
-      <text x="613" y="52" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">3. All App Reads/Writes Stall Behind DDL!</text>
+      <text x="613" y="52" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">3. All App Queries Stall Behind DDL (Schema Change)!</text>
       <text x="613" y="68" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Tight lock_timeout=2s retry loop → 2s latency sawtooth!
       </text>
 
       {/* Bottom: Zero-Downtime Paths */}
       <rect x="8" y="100" width="386" height="78" rx="9" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
-      <text x="201" y="119" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--accent)">
+      <text x="201" y="119" textAnchor="middle" fontSize="9.6" fontWeight="750" fill="var(--accent)">
         CREATE INDEX CONCURRENTLY (2-Snapshot Build)
       </text>
       <rect x="20" y="128" width="108" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
@@ -429,14 +429,14 @@ function OnlineSchemaLockPoisoningSvg() {
       <line x1="128" y1="147" x2="144" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
       <rect x="148" y="128" width="106" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
       <text x="201" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Wait + Pass 2</text>
-      <text x="201" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Snap 2 catches delta</text>
+      <text x="201" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Snap 2: delta</text>
       <line x1="254" y1="147" x2="270" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
       <rect x="274" y="128" width="108" height="38" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="328" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Wait + VALID</text>
       <text x="328" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">0 read/write blocks</text>
 
       <rect x="406" y="100" width="386" height="78" rx="9" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.4" />
-      <text x="599" y="119" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--ok)">
+      <text x="599" y="119" textAnchor="middle" fontSize="9.3" fontWeight="750" fill="var(--ok)">
         Shadow Table / Online Swap (gh-ost · pt-osc · pgroll · pg_repack)
       </text>
       <rect x="418" y="128" width="112" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
@@ -449,7 +449,7 @@ function OnlineSchemaLockPoisoningSvg() {
       <line x1="662" y1="147" x2="678" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
       <rect x="682" y="128" width="98" height="38" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="731" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Atomic Swap</text>
-      <text x="731" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">RENAME / relfilenode</text>
+      <text x="731" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">RENAME / swap</text>
     </svg>
   );
 }
@@ -537,56 +537,65 @@ export const productionExplainAndSecurityTopic: Topic = {
           takeaway:
             'Always run EXPLAIN (ANALYZE, BUFFERS): multiply inner actual time & rows by loops, check est-vs-actual row gaps first, and inspect Buffers + Heap Fetches.',
           visual: (
-            <CodeWalkthrough
-              title="Annotated Production EXPLAIN (ANALYZE, BUFFERS) Walkthrough"
-              filename="psql-explain-analyze.out"
-              language="bash"
-              code={EXPLAIN_SNIPPET}
-              steps={[
-                {
-                  title: 'Startup Cost vs. Total Cost',
-                  tag: 'Cost Units',
-                  lines: [10],
-                  explanation:
-                    'cost=0.86..128.90 reports arbitrary cost units (1.0 ≈ 1 sequential 8 KiB page read). Startup cost (0.86) is work before emitting row #1 (crucial for LIMIT queries!); total cost (128.90) is work to emit all estimated rows.',
-                },
-                {
-                  title: 'The Cardinality Red Flag (Est vs. Actual)',
-                  tag: '1,000× Error',
-                  lines: [10, 11, 14, 15],
-                  explanation:
-                    'Compare rows=100 (optimizer estimate) against actual rows=100000! This 1,000× underestimate on orders is the exact root cause that fooled PostgreSQL into choosing a Nested Loop instead of a Hash Join.',
-                },
-                {
-                  title: 'Buffers: shared hit / read & Sort Temp Spill',
-                  tag: 'True I/O',
-                  lines: [5, 8, 9, 12],
-                  explanation:
-                    'shared hit = 8 KiB pages in shared_buffers (RAM). shared read = pages fetched from OS cache or NVMe. Nested Loop itself never spills, so temp read=1420 written=1420 appears on the parent Sort node (external merge Disk: 11360kB) when 100k rows exceeded work_mem!',
-                },
-                {
-                  title: 'Index-Only Scan: Visibility Map & INCLUDE Filter',
-                  tag: 'Visibility Map',
-                  lines: [13, 17, 18, 19],
-                  explanation:
-                    'The Visibility Map is a 1-bit-per-page bitmap set by VACUUM when all tuples on a page are visible to every active transaction—letting Index-Only Scans skip the heap. 84,200 Heap Fetches means autovacuum is lagging! Here idx_orders_status_cover is defined as (status) INCLUDE (region, id, cust_id, created_at): region is a non-key INCLUDE payload column, so Postgres scans all 118,400 status=OPEN entries and filters region=US via Filter:.',
-                },
-                {
-                  title: 'The loops=100000 Multiplier Trap!',
-                  tag: 'Classic Gotcha',
-                  lines: [21, 22, 23, 25],
-                  explanation:
-                    'PostgreSQL reports actual time and rows on an inner node as PER-LOOP AVERAGES! actual time=0.011..0.012 looks tiny, but multiplied by loops=100000 it burned 0.012 × 100,000 ≈ 1,200 ms (74% of runtime!) and touched 253,710 cumulative pages.',
-                },
-                {
-                  title: 'Planning Time vs. Execution Time',
-                  tag: 'Totals',
-                  lines: [26, 27],
-                  explanation:
-                    'Planning Time (0.48 ms) covers parsing, rewriting, and DP search. If Planning Time exceeds Execution Time on hot OLTP queries (e.g. hundreds of table partitions), use prepared statements or partition pruning (skipping irrelevant partitions at plan/run time).',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="lab-banner" style={{ padding: '0.45rem 0.78rem' }}>
+                <span style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
+                  <strong>What <code>EXPLAIN (ANALYZE, BUFFERS)</code> Prints:</strong> Plain <code>EXPLAIN</code> only
+                  predicts a plan; <code>ANALYZE</code> runs the query to measure real timings and rows, and{' '}
+                  <code>BUFFERS</code> counts 8 KiB RAM hits, disk reads, and temporary disk spills.
+                </span>
+              </div>
+              <CodeWalkthrough
+                title="Annotated Production EXPLAIN (ANALYZE, BUFFERS) Walkthrough"
+                filename="psql-explain-analyze.out"
+                language="bash"
+                code={EXPLAIN_SNIPPET}
+                steps={[
+                  {
+                    title: 'Startup Cost vs. Total Cost',
+                    tag: 'Cost Units',
+                    lines: [10],
+                    explanation:
+                      'cost=0.86..128.90 reports arbitrary cost units (1.0 ≈ 1 sequential 8 KiB page read). Startup cost (0.86) is work before emitting row #1 (crucial for LIMIT queries!); total cost (128.90) is work to emit all estimated rows.',
+                  },
+                  {
+                    title: 'The Cardinality Red Flag (Est vs. Actual)',
+                    tag: '1,000× Error',
+                    lines: [10, 11, 14, 15],
+                    explanation:
+                      'Compare rows=100 (optimizer estimate) against actual rows=100000! This 1,000× underestimate on orders is the exact root cause that fooled PostgreSQL into choosing a Nested Loop instead of a Hash Join.',
+                  },
+                  {
+                    title: 'Buffers: shared hit / read & Sort Temp Spill',
+                    tag: 'True I/O',
+                    lines: [5, 8, 9, 12],
+                    explanation:
+                      'shared hit = 8 KiB pages in shared_buffers (RAM). shared read = pages fetched from OS cache or NVMe. Nested Loop itself never spills, so temp read=1420 written=1420 appears on the parent Sort node (external merge Disk: 11360kB) when 100k rows exceeded work_mem!',
+                  },
+                  {
+                    title: 'Index-Only Scan: Visibility Map & INCLUDE Filter',
+                    tag: 'Visibility Map',
+                    lines: [13, 17, 18, 19],
+                    explanation:
+                      'The Visibility Map is a 1-bit-per-page bitmap set by VACUUM when all tuples on a page are visible to every active transaction—letting Index-Only Scans skip the heap. 84,200 Heap Fetches means autovacuum is lagging! Here idx_orders_status_cover is defined as (status) INCLUDE (region, id, cust_id, created_at): region is a non-key INCLUDE payload column, so Postgres scans all 118,400 status=OPEN entries and filters region=US via Filter:.',
+                  },
+                  {
+                    title: 'The loops=100000 Multiplier Trap!',
+                    tag: 'Classic Gotcha',
+                    lines: [21, 22, 23, 25],
+                    explanation:
+                      'PostgreSQL reports actual time and rows on an inner node as PER-LOOP AVERAGES! actual time=0.011..0.012 looks tiny, but multiplied by loops=100000 it burned 0.012 × 100,000 ≈ 1,200 ms (74% of runtime!) and touched 253,710 cumulative pages.',
+                  },
+                  {
+                    title: 'Planning Time vs. Execution Time',
+                    tag: 'Totals',
+                    lines: [26, 27],
+                    explanation:
+                      'Planning Time (0.48 ms) covers parsing, rewriting, and Dynamic Programming (DP) search. If Planning Time exceeds Execution Time on hot Online Transaction Processing (OLTP) queries (e.g. hundreds of table partitions), use prepared statements or partition pruning (skipping irrelevant partitions at plan/run time).',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
@@ -635,7 +644,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <ScanSelectionCrossoverSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Index Scan (&lt;1–2%)
                     </div>
@@ -643,15 +652,15 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Best for point lookups, small ranges, and <code>ORDER BY ... LIMIT 10</code> (low startup cost, preserves index sort order).
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Bitmap Heap Scan (~1–15%)
                     </div>
                     <p style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', margin: 0 }}>
-                      Collects matching TIDs, sorts by <code>page_id</code>, reads each page ≤1×. If TIDs exceed <code>work_mem</code>, it drops to a <strong>lossy bitmap</strong> (1 bit/page → must recheck all rows on those pages!).
+                      Collects matching <strong>Tuple IDs (TIDs)</strong>, sorts by <code>page_id</code>, reads each page ≤1×. If TIDs exceed <code>work_mem</code>, it drops to a <strong>lossy bitmap</strong> (1 bit/page → must recheck all rows on those pages!).
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.56rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Seq Scan (&gt;5–15%)
                     </div>
@@ -664,7 +673,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.81rem' }}>
-                    <strong>NVMe SSD Tuning Knob:</strong> PostgreSQL defaults to <code>seq_page_cost = 1.0</code> and legacy spinning-disk <code>random_page_cost = 4.0</code>! On modern NVMe SSDs (fast random IOPS), lowering <code>random_page_cost = 1.1–1.5</code> accurately shifts the crossover point in favor of indexes.
+                    <strong>NVMe SSD Tuning Knob:</strong> PostgreSQL defaults to <code>seq_page_cost = 1.0</code> and legacy spinning-disk <code>random_page_cost = 4.0</code>! On modern NVMe SSDs (fast random IOPS, I/O operations per second), lowering <code>random_page_cost = 1.1–1.5</code> accurately shifts the crossover point in favor of indexes.
                   </span>
                 </div>
               </Fragment>
@@ -718,8 +727,8 @@ export const productionExplainAndSecurityTopic: Topic = {
             'Never guess or blindly add indexes — read the plan from the deepest mismatch upward and match the exact telemetry symptom to its root fix.',
           visual: (
             <div className="lab-grid-2">
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--danger-border)' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     1. rows Estimate Off by ≥ 10×
                   </div>
@@ -732,8 +741,8 @@ export const productionExplainAndSecurityTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--warn-border)' }}>
+              <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     2. temp read / temp written &gt; 0
                   </div>
@@ -746,8 +755,8 @@ export const productionExplainAndSecurityTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={3} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--purple-border)' }}>
+              <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     3. High Heap Fetches on Index-Only Scan
                   </div>
@@ -760,8 +769,8 @@ export const productionExplainAndSecurityTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={4} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--teal-border)' }}>
+              <Fragment index={4} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ height: '100%', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                     4. High Rows Removed by Filter / Recheck
                   </div>
@@ -788,8 +797,9 @@ export const productionExplainAndSecurityTopic: Topic = {
                 Never crank global <code>work_mem</code> to 1 GB in <code>postgresql.conf</code>! Remember that{' '}
                 <code>work_mem</code> is allocated <em>per sort/hash operator per concurrent connection</em> (and
                 per parallel worker). A single complex query with 5 hash joins across 100 connections can allocate{' '}
-                <code>500 × work_mem</code> and trigger the Linux OOM Killer! Tune conservatively globally (e.g.
-                16–64 MB) and raise per-session via <code>SET LOCAL work_mem</code> only for analytical jobs.
+                <code>500 × work_mem</code> and trigger the Linux <strong>Out-of-Memory (OOM) Killer</strong>! Tune
+                conservatively globally (e.g. 16–64 MB) and raise per-session via <code>SET LOCAL work_mem</code>{' '}
+                only for analytical jobs.
               </Callout>
             </>
           ),
@@ -807,12 +817,12 @@ export const productionExplainAndSecurityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.65rem 0.85rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. pg_stat_statements (Where CPU &amp; I/O Go)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.73rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.4rem', lineHeight: 1.45 }}>
+                    <div className="mono" style={{ fontSize: '0.73rem', padding: '0.4rem 0.55rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.4rem', lineHeight: 1.45, overflowX: 'auto' }}>
                       SELECT calls, round(total_exec_time::numeric, 1) AS ms,<br />
                       &nbsp;&nbsp;shared_blks_read, stddev_exec_time, left(query, 60)<br />
                       FROM pg_stat_statements<br />
@@ -826,13 +836,13 @@ export const productionExplainAndSecurityTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', height: '100%' }}>
-                    <div className="panel-box" style={{ padding: '0.62rem 0.82rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', height: '100%', minWidth: 0 }}>
+                    <div className="panel-box" style={{ padding: '0.62rem 0.82rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                       <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                         2. auto_explain (Capture 3 AM Bad Plans)
                       </div>
-                      <div className="mono" style={{ fontSize: '0.72rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem', lineHeight: 1.42 }}>
+                      <div className="mono" style={{ fontSize: '0.72rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.35rem', lineHeight: 1.42, overflowX: 'auto' }}>
                         auto_explain.log_min_duration = &apos;500ms&apos;<br />
                         auto_explain.log_analyze = on  # + log_buffers = on<br />
                         auto_explain.log_nested_statements = on
@@ -842,7 +852,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       </p>
                     </div>
 
-                    <div className="panel-box" style={{ padding: '0.58rem 0.82rem', borderColor: 'var(--purple-border)', flex: 1 }}>
+                    <div className="panel-box" style={{ padding: '0.58rem 0.82rem', borderColor: 'var(--purple-border)', flex: 1, minWidth: 0 }}>
                       <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                         Cross-Engine Note: MySQL 8+ EXPLAIN ANALYZE
                       </div>
@@ -862,8 +872,8 @@ export const productionExplainAndSecurityTopic: Topic = {
             <>
               <p>
                 Running <code>EXPLAIN (ANALYZE, BUFFERS)</code> manually is step 2. Step 1 in production is
-                observability: figuring out <em>which</em> query pattern out of 10,000 QPS is saturating disk
-                bandwidth or CPU cores.
+                observability: figuring out <em>which</em> query pattern out of 10,000{' '}
+                <strong>Queries Per Second (QPS)</strong> is saturating disk bandwidth or CPU cores.
               </p>
               <p>
                 In PostgreSQL, enable <code>shared_preload_libraries = &apos;pg_stat_statements, auto_explain&apos;</code>.
@@ -894,12 +904,12 @@ export const productionExplainAndSecurityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. pg_stat_io (PG 16+ I/O &amp; Eviction Heatmap)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.71rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.32rem', lineHeight: 1.42 }}>
+                    <div className="mono" style={{ fontSize: '0.71rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.32rem', lineHeight: 1.42, overflowX: 'auto' }}>
                       SELECT backend_type, object, context,<br />
                       &nbsp;&nbsp;reads, writes, evictions, fsyncs<br />
                       FROM pg_stat_io WHERE reads + writes &gt; 0<br />
@@ -908,17 +918,17 @@ export const productionExplainAndSecurityTopic: Topic = {
                     <p style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', margin: 0 }}>
                       Spiking <code>evictions</code> + <code>reads</code> in <code>normal</code> context proves{' '}
                       <code>shared_buffers</code> thrashing; high <code>client backend</code> <code>writes</code>{' '}
-                      means backends are flushing dirty buffers synchronously instead of bgwriter!
+                      means backends are flushing dirty buffers synchronously instead of <code>bgwriter</code> (background writer)!
                     </p>
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. pg_buffercache (What Owns shared_buffers?)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.71rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.32rem', lineHeight: 1.42 }}>
+                    <div className="mono" style={{ fontSize: '0.71rem', padding: '0.35rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.32rem', lineHeight: 1.42, overflowX: 'auto' }}>
                       SELECT c.relname, count(*)*8/1024 AS mb,<br />
                       &nbsp;&nbsp;count(*) FILTER (WHERE b.isdirty) AS dirty<br />
                       FROM pg_buffercache b JOIN pg_class c<br />
@@ -938,7 +948,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     3. Live Wait-Event &amp; Blocker Chain (pg_stat_activity + pg_blocking_pids)
                   </div>
-                  <div className="mono" style={{ fontSize: '0.71rem', padding: '0.34rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', lineHeight: 1.42 }}>
+                  <div className="mono" style={{ fontSize: '0.71rem', padding: '0.34rem 0.5rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', lineHeight: 1.42, overflowX: 'auto' }}>
                     SELECT pid, wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers, now()-xact_start AS age, left(query,55) FROM pg_stat_activity WHERE state &lt;&gt; &apos;idle&apos; ORDER BY age DESC;
                   </div>
                 </div>
@@ -1099,14 +1109,18 @@ export const productionExplainAndSecurityTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="In PostgreSQL EXPLAIN (ANALYZE, BUFFERS), `actual time` and `actual rows` are reported as PER-LOOP AVERAGES — so true elapsed time is `0.050 ms × 200,000 = 10,000 ms` (10 seconds!) and total rows returned is `1 × 200,000 = 200,000`. By contrast, `Buffers:` counts are ALREADY cumulative totals across all 200,000 loops (`800,000 / 200,000 = 4` pages per B+Tree probe: 3 index levels + 1 heap page ≈ 6.4 GB of total page touches!)."
+              explanation="In PostgreSQL EXPLAIN (ANALYZE, BUFFERS), actual time and actual rows are reported as PER-LOOP AVERAGES — so true elapsed time is 0.050 ms × 200,000 = 10,000 ms (10 seconds!) and total rows returned is 1 × 200,000 = 200,000. By contrast, Buffers: counts are ALREADY cumulative totals across all 200,000 loops (800,000 / 200,000 = 4 pages per B+Tree probe: 3 index levels + 1 heap page ≈ 6.4 GB of total page touches!)."
             />
           ),
           notes: (
             <p>
-              Remember this asymmetric PostgreSQL rule: <strong>multiply <code>actual time</code> and{' '}
-              <code>actual rows</code> by <code>loops</code>; do NOT multiply <code>Buffers</code> by{' '}
-              <code>loops</code>!</strong>
+              This asymmetric PostgreSQL reporting convention trips up even experienced engineers during outages.
+              Seeing <code>actual time=0.048..0.050</code> on an inner <code>Index Scan</code> tempts readers to
+              dismiss the node (option B) when it actually burned 10 full seconds across <code>loops=200000</code>.
+              Conversely, multiplying <code>Buffers:</code> by <code>loops</code> (option D) would wildly
+              overcount to 1.28 TB because PostgreSQL aggregates buffer counters across every loop iteration. Also
+              keep <code>shared hit</code> (8 KiB pages found in RAM <code>shared_buffers</code>) distinct from{' '}
+              <code>temp written</code> (disk spills when <code>work_mem</code> overflows, option C).
             </p>
           ),
         },
@@ -1163,7 +1177,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <AdaptiveQueryExecutionSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       SQL Server Adaptive Joins
                     </div>
@@ -1171,7 +1185,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Inserts a single <code>Adaptive Join</code> operator that buffers outer rows into a hash table up to an inflection threshold <em>T</em>. If outer finishes &lt; <em>T</em>, switches to <strong>Nested Loop</strong>; if ≥ <em>T</em>, continues as <strong>Hash Join</strong>!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Apache Spark SQL 3.x AQE
                     </div>
@@ -1179,7 +1193,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       At every materialized shuffle stage boundary, Spark reads exact partition byte sizes to: (1) switch <strong>Sort-Merge → Broadcast Hash Join</strong>, (2) <strong>coalesce</strong> tiny shuffle partitions, and (3) <strong>split skewed partitions</strong>!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Oracle 12c+ Adaptive Plans
                     </div>
@@ -1246,7 +1260,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <PgBouncerPoolingSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--text-muted)' }}>
                       Session Pooling
                     </div>
@@ -1254,7 +1268,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Assigns 1 server backend for the entire client connection lifetime. Supports all Postgres features, but gives <strong>zero</strong> multiplexing for long-lived microservice pools!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Transaction Pooling ★ (Default Prod)
                     </div>
@@ -1262,7 +1276,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Assigns a backend only between <code>BEGIN</code> and <code>COMMIT</code>. Multiplexes 5,000 idle app sockets onto ~64 backends cleanly!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.75rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Statement Pooling
                     </div>
@@ -1276,10 +1290,11 @@ export const productionExplainAndSecurityTopic: Topic = {
                 <div className="lab-banner lab-banner--warn">
                   <span style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
                     <strong>Why 5k Backends Hurt &amp; Pooling Caveats:</strong> Each backend occupies a slot in{' '}
-                    <code>ProcArray</code> (PostgreSQL&apos;s shared-memory array scanned by MVCC snapshots to inspect
-                    active transaction IDs). Under Transaction Pooling, session <code>SET</code> variables,{' '}
-                    <code>TEMP TABLE</code>, <code>LISTEN/NOTIFY</code> (session pub/sub channels), and session
-                    advisory locks (<code>pg_advisory_lock()</code> manual mutexes) leak across tenants or break—use{' '}
+                    <code>ProcArray</code> (PostgreSQL&apos;s shared-memory array scanned by{' '}
+                    <strong>Multi-Version Concurrency Control (MVCC)</strong> snapshots to inspect active transaction
+                    IDs). Under Transaction Pooling, session <code>SET</code> variables, <code>TEMP TABLE</code>,{' '}
+                    <code>LISTEN/NOTIFY</code> (session pub/sub channels), and session advisory locks (
+                    <code>pg_advisory_lock()</code> manual mutexes) leak across tenants or break—use{' '}
                     <code>SET LOCAL</code> inside transactions and PgBouncer 1.21+ (<code>max_prepared_statements &gt; 0</code>).
                   </span>
                 </div>
@@ -1326,7 +1341,7 @@ export const productionExplainAndSecurityTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <Derivation
                 title="Production Host / Container Memory Budget Equations"
-                revealAllByDefault
+                revealAllByDefault={false}
                 steps={[
                   {
                     label: 'PostgreSQL Total RAM Budget (Capped Inside Host / cgroup memory.max)',
@@ -1342,11 +1357,11 @@ export const productionExplainAndSecurityTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Worked 64 GiB / 16-vCPU Postgres Sizing
                     </div>
-                    <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.48, overflowX: 'auto' }}>
                       shared_buffers = 16 GiB (25%, HugePages ON)<br />
                       max_connections = 100 (via PgBouncer!)<br />
                       work_mem = 32 MiB ⇒ worst-case ~6.4 GiB (2 ops)<br />
@@ -1354,14 +1369,14 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Remaining ~36 GiB ⇒ OS Page Cache + headroom!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Linux HugePages &amp; vm.overcommit
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       For <code>shared_buffers &ge; 8 GiB</code>, pre-allocate 2 MiB <code>HugePages</code> (set{' '}
-                      <code>huge_pages = try</code>; disable Transparent HugePages): prevents multi-GB{' '}
-                      <code>/proc/meminfo PageTables</code> bloat across 100+ forked backends and pins{' '}
+                      <code>huge_pages = try</code>; disable <strong>Transparent HugePages (THP)</strong>): prevents
+                      multi-GB <code>/proc/meminfo PageTables</code> bloat across 100+ forked backends and pins{' '}
                       <code>shared_buffers</code> out of swap!
                     </div>
                   </div>
@@ -1389,8 +1404,9 @@ export const productionExplainAndSecurityTopic: Topic = {
               </p>
               <Callout kind="production" title="Containers / Kubernetes cgroup v2 Trap">
                 In Kubernetes pods, Linux OOMKill fires at <code>memory.max</code> using{' '}
-                <code>anon + file (page cache)</code> RSS. Keep <code>shared_buffers</code> at 25–40% of pod limit (or
-                disable THP and set <code>vm.swappiness = 1</code>) and monitor <code>/sys/fs/cgroup/memory.stat</code>{' '}
+                <code>anon + file (page cache)</code> <strong>Resident Set Size (RSS)</strong>. Keep{' '}
+                <code>shared_buffers</code> at 25–40% of pod limit (or disable THP and set{' '}
+                <code>vm.swappiness = 1</code>) and monitor <code>/sys/fs/cgroup/memory.stat</code>{' '}
                 so OS page cache pressure doesn&apos;t starve backend private <code>work_mem</code>!
               </Callout>
             </>
@@ -1400,7 +1416,7 @@ export const productionExplainAndSecurityTopic: Topic = {
           id: 'zero-downtime-online-schema-and-lock-poisoning',
           title: 'Zero-Downtime Online Schema Changes & Lock-Queue Poisoning',
           subtitle:
-            'Why a waiting ALTER TABLE blocks the entire fleet, how naive lock_timeout retries cause latency sawtooths, and when to reach for CIC, gh-ost, pt-osc, pgroll, or pg_repack.',
+            'Why a waiting ALTER TABLE blocks the entire fleet, how naive lock_timeout retries cause latency sawtooths, and when to reach for CREATE INDEX CONCURRENTLY (CIC), gh-ost, pt-osc, pgroll, or pg_repack.',
           tag: 'Online DDL & SRE',
           fragments: 3,
           takeaway:
@@ -1409,13 +1425,14 @@ export const productionExplainAndSecurityTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <OnlineSchemaLockPoisoningSvg />
               <div className="lab-grid-3" style={{ gap: '0.52rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.24rem' }}>
                       1. Lock-Queue Poisoning &amp; Retry Trap
                     </div>
                     <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
-                      <code>ALTER TABLE</code> requests <code>ACCESS EXCLUSIVE</code>; waiting behind one 3-min BI{' '}
+                      <code>ALTER TABLE</code> (<strong>DDL, Data Definition Language</strong>) requests{' '}
+                      <code>ACCESS EXCLUSIVE</code>; waiting behind one 3-min <strong>Business Intelligence (BI)</strong>{' '}
                       <code>SELECT</code> (<code>ACCESS SHARE</code>) stalls every subsequent app query in FIFO order.{' '}
                       <strong>Retry Trap:</strong> a tight <code>lock_timeout = &apos;2s&apos;</code> loop re-poisons the
                       queue for 2s on every retry! Use <code>100–250ms</code> + jittered backoff +{' '}
@@ -1423,8 +1440,8 @@ export const productionExplainAndSecurityTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.24rem' }}>
                       2. Shadow Tables: gh-ost, pt-osc &amp; pgroll
                     </div>
@@ -1437,10 +1454,10 @@ export const productionExplainAndSecurityTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.24rem' }}>
-                      3. CIC Two-Phase Snapshots vs. pg_repack
+                      3. CREATE INDEX CONCURRENTLY (CIC) vs. pg_repack
                     </div>
                     <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
                       <strong><code>CREATE INDEX CONCURRENTLY</code></strong> takes <code>SHARE UPDATE EXCLUSIVE</code>{' '}
@@ -1481,7 +1498,9 @@ export const productionExplainAndSecurityTopic: Topic = {
               </Callout>
               <p>
                 <strong>How <code>CREATE INDEX CONCURRENTLY</code> (CIC) Works Without Blocking:</strong> CIC holds only{' '}
-                <code>SHARE UPDATE EXCLUSIVE</code> (allows concurrent reads and DML) and runs in two snapshot phases:
+                <code>SHARE UPDATE EXCLUSIVE</code> (allows concurrent reads and{' '}
+                <strong>DML, Data Manipulation Language</strong>: <code>INSERT/UPDATE/DELETE</code>) and runs in two
+                snapshot phases:
                 (1) Phase 1 takes Snapshot 1, scans the heap, and builds the initial B+Tree, then waits for all
                 transactions with XIDs older than Snapshot 1 to finish; (2) Phase 2 takes Snapshot 2, re-scans the heap
                 to insert tuples missed during Phase 1, and waits for transactions holding snapshots older than Phase 2
@@ -1525,34 +1544,34 @@ export const productionExplainAndSecurityTopic: Topic = {
           tag: 'Security Layer 1',
           fragments: 3,
           takeaway:
-            'Parameterized queries separate SQL syntax (AST) from data to kill SQLi; Row-Level Security enforces tenant isolation inside the planner behind LEAKPROOF barriers.',
+            'Parameterized queries separate SQL syntax (Abstract Syntax Tree, AST) from data to kill SQL Injection (SQLi); Row-Level Security enforces tenant isolation inside the planner behind LEAKPROOF barriers.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.58rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Parameterized Queries (AST Separation)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--danger-soft)', borderRadius: 'var(--radius-xs)', color: 'var(--danger)', marginBottom: '0.28rem' }}>
+                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--danger-soft)', borderRadius: 'var(--radius-xs)', color: 'var(--danger)', marginBottom: '0.28rem', overflowX: 'auto' }}>
                       ✗ &quot;... WHERE email = &apos;&quot; + input + &quot;&apos;&quot;  ⇒  mutates AST!
                     </div>
-                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--ok-soft)', borderRadius: 'var(--radius-xs)', color: 'var(--ok)', marginBottom: '0.28rem' }}>
+                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--ok-soft)', borderRadius: 'var(--radius-xs)', color: 'var(--ok)', marginBottom: '0.28rem', overflowX: 'auto' }}>
                       ✓ Parse: ... WHERE email = $1  ·  Bind: $1 = input (data leaf)
                     </div>
                     <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.42 }}>
-                      The parser builds the <strong>AST</strong> before user bytes arrive, so bound values never re-enter
-                      SQL grammar — preventing injection even when client escaping fails on invalid encodings.
+                      The parser builds the <strong>Abstract Syntax Tree (AST)</strong> before user bytes arrive, so bound values never re-enter
+                      SQL grammar — stopping <strong>SQL Injection (SQLi)</strong> even when client escaping fails on invalid encodings.
                     </p>
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Row-Level Security (RLS) &amp; Least Privilege
                     </div>
-                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.28rem' }}>
+                    <div className="mono" style={{ fontSize: '0.72rem', padding: '0.32rem 0.48rem', background: 'var(--bg-code)', borderRadius: 'var(--radius-xs)', marginBottom: '0.28rem', overflowX: 'auto' }}>
                       ALTER TABLE orders ENABLE ROW LEVEL SECURITY;<br />
                       CREATE POLICY p ON orders USING (tid = current_setting(&apos;app.tid&apos;)::int);
                     </div>
@@ -1577,7 +1596,7 @@ export const productionExplainAndSecurityTopic: Topic = {
             <>
               <p>
                 <strong>Real-world SQLi &amp; Escaping Failures:</strong> Ad-hoc escaping and ORM raw-string
-                interpolation (e.g., <code>.raw(f&quot;...{`{user_id}`}&quot;)</code>) break repeatedly:
+                interpolation (e.g., <code>.raw(f&quot;...{'{user_id}'}&quot;)</code>) break repeatedly:
               </p>
               <ul>
                 <li>
@@ -1608,8 +1627,8 @@ export const productionExplainAndSecurityTopic: Topic = {
               <Callout kind="invariant" title="Principle of Least Privilege & LEAKPROOF Internals">
                 Application services must NEVER connect as a database superuser or table owner (both bypass RLS unless{' '}
                 <code>FORCE ROW LEVEL SECURITY</code> is set). Because RLS acts as a <code>security_barrier</code>,
-                custom UDFs or error-throwing operators are evaluated <em>after</em> the RLS predicate unless marked{' '}
-                <code>LEAKPROOF</code> by a superuser.
+                custom <strong>User-Defined Functions (UDFs)</strong> or error-throwing operators are evaluated <em>after</em>{' '}
+                the RLS predicate unless marked <code>LEAKPROOF</code> by a superuser.
               </Callout>
             </>
           ),
@@ -1629,7 +1648,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <EnvelopeEncryptionSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Why Two Keys (DEK + KEK)?
                     </div>
@@ -1637,7 +1656,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       Calling a Cloud <strong>Key Management Service (KMS)</strong> per 8 KiB read would kill latency! Instead, KMS unwraps the 32B <strong>Data Encryption Key (DEK)</strong> once at boot; CPU AES-NI encrypts pages locally.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Hardware HSM &amp; Key Rotation
                     </div>
@@ -1645,7 +1664,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                       The root <strong>Key Encryption Key (KEK)</strong> stays inside a <strong>Hardware Security Module (HSM)</strong>. Rotating the KEK re-wraps only the 32B DEK header—no 10 TB page rewrite!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem' }}>
+                  <div className="panel-box" style={{ padding: '0.54rem 0.72rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Threat Boundary &amp; Masking
                     </div>
@@ -1658,7 +1677,7 @@ export const productionExplainAndSecurityTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner" style={{ padding: '0.48rem 0.78rem' }}>
                   <span style={{ fontSize: '0.8rem' }}>
-                    <strong>Defense-in-Depth Checklist:</strong> (1) <code>sslmode=verify-full</code> + Mutual TLS (mTLS) / Identity &amp; Access Mgmt (IAM) tokens; (2) Parameterized queries; (3) Non-owner role + RLS; (4) KMS Envelope Encryption (data, WAL, temp spills); (5) <code>pgaudit</code> + dynamic PII masking!
+                    <strong>Defense-in-Depth Checklist:</strong> (1) <strong>Transport Layer Security (TLS)</strong> <code>sslmode=verify-full</code> + Mutual TLS (mTLS) / Identity &amp; Access Management (IAM) tokens; (2) Parameterized queries; (3) Non-owner role + RLS; (4) KMS Envelope Encryption (data, Write-Ahead Log (WAL), temp spills); (5) <code>pgaudit</code> + dynamic PII masking!
                   </span>
                 </div>
               </Fragment>
@@ -1722,7 +1741,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Failure #1 (Data Breach): Plain `SET app.tid = '42'` mutates SESSION state on whichever Postgres backend PgBouncer checked out; when that backend returns to the pool and serves Tenant 99 (before Tenant 99 sets its own ID, or if a code path omits it), Tenant 99 reads Tenant 42's rows! Always wrap tenant queries in `BEGIN; SET LOCAL app.tid = ...; ...; COMMIT;` (and fail closed if unset). Failure #2 (Timeout): After 5 cheap custom plans for small tenants, PostgreSQL switched the prepared statement to a Generic Plan assuming average tenant size, forcing an Index Scan over millions of Whale Tenant rows. Setting `plan_cache_mode = force_custom_plan` (plus accurate MCV stats on `tenant_id`) restores fast Seq/Hash plans for whales while keeping Index Scans for small tenants!"
+              explanation="Failure #1 (Data Breach): Plain SET app.tid = '42' mutates SESSION state on whichever Postgres backend PgBouncer checked out; when that backend returns to the pool and serves Tenant 99 (before Tenant 99 sets its own ID, or if a code path omits it), Tenant 99 reads Tenant 42's rows! Always wrap tenant queries in BEGIN; SET LOCAL app.tid = ...; ...; COMMIT; (and fail closed if unset). Failure #2 (Timeout): After 5 cheap custom plans for small tenants, PostgreSQL switched the prepared statement to a Generic Plan assuming average tenant size, forcing an Index Scan over millions of Whale Tenant rows. Setting plan_cache_mode = force_custom_plan (plus accurate MCV stats on tenant_id) restores fast Seq/Hash plans for whales while keeping Index Scans for small tenants!"
             />
           ),
           notes: (

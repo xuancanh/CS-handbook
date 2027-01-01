@@ -315,6 +315,15 @@ export const modelSnapshotLlmAndFlakeInfraTopic: Topic = {
           notes: (
             <>
               <p>
+                Trace both the Python <code>LruCacheModel</code> code and the 3-step <code>StateTrace</code> below it.
+                After <code>put(&quot;a&quot;, 1)</code> and <code>put(&quot;b&quot;, 2)</code>, both the simple{' '}
+                <code>OrderedDict</code> model and the production cache hold <code>[&quot;a&quot;, &quot;b&quot;]</code>.
+                At Step 2, <code>get(&quot;a&quot;)</code> returns <code>1</code> cleanly—so a single-step check passes!
+                Yet the production cache forgot to move <code>&quot;a&quot;</code> to the Most Recently Used (MRU) end.
+                Only at Step 3 (<code>put(&quot;c&quot;, 3)</code>) does the SUT evict the wrong key (<code>&quot;a&quot;</code>{' '}
+                instead of <code>&quot;b&quot;</code>), exposing the multi-step conformance bug.
+              </p>
+              <p>
                 Formally, MBT treats both the specification and SUT as Mealy machines / I/O Labeled Transition Systems{' '}
                 <MathFormula tex="(S, s_0, \Sigma, \delta, \lambda)" /> and searches for an input word{' '}
                 <MathFormula tex="w \in \Sigma^*" /> where observable output sequences diverge:{' '}
@@ -380,11 +389,18 @@ export const modelSnapshotLlmAndFlakeInfraTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note the connection to Chapter 6 (Deterministic Simulation Testing): both DST and golden snapshot testing
-              require eliminating host-dependent entropy so test assertions remain 100% reproducible across developer
-              laptops and CI containers.
-            </p>
+            <>
+              <p>
+                Walk across the four pipeline stages of <code>SnapshotGoldenPipelineSvg</code> from left to right. First,
+                capture structured output (such as a compiler AST, SQL <code>EXPLAIN</code> plan, or JSON response).
+                Second, pass it through a <strong>Canonicalizer + Scrubber</strong> that sorts hash-map keys (avoiding
+                randomized hash iteration) and replaces timestamps or UUIDs with stable placeholders. Third, diff
+                byte-for-byte against a Git-tracked <code>.snap</code> baseline. Fourth—and most importantly—keep diffs
+                compact (&lt; 80 lines) so human PR reviewers verify every change rather than blindly running{' '}
+                <code>--update</code> and locking regressions into the golden file. (Chapter 6 dives deeper into the
+                canonicalizer implementation.)
+              </p>
+            </>
           ),
         },
         {
@@ -513,11 +529,34 @@ export const modelSnapshotLlmAndFlakeInfraTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Self-Grading Bias & Latency Cost">
-              Using the exact same model family/prompt style as both generator and judge creates correlated blind spots
-              (length bias, verbosity preference, self-preference). Keep fast deterministic checks (Layer 1) on every PR,
-              and run full calibrated rubric suites (Layer 3) asynchronously on prompt/model changes.
-            </Callout>
+            <>
+              <p>
+                Read the 3-layer pyramid in <code>LlmVerificationPyramidSvg</code> from top to bottom:
+              </p>
+              <ul>
+                <li>
+                  <strong>Layer 1 (Deterministic Contracts — run on every PR):</strong> Validate JSON schemas, tool-call
+                  argument types, database pipeline null-rate bounds, and that every cited document ID actually appeared
+                  in retrieved context.
+                </li>
+                <li>
+                  <strong>Layer 2 (Metamorphic &amp; Drift Checks):</strong> Shuffle irrelevant retrieved chunks or
+                  paraphrase prompts and verify classification stability; monitor feature-table drift with{' '}
+                  <strong>Population Stability Index (PSI)</strong> or the <strong>Kolmogorov–Smirnov (KS)</strong>{' '}
+                  distribution test.
+                </li>
+                <li>
+                  <strong>Layer 3 (Calibrated Judge — run asynchronously on releases):</strong> Swap pair order{' '}
+                  <code>(A, B)</code> vs. <code>(B, A)</code> to cancel position bias and measure inter-rater agreement
+                  (<strong>Cohen&apos;s <MathFormula tex="\kappa \ge 0.8" /></strong>) against a human-labeled golden set.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Self-Grading Bias & Latency Cost">
+                Using the exact same model family/prompt style as both generator and judge creates correlated blind spots
+                (length bias, verbosity preference, self-preference). Keep fast deterministic checks (Layer 1) on every PR,
+                and run full calibrated rubric suites (Layer 3) asynchronously on prompt/model changes.
+              </Callout>
+            </>
           ),
         },
         {
@@ -600,11 +639,19 @@ export const modelSnapshotLlmAndFlakeInfraTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In Chapter 6, we will see how <strong>Deterministic Simulation Testing (DST)</strong> eliminates the root
-              causes of async/clock flakes in core systems, and in Chapter 7 we will see how{' '}
-              <strong>Speculative Merge Queues</strong> keep main green even at thousands of PRs per day.
-            </p>
+            <>
+              <p>
+                Walk through the binomial derivation on the left and the quarantine state machine on the right. A{' '}
+                <code>0.2%</code> per-test flake rate looks tiny locally, yet across <MathFormula tex="N = 1{,}000" />{' '}
+                tests on a PR build, the chance of at least one spurious failure jumps to{' '}
+                <MathFormula tex="1 - (1 - 0.002)^{1000} \approx 86.5\%" />! Worse, slapping 3 blind retries onto the
+                suite turns a real 50% concurrency race into a green build{' '}
+                <MathFormula tex="1 - (1 - 0.5)^3 = 87.5\%" /> of the time. Instead, move confirmed flakes into a
+                non-blocking quarantine lane with an owner 7-day SLA and require <MathFormula tex="M = 100" /> clean runs
+                before promotion. Chapter 6 shows how Deterministic Simulation Testing eliminates async/clock flakes at
+                the source, and Chapter 7 covers Speculative Merge Queues.
+              </p>
+            </>
           ),
         },
         {
@@ -665,10 +712,18 @@ export const modelSnapshotLlmAndFlakeInfraTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Next up: hands-on exploration in <code>SymbolicModelTestingLab</code> before moving to Chapter 6
-              (Deterministic Simulation Testing &amp; Chaos Engineering).
-            </p>
+            <>
+              <p>
+                Compare both halves of the Staff synthesis slide: on the left, 2024–2026 AI triage engines cluster
+                hundreds of failing CI tests by normalized stack-trace signatures, prompt an LLM with only the changed
+                build-graph targets and recent diffs, and then verify the top-1 suspect commit deterministically using{' '}
+                <code>git bisect</code>. On the right, a mature verification pipeline pairs fast pre-merge checks
+                (Unit, PBT, MBT, Layer 1/2 LLM contracts, canonical snapshots) with deep nightly jobs (
+                <code>AFL++</code> + <code>SymCC</code>, <code>Kani</code>/<code>MIRI</code>, calibrated LLM judges) and
+                quarantine governance. Next up: explore all four workflows hands-on in{' '}
+                <code>SymbolicModelTestingLab</code> before moving to Chapter 6.
+              </p>
+            </>
           ),
         },
         {

@@ -229,11 +229,29 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Long context windows did <strong>not</strong> kill Information Retrieval! On the contrary, high-precision
-              retrieval + reranking became more critical because stuffing noisy chunks degrades both answer accuracy and
-              Time-to-First-Token (TTFT) dollar cost.
-            </p>
+            <>
+              <p>
+                Walk across the three columns in the diagram above—this &quot;Goldilocks trap&quot; explains why simply
+                plugging a naive vector database into an LLM with a 128K-token context window fails in production:
+              </p>
+              <ul>
+                <li>
+                  <strong>Column 1 (Top-3 Starvation):</strong> A composite question like <em>&quot;Compare Q3 GPU margin
+                  vs. Q4 CapEx guidance&quot;</em> gets compressed into one average embedding vector. Top-3 retrieval
+                  returns 3 similar Q4 CapEx chunks and misses Q3 completely—causing false refusals!
+                </li>
+                <li>
+                  <strong>Column 2 (Top-50 Stuffing):</strong> Blindly raising <code>top_k = 50</code> (~35K tokens)
+                  triggers Liu et al.&apos;s (2024) <strong>Lost-in-the-Middle</strong> U-shaped attention drop: models
+                  focus on the very start and end of the prompt while ignoring gold facts at slots 20–40, and 45
+                  distractor chunks drive hallucinations and higher Time-to-First-Token (TTFT) latency.
+                </li>
+                <li>
+                  <strong>Column 3 (Decompose + Rerank):</strong> Sub-query decomposition rescues recall in Stage 1,
+                  while Cross-Encoder / ColBERT reranking prunes back down to a tight, high-precision top-6 prompt!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -308,9 +326,10 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Require structured inline citations <code>[doc_id:chunk_id]</code> per atomic claim, plus an
-                      automated post-check or NLI verifier confirming{' '}
-                      <MathFormula tex="P(\text{entailed} \mid C_{\text{cited}}, \text{claim}) > \tau" />—falling back
-                      to explicit abstention (<em>&quot;Not found in sources&quot;</em>) when Context Recall fails.
+                      automated post-check or Natural Language Inference (NLI) verifier confirming{' '}
+                      <MathFormula tex="P(\text{entailed} \mid C_{\text{cited}}, \text{claim}) > \tau" /> (where{' '}
+                      <MathFormula tex="C_{\text{cited}}" /> = cited chunks and <MathFormula tex="\tau" /> = threshold)
+                      —falling back to explicit abstention (<em>&quot;Not found in sources&quot;</em>) when recall fails.
                     </p>
                   </div>
                 </Fragment>
@@ -318,11 +337,25 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Always debug RAG regressions in two isolated buckets: first measure <strong>Retrieval Recall@k</strong>{' '}
-              on gold chunks, and only then measure <strong>Generation Faithfulness</strong> given gold chunks. Never
-              tune prompts to patch a broken chunking or retrieval pipeline!
-            </p>
+            <>
+              <p>
+                Look at the three bars in the 10-K QA chart above—they prove why RAG teams must always measure{' '}
+                <strong>Retrieval Recall</strong> separately from <strong>Generation Faithfulness</strong>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Top-3 vs. Top-40 (Bars 1 &amp; 2):</strong> At <code>k = 3</code>, Context Recall is only{' '}
+                  <code>0.54</code>—nearly half the facts never reach the LLM, capping accuracy at <code>54%</code>.
+                  Jumping to <code>k = 40</code> lifts Recall to <code>0.91</code>, yet Context Precision crashes to{' '}
+                  <code>0.12</code> (88% distractor noise!), capping accuracy at <code>63%</code>.
+                </li>
+                <li>
+                  <strong>Hybrid Top-50 → Rerank Top-6 (Bar 3):</strong> Keeping high-recall Stage 1 (<code>0.89</code>)
+                  followed by Stage-2 reranking restores Context Precision to <code>0.78</code>, pushing grounded answer
+                  accuracy to <code>86%</code>! Never tune system prompts to mask a chunking or retrieval recall bug.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Context Recall vs. Precision', 'Faithfulness & Citation Grounding'],
         },
@@ -446,11 +479,28 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the clean engineering trade-off: <strong>Late Chunking</strong> costs zero extra tokens at ingest
-              time and fixes dense anaphora, whereas <strong>Contextual Retrieval</strong> adds a cheap prompt-cached
-              ingest pass (~$1/M doc tokens) that rescues lexical BM25 exact entity matching as well.
-            </p>
+            <>
+              <p>
+                Compare the two context-preserving chunking strategies side by side in the diagram above—both solve the
+                classic bug where chunk #7 says <em>&quot;its Q3 revenue rose 14%&quot;</em> without mentioning the
+                company name from chunk #1:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Late Chunking — Jina AI, 2024):</strong> Instead of embedding each 256-token
+                  chunk in isolation, feed the entire 8K-token document through a long-context Transformer <em>first</em>{' '}
+                  so self-attention links <em>&quot;its&quot;</em> back to <em>&quot;ACME Cloud&quot;</em>, and mean-pool
+                  token vectors per span afterward. Zero LLM generation cost—though raw text stays unchanged for BM25!
+                </li>
+                <li>
+                  <strong>Right Panel (Contextual Retrieval — Anthropic, 2024):</strong> Cache the full document in an
+                  LLM&apos;s Key-Value (KV) prompt cache once, then generate a cheap 50-token header prepended to each
+                  chunk (~$1–2/M tokens). That upgrades <em>both</em> dense vectors and BM25 lexical search (cutting
+                  failed retrievals by ~49%, or ~67% with reranking)! Also pair with <strong>Parent–Child</strong>{' '}
+                  hydration (search small 128-tok children, feed 1024-tok parents to the LLM).
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -490,11 +540,12 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
                       display
                     />
                     <p style={{ margin: '0.35rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Projects BERT token states over the 30K WordPiece vocabulary, performs{' '}
-                      <strong>neural term expansion</strong> (e.g., <em>&quot;k8s&quot; → &quot;kubernetes&quot;</em>),
-                      and applies a quadratic <strong>FLOPS regularizer</strong>{' '}
-                      <MathFormula tex="\sum_j \bar{a}_j^2" /> so vectors stay ~99% sparse and execute directly inside
-                      Lucene/Qdrant inverted indexes!
+                      Where <MathFormula tex="w_j" /> = sparse weight for vocabulary token <MathFormula tex="j" />,{' '}
+                      <MathFormula tex="h_i" /> = contextual embedding of doc token <MathFormula tex="i \in D" />,{' '}
+                      <MathFormula tex="W_{\mathrm{MLM}}" /> = Masked Language Model projection matrix (30K WordPiece),
+                      and <MathFormula tex="\bar{a}_j" /> = mean batch activation of token <MathFormula tex="j" /> in
+                      FLOPS penalty <MathFormula tex="\sum_j \bar{a}_j^2" /> so vectors stay ~99% sparse inside inverted
+                      indexes!
                     </p>
                   </div>
                 </Fragment>
@@ -528,11 +579,26 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how <code>SPLADE++</code> connects back to Chapter 3&apos;s Block-Max WAND and Chapter 4&apos;s Zipf
-              skew: because FLOPS regularization penalizes activating the same common tokens across many documents, it
-              keeps inverted posting lists balanced for fast dynamic pruning.
-            </p>
+            <>
+              <p>
+                Compare <code>SPLADE++</code> and <code>BGE-M3</code> in the two panels above—both bridge lexical and
+                semantic search in complementary ways:
+              </p>
+              <ul>
+                <li>
+                  <strong>How <code>SPLADE++</code> Works:</strong> Instead of guessing synonyms manually, it projects
+                  every BERT token state <MathFormula tex="h_i" /> onto the 30,000-token WordPiece vocabulary, takes{' '}
+                  <MathFormula tex="\log(1 + \text{ReLU}(\cdot))" /> to mirror BM25 term saturation, and takes the max
+                  across positions. Crucially, the quadratic FLOPS regularizer <MathFormula tex="\sum_j \bar{a}_j^2" />{' '}
+                  penalizes activating common tokens across many docs—keeping posting lists Zipf-balanced for Chapter
+                  3&apos;s Block-Max WAND pruning!
+                </li>
+                <li>
+                  <strong>Why <code>BGE-M3</code> Simplifies Pipelines:</strong> Running one 8K-token GPU forward pass
+                  emits Dense + Learned Sparse + Multi-Vector representations simultaneously across 100+ languages.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -591,10 +657,11 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
                         1024-d → 256-d keeps &gt;95% semantic ordering.
                       </div>
                       <div>
-                        <strong>1-Bit Binary + Oversample Rescore:</strong> Pack <MathFormula tex="\mathrm{sign}(x_i)" />{' '}
-                        into 32 bytes/doc (256 bits) for SIMD <code>popcnt</code> Hamming scan in RAM (<strong>128x smaller</strong>{' '}
-                        than 1024-d <code>fp32</code>), fetch top-200 candidates, and rescore exact <code>fp16</code>{' '}
-                        from NVMe!
+                        <strong>1-Bit Binary + Oversample Rescore:</strong> Pack sign bit{' '}
+                        <MathFormula tex="\mathrm{sign}(x_i) \in \{0, 1\}" /> of each MRL coordinate{' '}
+                        <MathFormula tex="x_i" /> into 32 bytes/doc (256 bits) for SIMD <code>popcnt</code> Hamming
+                        scan in RAM (<strong>128x smaller</strong> than 1024-d <code>fp32</code>), fetch top-200
+                        candidates, and rescore exact <code>fp16</code> from NVMe!
                       </div>
                     </div>
                   </div>
@@ -608,11 +675,27 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <code>MUVERA</code> (2024) is particularly impactful for production vector databases (Qdrant, Weaviate,
-              Vespa): instead of maintaining bespoke inverted centroid tables like PLAID, engineers can index one FDE
-              vector inside existing HNSW graphs and run exact multi-vector MaxSim only on the top-100 hits!
-            </p>
+            <>
+              <p>
+                Walk through the two compression families above—both solve the giant RAM bill of neural vectors:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Multi-Vector Compression: <code>PLAID</code> vs. <code>MUVERA</code>):</strong>{' '}
+                  <code>PLAID</code> keeps ColBERT&apos;s inverted centroid lists and prunes &gt;95% of documents using
+                  centroid-only scoring before decoding 1/2-bit residuals. By contrast, Google&apos;s{' '}
+                  <code>MUVERA</code> (2024) maps a variable-length token matrix into a single Fixed-Dimensional
+                  Encoding (<code>FDE</code>) vector—letting standard vector databases (Qdrant, Weaviate, Vespa) index it
+                  inside existing HNSW graphs and run exact MaxSim only on top-100 hits!
+                </li>
+                <li>
+                  <strong>Panel 2 (<code>MRL</code> + 1-Bit Binary):</strong> Truncating a Matryoshka-trained 1024-d
+                  vector to its first 256 dimensions and keeping 1 sign bit per dimension shrinks 10M vectors from{' '}
+                  <code>40.96 GB</code> down to <code>0.32 GB</code>—then oversampling top-200 candidates and rescoring
+                  full 1024-d <code>fp16</code> from NVMe restores ~99% Recall@10!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -684,10 +767,24 @@ export const ragChunkingAndLearnedSparseTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Qdrant, Vespa, and Elasticsearch (<code>bbq</code> / binary quantization), this exact two-stage
-              oversample-and-rescore pattern is the default way to serve 10M–100M vectors on commodity RAM nodes.
-            </p>
+            <>
+              <p>
+                Trace the 4 highlighted stages of <code>mrl_binary_search_and_rescore</code> above to see how 128× RAM
+                compression works in real production engines (Qdrant, Vespa, Elasticsearch <code>bbq</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (RAM Scan, lines 14–20):</strong> Slice the query to its first 256 Matryoshka
+                  dimensions, pack sign bits into 32 <code>uint8</code> bytes, and compute bitwise XOR + bitcount
+                  (hardware <code>popcnt</code>) across all 10M vectors sitting in just <code>0.32 GB</code> of RAM.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (NVMe Rescore, lines 22–29):</strong> Because 1-bit quantization loses fine ranking
+                  precision, oversample the top-200 candidates, read only <MathFormula tex="200 \times 2\text{ KB} = 400\text{ KB}" />{' '}
+                  from NVMe SSD in one async batch, and recompute exact 1024-d dot products for final top-10!
+                </li>
+              </ul>
+            </>
           ),
         },
         {

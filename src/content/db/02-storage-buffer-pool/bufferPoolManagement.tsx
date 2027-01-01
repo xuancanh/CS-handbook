@@ -280,14 +280,14 @@ function ClockAndLru2TraceSvg() {
 
       {/* Explanation footer */}
       <rect x="432" y="168" width="360" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="444" y="185" fontSize="8.7" fontWeight="700" fill="var(--ok)">
+      <text x="444" y="185" fontSize="8.6" fontWeight="700" fill="var(--ok)">
         Why LRU-2 &amp; 2Q Beat Pure LRU:
       </text>
-      <text x="444" y="199" fontSize="8.3" fill="var(--text-secondary)">
+      <text x="444" y="199" fontSize="8.0" fill="var(--text-secondary)">
         Pure LRU puts 1-hit S1 at MRU (Most Recently Used) and evicts hot P1!
       </text>
-      <text x="444" y="211" fontSize="8.3" fill="var(--text-secondary)">
-        LRU-2 sees S1 has no 2nd access (−∞) → evicts S1 first; 2Q isolates S1 in FIFO.
+      <text x="444" y="211" fontSize="8.0" fill="var(--text-secondary)">
+        LRU-2 gives S1 (−∞) so S1 evicts first; 2Q isolates S1 in FIFO.
       </text>
     </svg>
   );
@@ -296,13 +296,13 @@ function ClockAndLru2TraceSvg() {
 function SequentialFloodingSvg() {
   return (
     <svg
-      viewBox="0 0 820 220"
+      viewBox="0 0 820 248"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Comparison of Sequential Flooding under naive LRU versus scan resistance using PostgreSQL 256 KiB Ring Buffer and InnoDB Midpoint LRU"
     >
       {/* Left: Naive LRU Sequential Flooding */}
-      <rect x="14" y="10" width="386" height="200" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <rect x="14" y="10" width="386" height="228" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="207" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Naive LRU Trap: Sequential Flooding
       </text>
@@ -310,33 +310,33 @@ function SequentialFloodingSvg() {
         One SELECT COUNT(*) FROM logs evicts the ENTIRE hot OLTP pool!
       </text>
 
-      <rect x="30" y="60" width="354" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="42" y="75" fontSize="8.8" fontWeight="700" fill="var(--ok)">Before scan:</text>
-      <text x="122" y="75" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="30" y="62" width="354" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="42" y="79" fontSize="8.8" fontWeight="700" fill="var(--ok)">Before scan:</text>
+      <text x="122" y="79" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
         [Hot P1] [Hot P2] [Hot P3] [Hot P4]
       </text>
-      <text x="42" y="89" fontSize="8.5" fill="var(--text-muted)">
+      <text x="42" y="95" fontSize="8.5" fill="var(--text-muted)">
         OLTP cache hit ratio = 99.8% (sub-millisecond queries)
       </text>
 
-      <rect x="30" y="106" width="354" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="42" y="123" fontSize="8.8" fontWeight="700" fill="var(--danger)">After Seq Scan (S1..S1000):</text>
-      <text x="42" y="140" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="30" y="114" width="354" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="42" y="132" fontSize="8.8" fontWeight="700" fill="var(--danger)">After Seq Scan (S1..S1000):</text>
+      <text x="42" y="150" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
         [S997] [S998] [S999] [S1000]   ← 0 Hot Pages left!
       </text>
 
-      <text x="34" y="170" fontSize="8.9" fontWeight="700" fill="var(--danger)">
+      <text x="34" y="182" fontSize="8.9" fontWeight="700" fill="var(--danger)">
         Wrap-Around Collapse (Looping 5 Pages on 4 Frames):
       </text>
-      <text x="34" y="185" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="34" y="199" fontSize="8.5" fill="var(--text-secondary)">
         S5 evicts S1 right before the loop restarts at S1 → every access misses
       </text>
-      <text x="34" y="199" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="34" y="214" fontSize="8.5" fill="var(--text-secondary)">
         (0% hit rate!) while 1-hit scan pages wipe out every hot OLTP index!
       </text>
 
       {/* Right: Scan-Resistant Solutions */}
-      <rect x="420" y="10" width="386" height="200" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <rect x="420" y="10" width="386" height="228" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="613" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         Scan-Resistant Production Policies
       </text>
@@ -344,28 +344,37 @@ function SequentialFloodingSvg() {
         Require a 2nd reference OR confine sequential scans to a tiny ring
       </text>
 
-      <rect x="436" y="60" width="354" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="448" y="77" fontSize="9.3" fontWeight="700" fill="var(--accent)">
-        LRU-K (O&apos;Neil &apos;93) &amp; 2Q (Johnson &apos;94)
+      <rect x="436" y="60" width="354" height="52" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="448" y="76" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+        LRU-K (O&apos;Neil &apos;93) &amp; 2Q (Two-Queue, Johnson &apos;94)
       </text>
-      <text x="448" y="93" fontSize="8.7" fill="var(--text-secondary)">
-        Track last K=2 access timestamps (or probation FIFO); 1-hit scans stay cold.
+      <text x="448" y="92" fontSize="8.4" fill="var(--text-secondary)">
+        Track K=2 access timestamps (or a FIFO probation queue);
+      </text>
+      <text x="448" y="105" fontSize="8.4" fill="var(--text-secondary)">
+        1-hit sequential scan pages stay cold and evict first.
       </text>
 
-      <rect x="436" y="110" width="354" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="448" y="127" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+      <rect x="436" y="120" width="354" height="52" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="448" y="136" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         PostgreSQL: Clock-Sweep + 256 KiB Ring Buffer
       </text>
-      <text x="448" y="143" fontSize="8.7" fill="var(--text-secondary)">
-        Large Seq Scan reuses just 32 frames (256 KiB) — 99.9% of pool untouched!
+      <text x="448" y="152" fontSize="8.4" fill="var(--text-secondary)">
+        Large Seq Scan recycles just 32 frames (256 KiB total) —
+      </text>
+      <text x="448" y="165" fontSize="8.4" fill="var(--text-secondary)">
+        leaving 99.9% of hot OLTP frames untouched in RAM!
       </text>
 
-      <rect x="436" y="160" width="354" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="448" y="177" fontSize="9.3" fontWeight="700" fill="var(--purple)">
+      <rect x="436" y="180" width="354" height="50" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="448" y="196" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         MySQL InnoDB: Midpoint Insertion LRU (37% old sublist)
       </text>
-      <text x="448" y="192" fontSize="8.7" fill="var(--text-secondary)">
-        New pages enter 37% cold sublist; must survive 1s (old_blocks_time) to promote.
+      <text x="448" y="211" fontSize="8.4" fill="var(--text-secondary)">
+        New pages enter 37% cold sublist and must survive 1 s
+      </text>
+      <text x="448" y="224" fontSize="8.4" fill="var(--text-secondary)">
+        (old_blocks_time) before promoting to the hot sublist.
       </text>
     </svg>
   );
@@ -398,8 +407,8 @@ function MmapArchitectureSvg() {
       <text x="30" y="45" fontSize="9.8" fontWeight="700" fill="var(--accent)">
         User-Space DBMS (64 Worker Cores)
       </text>
-      <text x="30" y="61" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        mmap() maps 1 TiB db.heap → virtual addresses 0x7f00... (reads look like normal C pointers!)
+      <text x="30" y="61" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        POSIX mmap() memory-maps 1 TiB db.heap → virtual RAM 0x7f00... (reads look like C pointers!)
       </text>
       <rect x="614" y="34" width="176" height="28" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
       <text x="702" y="51" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--purple)">
@@ -415,8 +424,8 @@ function MmapArchitectureSvg() {
 
       {/* Row 2 Left: CPU MMU & Per-Core TLBs */}
       <rect x="16" y="96" width="356" height="54" rx="7" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
-      <text x="28" y="114" fontSize="9.5" fontWeight="700" fill="var(--accent)">
-        CPU MMU &amp; Per-Core TLBs (Address Translation Caches)
+      <text x="28" y="114" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+        CPU MMU (Memory Mgmt Unit) &amp; TLBs (Translation Caches)
       </text>
       <text x="28" y="129" fontSize="8.4" fill="var(--text-secondary)">
         Translates virtual addr → physical RAM frame. Evicting an mmap page
@@ -599,8 +608,8 @@ function CheckpointerPacingSvg() {
         strokeWidth="2.4"
       />
       <rect x="448" y="86" width="330" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="613" y="101" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
-        checkpoint_completion_target = 0.9 (spreads flush over 90% of interval)
+      <text x="613" y="101" textAnchor="middle" fontSize="8.0" fontWeight="700" fill="var(--ok)">
+        checkpoint_completion_target = 0.9 (spreads over 90% of interval)
       </text>
       <text x="613" y="141" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         Flat p99 query latency — clock hand always finds clean frames ready!
@@ -678,43 +687,43 @@ function PointerSwizzlingSvg() {
       </text>
 
       {/* 64-bit tagged pointer */}
-      <rect x="30" y="156" width="44" height="36" rx="4" fill="var(--ok)" />
-      <text x="52" y="171" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#ffffff">TAG</text>
-      <text x="52" y="185" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="#ffffff">bit 63</text>
+      <rect x="30" y="156" width="56" height="36" rx="4" fill="var(--ok)" />
+      <text x="58" y="171" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#ffffff">TAG</text>
+      <text x="58" y="185" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="#ffffff">bit 63</text>
 
-      <rect x="76" y="156" width="270" height="36" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="211" y="172" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="88" y="156" width="258" height="36" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="217" y="172" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         tag=0: Raw RAM Ptr (0x7f8a...4000)
       </text>
-      <text x="211" y="185" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="217" y="185" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         tag=1: Disk page_id (63-bit unswizzled)
       </text>
 
-      <path d="M 348 174 L 424 174" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#swOk)" />
-      <text x="386" y="167" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">
+      <path d="M 348 174 L 414 174" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#swOk)" />
+      <text x="381" y="167" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--ok)">
         1 CPU load!
       </text>
 
-      <rect x="428" y="154" width="154" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="505" y="172" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+      <rect x="418" y="154" width="154" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="495" y="172" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
         Child Frame in RAM
       </text>
-      <text x="505" y="187" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="495" y="187" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
         0 hash · 0 latch · 0 pin++
       </text>
 
-      <rect x="598" y="154" width="194" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="695" y="172" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--purple)">
+      <rect x="590" y="154" width="204" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="692" y="172" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--purple)">
         Cooling Stage Eviction
       </text>
-      <text x="610" y="189" fontSize="8.4" fill="var(--text-secondary)">
+      <text x="602" y="189" fontSize="8.2" fill="var(--text-secondary)">
         1. Randomly pick hot page → cool.
       </text>
-      <text x="610" y="203" fontSize="8.4" fill="var(--text-secondary)">
+      <text x="602" y="203" fontSize="8.2" fill="var(--text-secondary)">
         2. Unswizzle parent ptr → page_id.
       </text>
-      <text x="610" y="217" fontSize="8.4" fill="var(--text-secondary)">
-        3. Evict if untouched (0 hot-path locks).
+      <text x="602" y="217" fontSize="8.2" fill="var(--text-secondary)">
+        3. Evict if cold (0 hot-path locks).
       </text>
 
       <text x="30" y="220" fontSize="9.1" fontWeight="600" fill="var(--text-secondary)">
@@ -774,8 +783,8 @@ function IoUringAsyncSvg() {
 
       {/* Right: io_uring */}
       <rect x="350" y="10" width="456" height="200" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="578" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
-        Linux io_uring — Shared-Memory Async Ring Buffers
+      <text x="578" y="32" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        Linux io_uring — Shared-Memory Async I/O Ring Buffers
       </text>
 
       {/* User Space */}
@@ -903,7 +912,7 @@ function ProductionTuningBudgetSvg() {
         Linux Dirty Thresholds: vm.dirty_background_bytes (64 MB = async wake)
       </text>
       <text x="34" y="154" fontSize="8.1" fill="var(--text-secondary)">
-        vs. vm.dirty_bytes (512 MB = hard stall wall — replaces 20% = 102 GiB freeze!)
+        vs. vm.dirty_bytes (512 MB = hard stall wall — replaces 20% = 51.2 GiB freeze!)
       </text>
 
       {/* Right: TLB Reach & Page Tables */}
@@ -1188,17 +1197,45 @@ export const bufferPoolManagementTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a common misconception cleared up in Step 4: <strong>unpinning a frame does not flush or
-                evict it</strong>. Writing back to disk on every unpin would destroy write coalescing — if 500
-                transactions update different rows on the same hot page over 2 seconds, keeping it dirty in RAM
-                turns 500 random disk writes into <strong>1 single disk write</strong>!
+                Trace every transition of <strong>Frame 2</strong> across the 6 steps above:
               </p>
-              <p>
-                Also notice Step 3: <code>pin_count</code> only prevents <em>eviction</em> of the frame from RAM.
-                Coordinating concurrent readers and writers modifying bytes <em>inside</em> the same pinned page
-                requires a separate per-page <strong>page latch</strong> (a lightweight reader/writer mutex),
-                which we explore in Chapter 4.
-              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Free):</strong> Frame 2 sits on the free list with <code>pin_count = 0</code>,{' '}
+                  <code>dirty = 0</code>, and no Page Table entry.
+                </li>
+                <li>
+                  <strong>Step 2 (Fetch &amp; Pin by T1):</strong> Thread T1 requests <code>Page 42</code>. Finding no
+                  entry in the Page Table, the Buffer Pool Manager reads Page 42 from disk into Frame 2, adds{' '}
+                  <code>42 → Frame 2</code>, and sets <code>pin_count = 1</code> and <code>ref_bit = 1</code>. Frame 2
+                  is now <strong>un-evictable</strong>.
+                </li>
+                <li>
+                  <strong>Step 3 (Shared Pin by T2 + Edit by T1):</strong> Thread T2 also reads Page 42, bumping{' '}
+                  <code>pin_count</code> to <code>2</code>. When T1 modifies a row in RAM, <code>dirty</code> flips to{' '}
+                  <code>1</code> (RAM is now newer than disk). Note that <code>pin_count</code> only blocks{' '}
+                  <em>eviction</em> — coordinating concurrent readers/writers editing bytes inside the same pinned
+                  page requires a lightweight per-page <strong>page latch</strong> (mutex), covered in Chapter 4.
+                </li>
+                <li>
+                  <strong>Step 4 (Both Unpin):</strong> T1 and T2 finish and decrement <code>pin_count</code> back to{' '}
+                  <code>0</code>. Notice a crucial invariant: <strong>unpinning a frame does not flush or evict
+                  it!</strong> Writing back to disk on every unpin would destroy write coalescing — if 500 transactions
+                  update different rows on the same hot page over 2 seconds, keeping it dirty in RAM turns 500 random
+                  disk writes into <strong>1 single disk write</strong>.
+                </li>
+                <li>
+                  <strong>Step 5 (Dirty Flush):</strong> When memory pressure rises, the replacement policy clears{' '}
+                  <code>ref_bit</code> and later selects Frame 2 as its victim. Because <code>dirty = 1</code>, the
+                  manager must first confirm the Write-Ahead Log (WAL) record for Page 42 is durable on disk, then
+                  write Page 42 to disk and clear <code>dirty = 0</code>.
+                </li>
+                <li>
+                  <strong>Step 6 (Evict &amp; Load Page 99):</strong> Only after Frame 2 is clean and unpinned does the
+                  manager delete <code>42 → Frame 2</code>, read <code>Page 99</code> into Frame 2, insert{' '}
+                  <code>99 → Frame 2</code>, and return a pinned pointer (<code>pin_count = 1</code>) to T3.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -1241,12 +1278,12 @@ export const bufferPoolManagementTopic: Topic = {
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      3. Why LRU-2 Wins on Scans
+                      3. Why LRU-K (LRU-2) &amp; 2Q Win on Scans
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Evicting by the <strong>2nd-to-last</strong> timestamp assigns 1-hit scan page{' '}
-                      <code>S1</code> timestamp <code>−∞</code>, evicting <code>S1</code> before hot{' '}
-                      <code>P1</code>!
+                      <strong>LRU-K</strong> tracks the <em>K</em>th-to-last access (<code>K=2</code> = 2nd-last),
+                      assigning 1-hit scan page <code>S1</code> timestamp <code>−∞</code> so it evicts before hot{' '}
+                      <code>P1</code>! <strong>2Q</strong> (Two-Queue) isolates 1-hit reads in a FIFO queue.
                     </div>
                   </div>
                 </Fragment>
@@ -1540,11 +1577,28 @@ export const bufferPoolManagementTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact production incident happens whenever an analytical dump, backup, or unindexed query runs
-              against an un-isolated buffer cache. Notice how cheap the fix is: PostgreSQL&apos;s 256 KiB ring
-              buffer costs only 32 frames (0.0004% of a 64 GiB pool) yet completely protects the hot working set!
-            </p>
+            <>
+              <p>
+                Walk through the failure step by step: the OLTP working set is only <strong>12 GiB</strong>, which
+                easily fits inside the <strong>64 GiB</strong> buffer pool (hence the 99.9% hit rate and 0.8 ms p99
+                latency before 02:00 UTC). Under naive <strong>LRU</strong>, every newly read page is placed at the{' '}
+                <em>Most Recently Used (MRU)</em> head of the list. As the analyst&apos;s sequential scan streams 400
+                GiB of one-time audit pages into the 64 GiB pool, those 1-hit scan pages fill the MRU end and push all
+                12 GiB of genuinely hot OLTP index and table pages out the LRU tail — classic{' '}
+                <strong>Sequential Flooding</strong>. Even after the scan finishes, OLTP queries must now fault their
+                12 GiB working set back in from disk, keeping p99 latency at 45 ms until the cache warms up again.
+              </p>
+              <p>
+                Notice why the distractors are wrong: <strong>(a)</strong> a sequential scan pins only 1 page at a time
+                (unpinning each page as the cursor moves to the next), so it never pins all 64 GiB simultaneously;{' '}
+                <strong>(c)</strong> the Page Table hash map holds only one entry per resident frame (sized to the 64
+                GiB pool, not the 400 GiB table); and <strong>(d)</strong> doubling the page size from 8 KiB to 16 KiB
+                still streams 400 GiB through a 64 GiB LRU queue and floods it completely. By contrast, PostgreSQL&apos;s{' '}
+                <strong>256 KiB ring buffer</strong> confines the 400 GiB scan to just 32 frames (0.0004% of a 64 GiB
+                pool), and <strong>LRU-2 / 2Q / InnoDB Midpoint LRU</strong> prevent 1-hit scan pages from displacing
+                repeatedly accessed OLTP pages.
+              </p>
+            </>
           ),
         },
       ],
@@ -1628,6 +1682,15 @@ export const bufferPoolManagementTopic: Topic = {
           terms: ['mmap', 'page fault', 'TLB shootdown', 'OS page cache'],
           notes: (
             <>
+              <p>
+                First, how does OS virtual memory work under <code>mmap()</code>? Every process sees a private
+                virtual address space; the CPU&apos;s <strong>MMU (Memory Management Unit)</strong> translates virtual
+                addresses to physical RAM frames using kernel-managed <strong>page tables</strong>, caching recent
+                translations in each core&apos;s tiny hardware <strong>TLB (Translation Lookaside Buffer)</strong>. When
+                a thread reads a virtual address whose backing file page is not yet in RAM (the kernel&apos;s{' '}
+                <strong>OS Page Cache</strong>), hardware traps into the kernel with a synchronous{' '}
+                <strong>page fault</strong>, stalling that thread while the OS loads the 4 KiB page from disk.
+              </p>
               <p>
                 Every decade, a new database startup asks: &quot;Why build a custom Buffer Pool when POSIX{' '}
                 <code>mmap()</code> maps our entire database file into virtual memory and lets the Linux kernel
@@ -1714,9 +1777,10 @@ export const bufferPoolManagementTopic: Topic = {
                       O_DIRECT DMA + fsync / fdatasync Durability
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>DMA</strong> (Direct Memory Access) moves NVMe bytes straight into the pool (InnoDB
-                      ~75% RAM). Neither buffered writes nor <code>O_DIRECT</code> flush the SSD&apos;s volatile
-                      DRAM cache — durability requires <code>fsync()</code> (data + metadata) or{' '}
+                      Opening files with <strong><code>O_DIRECT</code></strong> (POSIX Direct I/O flag bypassing the
+                      Linux OS Page Cache) lets <strong>DMA</strong> (Direct Memory Access) move NVMe bytes straight into
+                      the DBMS pool (InnoDB ~75% RAM). Neither buffered writes nor <code>O_DIRECT</code> flush the
+                      SSD&apos;s volatile DRAM cache — durability requires <code>fsync()</code> (data + metadata) or{' '}
                       <code>fdatasync()</code> (data + size).
                     </div>
                   </div>
@@ -1814,11 +1878,36 @@ export const bufferPoolManagementTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why production storage engines use <code>pread()</code> / <code>pwrite()</code> instead of{' '}
-                <code>lseek()</code> + <code>read()</code>: a file descriptor has only one shared seek offset, so
-                two threads calling <code>lseek</code> then <code>read</code> would race and read the wrong
-                pages! <code>pread()</code> passes the exact page offset atomically in one syscall.
+                Walk through the 4-part C durability contract shown above:
               </p>
+              <ol>
+                <li>
+                  <strong><code>open(..., O_RDWR | O_DIRECT)</code>:</strong> Tells the Linux kernel to bypass the OS
+                  Page Cache for this file descriptor, eliminating double buffering and preventing the kernel from
+                  silently flushing dirty pages out of WAL order.
+                </li>
+                <li>
+                  <strong><code>posix_memalign(&amp;frame, 4096, 8192)</code>:</strong> Because the storage controller
+                  DMAs straight from the NVMe drive into your user-space buffer without a kernel copy, the memory
+                  address, file offset, and transfer length must all be multiples of the device&apos;s <code>4 KiB</code>{' '}
+                  sector size — otherwise Linux rejects the I/O with <code>EINVAL</code>.
+                </li>
+                <li>
+                  <strong><code>pread()</code> / <code>pwrite()</code> vs. <code>lseek()</code> + <code>read()</code>:</strong>{' '}
+                  A file descriptor shares a single seek cursor across threads, so two workers calling{' '}
+                  <code>lseek</code> then <code>read</code> would race and corrupt each other&apos;s reads!{' '}
+                  <code>pread()</code> supplies the exact byte offset (<code>42 * 8192</code>) atomically in one
+                  syscall, and returns a catchable <code>EIO</code> error on bad disk sectors instead of crashing with{' '}
+                  <code>SIGBUS</code>.
+                </li>
+                <li>
+                  <strong>WAL-first <code>pwrite()</code> + <code>fdatasync()</code>:</strong> Only after the Write-Ahead
+                  Log (WAL) record is already durable does the engine write the modified page and call{' '}
+                  <code>fdatasync(fd)</code>, issuing the hardware <code>FLUSH</code> barrier that moves data from the
+                  SSD&apos;s volatile DRAM cache onto non-volatile NAND (while skipping unnecessary inode metadata writes
+                  such as access-time updates).
+                </li>
+              </ol>
               <Callout kind="pitfall" title="fsync() on Newly Created Files Requires Directory fsync()">
                 On Linux filesystems (ext4, XFS), calling <code>fdatasync(fd)</code> persists the file&apos;s
                 data blocks, but if the file was <em>newly created</em> (e.g., a new table segment or WAL
@@ -1880,7 +1969,7 @@ export const bufferPoolManagementTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario="An engineer switches a storage engine from buffered I/O to `O_DIRECT` (allocating 75% of RAM to the Buffer Pool), removes `fdatasync()` calls assuming `O_DIRECT` is already crash-durable, and disables background checkpoint pacing so dirty pages flush in one burst every 5 minutes."
+              scenario="An engineer switches a storage engine from buffered I/O to O_DIRECT (allocating 75% of RAM to the Buffer Pool), removes fdatasync() calls assuming O_DIRECT is already crash-durable, and disables background checkpoint pacing so dirty pages flush in one burst every 5 minutes."
               prompt="Which two production bugs did the engineer just introduce?"
               options={[
                 {
@@ -1909,12 +1998,25 @@ export const bufferPoolManagementTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always keep the two layers mentally separate: <strong><code>O_DIRECT</code></strong> controls{' '}
-              <em>caching</em> (skipping the OS Page Cache), whereas <strong><code>fdatasync()</code> /{' '}
-              <code>fsync()</code></strong> controls <em>durability</em> (flushing the drive&apos;s own volatile
-              write-back cache to non-volatile NAND flash).
-            </p>
+            <>
+              <p>
+                Always keep the two layers mentally separate: <strong><code>O_DIRECT</code></strong> controls{' '}
+                <em>caching</em> (skipping the Linux OS Page Cache so the DBMS owns 75% of RAM without duplicate
+                copies), whereas <strong><code>fdatasync()</code> / <code>fsync()</code></strong> controls{' '}
+                <em>durability</em> (issuing a hardware flush barrier to drain the SSD&apos;s own volatile DRAM write
+                cache onto persistent NAND flash). Removing <code>fdatasync()</code> means a committed WAL or
+                checkpoint write can still evaporate on power loss!
+              </p>
+              <p>
+                Meanwhile, disabling checkpoint pacing creates periodic <strong>p99 write storms</strong>: instead of
+                a steady background drip, gigabytes of dirty frames hit the SSD simultaneously every 5 minutes,
+                saturating NVMe queues and forcing foreground reads to wait behind massive writeback traffic. (And
+                note why the distractors fail: <strong>(a)</strong> describes buffered I/O and <code>mmap()</code>, not{' '}
+                <code>O_DIRECT</code>; <strong>(c)</strong> mixes up OS caching with buffer replacement and slotted
+                pages; and <strong>(d)</strong> reverses PostgreSQL&apos;s 25% buffered sizing with{' '}
+                <code>O_DIRECT</code>&apos;s 75% sizing.)
+              </p>
+            </>
           ),
         },
       ],
@@ -1926,7 +2028,7 @@ export const bufferPoolManagementTopic: Topic = {
       depth: 'sota',
       summary:
         'Eliminating buffer pool hash/latch overhead with LeanStore/Umbra pointer swizzling, saturating Gen5 NVMe with Linux io_uring, and avoiding Linux vm.dirty_ratio & THP production cliffs.',
-      prerequisites: ['Sections 2.2.1–2.2.2 (Buffer Pool, O_DIRECT, checkpointers)'],
+      prerequisites: ['Sections 3.2.1–3.2.2 (Buffer Pool, O_DIRECT, checkpointers)'],
       terms: [
         'latch',
         'pointer swizzling',
@@ -2101,16 +2203,17 @@ export const bufferPoolManagementTopic: Topic = {
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderColor: 'var(--ok-border)' }}>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    <strong style={{ color: 'var(--ok)' }}>PostgreSQL 18 Native AIO:</strong> Ships{' '}
-                    <code>io_method = io_uring</code> for batched streaming scans &amp; bitmap heap reads (up to
-                    2–3× faster cold scans) — watch container Seccomp rules!
+                    <strong style={{ color: 'var(--ok)' }}>PostgreSQL 18 Native AIO (io_uring):</strong> Ships{' '}
+                    <code>io_method = io_uring</code> (Linux&apos;s shared-memory async I/O ring interface) for batched
+                    streaming scans &amp; bitmap heap reads (up to 2–3× faster cold scans) — watch container Seccomp rules!
                   </div>
                 </div>
                 <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderColor: 'var(--purple-border)' }}>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                     <strong style={{ color: 'var(--purple)' }}>NVMe ZNS/FDP &amp; CXL Pools:</strong>{' '}
-                    <strong>ZNS</strong> (append-only flash zones) &amp; <strong>FDP</strong> (placement hints)
-                    cut SSD write amplification; <strong>CXL</strong> adds sub-µs pooled DRAM tiers!
+                    <strong>ZNS</strong> (Zoned Namespaces: append-only flash zones) &amp; <strong>FDP</strong>{' '}
+                    (Flexible Data Placement hints) cut SSD write amplification; <strong>CXL</strong> (Compute Express
+                    Link) adds sub-µs pooled DRAM tiers!
                   </div>
                 </div>
               </div>
@@ -2255,9 +2358,11 @@ export const bufferPoolManagementTopic: Topic = {
                       4. Static 2 MiB HugePages &amp; NUMA Interleave
                     </div>
                     <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
-                      Disable <strong>THP</strong>, enable static <strong>2 MiB HugePages</strong> (512× wider TLB
-                      reach), and run <code>numactl --interleave=all</code> / <code>innodb_numa_interleave=ON</code>{' '}
-                      so <code>first-touch</code> doesn&apos;t fill Socket 0!
+                      Disable <strong>THP</strong> (Transparent Huge Pages), enable static{' '}
+                      <strong>2 MiB HugePages</strong> (512× wider TLB reach), and for{' '}
+                      <strong>NUMA</strong> (Non-Uniform Memory Access multi-socket hosts) run{' '}
+                      <code>numactl --interleave=all</code> / <code>innodb_numa_interleave=ON</code> so{' '}
+                      <code>first-touch</code> doesn&apos;t fill Socket 0!
                     </div>
                   </div>
                 </Fragment>
@@ -2329,7 +2434,7 @@ export const bufferPoolManagementTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.55rem 0.72rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.55rem 0.72rem', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.28rem' }}>
                     1. Apply-Tomorrow RAM &amp; Connection Sizing Budget (PostgreSQL vs. InnoDB)
                   </div>
@@ -2340,14 +2445,14 @@ export const bufferPoolManagementTopic: Topic = {
                     />
                   </div>
                   <div className="lab-grid-2" style={{ gap: '0.5rem', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <strong style={{ color: 'var(--accent)' }}>64 GiB PostgreSQL Example:</strong>{' '}
                       <code>shared_buffers=16 GiB</code> · <code>N_conn=200</code> (via PgBouncer) ·{' '}
                       <code>work_mem=32 MiB</code> (<code>k_ops≈2</code> active nodes/conn → ~14.8 GiB peak) ·{' '}
                       <code>3×1 GiB</code> autovacuum → leaves <strong>~30 GiB</strong> for OS Page Cache + kernel.
                       Reserve <code>vm.nr_hugepages</code> ≥ <code>shared_buffers / 2 MiB</code> (+5%).
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <strong style={{ color: 'var(--ok)' }}>64 GiB InnoDB (O_DIRECT) Example:</strong>{' '}
                       <code>innodb_buffer_pool_size=48 GiB</code> (75%) + <code>innodb_log_buffer_size</code> +{' '}
                       <code>N_conn×(thread_stack + sort/join_buffer)</code> (~2–4 GiB) → leaves{' '}
@@ -2367,7 +2472,7 @@ export const bufferPoolManagementTopic: Topic = {
                     <div>iostat -xz 1</div>
                     <div style={{ marginTop: '0.22rem' }}><strong style={{ color: 'var(--warn)' }}># 2. Dirty writeback pileup, HugePages usage &amp; page-table bloat (multi-process PG)</strong></div>
                     <div>vmstat 1 &amp;&amp; grep -E &quot;Dirty|Writeback|HugePages|PageTables&quot; /proc/meminfo</div>
-                    <div style={{ marginTop: '0.22rem' }}><strong style={{ color: 'var(--purple)' }}># 3. K8s cgroups v2 page-cache accounting &amp; Linux PSI memory-reclaim stalls</strong></div>
+                    <div style={{ marginTop: '0.22rem' }}><strong style={{ color: 'var(--purple)' }}># 3. K8s cgroups v2 page-cache accounting &amp; Linux PSI (Pressure Stall Information)</strong></div>
                     <div>cat /sys/fs/cgroup/memory.stat | grep -E &quot;anon|file|pgscan|oom&quot; &amp;&amp; cat /proc/pressure/memory</div>
                   </div>
                 </div>
@@ -2413,7 +2518,7 @@ export const bufferPoolManagementTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario="A custom C++ storage engine on a 64-core, 256 GiB RAM Linux server uses `mmap()` over a 1 TiB NVMe database file with default kernel settings (`vm.dirty_ratio = 20`, THP = `always`). Once the dataset grows past 256 GiB, throughput drops 12× on 64 threads and queries suffer periodic 6-second freezes."
+              scenario="A custom C++ storage engine on a 64-core, 256 GiB RAM Linux server uses mmap() over a 1 TiB NVMe database file with default kernel settings (vm.dirty_ratio = 20, THP = always). Once the dataset grows past 256 GiB, throughput drops 12× on 64 threads and queries suffer periodic 6-second freezes."
               prompt="Which combination of root causes and architectural fixes addresses BOTH the 12× throughput cliff and the 6-second freezes?"
               options={[
                 {
@@ -2438,16 +2543,37 @@ export const bufferPoolManagementTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="Once the working set exceeds RAM under mmap(), 64 cores collide on Linux page-table locks and cross-core TLB shootdowns (causing the 12× cliff documented by Crotty et al., CIDR 2022), while THP compaction and 51 GiB dirty writeback bursts (`vm.dirty_ratio = 20%`) cause 6-second freezes. Moving to an explicit O_DIRECT buffer pool (ideally with async io_uring and paced background flushing) plus static 2 MiB HugePages eliminates every one of these failure modes."
+              explanation="Once the working set exceeds RAM under mmap(), 64 cores collide on Linux page-table locks and cross-core TLB shootdowns (causing the 12× cliff documented by Crotty et al., CIDR 2022), while THP compaction and 51 GiB dirty writeback bursts (vm.dirty_ratio = 20%) cause 6-second freezes. Moving to an explicit O_DIRECT buffer pool (ideally with async io_uring and paced background flushing) plus static 2 MiB HugePages eliminates every one of these failure modes."
             />
           ),
           notes: (
-            <p>
-              With pages, slotted layouts, and buffer pool management mastered, we now know how a DBMS stores
-              bytes on disk and caches them safely in RAM. Next, in <strong>Chapter 4</strong>, we solve the
-              next bottleneck: how to locate one row among 100 million rows in 3–4 page reads using{' '}
-              <strong>B+Trees, Hash Indexes, and Latch Crabbing</strong>!
-            </p>
+            <>
+              <p>
+                Connect every symptom in the scenario to its exact root cause: (1) While the dataset fit inside the
+                256 GiB server RAM, <code>mmap()</code> ran hot without kernel evictions. The moment it crossed 256
+                GiB toward 1 TiB, 64 worker cores began continually faulting in pages and evicting old ones —
+                colliding on Linux&apos;s kernel page-table lock (<code>mmap_lock</code>) and triggering cross-core{' '}
+                <strong>TLB shootdowns</strong>, producing the 12× scaling cliff measured by Crotty et al. (CIDR 2022).
+                (2) Default <code>vm.dirty_ratio = 20</code> on 256 GiB allows up to <code>~51.2 GiB</code> of dirty
+                pages to accumulate before slamming all writer threads into synchronous writeback freezes, compounded
+                by Transparent Huge Pages (<code>THP = always</code>) stalling allocations during background{' '}
+                <code>khugepaged</code> compaction.
+              </p>
+              <p>
+                Notice why the distractors make things worse: <strong>(a)</strong> adding threads and raising{' '}
+                <code>vm.dirty_ratio</code> to 40% (~102 GiB) worsens lock contention and doubles freeze duration;{' '}
+                <strong>(c)</strong> Linux manages virtual memory in fixed 4 KiB OS pages regardless of your DBMS
+                page size, and unslotted 512 B pages break variable-length rows and SSD alignment; and{' '}
+                <strong>(d)</strong> calling <code>fsync()</code> on every single tuple update destroys throughput
+                without fixing <code>mmap_lock</code> or TLB shootdowns.
+              </p>
+              <p>
+                With pages, slotted layouts, and buffer pool management mastered, we now know how a DBMS stores bytes
+                on disk and caches them safely in RAM. Next, in <strong>Chapter 4</strong>, we solve the next
+                bottleneck: how to locate one row among 100 million rows in 3–4 page reads using{' '}
+                <strong>B+Trees, Hash Indexes, and Latch Crabbing</strong>!
+              </p>
+            </>
           ),
         },
       ],

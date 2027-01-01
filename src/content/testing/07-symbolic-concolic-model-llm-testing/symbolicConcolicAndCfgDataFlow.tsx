@@ -269,9 +269,10 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
                       Symbolic execution treats <code>magic</code> as an unconstrained symbol{' '}
                       <MathFormula tex="\alpha" /> and turns the branch into an equation{' '}
                       <MathFormula tex="\alpha = \text{0xdeadbeef}" />, solved in milliseconds by a{' '}
-                      <strong>Satisfiability Modulo Theories (SMT)</strong> solver. Conversely, for stochastic data
-                      pipelines and Large Language Models (LLMs), Topic 5.2 replaces brittle exact-string assertions
-                      with schemas, invariance checks, and calibrated rubric judges.
+                      <strong>Satisfiability Modulo Theories (SMT)</strong> solver (an automated math solver for logic,
+                      integers, and fixed-width bitvectors). Conversely, for stochastic data pipelines and Large
+                      Language Models (LLMs), Topic 5.2 replaces brittle exact-string assertions with schemas, invariance
+                      checks, and calibrated rubric judges.
                     </p>
                   </div>
                 </Fragment>
@@ -281,10 +282,16 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we saw how coverage-guided fuzzers (<code>AFL++</code>, <code>libFuzzer</code>) and
-                comparison logging (<code>CmpLog</code>) accelerate input discovery. Yet even modern greybox mutators
-                hit a wall whenever a branch depends on a multi-variable arithmetic relation such as{' '}
-                <code>a * b + c == 0x1337</code> or a tight sequence of coupled constraints.
+                Compare the two halves of <code>RandomVsSymbolicSvg</code>: on the left, a random fuzzer guessing{' '}
+                <code>magic == 0xdeadbeef</code> faces a <MathFormula tex="1 / 2^{32}" /> probability cliff because
+                the comparison gives zero feedback when 1, 2, or 3 bytes happen to match. Turning that branch into an
+                algebraic equation over a symbolic variable <MathFormula tex="\alpha" /> lets an SMT solver compute{' '}
+                <code>0xdeadbeef</code> in a single millisecond query.
+              </p>
+              <p>
+                On the right, stochastic machine learning pipelines and Large Language Models (LLMs) admit many valid
+                outputs for the same prompt—so exact string equality breaks on harmless rephrasings, requiring schema
+                contracts and calibrated evaluation rubrics instead.
               </p>
               <Callout kind="invariant" title="Two Complementary Paradigms">
                 <ul>
@@ -302,6 +309,58 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
             </>
           ),
           terms: ['Path Constraint', 'Satisfiability Modulo Theories (SMT)'],
+        },
+        {
+          id: 'du-pair-worked-trace',
+          title: 'Worked Trace: How 100% Branch Coverage Misses Definition-Use (DU) Bugs',
+          subtitle: 'Tracing def(discount) across independent conditionals on check_voucher before building the lattice',
+          tag: 'Basics · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'Two separate tests can hit 100% of statements and branches while never passing a variable definition from branch 1 into a computation inside branch 2.',
+          visual: (
+            <CodeWalkthrough
+              title="Definition-Use (DU-Pair) Blind Spot on check_voucher"
+              filename="check_voucher.c"
+              language="c"
+              code={CONCOLIC_SAMPLE_C}
+              steps={[
+                {
+                  title: '1. Variable Definitions (d0 and d1)',
+                  lines: [2, 3, 4],
+                  tag: 'Definitions',
+                  explanation:
+                    'Variable discount gets defined twice: initialized to 0 at line 2 (d0), and overwritten with 20 inside `if (qty > 10)` at line 4 (d1).',
+                },
+                {
+                  title: '2. Predicate Uses (p-use) & Computation Uses (c-use)',
+                  lines: [6, 7, 11],
+                  tag: 'Uses',
+                  explanation:
+                    'Conditionals like `qty > 10` are predicate uses (p-uses). Arithmetic expressions like `qty * price - discount` at line 7 (u1) and line 11 (u2) are computation uses (c-uses).',
+                },
+                {
+                  title: '3. Why 100% Branch Coverage Still Misses (d1, u1)',
+                  lines: [3, 4, 6, 7, 11],
+                  tag: 'Data-Flow Gap',
+                  explanation:
+                    'Test A (qty=15, magic=0) covers b1=true, b2=false -> hits d1 and u2. Test B (qty=5, magic=0xdeadbeef) covers b1=false, b2=true -> hits d0 and u1. Both branches are 100% covered, yet (d1 -> u1) was NEVER paired together!',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through lines 1–12 of <code>check_voucher.c</code> by hand. A <strong>DU-pair</strong>{' '}
+                <code>(d, u)</code> pairs a statement <code>d</code> where a variable is assigned (<em>defined</em>) with
+                a later statement <code>u</code> where that value is read (<em>used</em>) without being overwritten along
+                the way. Test A and Test B achieve 100% line and branch coverage separately, yet neither ever carries
+                the <code>discount = 20</code> assignment into the <code>magic == 0xdeadbeef</code> discount block—missing
+                the underflow bug when <code>qty * price &lt; 20</code>!
+              </p>
+            </>
+          ),
         },
         {
           id: 'cfg-prime-path-and-data-flow-subsumption',
@@ -381,17 +440,20 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
           notes: (
             <>
               <p>
-                In Ammann &amp; Offutt&apos;s graph-coverage taxonomy, criterion <MathFormula tex="C_1" />{' '}
-                <strong>subsumes</strong> <MathFormula tex="C_2" /> if every test suite satisfying{' '}
-                <MathFormula tex="C_1" /> also satisfies <MathFormula tex="C_2" /> (modulo infeasible requirements).
+                Read <code>SubsumptionLatticeSvg</code> from top to bottom: an arrow from criterion{' '}
+                <MathFormula tex="C_1" /> down to <MathFormula tex="C_2" /> means <MathFormula tex="C_1" />{' '}
+                <strong>subsumes</strong> <MathFormula tex="C_2" />—any test suite achieving 100% of{' '}
+                <MathFormula tex="C_1" /> automatically satisfies <MathFormula tex="C_2" />. On the left,{' '}
+                <strong>Prime-Path Coverage</strong> (every maximal loop-free path) subsumes Edge-Pair and Edge
+                (Branch) coverage; on the right, <strong>All-DU-Paths</strong> and <strong>All-Uses</strong> force
+                every feasible definition-to-use pair to connect.
               </p>
-              <Callout kind="pitfall" title="Why 100% Branch Coverage Still Ships DU-Pair Bugs">
-                Consider two tests on <code>check_voucher</code>: Test A runs <code>(qty=15, magic=0)</code> (covers{' '}
-                <code>b1=true, b2=false</code>) and Test B runs <code>(qty=5, magic=0xdeadbeef)</code> (covers{' '}
-                <code>b1=false, b2=true</code>). Both branches hit 100%, yet the pair{' '}
-                <code>(d1: discount=20) -&gt; (u1: total = qty*price - discount)</code> was never exercised together!
-                <strong>All-Uses</strong> forces that combined interaction.
-              </Callout>
+              <p>
+                Unlike static data-flow analysis (which can flag impossible paths like <code>x &gt; 10</code> and{' '}
+                <code>x &lt; 0</code>), dynamic symbolic execution solves exact path conditions <MathFormula tex="\Pi" />{' '}
+                so every generated test input is genuinely executable (<strong>sound</strong>), while trading away{' '}
+                <strong>completeness</strong> under timeouts and Rice&apos;s Theorem.
+              </p>
             </>
           ),
           references: [
@@ -545,11 +607,32 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how the SMT solver does not guess numbers randomly: it applies bit-blasting (lowering bitvector
-              operations into SAT clauses) plus CDCL (Conflict-Driven Clause Learning) to either produce a concrete
-              assignment or prove <code>UNSAT</code> (dead/infeasible branch).
-            </p>
+            <>
+              <p>
+                Walk through the 4 rows of the symbolic <code>StateTrace</code> above from top to bottom:
+              </p>
+              <ol>
+                <li>
+                  <strong>Entry State:</strong> Concrete values are replaced by 32-bit symbolic bitvectors (
+                  <code>magic_0</code>, <code>qty_0</code>), while the path condition <MathFormula tex="\Pi" /> starts
+                  as <code>true</code>.
+                </li>
+                <li>
+                  <strong>Fork b1 (<code>qty &gt; 10</code>):</strong> Following the True branch updates{' '}
+                  <code>sigma[discount] = 20</code> and conjoins <code>bvsgt(qty_0, 10)</code> onto{' '}
+                  <MathFormula tex="\Pi" />.
+                </li>
+                <li>
+                  <strong>Fork b2 (<code>magic == 0xdeadbeef</code>):</strong> Instead of guessing randomly, Z3 solves the
+                  bitvector equality directly and produces <code>magic_0 = 0xdeadbeef, qty_0 = 11</code>.
+                </li>
+                <li>
+                  <strong>Bug b3 (<code>total &lt; 0</code>):</strong> Conjoining{' '}
+                  <code>qty_0 * price_0 - 20 &lt; 0</code> yields an exact underflow exploit witness:{' '}
+                  <code>magic=0xdeadbeef, qty=11, price=1</code> (<code>total = -9</code>).
+                </li>
+              </ol>
+            </>
           ),
           references: [
             {
@@ -772,12 +855,26 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="production" title="Constraint Independence Optimization (KLEE)">
-              Suppose <MathFormula tex="\Pi = (a > 0) \land (b == 42) \land (c < 10)" /> and we want to flip{' '}
-              <code>b == 42</code>. Because <code>a</code> and <code>c</code> share no variables with <code>b</code>,{' '}
-              <strong>independent set slicing</strong> solves only <MathFormula tex="b \neq 42" /> instead of passing
-              hundreds of unrelated path clauses to Z3/STP.
-            </Callout>
+            <>
+              <p>
+                Compare the logarithmic throughput bars in the <code>MetricChart</code> above: interpreting LLVM
+                bitcode in <code>KLEE</code> runs around ~35 paths/s because every instruction is emulated in software,
+                whereas <code>SymCC</code> compiles symbolic expression tracking directly into native x86-64 machine
+                code (~2,800 exec/s)—approaching native fuzzing speeds until an SMT query fires.
+              </p>
+              <p>
+                The three panels below the chart summarize the three classic scaling walls: (1) <MathFormula tex="2^k" />{' '}
+                path explosion on loops, managed via random-path search and state merging; (2) SMT solver timeout cliffs
+                on cryptographic hashes and non-linear math; and (3) symbolic memory indexing (<code>buf[sym_i]</code>),
+                where concolic engines concretize the index to keep queries fast and sound.
+              </p>
+              <Callout kind="production" title="Constraint Independence Optimization (KLEE)">
+                Suppose <MathFormula tex="\Pi = (a > 0) \land (b == 42) \land (c < 10)" /> and we want to flip{' '}
+                <code>b == 42</code>. Because <code>a</code> and <code>c</code> share no variables with <code>b</code>,{' '}
+                <strong>independent set slicing</strong> solves only <MathFormula tex="b \neq 42" /> instead of passing
+                hundreds of unrelated path clauses to Z3/STP.
+              </Callout>
+            </>
           ),
         },
         {
@@ -838,11 +935,18 @@ export const symbolicConcolicAndCfgDataFlowTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In Chapter 7, we will extend this verification stack to multi-threaded data races using{' '}
-              <code>ThreadSanitizer (TSan)</code> and Rust <code>Loom</code>/<code>Shuttle</code> Dynamic Partial Order
-              Reduction (DPOR).
-            </p>
+            <>
+              <p>
+                Read the two panels above as complementary tools in a modern verification stack. On the left,{' '}
+                <strong>Hybrid Fuzzing</strong> runs fast <code>AFL++</code> mutators on most CPU cores and lets a single{' '}
+                <code>SymCC</code>/<code>SymQEMU</code> worker solve narrow magic-byte guards whenever fuzzing stalls,
+                dropping solved inputs back into <code>AFL++</code>&apos;s shared queue. On the right, Rust teams pair{' '}
+                <code>Kani</code> (bounded model checking via CBMC over all inputs up to an unwind bound) with{' '}
+                <code>MIRI</code> (an interpreter checking Stacked/Tree Borrows pointer aliasing rules on concrete/PBT
+                inputs). Chapter 7 extends this stack to multi-threaded data races with <code>TSan</code> and{' '}
+                <code>Loom</code>.
+              </p>
+            </>
           ),
           references: [
             {

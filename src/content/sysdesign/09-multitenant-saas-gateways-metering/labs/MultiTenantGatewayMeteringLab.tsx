@@ -778,8 +778,8 @@ export function MultiTenantGatewayMeteringLab() {
               </text>
 
               <rect x="28" y="152" width="438" height="54" rx="8" fill="var(--bg-elevated)" stroke="var(--border)" />
-              <text x="247" y="174" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                ClickHouse ReplacingMergeTree + Postgres Ledger UNIQUE(tenant_id, idempotency_key)
+              <text x="247" y="174" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                ClickHouse ReplacingMergeTree + UNIQUE(tenant_id, idempotency_key)
               </text>
               <text x="247" y="192" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
                 Raw immutable events stay in S3/Iceberg for deterministic invoice re-rating
@@ -817,6 +817,22 @@ export function MultiTenantGatewayMeteringLab() {
               </text>
             </svg>
           )}
+        </div>
+
+        {/* Plain-English Lab Glossary Strip */}
+        <div className="panel-box" style={{ padding: '0.5rem 0.78rem', borderColor: 'var(--border)' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+            <strong>Lab Key:</strong> <strong>FIFO</strong> = First-In, First-Out shared queue;{' '}
+            <strong>DRR</strong> = Deficit Round Robin (O(1) weighted per-tenant queue);{' '}
+            <strong>HoL</strong> = Head-of-Line Blocking; <strong>SLO</strong> = Service Level Objective;{' '}
+            <strong>P99</strong> = 99th-percentile latency; <strong>Goodput</strong> = healthy non-error requests/sec;{' '}
+            <strong>Lua</strong> = atomic embedded Redis script; <strong>RPM / TPM</strong> = Requests / Tokens Per Minute;{' '}
+            <strong>KV-cache</strong> = GPU Key/Value attention tensor cache; <strong>VRAM</strong> = GPU video RAM;{' '}
+            <strong>TTFT</strong> = Time-To-First-Token; <strong>SSE</strong> = Server-Sent Events stream;{' '}
+            <strong>ReplacingMergeTree</strong> = ClickHouse deduplicating table engine;{' '}
+            <strong>Iceberg</strong> = open S3/Parquet raw-event table format;{' '}
+            <strong>ΣDebits = ΣCredits</strong> = double-entry ledger balance conservation law.
+          </div>
         </div>
 
         {/* Step Narrative & Verdict Banner */}

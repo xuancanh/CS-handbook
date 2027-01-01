@@ -54,8 +54,8 @@ function InterleavingWindowSvg() {
       <text x="438" y="32" fontSize="11.5" fontWeight="700" fill="var(--danger)">
         B. Multicore Production Contention (Lost Update Race)
       </text>
-      <text x="438" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Core 0 and Core 1 overlap their load-to-store windows simultaneously
+      <text x="438" y="49" fontSize="9.2" fill="var(--text-muted)">
+        Core 0 &amp; Core 1 overlap load-to-store windows simultaneously
       </text>
 
       <rect x="438" y="64" width="168" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
@@ -435,11 +435,99 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              To catch a bug like this reliably without changing timing blindly, we need tools that either{' '}
-              <strong>detect the absence of Happens-Before synchronization on any run</strong> (Dynamic Sanitizers like
-              TSan) or <strong>control the scheduler directly</strong> (Stateless Model Checking like Loom).
-            </p>
+            <>
+              <p>
+                Step through the 4 rows of the <code>StateTrace</code> table above from top to bottom:
+              </p>
+              <ol>
+                <li>
+                  <strong>Initial State:</strong> Shared memory holds <code>0</code>.
+                </li>
+                <li>
+                  <strong>T1 Load:</strong> Thread 1 loads <code>0</code> into its private CPU register and is
+                  immediately preempted by the OS scheduler before storing.
+                </li>
+                <li>
+                  <strong>T2 Load + Add + Store:</strong> Thread 2 reads <code>0</code>, computes <code>1</code>, and
+                  writes <code>1</code> back to memory—while <code>T1_Reg</code> still holds stale <code>0</code>!
+                </li>
+                <li>
+                  <strong>T1 Clobber:</strong> Thread 1 resumes, computes <code>0 + 1 = 1</code>, and overwrites
+                  memory with <code>1</code> instead of <code>2</code>. Notice why adding <code>printf()</code> hides
+                  this bug: printing acquires a <code>stdout</code> mutex that forces T1 and T2 to take turns!
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
+          id: 'fixing-race-mutex-vs-atomic',
+          title: 'Worked Fix: Establishing Happens-Before Edges via Atomics & Mutexes',
+          subtitle: 'Hand-tracing how AtomicUsize::fetch_add and Mutex serialize conflicting memory accesses',
+          tag: 'Concept · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Only explicit synchronization primitives (Mutexes or atomic Read-Modify-Write operations) create Happens-Before edges and eliminate hardware load-store tearing.',
+          visual: (
+            <CodeWalkthrough
+              title="Racy Non-Atomic Increment vs. Atomic RMW & Mutex Synchronization"
+              filename="counter_fix.rs"
+              language="rust"
+              code={`use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+// BUGGY: two threads calling load + store lose updates & trigger UB!
+fn racy_inc(c: &AtomicUsize) {
+    let cur = c.load(Ordering::Relaxed);
+    c.store(cur + 1, Ordering::Relaxed);   // Interleaves between load & store!
+}
+
+// FIX A: single hardware atomic Read-Modify-Write (lock xadd / ldaddal)
+fn atomic_inc(c: &AtomicUsize) {
+    c.fetch_add(1, Ordering::AcqRel);      // Indivisible + orders adjacent memory!
+}
+
+// FIX B: Mutex establishes Happens-Before unlock -> lock edge
+fn mutex_inc(m: &Mutex<usize>) {
+    let mut guard = m.lock().unwrap();
+    *guard += 1;
+}`}
+              steps={[
+                {
+                  title: '1. Split Load + Store Leaves a Preemption Window',
+                  lines: [5, 6, 7],
+                  tag: 'Broken RMW',
+                  explanation:
+                    'Even using AtomicUsize, splitting load() and store(cur + 1) into two separate calls allows T2 to load the same value before T1 stores.',
+                },
+                {
+                  title: '2. Hardware Atomic Read-Modify-Write (fetch_add)',
+                  lines: [11, 12],
+                  tag: 'Atomic RMW',
+                  explanation:
+                    'fetch_add(1, AcqRel) compiles to an indivisible hardware instruction (x86 lock xadd / ARM64 ldaddal) so no thread can observe the intermediate state.',
+                },
+                {
+                  title: '3. Mutex Unlock Happens-Before Next Lock',
+                  lines: [16, 17, 18],
+                  tag: 'Happens-Before',
+                  explanation:
+                    'Dropping the MutexGuard at the end of scope creates a strict Happens-Before edge to the next thread acquiring m.lock()—protecting multi-field invariants too.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through lines 5–18 carefully. A common misconception is that wrapping a counter in{' '}
+                <code>AtomicUsize</code> automatically eliminates logic races: <code>racy_inc</code> uses atomics yet
+                still drops updates because <code>load()</code> and <code>store()</code> are two separate operations!
+                <code>fetch_add</code> makes the increment indivisible, while a <code>Mutex</code> creates a{' '}
+                <strong>Happens-Before</strong> edge across unlock-to-lock for multi-variable state. Next, Section 7.1.2
+                shows how <strong>TSan</strong> and <strong>Loom</strong> verify these synchronization edges automatically.
+              </p>
+            </>
           ),
         },
         {
@@ -576,11 +664,26 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of sanitizers as turning silent memory corruption and race conditions into loud, immediate crashes
-              with exact file, line, and allocation/thread-creation stack traces. Notice how cheap <code>UBSan</code> is
-              (~20% overhead)—many production teams even ship critical <code>UBSan</code> traps in release builds!
-            </p>
+            <>
+              <p>
+                Compare the four rows of the LLVM sanitizer matrix top to bottom:
+              </p>
+              <ul>
+                <li>
+                  <strong><code>ASan</code> &amp; <code>UBSan</code>:</strong> Pair together in one fast memory-safety CI
+                  lane (~2x CPU) to catch Out-of-Bounds writes, Use-After-Free, and signed integer overflow.
+                </li>
+                <li>
+                  <strong><code>MSan</code>:</strong> Uses a 1:1 bit-level shadow map to flag reads from uninitialized
+                  memory (~3x CPU, requires an MSan-instrumented standard library).
+                </li>
+                <li>
+                  <strong><code>TSan</code>:</strong> Allocates 4 × 64-bit shadow cells per 8-byte word and tracks
+                  vector clocks (~5–15x CPU, ~4x RAM)—so run it in its own dedicated concurrency CI lane rather than
+                  combining it with ASan.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -652,12 +755,18 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              A critical insight for Staff engineers: <code>TSan</code> checks the <em>executed</em> code paths. If a
-              branch like <code>if (rare_error)</code> never runs during your test suite, TSan cannot inspect accesses
-              inside it—which is why pairing <code>TSan</code> with <strong>Fuzzing / Property Testing</strong> or{' '}
-              <strong>Stateless Model Checking</strong> is lethal against hidden concurrency bugs.
-            </p>
+            <>
+              <p>
+                Trace <code>TsanShadowMemorySvg</code> from left to right alongside <code>tsan_probe.c</code>:
+                every 8-byte application word (<code>0x7f10_0040</code>) maps via <code>MemToShadow</code> to four
+                64-bit shadow slots recording who last touched each byte slice and at what vector-clock epoch. When T1
+                writes <code>c-&gt;ready = true</code>, Slot 0 stamps <code>[TID=T1 | clk=42 | WRITE]</code>. When T2
+                later reads <code>c-&gt;ready</code>, TSan checks whether <code>42 &lt;= V_T2[T1]</code>. Because
+                T2&apos;s clock for T1 is only <code>15</code> (no Release/Acquire synchronization occurred!), TSan flags
+                a data race immediately on that single run—even if no value ever got corrupted! Remember that TSan only
+                checks executed paths, so pair it with Fuzzing or Loom for rare error branches.
+              </p>
+            </>
           ),
           references: [
             {
@@ -736,11 +845,18 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the sizing trade-off: <strong>Loom</strong> is exponential in thread count and loop length, so keep
-              Loom tests small (`2–3` threads, `2–4` operations per thread). Use <strong>Shuttle</strong> or{' '}
-              <strong>TSan + stress hammers</strong> when verifying whole request pipelines or connection pools!
-            </p>
+            <>
+              <p>
+                Walk through the 3 steps of <code>counter_loom_test.rs</code>: instead of calling OS threads directly,
+                Loom intercepts every <code>load</code>, <code>store</code>, and <code>spawn</code> inside a deterministic
+                user-space scheduler. Using <strong>Dynamic Partial Order Reduction (DPOR)</strong>, Loom skips
+                redundant permutations of independent operations and backtracks <em>only</em> at conflicting memory
+                accesses—forcing a preemption right between T1&apos;s <code>load(Relaxed)</code> and{' '}
+                <code>store(Relaxed)</code> and simulating C11 weak-memory store buffers. Because DPOR scales
+                exponentially with thread count, keep Loom tests small (<code>2–3</code> threads, <code>2–4</code>{' '}
+                ops) and use <strong>Shuttle</strong> or <strong>TSan + stress loops</strong> on full services!
+              </p>
+            </>
           ),
           references: [
             {
@@ -949,12 +1065,17 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how SAST, DAST, Security Regression Matrices, and SBOM gates complement each other: SAST catches
-              tainted dataflows statically at PR time; Regression Matrices enforce business-logic authorization invariants;
-              DAST probes live HTTP middleware; and SBOM gates ensure third-party dependencies don&rsquo;t ship known
-              remote-code-execution CVEs.
-            </p>
+            <>
+              <p>
+                Compare the three columns above across the software lifecycle: (1) <strong>SAST</strong> (Semgrep/CodeQL)
+                parses Abstract Syntax Trees statically on every PR to catch tainted dataflows in seconds; (2)
+                <strong>DAST</strong> (OWASP ZAP) probes running staging HTTP endpoints to catch CORS wildcards, missing
+                cookie flags, and proxy routing bugs invisible in source code alone; and (3) <strong>SBOM gates</strong>{' '}
+                (CycloneDX/SPDX + <code>osv-scanner</code>) block releases containing known vulnerable third-party
+                dependencies. Pair all three with the business-logic Tenant-Isolation Matrix from Slide 1 so
+                authorization regressions cannot slip through.
+              </p>
+            </>
           ),
           references: [
             {

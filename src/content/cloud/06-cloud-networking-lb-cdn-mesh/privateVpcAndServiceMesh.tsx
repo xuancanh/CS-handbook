@@ -218,7 +218,7 @@ function SidecarVsEbpfAmbientSvg() {
       </text>
 
       <line x1="346" y1="69" x2="424" y2="69" stroke="var(--danger)" strokeWidth="1.7" markerEnd="url(#mesh-arr-danger)" />
-      <text x="385" y="59" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="385" y="59" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Node Wire (mTLS)
       </text>
 
@@ -252,16 +252,16 @@ function SidecarVsEbpfAmbientSvg() {
         B. Cilium eBPF Socket Splice &amp; Istio Ambient Mesh (Shared Node ztunnel + Optional L7 Waypoint)
       </text>
 
-      <rect x="26" y="158" width="132" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="92" y="180" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <rect x="26" y="158" width="126" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="89" y="180" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         App Pod A
       </text>
-      <text x="92" y="197" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="89" y="197" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         Zero Sidecar Container
       </text>
 
-      <line x1="158" y1="186" x2="216" y2="186" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#mesh-arr-ok)" />
-      <text x="187" y="176" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="152" y1="186" x2="218" y2="186" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#mesh-arr-ok)" />
+      <text x="185" y="176" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--ok)">
         eBPF sockmap
       </text>
 
@@ -338,7 +338,23 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           takeaway:
             'VPC Peering is strictly non-transitive and rejects overlapping Classless Inter-Domain Routing (CIDR) ranges, turning enterprise multi-VPC growth into an O(N²) routing management and CIDR-planning bottleneck.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Key Terms: VPC, CIDR &amp; VPC Peering
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  A <strong>VPC (Virtual Private Cloud)</strong> is an isolated private network inside a cloud provider.
+                  Each VPC owns an IP address block written in{' '}
+                  <strong>CIDR (Classless Inter-Domain Routing)</strong> notation—for example,{' '}
+                  <code>10.1.0.0/16</code> means the first 16 bits are fixed and the remaining 16 bits give 65,536
+                  private IPs. <strong>VPC Peering</strong> creates a direct 1-to-1 private routing link between two
+                  VPCs so workloads communicate over private IPs without touching the public internet.
+                </p>
+              </div>
               <PrivateVpcConnectivitySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -347,22 +363,21 @@ export const privateVpcAndServiceMeshTopic: Topic = {
                       Non-Transitivity &amp; O(N²) Mesh Explosion
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      If Virtual Private Cloud (<strong>VPC</strong>) A peers with B, and B peers with C, packets from
-                      A cannot traverse B to reach C. Connecting <code>N = 50</code> VPCs full-mesh requires{' '}
-                      <code>50 × 49 / 2 = 1,225</code> peering connections and manual route-table entries—each subject
-                      to per-VPC peering quotas (typically 125).
+                      If VPC A peers with B, and B peers with C, packets from A cannot hop through B to reach C.
+                      Connecting <code>N = 50</code> VPCs full-mesh requires <code>50 × 49 / 2 = 1,225</code> peering
+                      connections and manual route-table entries—each subject to per-VPC peering quotas (typically 125).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Overlapping Classless Inter-Domain Routing (CIDR) Blockers
+                      Overlapping CIDR Blockers
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Both Peering and standard Transit Gateway (<strong>TGW</strong>) require disjoint IP blocks
-                      because L3 longest-prefix routing cannot disambiguate two <code>10.0.0.0/16</code> subnets across
-                      B2B customers or M&amp;A subsidiaries.
+                      Both VPC Peering and standard Transit Gateway routing require disjoint IP blocks because Layer 3
+                      longest-prefix routing cannot disambiguate two <code>10.0.0.0/16</code> subnets across B2B
+                      customers or acquired subsidiaries.
                     </p>
                   </div>
                 </Fragment>
@@ -370,12 +385,27 @@ export const privateVpcAndServiceMeshTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Recall from Chapter 2 (<code>cloud-01-nitro-vpc</code>) that VPC Peering executes directly inside Nitro’s
-              distributed IP Mapping Service without a central bottleneck router, so peering traffic incurs{' '}
-              <strong>$0.00/GB</strong> intra-AZ and <strong>$0.01/GB</strong> cross-AZ—making Peering ideal for a
-              small, disjoint pair of high-bandwidth VPCs (e.g., an analytics lake VPC and a compute VPC).
-            </p>
+            <>
+              <p>
+                <strong>1. Walking through Column 1 of the diagram:</strong> Look at VPC A (<code>10.1.0.0/16</code>),
+                VPC B (<code>10.2.0.0/16</code>), and VPC C (<code>10.3.0.0/16</code>). Even when A peers with B and B
+                peers with C, the dashed red line marks <code>A → C Blocked!</code> because cloud VPC Peering is
+                strictly non-transitive—there is no multi-hop router inside B forwarding A’s packets onward to C.
+              </p>
+              <p>
+                <strong>2. Why it scales badly yet stays cheap:</strong> Connecting <code>N</code> VPCs requires{' '}
+                <code>N(N − 1) / 2</code> separate links (1,225 links for 50 VPCs). Worse, if two teams independently
+                chose the default <code>10.0.0.0/16</code> CIDR, peering refuses to activate because route tables cannot
+                decide which VPC owns <code>10.0.1.5</code>.
+              </p>
+              <p>
+                <strong>3. When VPC Peering is still the right choice:</strong> Recall from Chapter 2 (
+                <code>cloud-01-nitro-vpc</code>) that VPC Peering executes directly inside Nitro’s distributed IP Mapping
+                Service with no central bottleneck router. Traffic incurs <strong>$0.00/GB</strong> intra-AZ and{' '}
+                <strong>$0.01/GB</strong> cross-AZ—making Peering unbeatable for a small, disjoint pair of
+                high-bandwidth VPCs (such as an analytics lake VPC and a compute VPC).
+              </p>
+            </>
           ),
           terms: ['VPC Peering'],
         },
@@ -394,27 +424,29 @@ export const privateVpcAndServiceMeshTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Transit Gateway (TGW): O(N) Hub + Egress Tax
+                      TGW (Transit Gateway): O(N) Hub + Egress Tax
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Attaching 50 VPCs to a single TGW replaces 1,225 links with <code>50</code> attachments and
-                      supports separate route tables (Prod vs. Dev) plus centralized firewall inspection. Cost: an extra{' '}
-                      <strong>~$0.02/GB</strong> TGW data-processing fee plus hourly attachment fees, and cross-AZ hops if
-                      inspection appliances sit in a single hub AZ.
+                      A <strong>TGW (Transit Gateway)</strong> is a managed central Layer 3 cloud router acting as a
+                      hub. Attaching 50 VPCs replaces 1,225 peering links with <code>50</code> attachments and supports
+                      segmented route tables (Prod vs. Dev) plus central firewalls. Tradeoff: an extra{' '}
+                      <strong>~$0.02/GB</strong> TGW data-processing fee, hourly attachment fees, and potential
+                      cross-AZ hops if inspection appliances sit in one AZ.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      AWS PrivateLink / GCP Private Service Connect (PSC)
+                      PrivateLink (GCP PSC): Asymmetric Endpoint NAT
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Projects an Elastic Network Interface (<strong>ENI</strong>) with a local consumer IP directly
-                      into the Consumer VPC. AWS Hyperplane performs L4 Network Address Translation (<strong>NAT</strong>
-                      ) straight to the Provider NLB—bypassing Internet Gateways (<strong>IGW</strong>), tolerating
-                      identical <code>10.0.0.0/16</code> CIDRs, and enforcing strict unidirectional Consumer → Provider
-                      initiation.
+                      <strong>PrivateLink</strong> (or GCP Private Service Connect) publishes a single service privately
+                      by placing an <strong>ENI (Elastic Network Interface)</strong>—a virtual network card with a local
+                      private IP—inside the Consumer VPC. AWS Hyperplane performs L4 Network Address Translation (
+                      <strong>NAT</strong>) straight to the Provider NLB, bypassing Internet Gateways (
+                      <strong>IGW</strong>), allowing identical <code>10.0.0.0/16</code> CIDRs, and enforcing strict
+                      one-way Consumer → Provider initiation.
                     </p>
                   </div>
                 </Fragment>
@@ -428,7 +460,21 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Cost &amp; Scale Sizing Example:</strong> Suppose a SaaS telemetry platform ingests{' '}
+                <strong>1. Walking through Columns 2 and 3 of the previous diagram:</strong> In <strong>Column 2</strong>
+                , Spoke VPC A (<code>10.1.0.0/16</code>) and Spoke VPC C (<code>10.3.0.0/16</code>) attach to a central{' '}
+                <strong>Transit Gateway (TGW)</strong>. TGW forwards packets transitively between spokes in{' '}
+                <code>O(N)</code> attachments, making it ideal for internal enterprise networks, shared VPNs, and AWS
+                Direct Connect hubs where a central IP Address Management (IPAM) system guarantees disjoint CIDRs.
+              </p>
+              <p>
+                <strong>2. Why PrivateLink (Column 3) wins for B2B / SaaS:</strong> Notice that both Consumer VPC and
+                Provider VPC use <code>10.0.0.0/16</code>. Instead of merging their IP route tables, the Consumer talks
+                to a local <strong>ENI</strong> (<code>10.0.1.8</code>) inside its own subnet, and Hyperplane rewrites
+                the packet’s Layer 4 address straight to the Provider NLB. The Provider cannot initiate traffic back
+                because Hyperplane only translates return packets for existing Consumer-initiated flows.
+              </p>
+              <p>
+                <strong>3. Cost &amp; Scale Sizing Example:</strong> Suppose a SaaS telemetry platform ingests{' '}
                 <code>500 TB/month</code> from 400 enterprise customer VPCs. With PrivateLink, customers keep their own{' '}
                 <code>10.0.0.0/16</code> CIDRs and pay <code>~$0.01/GB</code> endpoint processing without touching the
                 public internet. Pushing that same traffic through a shared TGW + firewall appliance would cost{' '}
@@ -490,10 +536,41 @@ export const privateVpcAndServiceMeshTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note: keep Transit Gateway in mind for <strong>internal</strong> multi-VPC + Direct Connect / Site-to-Site
-              VPN topologies where IPAM enforces non-overlapping corporate CIDRs across teams!
-            </p>
+            <>
+              <p>
+                <strong>Walkthrough of the scenario:</strong> Look closely at the three hard constraints: (1) 300
+                independent external customer VPCs, (2) overlapping <code>10.0.0.0/16</code> CIDRs, and (3) strict
+                unidirectional Consumer → Provider initiation with zero public internet traversal.
+              </p>
+              <p>
+                <strong>Why each option is right or wrong:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (a) is correct:</strong> AWS PrivateLink drops a local ENI inside each Consumer VPC and
+                  maps traffic via Hyperplane L4 NAT straight to the Provider NLB. Consumers never share route tables
+                  with the Provider (so identical <code>10.0.0.0/16</code> blocks work seamlessly), thousands of
+                  consumers can attach, and the Provider cannot initiate outbound flows back into Consumer subnets.
+                </li>
+                <li>
+                  <strong>Option (b) is false:</strong> VPC Peering strictly forbids overlapping CIDRs, hits a ~125-peer
+                  quota per VPC well before 300 customers, and exposes bidirectional L3 routing unless tightly
+                  firewalled.
+                </li>
+                <li>
+                  <strong>Option (c) is false:</strong> A single Transit Gateway route table also cannot disambiguate
+                  duplicate <code>10.0.0.0/16</code> prefixes across 300 spokes, and TGW is transitive by default.
+                </li>
+                <li>
+                  <strong>Option (d) is false:</strong> An Internet Gateway (IGW) routes traffic over public IP space,
+                  violating the zero-public-internet requirement.
+                </li>
+              </ul>
+              <p>
+                Keep Transit Gateway in mind for <strong>internal</strong> multi-VPC + Direct Connect / Site-to-Site VPN
+                topologies where corporate IPAM enforces non-overlapping CIDRs across teams.
+              </p>
+            </>
           ),
         },
       ],
@@ -523,52 +600,78 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           takeaway:
             'Envoy xDS streams Listener/Route/Cluster/Endpoint configs and SPIFFE X.509 SVIDs asynchronously over gRPC so data-plane proxies stay statically stable even if the mesh control plane restarts.',
           visual: (
-            <SequenceDiagram
-              title="Envoy xDS Config Streaming & SPIFFE SVID Mutual TLS Handshake"
-              actors={[
-                { id: 'cp', label: 'Mesh Control Plane', sublabel: 'istiod / xDS + CA' },
-                { id: 'pa', label: 'Proxy A (Client)', sublabel: 'spiffe://prod/ns/api' },
-                { id: 'pb', label: 'Proxy B (Server)', sublabel: 'spiffe://prod/ns/pay' },
-                { id: 'app', label: 'Payments App', sublabel: 'localhost:8080' },
-              ]}
-              steps={[
-                {
-                  from: 'cp',
-                  to: 'pa',
-                  label: '1. xDS Stream (CDS/EDS/RDS/LDS)',
-                  detail: 'Pushes healthy backend pod IPs (Endpoint Discovery) + retry/timeout budgets over incremental gRPC.',
-                  cost: 'Async gRPC',
-                  kind: 'normal',
-                },
-                {
-                  from: 'cp',
-                  to: 'pb',
-                  label: '2. Secret Discovery (SDS) SVID',
-                  detail: 'Mints 24-hour X.509 SPIFFE Verifiable Identity Document (SVID) certs into proxy RAM—never written to disk.',
-                  kind: 'normal',
-                },
-                {
-                  from: 'pa',
-                  to: 'pb',
-                  label: '3. Mutual TLS (mTLS) Handshake',
-                  detail: 'Both proxies present X.509 SVIDs; Proxy B authorizes SAN URI spiffe://prod/ns/api before forwarding.',
-                  cost: 'TLS 1.3',
-                  kind: 'normal',
-                },
-                {
-                  from: 'pb',
-                  to: 'app',
-                  label: '4. Localhost Loopback Delivery',
-                  detail: 'App code stays TLS-unaware while every east-west hop is encrypted, authenticated, and traced.',
-                  kind: 'return',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Key Terms: xDS, SPIFFE &amp; mTLS
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>xDS (Extensible Discovery Service)</strong> is Envoy’s suite of dynamic gRPC APIs that push
+                  live ports, routing rules, healthy Pod IPs, and TLS keys into running proxies with zero restarts.{' '}
+                  <strong>SPIFFE (Secure Production Identity Framework for Everyone)</strong> assigns every workload a
+                  cryptographic URI name (e.g., <code>spiffe://prod/ns/api</code>) inside a short-lived X.509
+                  certificate called an <strong>SVID</strong>. Using these certificates,{' '}
+                  <strong>mTLS (Mutual TLS)</strong> makes <em>both</em> the client and server proxies verify each
+                  other’s identity before any application data flows.
+                </p>
+              </div>
+              <SequenceDiagram
+                title="Envoy xDS Config Streaming & SPIFFE SVID Mutual TLS Handshake"
+                actors={[
+                  { id: 'cp', label: 'Mesh Control Plane', sublabel: 'istiod / xDS + CA' },
+                  { id: 'pa', label: 'Proxy A (Client)', sublabel: 'spiffe://prod/ns/api' },
+                  { id: 'pb', label: 'Proxy B (Server)', sublabel: 'spiffe://prod/ns/pay' },
+                  { id: 'app', label: 'Payments App', sublabel: 'localhost:8080' },
+                ]}
+                steps={[
+                  {
+                    from: 'cp',
+                    to: 'pa',
+                    label: '1. xDS Stream (CDS/EDS/RDS/LDS)',
+                    detail: 'Pushes healthy backend pod IPs (Endpoint Discovery) + retry/timeout budgets over incremental gRPC.',
+                    cost: 'Async gRPC',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'cp',
+                    to: 'pb',
+                    label: '2. Secret Discovery (SDS) SVID',
+                    detail: 'Mints 24-hour X.509 SPIFFE Verifiable Identity Document (SVID) certs into proxy RAM—never written to disk.',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'pa',
+                    to: 'pb',
+                    label: '3. Mutual TLS (mTLS) Handshake',
+                    detail: 'Both proxies present X.509 SVIDs; Proxy B authorizes SAN URI spiffe://prod/ns/api before forwarding.',
+                    cost: 'TLS 1.3',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'pb',
+                    to: 'app',
+                    label: '4. Localhost Loopback Delivery',
+                    detail: 'App code stays TLS-unaware while every east-west hop is encrypted, authenticated, and traced.',
+                    kind: 'return',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice the four core <strong>Extensible Discovery Service (xDS)</strong> APIs in Envoy:
+                <strong>1. Walking through Steps 1–4:</strong> In Step 1, the control plane (e.g., <code>istiod</code>)
+                asynchronously streams routing rules and healthy backend IPs over gRPC to Proxy A. In Step 2, Secret
+                Discovery Service (SDS) rotates 24-hour SPIFFE SVID certificates directly in proxy memory. In Step 3,
+                Proxy A and Proxy B authenticate each other via TLS 1.3 mTLS and check authorization policies on the
+                SPIFFE URI before forwarding bytes over localhost in Step 4.
+              </p>
+              <p>
+                <strong>2. The four core xDS APIs:</strong>
               </p>
               <ul>
                 <li>
@@ -580,11 +683,12 @@ export const privateVpcAndServiceMeshTopic: Topic = {
                 </li>
                 <li>
                   <strong>CDS</strong> (Cluster Discovery Service): defines circuit breakers, outlier ejection, and load
-                  balancing algorithms (P2C least-request).
+                  balancing algorithms (Power-of-Two-Choices least-request).
                 </li>
                 <li>
                   <strong>EDS</strong> (Endpoint Discovery Service): streams real-time healthy Pod IPs as Kubernetes{' '}
-                  <code>EndpointSlices</code> change—preserving Static Stability if <code>istiod</code> restarts!
+                  <code>EndpointSlices</code> change—preserving <strong>Static Stability</strong> so live traffic keeps
+                  flowing using cached maps even if <code>istiod</code> restarts!
                 </li>
               </ul>
             </>
@@ -609,7 +713,7 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           id: 'sidecar-tcp-tax-vs-ebpf-ambient-mesh',
           title: 'The Sidecar TCP Tax vs. Cilium eBPF & Istio Ambient Mesh',
           subtitle:
-            'Eliminating four redundant TCP/IP traversals and per-pod Envoy memory overhead with kernel eBPF socket maps and split L4/L7 Ambient proxies',
+            'Eliminating four redundant TCP/IP traversals and per-pod Envoy RAM using kernel eBPF socket maps and Ambient proxies',
           tag: 'SOTA · 2024–2026 Dataplanes',
           fragments: 2,
           takeaway:
@@ -645,7 +749,7 @@ export const privateVpcAndServiceMeshTopic: Topic = {
                         tone: 'teal',
                       },
                     ]}
-                    footnote="Sidecar RAM scales linearly with total pod count (and xDS cluster size when sidecar scopes aren’t pruned); Ambient and eBPF dataplanes scale with node count and active L7-policy namespaces."
+                    footnote="A sidecar proxy runs a separate helper container inside every Pod, so RAM scales linearly with total pod count; Ambient and eBPF dataplanes scale with node count and active L7-policy namespaces."
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
@@ -654,15 +758,16 @@ export const privateVpcAndServiceMeshTopic: Topic = {
                       How eBPF &amp; Ambient Cut the Dataplane Tax
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      1. <strong>Cilium Extended Berkeley Packet Filter (eBPF):</strong> <code>sockops</code> and{' '}
-                      <code>sk_msg</code> attach to kernel socket lifecycle hooks, forwarding bytes directly between
-                      co-located pod socket queues and skipping <code>iptables</code> chain walks.
+                      1. <strong>Cilium eBPF (Extended Berkeley Packet Filter):</strong> Sandboxed programs run safely
+                      inside the Linux kernel. Using <code>sockops</code> and <code>sk_msg</code> socket hooks, eBPF
+                      splices bytes directly between co-located pod socket queues, skipping slow <code>iptables</code>{' '}
+                      chain walks and redundant TCP/IP traversals.
                     </p>
                     <p style={{ margin: '0.45rem 0 0', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      2. <strong>Istio Ambient Mesh (Graduated 2024):</strong> Decouples L4 zero-trust encryption into a
-                      lightweight per-node Rust Zero-Trust Tunnel (<code>ztunnel</code>) tunneling mutual TLS over
-                      HTTP-Based Overlay Network Environment (<strong>HBONE</strong>, HTTP/2 <code>CONNECT</code> on
-                      port 15008)—invoking heavy Envoy L7 <strong>Waypoint</strong> proxies only for namespaces with L7
+                      2. <strong>Istio Ambient Mesh (Graduated 2024):</strong> Separates L4 mTLS encryption into a
+                      lightweight per-node Rust Zero-Trust Tunnel (<code>ztunnel</code>) tunneling over HTTP-Based
+                      Overlay Network Environment (<strong>HBONE</strong>, HTTP/2 <code>CONNECT</code> on port
+                      15008)—invoking heavy Envoy L7 <strong>Waypoint</strong> proxies only for namespaces needing L7
                       retries, header routing, or Wasm filters.
                     </p>
                   </div>
@@ -671,12 +776,30 @@ export const privateVpcAndServiceMeshTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Operational Win Beyond RAM:</strong> Sidecars also cause container startup/shutdown races in
-              Kubernetes (application container starts before Envoy is ready, or Job containers hang forever because the
-              Envoy sidecar never exits). Moving L4 mTLS into a node-level <code>ztunnel</code> DaemonSet eliminates
-              sidecar lifecycle coupling and lets teams upgrade the mesh data plane without restarting application pods.
-            </p>
+            <>
+              <p>
+                <strong>1. Walking through Panel A vs. Panel B:</strong> In <strong>Panel A (Sidecar Mesh)</strong>,
+                every single Kubernetes Pod runs its own Envoy helper container. An RPC from App Pod A to App Pod B
+                gets hijacked by <code>iptables</code> into Sidecar Envoy A (TCP traversal #1), re-sent across the node
+                network (TCP #2), intercepted into Sidecar Envoy B (TCP #3), and looped back into App Pod B (TCP #4).
+                At 2,000 pods × ~80 MiB each, proxies alone burn <code>160 GiB</code> of RAM and add 1.5–3 ms to p99
+                tail latency.
+              </p>
+              <p>
+                <strong>2. How Panel B eliminates the waste:</strong> <strong>Cilium eBPF</strong> hooks socket sends
+                inside the kernel (<code>sockmap</code> / <code>sk_msg</code>) to bypass <code>iptables</code> and
+                duplicate loopback stacks. <strong>Istio Ambient Mesh</strong> replaces per-pod sidecars with a single
+                shared Rust <code>ztunnel</code> per node for L4 SPIFFE mTLS over HBONE, bringing in a shared Envoy L7{' '}
+                <strong>Waypoint</strong> proxy only when L7 traffic policies are configured.
+              </p>
+              <p>
+                <strong>3. Operational win beyond RAM:</strong> Sidecars also cause container startup and shutdown races
+                in Kubernetes—application containers fail when they start before Envoy is ready, and short-lived batch
+                or CronJob containers hang forever because the Envoy sidecar never exits. Moving L4 mTLS into a
+                node-level <code>ztunnel</code> DaemonSet eliminates sidecar lifecycle coupling and lets platform teams
+                upgrade the mesh data plane without restarting application pods.
+              </p>
+            </>
           ),
           terms: ['eBPF Socket Splice (sockops)', 'Istio Ambient Mesh (ztunnel / Waypoint)'],
           references: [
@@ -698,7 +821,7 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           id: 'cloud-lb-mesh-routing-lab',
           title: 'Interactive Lab: Cloud Load Balancing, CDN Caching & Service Mesh',
           subtitle:
-            'Predict at Step 0 before tracing L4 Maglev DSR, CDN query-string origin stampedes, PrivateLink vs. TGW CIDR collisions, and sidecar vs. eBPF/Ambient meshes',
+            'Predict at Step 0 before tracing Maglev DSR, CDN cache-key storms, PrivateLink vs. TGW routing, and sidecar vs. eBPF meshes',
           tag: 'Interactive Lab · Cloud Networking',
           fragments: 0,
           takeaway:
@@ -775,10 +898,36 @@ export const privateVpcAndServiceMeshTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              You now have the full-stack cloud networking mental model—from Anycast BGP and CDN Edge POPs down through
-              Maglev DSR, PrivateLink Hyperplane NAT, and eBPF/Ambient Kubernetes service meshes.
-            </p>
+            <>
+              <p>
+                <strong>Walkthrough of the 4 bottlenecks:</strong> Match each symptom directly to the mechanism that
+                eliminates it without breaking another invariant:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (a) fails all four:</strong> Keeping an L7 ALB proxy keeps all 50 Gbps egress flowing
+                  through user-space proxies; DNS TTL affects DNS lookup caching, not CDN URL cache keys; VPC Peering
+                  rejects overlapping <code>10.0.0.0/16</code> CIDRs; and adding a second sidecar doubles memory bloat.
+                </li>
+                <li>
+                  <strong>Option (b) fails all four:</strong> Publishing raw Pod IPs in GeoDNS breaks on pod churn;{' '}
+                  <code>Vary: *</code> tells caches that every request is uncacheable; a single TGW route table cannot
+                  route duplicate <code>10.0.0.0/16</code> CIDRs; and disabling TLS violates zero-trust security.
+                </li>
+                <li>
+                  <strong>Option (c) fails all four:</strong> Without DSR, return traffic still flows through the L4
+                  NLB; <code>Cache-Control: private</code> forbids shared CDN caching; IGW NAT leaves the private network;
+                  and sidecar <code>iptables</code> chains preserve the exact CronJob and RAM problem.
+                </li>
+                <li>
+                  <strong>Option (d) is correct:</strong> (1) Maglev + GRE DSR offloads the 50 Gbps egress path; (2)
+                  query-parameter allowlisting + Request Collapsing + Origin Shield reduces origin misses to O(1); (3)
+                  PrivateLink Hyperplane L4 NAT connects overlapping <code>10.0.0.0/16</code> customer VPCs privately
+                  and unidirectionally; and (4) Istio Ambient Mesh or Cilium eBPF provides SPIFFE mTLS with zero
+                  per-pod sidecar containers—saving ~220+ GiB RAM and fixing CronJob exits.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

@@ -71,8 +71,8 @@ function FaasExecutionModelsSvg() {
       </text>
 
       <rect x="28" y="188" width="368" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="212" y="206" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Zero thread-safety bugs; C = 3 burst needs 3 distinct sandboxes
+      <text x="212" y="206" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Zero thread-safety bugs; 3-req burst needs 3 sandboxes
       </text>
 
       {/* Right: Concurrent-Requests-per-Container (Cloud Run) */}
@@ -128,8 +128,8 @@ function FaasExecutionModelsSvg() {
       </text>
 
       <rect x="444" y="188" width="368" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="628" y="206" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        80x fewer cold starts for I/O-heavy HTTP APIs; requires thread safety
+      <text x="628" y="206" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Up to 80x fewer cold starts for I/O; needs thread safety
       </text>
     </svg>
   );
@@ -236,8 +236,8 @@ function SnapStartLifecycleSvg() {
       <text x="748" y="175" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Handler Invoked!
       </text>
-      <text x="748" y="193" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        24x faster than cold Init
+      <text x="748" y="193" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        24x faster than Init
       </text>
     </svg>
   );
@@ -310,13 +310,53 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'faas-request-per-sandbox-vs-concurrency',
           title: 'First Principles: The Function-as-a-Service (FaaS) Execution Contract',
           subtitle:
-            'Comparing Request-per-Sandbox isolation in Amazon Web Services (AWS) Lambda against Concurrent-Requests-per-Container scaling in Google Cloud Run',
+            'Comparing one-request-per-sandbox isolation (AWS Lambda) against multi-request containers (Google Cloud Run)',
           tag: 'Concept · FaaS Concurrency Models',
           fragments: 2,
           takeaway:
             'AWS Lambda binds 1 in-flight request to 1 Firecracker MicroVM (eliminating in-sandbox thread contention), whereas Google Cloud Run multiplexes M concurrent requests onto 1 container instance to amortize cold starts.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.45rem' }}>
+                  Zero-Jargon On-Ramp: Core Vocabulary for Topic 6.1
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                    gap: '0.4rem 1rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <div>
+                    <strong>FaaS (Function-as-a-Service):</strong> Cloud compute where you upload handler functions and pay per millisecond only while code executes, scaling to zero when idle.
+                  </div>
+                  <div>
+                    <strong>MicroVM:</strong> A stripped-down virtual machine (like AWS Firecracker) with its own isolated Linux kernel and memory that boots in ~125 ms instead of tens of seconds.
+                  </div>
+                  <div>
+                    <strong>Cold Start:</strong> The extra startup delay when no warm sandbox is waiting, forcing the platform to create, boot, and initialize a fresh sandbox before running your code.
+                  </div>
+                  <div>
+                    <strong>Init vs. Invoke:</strong> The two lifecycle phases of a sandbox—<strong>Init</strong> runs once per cold sandbox to load runtime and imports; <strong>Invoke</strong> runs your handler on each request.
+                  </div>
+                  <div>
+                    <strong>V8 Isolate:</strong> A lightweight sandbox inside Google’s V8 engine (used by Cloudflare Workers) that isolates each tenant’s heap inside one shared OS process in under 5 ms.
+                  </div>
+                  <div>
+                    <strong>Wasm (WebAssembly):</strong> A portable, memory-safe binary format that runs compiled Rust, C++, or Go code inside a V8 Isolate at near-native speed without a guest OS.
+                  </div>
+                  <div>
+                    <strong>SQS (Simple Queue Service):</strong> AWS’s managed message queue that buffers background work and triggers functions via pollers, retrying any message whose lease timer expires.
+                  </div>
+                  <div>
+                    <strong>DLQ (Dead-Letter Queue):</strong> A quarantine queue where repeatedly failing messages are moved after hitting a retry limit so poison pills stop blocking healthy traffic.
+                  </div>
+                </div>
+              </div>
               <FaasExecutionModelsSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -354,12 +394,24 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the concurrency contract shapes downstream infrastructure:
+                Walk through the diagram above from left to right to see how the concurrency contract shapes both
+                latency and downstream databases:
               </p>
               <ul>
                 <li>
+                  <strong>Panel A (Request-per-Sandbox in AWS Lambda):</strong> Three simultaneous requests arrive at{' '}
+                  <code>t = 0</code>. Because a Firecracker MicroVM handles strictly one in-flight request at a time,
+                  even though two warm MicroVMs are ready, Request #3 forces an immediate <strong>cold start</strong>{' '}
+                  (<code>+200–900 ms</code>). The upside is zero thread-safety bugs or noisy neighbors inside your code.
+                </li>
+                <li>
+                  <strong>Panel B (Multi-Concurrency in Cloud Run):</strong> All three I/O-bound requests enter the same
+                  warm container instance and multiplex over one async event loop or thread pool while awaiting database
+                  responses—producing zero extra cold starts until concurrency exceeds <code>M = 80</code>.
+                </li>
+                <li>
                   <strong>Connection Pool Explosion in Request-per-Sandbox:</strong> If a Lambda function scales to{' '}
-                  <code>2,000</code> concurrent MicroVMs and each opens a direct PostgreSQL TCP connection on boot, it
+                  <code>2,000</code> concurrent MicroVMs and each opens a direct PostgreSQL TCP connection on Init, it
                   exhausts <code>max_connections</code> immediately. Production architectures place an external proxy (
                   <code>RDS Proxy</code> / <code>PgBouncer</code>) or HTTP-stateless data API in front of relational
                   databases.
@@ -367,8 +419,8 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
                 <li>
                   <strong>Container Reuse Window:</strong> Both Lambda and Cloud Run keep warm sandboxes frozen (with{' '}
                   <code>cgroups</code> CPU throttled to 0%) for ~5–15 minutes after an invocation finishes. Global
-                  clients and parsed TLS certificates outside the handler persist across warm invokes—turning 200 ms
-                  requests into sub-10 ms warm calls.
+                  clients and parsed TLS certificates initialized outside the handler persist across warm invokes—turning
+                  200 ms cold requests into sub-10 ms warm calls.
                 </li>
               </ul>
             </>
@@ -387,7 +439,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'cold-start-lifecycle-and-littles-law',
           title: 'Cold-Start Anatomy: Control-Plane Init Phase vs. Invoke Phase & Little’s Law',
           subtitle:
-            'Tracing the end-to-end boot pipeline across Kernel-based Virtual Machine (KVM), Open Container Initiative (OCI) chunked images, and 99th-Percentile (P99) burst sizing',
+            'Tracing the boot pipeline from container chunk fetching to runtime Init, and sizing burst concurrency with Little’s Law',
           tag: 'Concept · Cold-Start Physics & Sizing',
           fragments: 0,
           takeaway:
@@ -468,20 +520,35 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic production traps live directly in this equation:
+                Follow the sequence diagram and Little’s Law derivation together to see where cold-start latency lives
+                and why it explodes under downstream stalls:
               </p>
               <ul>
                 <li>
-                  <strong>Virtual Private Cloud (VPC) Elastic Network Interface (ENI) Myth vs. Reality:</strong> Prior to
-                  2019, attaching a Lambda to a private VPC created a brand-new ENI per cold sandbox, adding{' '}
-                  <strong>10–15 seconds</strong>! Since AWS Hyperplane ENI sharing (2019+), VPC-attached Lambdas reuse
-                  pre-provisioned shared NAT/tunnel ENIs across functions in the same subnet/security group—cutting
-                  network attach overhead to ~10 ms.
+                  <strong>Reading the Boot Pipeline (Steps 1–5):</strong> Steps 1–3 belong to the cloud provider’s
+                  control plane and take a relatively fixed ~170–250 ms (leasing a slot, lazy-mounting 512 KiB image
+                  chunks, and booting the minimal KVM guest kernel). Step 4 (<strong>Init</strong>: 80 ms–6,000 ms) is
+                  controlled by your code—importing heavy SDKs or scanning a JVM classpath dominates cold starts before
+                  Step 5 (<strong>Invoke</strong>) can even begin.
                 </li>
                 <li>
-                  <strong>On-Demand OCI Chunking (ATC 2023):</strong> Most container images only read ~6% of their bytes
-                  during startup. AWS Lambda flattens OCI layers into content-addressed 512 KiB chunks cached across
-                  Availability Zones (AZs), cutting multi-GB container cold starts by ~10×.
+                  <strong>Reading the Little’s Law Derivation:</strong> Steady-state concurrency equals arrival rate
+                  times duration (<code>C = λ × D</code>). At <code>λ = 500 RPS</code> and <code>D = 0.12 s</code>, you
+                  need <code>60</code> sandboxes. If a slow database raises <code>D</code> 10× to <code>1.2 s</code>,
+                  concurrency jumps to <code>600</code>—forcing <code>540</code> simultaneous cold starts even though
+                  incoming traffic <code>λ</code> never increased!
+                </li>
+                <li>
+                  <strong>Virtual Private Cloud (VPC) Elastic Network Interface (ENI) Myth vs. Reality:</strong> Prior to
+                  2019, attaching a Lambda to a private VPC created a brand-new ENI per cold sandbox, adding{' '}
+                  <strong>10–15 seconds</strong>. Since AWS Hyperplane ENI sharing (2019+), VPC-attached Lambdas reuse
+                  pre-provisioned shared tunnel ENIs across functions in the same subnet/security group—cutting network
+                  attach overhead to ~10 ms.
+                </li>
+                <li>
+                  <strong>On-Demand OCI Chunking (ATC 2023):</strong> Most container images read only ~6% of their bytes
+                  at startup. Flattening layers into deduplicated, content-addressed 512 KiB chunks cached across
+                  Availability Zones (AZs) cuts multi-GB container cold starts by ~10×.
                 </li>
               </ul>
             </>
@@ -535,10 +602,36 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always remember: <strong>constant RPS does not mean zero cold starts!</strong> Any increase in downstream
-              execution time <code>D</code> linearly increases required concurrency <code>C = λ × D</code>.
-            </p>
+            <>
+              <p>
+                Step through the calculation and check why each option succeeds or fails:
+              </p>
+              <ul>
+                <li>
+                  <strong>Apply Little’s Law (C = λ × D):</strong> Before the stall, <code>400 RPS × 0.1 s = 40</code>{' '}
+                  warm sandboxes handle all traffic. When the PostgreSQL lock stretches duration to <code>1.5 s</code>,
+                  required concurrency jumps to <code>400 × 1.5 = 600</code> sandboxes—requiring{' '}
+                  <code>600 − 40 = 560</code> immediate cold boots.
+                </li>
+                <li>
+                  <strong>Why (b) is right:</strong> Each of those 560 fresh Firecracker MicroVMs runs its Init phase
+                  and opens a new database connection, multiplying pressure on the already-stalled PostgreSQL primary by
+                  15× unless protected by RDS Proxy, concurrency caps, or circuit breakers.
+                </li>
+                <li>
+                  <strong>Why (a) fails:</strong> AWS Lambda strictly enforces 1 in-flight request per MicroVM—it never
+                  auto-multiplexes 15 requests inside a single sandbox like Cloud Run.
+                </li>
+                <li>
+                  <strong>Why (c) fails:</strong> Constant RPS does <em>not</em> mean zero cold starts; slowing down{' '}
+                  <code>D</code> forces new sandboxes to spawn, and every cold sandbox still pays Init latency.
+                </li>
+                <li>
+                  <strong>Why (d) fails:</strong> FaaS platforms scale up to meet concurrency up to your account quota—they
+                  do not silently drop requests just because <code>D</code> exceeds 100 ms.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -563,7 +656,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'firecracker-snapstart-and-lazy-paging',
           title: 'Firecracker VM Memory Snapshots: SnapStart, userfaultfd & Cloned-State Hazards',
           subtitle:
-            'How Coordinated Restore at Checkpoint (CRaC), Checkpoint/Restore In Userspace (CRIU), and Amazon Simple Storage Service (S3) chunk caches collapse 5.8 s Init phases—and how stale Pseudo-Random Number Generator (PRNG) state breaks cloned MicroVMs',
+            'How lazy VM memory snapshots cut multi-second cold starts by 24x, and why cloned sandboxes must re-seed randomness and sockets',
           tag: 'Internals · VM Snapshot Restoration',
           fragments: 2,
           takeaway:
@@ -605,6 +698,22 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Trace the two rows of the SnapStart diagram to see how cold starts drop from ~5.8 s to ~240 ms:
+              </p>
+              <ul>
+                <li>
+                  <strong>Phase 1 (Publish-Time Snapshot, paid once):</strong> When you publish a version, AWS boots one
+                  MicroVM, runs the full ~5.8 s Init, invokes CRaC <code>beforeCheckpoint()</code> so your code closes
+                  network sockets, pauses the vCPUs, and saves encrypted 4 KiB memory pages into a chunked S3/NVMe cache.
+                </li>
+                <li>
+                  <strong>Phase 2 (Invoke-Time Restore, cloned N times):</strong> On a cold request, Firecracker loads
+                  only vCPU registers (~45 ms) and uses Linux <code>userfaultfd</code> to page in just the 15–30% of
+                  4 KiB memory pages the request touches—then calls <code>afterRestore()</code> before invoking your
+                  handler.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Cryptographic Nonce Reuse Across VM Clones">
                 In cryptographic protocols like AES-GCM or ECDSA, reusing the exact same PRNG state or nonce across two
                 cloned VMs allows an attacker to XOR ciphertexts and recover plaintext or private keys! Hypervisors
@@ -635,7 +744,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'v8-isolates-and-wasm-edge',
           title: 'V8 Isolates & WebAssembly (Wasm): Sub-5 ms Edge Compute (Cloudflare Workers)',
           subtitle:
-            'Multiplexing thousands of isolated JavaScript / Wasm heaps inside one warm Operating System (OS) process across 300+ global Points of Presence (POPs) with Central Processing Unit (CPU)-time billing',
+            'Packing thousands of JS and Wasm sandboxes into one warm process at global edge locations with CPU-only billing',
           tag: 'Internals · Isolate Sandboxing',
           fragments: 2,
           takeaway:
@@ -722,20 +831,24 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           notes: (
             <>
               <p>
-                Use this rule of thumb when choosing between <strong>Edge Isolates</strong> and{' '}
-                <strong>MicroVM / Container FaaS</strong>:
+                Notice the logarithmic scale in the chart above: moving from a cold JVM container (<code>5,800 ms</code>)
+                to SnapStart (<code>~220 ms</code>) is a 26× drop, and moving from SnapStart to a V8 Isolate (
+                <code>~4 ms</code>) is another 50× drop because there is zero guest OS or MicroVM boot. Use this rule
+                of thumb when choosing between <strong>Edge Isolates</strong> and <strong>MicroVM / Container FaaS</strong>:
               </p>
               <ul>
                 <li>
                   <strong>Choose V8 Isolates / Wasm (Cloudflare Workers, Fastly Compute, Deno Deploy):</strong> When logic
                   is latency-sensitive HTTP glue, auth, header rewriting, rate limiting, or streaming SSE/AI gateway
                   orchestration running at global POPs where <code>&lt; 5 ms</code> startup and zero I/O-wait billing
-                  matter.
+                  matter (you are billed only for active CPU milliseconds, not time spent awaiting upstream{' '}
+                  <code>fetch()</code>).
                 </li>
                 <li>
                   <strong>Choose Firecracker / Cloud Run:</strong> When workloads need native Linux shared libraries (
                   <code>ffmpeg</code>, <code>libpq</code>, headless Chromium, PyTorch/NumPy C extensions), POSIX{' '}
-                  <code>/tmp</code> scratch, or VPC-private database access.
+                  <code>/tmp</code> scratch, arbitrary <code>fork()</code>, or VPC-private database access—capabilities
+                  blocked inside V8’s Spectre-hardened sandbox.
                 </li>
               </ul>
             </>
@@ -754,7 +867,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'event-triggers-sqs-retry-and-quota-cliffs',
           title: 'Event-Driven Triggers: SQS Retry Amplification & Account Concurrency Exhaustion',
           subtitle:
-            'How Amazon Simple Queue Service (SQS) Event Source Mapping (ESM) pollers, VisibilityTimeout mismatches, Dead-Letter Queues (DLQs), and EventBridge retries starve synchronous Application Programming Interfaces (APIs)',
+            'How queue visibility timeouts, poison-pill retries, and uncapped async pollers can starve live synchronous APIs',
           tag: 'Internals · Async Failure Cascades',
           fragments: 0,
           takeaway:
@@ -799,6 +912,14 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Step through the four defensive patterns in the code walkthrough above: (1) initialize <code>DB_CONN</code>{' '}
+                at module scope so warm MicroVMs reuse connections, (2) check{' '}
+                <code>get_remaining_time_in_millis()</code> so slow batches abort before SQS’s lease expires, (3) guard
+                writes with DynamoDB <code>ConditionExpression</code> so duplicate deliveries safely acknowledge, and (4)
+                return <code>batchItemFailures</code> so one poison-pill message goes to the DLQ without forcing nine
+                healthy items to retry.
+              </p>
               <Callout kind="pitfall" title="The Regional Account Concurrency Exhaustion Outage">
                 Every AWS account shares a default regional Lambda concurrency pool (commonly <code>1,000</code>{' '}
                 concurrent sandboxes across <em>all</em> functions in that Region!). When an uncapped SQS ESM or
@@ -871,10 +992,36 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With FaaS sandboxes, snapshots, V8 isolates, and event-driven concurrency cliffs covered, Topic 5.2
-              tackles high-throughput <strong>Managed Batch Queues &amp; Distributed GPU Clusters</strong>.
-            </p>
+            <>
+              <p>
+                Break this scenario into its two independent failure mechanisms and verify why each option is right or
+                wrong:
+              </p>
+              <ul>
+                <li>
+                  <strong>Failure 1 — SnapStart Cloned Memory State:</strong> SnapStart snapshots post-Init RAM once and
+                  clones that memory across every cold start. Without an <code>afterRestore()</code> hook, every cloned
+                  MicroVM inherits the exact same PRNG seed (producing duplicate tokens) and dead/shared HTTPS sockets.
+                </li>
+                <li>
+                  <strong>Failure 2 — SQS Lease Mismatch &amp; Quota Exhaustion:</strong> Because{' '}
+                  <code>VisibilityTimeout (20 s) &lt; FunctionTimeout (60 s)</code>, SQS hands still-running messages to
+                  duplicate workers at <code>t = 20 s</code>. With no <code>MaximumConcurrency</code> cap, the ESM
+                  poller scales at <code>+60/min</code> until it consumes the regional 1,000-slot Lambda quota and
+                  starves synchronous APIs.
+                </li>
+                <li>
+                  <strong>Why (c) is right:</strong> It accurately names both the cloned PRNG/socket bug and the 20 s
+                  redelivery + regional quota exhaustion cascade.
+                </li>
+                <li>
+                  <strong>Why (a), (b), and (d) fail:</strong> SnapStart uses Firecracker MicroVMs and{' '}
+                  <code>userfaultfd</code> lazy paging (24× faster, not V8 Isolates or 5× slower as (a) and (b) claim),
+                  SQS retries after <code>VisibilityTimeout</code> instead of dropping messages (a), and AWS Lambda never
+                  executes inside Cloudflare V8 Isolates (d).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

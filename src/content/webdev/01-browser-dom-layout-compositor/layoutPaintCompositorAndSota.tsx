@@ -82,7 +82,7 @@ function PipelineStagesAndTriggersSvg() {
       <text x="99" y="67" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--text)">
         Mutated Property
       </text>
-      <text x="99" y="83" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+      <text x="99" y="83" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         Document Object Model (DOM)
       </text>
 
@@ -208,8 +208,8 @@ function ContainmentBoundarySvg() {
         A. Uncontained Tree: O(N) Dirty Propagation
       </text>
 
-      <rect x="147" y="46" width="120" height="26" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="207" y="63" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="122" y="46" width="170" height="26" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="207" y="63" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         &lt;body&gt; (Re-laid out!)
       </text>
 
@@ -218,8 +218,8 @@ function ContainmentBoundarySvg() {
         &lt;main&gt; (Dirty)
       </text>
 
-      <rect x="242" y="92" width="136" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="310" y="110" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="224" y="92" width="166" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="307" y="110" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         &lt;aside&gt; (Re-measured)
       </text>
 
@@ -243,8 +243,8 @@ function ContainmentBoundarySvg() {
         B. contain: strict &amp; content-visibility: auto
       </text>
 
-      <rect x="553" y="46" width="120" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="613" y="63" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="538" y="46" width="150" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="613" y="63" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         &lt;body&gt; (Clean ✓)
       </text>
 
@@ -266,14 +266,14 @@ function ContainmentBoundarySvg() {
       <text x="522" y="118" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
         size + layout + style + paint
       </text>
-      <rect x="450" y="128" width="144" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="522" y="149" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="444" y="128" width="156" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="522" y="149" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         .widget mutated (O(k))
       </text>
 
       {/* Off-screen content-visibility box */}
       <rect x="622" y="86" width="168" height="88" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="706" y="104" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="706" y="104" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         content-visibility: auto
       </text>
       <text x="706" y="124" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
@@ -349,7 +349,9 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Records vector draw commands (Display Lists: fill rect, border, text glyphs,{' '}
                       <code>box-shadow</code>), splits layers into 256×256 px tiles, and rasterizes pixels into GPU
-                      textures (via Skia / Ganesh / Graphite).
+                      textures via <strong>Skia</strong> (Chromium’s 2D graphics engine) using{' '}
+                      <strong>Ganesh</strong> (its traditional OpenGL/Vulkan backend) or <strong>Graphite</strong> (its
+                      modern Metal/Vulkan/Direct3D 12 GPU backend).
                     </p>
                   </div>
                 </Fragment>
@@ -371,9 +373,28 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how modern engines (Chromium Blink, Firefox WebRender, Safari WebKit) decouple{' '}
-                <strong>display-list painting</strong> from <strong>rasterization</strong> and{' '}
-                <strong>compositing</strong>:
+                Read the trigger matrix diagram from top to bottom and left to right across its five columns:
+              </p>
+              <ol>
+                <li>
+                  <strong>Row 1 (<code>left, top, width</code> — Panel 1):</strong> Changing box geometry triggers all
+                  five stages (<code>Style → Layout → Paint → Raster → Composite</code>) because shifting one box can
+                  reposition siblings and ancestors across the Main Thread.
+                </li>
+                <li>
+                  <strong>Row 2 (<code>color, box-shadow</code> — Panel 2):</strong> Geometry stays unchanged, so the
+                  engine marks <code>Layout</code> as <code>SKIP</code>, re-records Paint display lists, and has worker
+                  threads re-rasterize affected 256×256 px tiles via Skia (Ganesh or Graphite) before GPU compositing.
+                </li>
+                <li>
+                  <strong>Row 3 (<code>transform, opacity</code> — Panel 3):</strong> On a promoted compositor layer,
+                  both <code>Layout</code> and <code>Paint/Raster</code> stay <code>SKIP</code>—only a fast style
+                  update and GPU matrix/alpha blend run!
+                </li>
+              </ol>
+              <p>
+                Notice how modern engines (Chromium Blink, Firefox WebRender, Safari WebKit) decouple display-list
+                painting from rasterization and compositing:
               </p>
               <ul>
                 <li>
@@ -384,8 +405,8 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
                 <li>
                   <strong>The <code>will-change</code> / Layer Explosion pitfall:</strong> Promoting 500 cards with{' '}
                   <code>will-change: transform</code> allocates 500 separate GPU backing textures—consuming tens of
-                  megabytes of VRAM and creating overlapping-layer sorting overhead. Apply <code>will-change</code>{' '}
-                  sparingly!
+                  megabytes of <strong>Video RAM (VRAM)</strong> (dedicated GPU graphics memory) and creating
+                  overlapping-layer sorting overhead. Apply <code>will-change</code> sparingly!
                 </li>
               </ul>
               <Callout kind="pitfall" title="Invisible Layer Promotion Traps">
@@ -419,7 +440,7 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
           tag: 'Mechanism · Latency Profile',
           fragments: 0,
           takeaway:
-            'A 120 Hz ProMotion display leaves only 8.33 ms per frame—compositor-only transform/opacity updates stay under 1 ms, while Forced Synchronous Layout blows past 4× frame budgets.',
+            'A 120 Hz ProMotion (variable-refresh-rate) display leaves only 8.33 ms per frame—compositor-only transform/opacity updates stay under 1 ms, while Forced Synchronous Layout blows past 4× frame budgets.',
           visual: (
             <MetricChart
               title="Typical Frame Cost vs. Display Refresh Deadlines (1,200-Node Page)"
@@ -474,14 +495,32 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, browser overhead (input handling, compositing commit, IPC) leaves roughly{' '}
-                <strong>10–12 ms</strong> of usable Main Thread budget inside a <code>16.67 ms</code> 60 Hz frame—and
-                around <strong>5–6 ms</strong> on 120 Hz screens.
+                Read the chart bars from top to bottom against the two purple/teal refresh-deadline reference bars:
               </p>
+              <ul>
+                <li>
+                  <strong>Top two bars (Over Budget):</strong> A 40× <code>offsetHeight</code> thrash loop burns{' '}
+                  <code>67.5 ms</code> (dropping 4 consecutive 60 Hz frames), and animating <code>left/width</code>{' '}
+                  takes <code>21.9 ms</code>—missing the <code>16.67 ms</code> 60 Hz ceiling.
+                </li>
+                <li>
+                  <strong>Middle ceiling bars (60 Hz &amp; 120 Hz):</strong> In practice, browser overhead (input
+                  handling, compositor commit, and <strong>Inter-Process Communication (IPC)</strong>—message passing
+                  between the sandboxed renderer process and the GPU process) leaves only ~<strong>10–12 ms</strong> of
+                  usable Main Thread time inside a <code>16.67 ms</code> 60 Hz frame, and ~<strong>5–6 ms</strong> on
+                  120 Hz ProMotion displays.
+                </li>
+                <li>
+                  <strong>Bottom two bars (Under Budget):</strong> A paint-only update (<code>7.4 ms</code>) fits 60 Hz
+                  but already threatens 120 Hz, whereas a compositor-only <code>transform/opacity</code> update takes{' '}
+                  <code>0.8 ms</code>—an 80× speedup over thrashing (toggle the chart’s <code>Log₁₀</code> scale to
+                  inspect the gap).
+                </li>
+              </ul>
               <p>
                 That is why moving continuous animations (drawers, carousels, parallax, skeleton shimmers) from{' '}
-                <code>left/top/height</code> to <code>transform</code> and <code>opacity</code> is the single highest-leverage
-                rendering optimization on the web.
+                <code>left/top/height</code> to <code>transform</code> and <code>opacity</code> is the single
+                highest-leverage rendering optimization on the web.
               </p>
             </>
           ),
@@ -498,7 +537,7 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="lab-grid-2">
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Bad: Write–Read Interleaving (Thrashing)
                   </div>
@@ -519,7 +558,7 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
 }`}</code>
                   </pre>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Good: Batch Reads Before Writes (1 Layout)
                   </div>
@@ -595,7 +634,7 @@ cards.forEach((c, i) => {
                     state: {
                       NeedsStyleAndLayout: 'false (flushed synchronously!)',
                       SyncLayoutFlushes: '2 (→ N× in loop!)',
-                      MainThreadAction: 'Frame deadline blown (Long Task)',
+                      MainThreadAction: 'Frame deadline blown (Long Task > 50 ms)',
                     },
                   },
                 ]}
@@ -605,12 +644,29 @@ cards.forEach((c, i) => {
           notes: (
             <>
               <p>
-                Normally, the browser defers Style + Layout until the end of the frame (just before Paint), so 100
-                separate DOM writes coalesce into <strong>1</strong> Layout pass.
+                Compare the two code panels at the top with the five-step <code>StateTrace</code> directly beneath them:
               </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (Lazy Dirty Bit):</strong> Normally, writing <code>card.style.width</code> simply
+                  flips <code>NeedsStyleAndLayout = true</code> and defers Layout until frame end—so 100 consecutive
+                  writes in the <strong>Good</strong> panel coalesce into <strong>1</strong> Layout pass.
+                </li>
+                <li>
+                  <strong>Step 3 (First Forced Flush):</strong> In the <strong>Bad</strong> panel, reading{' '}
+                  <code>card.offsetHeight</code> while <code>NeedsStyleAndLayout</code> is <code>true</code> forces
+                  Blink to run Style + Layout <em>synchronously</em> inside JavaScript before returning the pixel integer.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (Repeating Thrash → Long Task):</strong> The next iteration writes{' '}
+                  <code>style.width</code> again, re-dirtying the tree right after the flush, and the next read forces
+                  a second reflow—repeating <code>N</code> times and creating a <strong>Long Task</strong> (any
+                  continuous main-thread task exceeding <code>50 ms</code>, which stalls user input).
+                </li>
+              </ol>
               <p>
-                <strong>Forced Synchronous Layout (FSL)</strong> breaks that batching whenever JavaScript reads a
-                live geometric property while the layout tree is dirty:
+                <strong>Forced Synchronous Layout (FSL)</strong> breaks batching whenever JavaScript reads any live
+                geometric property while the layout tree is dirty:
               </p>
               <ul>
                 <li>
@@ -648,6 +704,7 @@ cards.forEach((c, i) => {
           title: 'Diagnostic Check: Compositor-Only Animations vs. Layout Thrashing',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 2.2.1',
+          fragments: 0,
           takeaway:
             'Reading offsetHeight after a DOM style write triggers Forced Synchronous Layout; animating promoted transform/opacity skips both Layout and Paint.',
           visual: (
@@ -723,9 +780,9 @@ cards.forEach((c, i) => {
                     <div className="panel-box-title">1. The Four Containment Axes</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <code>contain: size</code> decouples box dimensions from children; <code>layout</code> traps float
-                      and reflow propagation; <code>style</code> scopes CSS counters; <code>paint</code> clips pixels at
-                      the border. Together: <code>contain: strict</code> (all four) or <code>content</code> (all except{' '}
-                      <code>size</code>).
+                      and reflow propagation; <code>style</code> scopes CSS counters (automatic numbering variables like{' '}
+                      <code>counter-increment</code>); <code>paint</code> clips pixels at the border. Together:{' '}
+                      <code>contain: strict</code> (all four) or <code>content</code> (all except <code>size</code>).
                     </p>
                   </div>
                 </Fragment>
@@ -754,33 +811,53 @@ cards.forEach((c, i) => {
                   </div>
                 </Fragment>
               </div>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">
+                  Engine Context: RenderingNG (Chromium’s Modular Rendering Pipeline)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <strong>RenderingNG</strong> is Chromium’s modern multi-stage rendering architecture built around
+                  immutable <strong>LayoutNG</strong> fragment trees and GPU-accelerated compositing. Because each
+                  contained subtree produces a self-contained, immutable fragment, RenderingNG can cache and reuse
+                  unchanged subtrees across frames—turning <code>contain: strict</code> and{' '}
+                  <code>content-visibility: auto</code> into constant-time boundary stops.
+                </p>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Before <code>contain</code> and <code>content-visibility</code>, rendering a 5,000-row chat transcript or
-                documentation page required either paying full initial Layout/Paint cost (hundreds of milliseconds) or
-                implementing complex JavaScript DOM-recycling virtualizers (which broke browser Find-in-Page and
-                screen-reader navigation).
+                Walk left-to-right across the two halves of <code>ContainmentBoundarySvg</code> above and connect them to
+                the three numbered cards:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong><code>contain: strict</code>:</strong> Equivalent to <code>size layout style paint</code>.
-                  Requires explicit width/height (or aspect-ratio) because the element ignores child intrinsic sizing.
-                  Ideal for dashboard widgets, Monaco editor panes, and independent feed cards.
+                  <strong>Side A (Uncontained Tree):</strong> Mutating <code>.card</code> text walks upward through{' '}
+                  <code>&lt;main&gt;</code> to <code>&lt;body&gt;</code> and sideways to <code>&lt;aside&gt;</code>,
+                  triggering an <code>O(N)</code> document-wide reflow.
                 </li>
                 <li>
-                  <strong><code>content-visibility: auto</code>:</strong> Lets the browser skip Layout and Paint for
-                  off-screen sections—often cutting initial rendering time by 5×–10× on long documents while still
-                  keeping nodes findable via <code>Ctrl+F</code> and anchor links.
+                  <strong>Side B Left (<code>contain: strict</code> — Panel 1):</strong> Equivalent to{' '}
+                  <code>size layout style paint</code>. Dirty propagation stops at the dashed containment boundary in{' '}
+                  <code>O(k)</code> time while <code>&lt;body&gt;</code> stays clean. It requires explicit width/height
+                  (or aspect-ratio) because the box ignores child intrinsic sizing—ideal for dashboard widgets and
+                  independent feed cards.
                 </li>
                 <li>
-                  <strong>Modern RenderingNG (Chromium) &amp; WebRender (Firefox):</strong> Pair containment with
-                  LayoutNG immutable fragment trees (enabling subtree fragment caching across frames) and GPU shader-driven
-                  display-list compositing.
+                  <strong>Side B Right (<code>content-visibility: auto</code> — Panels 2 &amp; 3):</strong> Skips
+                  Layout and Paint for off-screen sections (often cutting initial rendering time 5×–10× on long
+                  documents) while keeping DOM nodes searchable via <code>Ctrl+F</code> and screen readers. Pairing{' '}
+                  <code>contain-intrinsic-size</code> avoids <code>0 px</code> collapse and Cumulative Layout Shift
+                  (CLS).
                 </li>
-              </ul>
+              </ol>
+              <p>
+                Before <code>contain</code> and <code>content-visibility</code>, rendering a 5,000-row chat transcript
+                forced teams to build complex JavaScript DOM-recycling virtualizers that broke Find-in-Page. Today,
+                Chromium <strong>RenderingNG</strong> and Firefox <strong>WebRender</strong> pair CSS containment with
+                cached immutable fragments and GPU shader-driven display lists.
+              </p>
               <Callout kind="research" title="Always Pair content-visibility: auto With contain-intrinsic-size">
                 Use <code>contain-intrinsic-size: auto 480px;</code> so the engine uses <code>480px</code> before the
                 section is ever visited, then caches the real measured height once scrolled on-screen—preventing
@@ -835,7 +912,7 @@ cards.forEach((c, i) => {
                 {
                   label: 'content-visibility: auto Off-Screen Skipping',
                   tex: 'T_{\\text{initial}} \\approx \\alpha \\cdot N_{\\text{viewport}} \\quad \\text{with } \\text{VRAM}_{\\text{layer}} = W \\times H \\times 4\\text{ B}',
-                  note: 'Initial render scales only with visible viewport blocks N_viewport, while promoted GPU layers trade W×H×4 bytes of pixel texture memory for 0 ms transform/opacity updates.',
+                  note: 'Initial render scales only with visible viewport blocks N_viewport. Promoted GPU layers consume VRAM_layer (Video RAM per layer) = W × H × 4 B (layer width × height × 4 bytes per Red/Green/Blue/Alpha pixel) in exchange for ~0 ms Main-Thread transform/opacity updates.',
                 },
               ]}
             />
@@ -843,24 +920,34 @@ cards.forEach((c, i) => {
           notes: (
             <>
               <p>
-                Every optimization in this chapter maps directly to one term in these four equations:
+                Reveal each step of the <code>Derivation</code> above and match it directly to the chapter’s core levers:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Cut the factor of <code>N</code>:</strong> Batch DOM reads before writes (eliminating the outer
-                  <code>N</code>-iteration forced layout sum).
+                  <strong>Step 1 (<code>B_frame</code> — Refresh Deadline):</strong> Dividing <code>1000 ms</code> by
+                  display refresh rate <code>f_refresh</code> sets the hard ceiling: <code>16.67 ms</code> at 60 Hz and{' '}
+                  <code>8.33 ms</code> at 120 Hz.
                 </li>
                 <li>
-                  <strong>Shrink subtree size <code>k</code>:</strong> Add <code>contain: strict</code> (or{' '}
-                  <code>contain: layout paint</code>) on self-contained widgets and <code>content-visibility: auto</code>{' '}
-                  on off-screen sections.
+                  <strong>Step 2 (<code>T_thrash(N) = Θ(N²)</code> — Cut the factor of <code>N</code>):</strong> Inside
+                  an unbatched loop over <code>N</code> nodes, each write-then-read pair pays linear{' '}
+                  <code>T_style(N) + T_layout(N)</code> work. Batching all reads before writes eliminates the outer sum
+                  over <code>i = 1..N</code>, collapsing <code>N</code> flushes down to <code>1</code>.
                 </li>
                 <li>
-                  <strong>Zero out Layout &amp; Paint on animations:</strong> Animate <code>transform</code> /{' '}
-                  <code>opacity</code> on promoted GPU layers while keeping layer pixel area{' '}
-                  <code>W × H × 4 B</code> bounded!
+                  <strong>Step 3 (<code>T_contained(k)</code> — Shrink subtree size <code>k</code>):</strong> Adding{' '}
+                  <code>contain: strict</code> (or <code>contain: layout paint</code>) caps dirty traversal at the{' '}
+                  <code>k</code>-node widget subtree (<code>k ≪ N</code>) instead of re-measuring the full document.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 4 (<code>T_initial</code> &amp; <code>VRAM_layer</code> — Skip off-screen &amp; bound textures):</strong>{' '}
+                  <code>content-visibility: auto</code> restricts initial layout to <code>N_viewport</code> visible
+                  blocks, while animating <code>transform</code>/<code>opacity</code> keeps Main-Thread work near zero
+                  as long as promoted layer memory{' '}
+                  <code>VRAM_layer = W × H × 4 B</code> (width × height × 4 bytes per Red/Green/Blue/Alpha pixel) stays
+                  bounded.
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -875,7 +962,7 @@ cards.forEach((c, i) => {
         {
           id: 'browser-render-pipeline-lab',
           title: 'Interactive Lab: Browser Rendering Pipeline & Frame Budget Simulator',
-          subtitle: 'Predict at Step 0 before inspecting dirty bits, Main vs. GPU threads, and 60/120 Hz deadlines',
+          subtitle: 'Predict at Step 1 before inspecting dirty bits, Main vs. GPU threads, and 60/120 Hz deadlines',
           tag: 'Interactive Lab · Pipeline',
           fragments: 0,
           takeaway:
@@ -884,8 +971,8 @@ cards.forEach((c, i) => {
           notes: (
             <>
               <p>
-                Run all four presets from <strong>Step 0 (Inspect &amp; Predict)</strong> through{' '}
-                <strong>Step 3 (Frame Budget &amp; Verdict)</strong>:
+                Run all four presets from <strong>Step 1 (Inspect &amp; Predict)</strong> through{' '}
+                <strong>Step 4 (Frame Budget &amp; Verdict)</strong>:
               </p>
               <ol>
                 <li>
@@ -915,6 +1002,7 @@ cards.forEach((c, i) => {
           title: 'Diagnostic Check: contain: strict, content-visibility & RenderingNG',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 2.2.2',
+          fragments: 0,
           takeaway:
             'content-visibility: auto skips off-screen Layout and Paint while keeping DOM nodes searchable, and contain-intrinsic-size prevents 0 px collapse and CLS.',
           visual: (
@@ -952,7 +1040,8 @@ cards.forEach((c, i) => {
               <p>
                 Next, Chapter 3 examines JavaScript Execution Contexts, Closures, Promises, and UI Reactivity (Virtual DOM vs. Fine-Grained Signals), and Chapter 4 expands directly from the Main Thread frame budget into the{' '}
                 <strong>Browser Event Loop</strong> (Macrotasks vs. Microtasks vs. <code>requestAnimationFrame</code>)
-                and <strong>Core Web Vitals</strong> (<code>LCP</code>, <code>INP</code>, <code>CLS</code>)!
+                and <strong>Core Web Vitals</strong>: <strong>Largest Contentful Paint (LCP)</strong>,{' '}
+                <strong>Interaction to Next Paint (INP)</strong>, and <strong>Cumulative Layout Shift (CLS)</strong>!
               </p>
             </>
           ),

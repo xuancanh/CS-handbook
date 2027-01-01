@@ -142,7 +142,7 @@ function RelationalSchemaSvg() {
         strokeDasharray="5 3"
       />
       <polygon points="43,173 48,163 53,173" fill="var(--purple)" />
-      <rect x="196" y="182" width="236" height="22" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <rect x="180" y="182" width="268" height="22" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
       <text x="314" y="197" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         orders.user_id [FK] → users.user_id [PK]
       </text>
@@ -196,8 +196,8 @@ function ManyToManyAndSnapshotSvg() {
       <text x="22" y="25" fontSize="11" fontWeight="700" fill="var(--accent)">
         Many-to-Many (M:N) Modeling: Use a Join / Junction Table
       </text>
-      <text x="22" y="40" fontSize="9.6" fill="var(--text-muted)">
-        A product belongs to many categories, and a category holds many products — never store CSV lists in one cell (1NF).
+      <text x="22" y="40" fontSize="9.2" fill="var(--text-muted)">
+        Products ↔ categories is M:N — never pack CSV lists into one cell (1NF).
       </text>
 
       {/* products table */}
@@ -677,8 +677,8 @@ function WritePathArchitectureSvg() {
       <text x="342" y="30" fontSize="11.2" fontWeight="700" fill="var(--purple)">
         ① Transaction Manager — Coordinate Writers (Ch 6)
       </text>
-      <text x="342" y="48" fontSize="10" fill="var(--text-secondary)">
-        Acquires row lock / MVCC write version on user #42 so no concurrent worker causes a Lost Update.
+      <text x="342" y="48" fontSize="9.5" fill="var(--text-secondary)">
+        Acquires row lock / MVCC version on #42 to prevent Lost Updates.
       </text>
 
       {/* Arrow down to RAM zone */}
@@ -705,8 +705,8 @@ function WritePathArchitectureSvg() {
       <text x="412" y="136" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         WAL Buffer (In-RAM Log Tail)
       </text>
-      <text x="412" y="153" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        LSN 901: [Txn #1, p#41208, $500→$600] + [COMMIT]
+      <text x="412" y="153" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        Log Seq Num (LSN) 901: [Txn1, p#41208, 500→600]+COMMIT
       </text>
 
       {/* Arrows from RAM to SSD */}
@@ -911,12 +911,32 @@ export const dataModelsAndArchitectureTopic: Topic = {
           ),
           terms: ['Normalization', 'Update Anomaly', 'Insertion Anomaly', 'Deletion Anomaly'],
           notes: (
-            <p>
-              <strong>Normalization</strong> eliminates the three classic anomalies (Update, Insertion, Deletion)
-              by separating distinct entities so every mutable fact has one single source of truth. Next, we
-              formalize this intuition with Functional Dependencies, 1NF–BCNF, Many-to-Many Join Tables, and the
-              exact rule for when engineers intentionally denormalize.
-            </p>
+            <>
+              <p>
+                Walk through the 3-row <code>orders_flat</code> table above to see why duplicating customer attributes
+                inside every order causes all three classic database anomalies:
+              </p>
+              <ul>
+                <li>
+                  <strong>Update Anomaly:</strong> Alice’s email appears in both row <code>9001</code> and row{' '}
+                  <code>9002</code>. Editing one copy without updating every other copy creates contradictory data
+                  in the same table.
+                </li>
+                <li>
+                  <strong>Insertion Anomaly:</strong> Because customer columns live inside <code>orders_flat</code>,
+                  you have nowhere to store a newly signed-up user Carol until she places her first order.
+                </li>
+                <li>
+                  <strong>Deletion Anomaly:</strong> Bob only placed one order (<code>9003</code>). Deleting that
+                  canceled order accidentally deletes Bob’s name and email from your system too.
+                </li>
+              </ul>
+              <p>
+                <strong>Normalization</strong> eliminates all three anomalies by separating distinct entities:{' '}
+                <code>customers(id, name, email)</code> holds each user’s mutable facts in one authoritative row,
+                and <code>orders(order_id, customer_id, item)</code> points to it via a Foreign Key.
+              </p>
+            </>
           ),
         },
         {
@@ -1047,7 +1067,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
               />
               <Fragment index={1} focusMode="highlight">
                 <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                  <div className="panel-box" style={{ padding: '0.48rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.78rem', marginBottom: '0.18rem' }}>
                       3NF Definition (Preserves All FDs)
                     </div>
@@ -1057,7 +1077,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
                       candidate key). Always achievable losslessly + dependency-preservingly via Bernstein synthesis.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.48rem 0.65rem', borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.78rem', marginBottom: '0.18rem' }}>
                       BCNF Definition (Zero FD Redundancy)
                     </div>
@@ -1278,12 +1298,26 @@ export const dataModelsAndArchitectureTopic: Topic = {
           ),
           terms: ['Normalization', 'Join Table', 'Denormalization', 'Update Anomaly'],
           notes: (
-            <p>
-              Always ask one clarifying question before normalizing or duplicating a field:{' '}
-              <em>&quot;If this fact changes tomorrow, should past records change too, or stay frozen as they
-              were?&quot;</em> If they must change together, normalize. If they must stay frozen, capture a
-              snapshot at write time.
-            </p>
+            <>
+              <p>
+                Walk through why option A is the exact normalization boundary while B, C, and D break:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A works:</strong> Live mutable entities (<code>customers</code>, <code>products</code>,{' '}
+                  <code>categories</code>) belong in normalized 3NF tables joined by a{' '}
+                  <code>product_categories</code> junction table, so editing a customer address or product name
+                  updates one row. Meanwhile, <code>orders.shipping_address_snapshot</code> captures an immutable
+                  point-in-time fact at checkout.
+                </li>
+                <li>
+                  <strong>Why B, C, and D fail:</strong> Pure 3NF without a snapshot (B) retroactively alters past
+                  invoices whenever a user moves; comma-separated lists (C) violate 1NF and break Foreign Key checks;
+                  and copying full product catalogs into every customer document (D) creates massive write
+                  amplification on every price or title edit.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1383,7 +1417,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
           visual: (
             <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
               <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%', padding: '0.55rem 0.72rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)', height: '100%', padding: '0.55rem 0.72rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem' }}>
                     1. Set vs. Bag (Multiset) Algebra &amp; Codd&apos;s Limit
                   </div>
@@ -1397,8 +1431,8 @@ export const dataModelsAndArchitectureTopic: Topic = {
                         when rows satisfy both predicates!
                       </li>
                       <li>
-                        <strong>Codd&apos;s Completeness (1972):</strong> Pure Set RA <MathFormula tex="\equiv" /> Safe
-                        Tuple/Domain Relational Calculus <MathFormula tex="\equiv" /> First-Order Logic (FO).
+                        <strong>Codd&apos;s Completeness (1972):</strong> Pure Set Relational Algebra (RA) <MathFormula tex="\equiv" /> Safe
+                        Relational Calculus <MathFormula tex="\equiv" /> First-Order Logic (FO).
                       </li>
                       <li>
                         <strong>Aho–Ullman Limit (1979):</strong> FO/RA cannot express{' '}
@@ -1411,7 +1445,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
               </Fragment>
 
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%', padding: '0.55rem 0.72rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)', height: '100%', padding: '0.55rem 0.72rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.8rem' }}>
                     2. Kleene 3-Valued Logic (<MathFormula tex="K_3" />) for SQL NULL
                   </div>
@@ -1800,8 +1834,9 @@ export const dataModelsAndArchitectureTopic: Topic = {
                   Buffer.
                 </li>
                 <li>
-                  <strong>③ Flush WAL Sequentially (`fsync`) Before `COMMIT` Ack (Ch 7):</strong> Append the WAL
-                  Buffer sequentially to NVMe SSD and call <code>fsync()</code> before replying{' '}
+                  <strong>③ Flush WAL Sequentially (<code>fsync</code>) Before <code>COMMIT</code> Ack (Ch 7):</strong> Append the WAL
+                  Buffer sequentially to NVMe SSD (tagged with a monotonically increasing{' '}
+                  <strong>Log Sequence Number (LSN)</strong> like <code>901</code>) and call <code>fsync()</code> before replying{' '}
                   <code>COMMIT OK</code>. Because sequential appends are orders of magnitude faster than random
                   in-place overwrites across scattered table &amp; index files, commits stay fast AND survive
                   instant power loss. (And the <em>Write-Ahead</em> invariant guarantees a dirty page is never
@@ -1969,12 +2004,21 @@ export const dataModelsAndArchitectureTopic: Topic = {
           ),
           terms: ['OLAP', 'Column Store', 'Row Store', 'Run-Length Encoding (RLE)'],
           notes: (
-            <p>
-              With this foundation — ACID transactions, normal forms &amp; M:N join tables, declarative SQL,
-              OLTP vs. OLAP layouts, WAL + Buffer Pool write paths, and the 12-chapter roadmap — you are ready
-              for <strong>Chapter 2</strong>, where we master ER/EER schema modeling, relational calculi, 4NF/5NF,
-              analytical windows, recursion, and bitemporal schemas before opening the Storage Manager in Chapter 3.
-            </p>
+            <>
+              <p>
+                Option A captures the core storage-layout physics: in a row store, all 45 columns (~1.2 KiB per row)
+                live contiguously inside each 8 KiB page, so scanning 500M rows drags ~600 GiB off storage even
+                though the query only needs <code>day</code>, <code>region</code>, and <code>latency_ms</code>.
+              </p>
+              <p>
+                Why the distractors fail: (B) a non-covering secondary index on <code>(day, region)</code> still has
+                to chase millions of random table-heap pointers to read <code>latency_ms</code>; (C) the
+                Write-Ahead Log is a sequential crash-recovery journal, not an analytical scan file; and (D) even
+                multi-core parallel workers in PostgreSQL hit the exact same 600 GiB I/O ceiling when reading all 45
+                columns. With this foundation in place, you are ready for <strong>Chapter 2</strong> on relational
+                modeling, calculi, 4NF/5NF, SQL windows, and temporal schemas.
+              </p>
+            </>
           ),
         },
       ],

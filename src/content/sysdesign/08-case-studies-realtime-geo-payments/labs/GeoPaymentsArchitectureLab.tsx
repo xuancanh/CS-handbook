@@ -719,6 +719,62 @@ export function GeoPaymentsArchitectureLab() {
             )}
           </div>
         </div>
+
+        {/* Plain-English Lab Glossary */}
+        <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box-title">Lab Vocabulary Key (Plain-English Definitions)</div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: '0.4rem 0.9rem',
+              fontSize: '0.77rem',
+              lineHeight: 1.46,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <strong>Geohash-6:</strong> Rectangular spatial grid cell (~1.2 km × 0.6 km) encoded as a 6-character
+              string; opposite sides of a street can hash to different cells.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>H3 Res-8:</strong> Uber’s Resolution-8 hexagonal cell (~461 m edge, ~0.74 km²) where all 6
+              neighboring cells sit at identical center-to-center distance.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>kRing(1):</strong> H3 neighbor query returning 7 cells total (1 center hexagon + 6 surrounding
+              ring neighbors) to prevent boundary misses.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>SETNX / NX PX:</strong> Atomic Redis lease command (<code>NX</code> = set only if key does not
+              exist yet; <code>PX</code> = auto-expire in milliseconds, e.g., 15,000 ms).
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>BigInt Minor Units:</strong> Storing money as exact 64-bit integer cents (<code>$10.50</code> →{' '}
+              <code>1050</code>) instead of floating-point numbers to eliminate rounding drift.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>TPS:</strong> Transactions Per Second—committed payment capture writes per second hitting a ledger
+              row or sub-account shard.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>WAL fsync:</strong> Flushing the database Write-Ahead Log to durable disk before acknowledging a
+              commit (~2–4 ms serial bottleneck per contended row).
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>T+1 3-Way Recon:</strong> Next-business-day automated audit comparing (1) Internal Ledger, (2) PSP
+              Settlement report, and (3) Bank statement.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>SLO:</strong> Service Level Objective—target reliability/speed contract (here, end-to-end match or
+              capture latency under <code>100 ms</code>).
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>P99:</strong> 99th Percentile latency—the slowest latency bound experienced by 99% of requests
+              (only 1% of requests are slower).
+            </div>
+          </div>
+        </div>
       </div>
     </CustomLab>
   );

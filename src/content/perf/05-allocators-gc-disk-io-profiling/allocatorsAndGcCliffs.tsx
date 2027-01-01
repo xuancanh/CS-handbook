@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
 } from '@/primitives';
 
@@ -40,18 +41,18 @@ function SyscallVsUserAllocatorSvg() {
       <text x="283" y="85" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
         Kernel Virtual Memory (VM) Lock
       </text>
-      <text x="283" y="100" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Kernel tree + zero-fill + TLB shootdown
+      <text x="283" y="100" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        VMA lock + zero-fill + TLB flush
       </text>
 
       <rect x="30" y="126" width="352" height="62" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="206" y="146" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+      <text x="206" y="146" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
         120× slower + 4 KiB minimum granularity waste!
       </text>
-      <text x="206" y="163" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Allocating a 32 B node consumes a 4,096 B page (99.2% internal waste)
+      <text x="206" y="163" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        32 B node uses a full 4,096 B page (99.2% wasted!)
       </text>
-      <text x="206" y="178" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="206" y="178" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         munmap() triggers cross-core TLB shootdowns
       </text>
 
@@ -84,14 +85,14 @@ function SyscallVsUserAllocatorSvg() {
       </text>
 
       <rect x="436" y="126" width="354" height="62" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="613" y="146" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+      <text x="613" y="146" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         Zero syscalls on hot path · 15–25 CPU cycles
       </text>
-      <text x="613" y="163" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Size-segregated slabs keep internal waste bounded and pages hot in L1/L2
+      <text x="613" y="163" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Size-segregated slabs keep waste low &amp; L1/L2 hot
       </text>
-      <text x="613" y="178" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Batch return idle slabs to OS via madvise(MADV_DONTNEED)
+      <text x="613" y="178" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Batch return idle slabs via madvise(MADV_DONTNEED)
       </text>
     </svg>
   );
@@ -203,85 +204,85 @@ function TriColorSafepointSvg() {
       </text>
 
       <rect x="30" y="64" width="102" height="54" rx="7" fill="var(--bg-subtle)" stroke="var(--text)" strokeWidth="1.8" />
-      <text x="81" y="85" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
+      <text x="81" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         BLACK
       </text>
-      <text x="81" y="102" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-        Scanned; no Grey refs
+      <text x="81" y="102" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
+        Done; 0 Grey refs
       </text>
 
       <line x1="132" y1="91" x2="164" y2="91" stroke="var(--accent)" strokeWidth="1.8" />
       <polygon points="164,86 172,91 164,96" fill="var(--accent)" />
 
-      <rect x="174" y="64" width="102" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
-      <text x="225" y="85" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
+      <rect x="174" y="64" width="104" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
+      <text x="226" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
         GREY
       </text>
-      <text x="225" y="102" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
-        Marked; children pending
+      <text x="226" y="102" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Children pending
       </text>
 
-      <line x1="276" y1="91" x2="306" y2="91" stroke="var(--text-muted)" strokeWidth="1.8" />
+      <line x1="278" y1="91" x2="306" y2="91" stroke="var(--text-muted)" strokeWidth="1.8" />
       <polygon points="306,86 314,91 306,96" fill="var(--text-muted)" />
 
       <rect x="316" y="64" width="70" height="54" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" strokeWidth="1.6" />
-      <text x="351" y="85" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
+      <text x="351" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text-muted)">
         WHITE
       </text>
-      <text x="351" y="102" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+      <text x="351" y="102" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
         Unvisited
       </text>
 
       <rect x="30" y="132" width="356" height="52" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="208" y="151" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+      <text x="208" y="151" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
         Write Barrier Rule: NEVER allow BLACK → WHITE directly!
       </text>
-      <text x="208" y="168" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+      <text x="208" y="168" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         On pointer write *black_slot = white_obj, barrier shades target GREY
       </text>
 
       {/* Right: Safepoint TTSP */}
       <rect x="420" y="10" width="386" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11.5" fontWeight="700" fill="var(--warn)">
+      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--warn)">
         B. Time-to-Safepoint (TTSP) Tail Trap
       </text>
-      <text x="436" y="48" fontSize="9.6" fill="var(--text-muted)">
+      <text x="436" y="48" fontSize="9.2" fill="var(--text-muted)">
         Stop-The-World (STW) waits for the SLOWEST thread to poll
       </text>
 
       {/* Thread rows */}
-      <text x="436" y="76" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="436" y="76" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
         T0..T62
       </text>
       <rect x="498" y="62" width="44" height="18" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" />
       <rect x="544" y="62" width="244" height="18" rx="3" fill="var(--bg-subtle)" stroke="var(--border)" strokeDasharray="3 2" />
-      <text x="666" y="75" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="666" y="75" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         parked idle waiting on T63 (wasted!)
       </text>
 
-      <text x="436" y="106" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)" fontWeight="700">
+      <text x="436" y="106" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--danger)" fontWeight="700">
         T63 (slow)
       </text>
       <rect x="498" y="92" width="210" height="18" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="603" y="105" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="603" y="105" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
         uncounted loop / major fault
       </text>
       <rect x="710" y="92" width="78" height="18" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="749" y="105" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="749" y="105" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--purple)">
         GC STW
       </text>
 
       <line x1="498" y1="120" x2="710" y2="120" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="604" y="133" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="604" y="133" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         TTSP Wait = 14 ms (before GC even starts!)
       </text>
 
       <rect x="436" y="144" width="354" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="613" y="161" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--warn)">
-        Total Pause = TTSP (14 ms) + Actual GC Mark/Root Scan (0.8 ms)
+      <text x="613" y="161" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)">
+        Total Pause = TTSP (14 ms) + GC Root Scan (0.8 ms)
       </text>
-      <text x="613" y="175" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        Fix: loop-strip mining safepoints + avoid mmap page faults on heap threads
+      <text x="613" y="175" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Fix: loop-strip mining safepoints + avoid mmap page faults
       </text>
     </svg>
   );
@@ -326,7 +327,9 @@ export const allocatorsAndGcCliffsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. What Happens Inside a Naive mmap / munmap</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. What Happens Inside a Naive mmap / munmap
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Every <code>mmap()</code> traps from user mode into the Operating System (OS) kernel, acquires the
                       process Virtual Memory Area (VMA) lock, reserves <code>4 KiB</code>-aligned virtual pages, triggers
@@ -356,10 +359,19 @@ export const allocatorsAndGcCliffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Historically, early C allocators moved the heap break via <code>brk()</code>/<code>sbrk()</code>, which
-                created a single contiguous virtual address segment protected by one global mutex. Modern allocators
-                request large <code>2 MiB</code>–<code>4 MiB</code> chunks via <code>mmap()</code> and carve them into
-                reusable user-space slabs so kernel crossings happen once per tens of thousands of allocations.
+                Walk through the two panels in the diagram above: in <strong>Panel A</strong>, asking the Operating
+                System (OS) kernel directly for every small object via <code>mmap()</code> traps across the Ring 3 →
+                Ring 0 boundary, locks the process Virtual Memory Area (VMA) tree, zeroes a full <code>4,096 B</code>{' '}
+                page (wasting 99.2% of memory for a 32-byte node), and triggers cross-core Translation Lookaside Buffer
+                (TLB) shootdown interrupts when freed.
+              </p>
+              <p>
+                In <strong>Panel B</strong>, a user-space allocator like <code>jemalloc</code> or <code>tcmalloc</code>{' '}
+                calls <code>mmap()</code> once for a <code>2 MiB</code> arena chunk and slices it into size-segregated
+                slabs cached per thread (<code>tcache</code>)—turning 2 million allocations/sec from 4 full CPU cores into
+                3% of one core! Historically, early C allocators moved the single heap break via <code>brk()</code>/
+                <code>sbrk()</code> behind one global lock; modern allocators use per-thread and per-CPU caches so
+                threads rarely contend.
               </p>
             </>
           ),
@@ -495,10 +507,15 @@ export const allocatorsAndGcCliffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <code>1/(m+1) = 20%</code> worst-case bound predicts real savings: just past a
-                power-of-two boundary (like <code>65 B</code> or <code>68 B</code>) is the exact worst case for
-                power-of-two allocators (<code>~49%</code> waste), whereas geometric sub-classes cut that waste by more
-                than <code>3×</code>.
+                <strong>Walk through the math step by step:</strong> With pure power-of-two bins (64 B, 128 B, 256 B), a{' '}
+                <code>68 B</code> struct overflows the <code>64 B</code> bin and lands in <code>128 B</code>, leaving{' '}
+                <code>128 − 68 = 60 B</code> unused per object (<code>60 / 128 = 46.9%</code> internal fragmentation).
+              </p>
+              <p>
+                With <code>m = 4</code> geometric sub-classes inside the <code>[64, 128)</code> octave (spaced by{' '}
+                <code>64 / 4 = 16 B</code>: <code>64, 80, 96, 112 B</code>), <code>68 B</code> fits inside{' '}
+                <code>80 B</code>—wasting only <code>12 / 80 = 15.0%</code>, below the worst-case{' '}
+                <code>1 / (m + 1) = 20%</code> bound and saving <code>3.84 GB</code> across 80M structs!
               </p>
             </>
           ),
@@ -564,10 +581,18 @@ export const allocatorsAndGcCliffsTopic: Topic = {
           notes: (
             <>
               <p>
-                TCMalloc’s newer Linux optimization replaces <em>per-thread</em> caches with <em>per-CPU</em> caches
-                using Linux <strong>Restartable Sequences (<code>rseq</code>)</strong>: instead of storing a freelist for
-                each of 2,000 goroutines/threads, it stores one freelist per physical CPU core (e.g., 64 cores), cutting
-                idle cache memory by <code>30×</code> while still avoiding locks!
+                Walk through the 3 tiers in the diagram from left to right: <strong>Tier 1 (tcache)</strong> serves ~98%
+                of allocations in <code>12–20 ns</code> by popping a thread-local linked list with zero locks or atomic
+                Compare-And-Swap (CAS) instructions. When a bin runs empty, <strong>Tier 2 (Sharded Arena)</strong>{' '}
+                acquires a fine-grained bin lock to transfer a batch of 32–64 slots in <code>~60–140 ns</code>. Only when
+                arenas run out of slabs or purge idle memory does <strong>Tier 3 (OS Page Heap)</strong> issue{' '}
+                <code>mmap()</code> or <code>madvise(MADV_DONTNEED)</code>.
+              </p>
+              <p>
+                To cure the Tier 1 idle-memory bloat across 500+ threads, modern Google <code>tcmalloc</code> replaces{' '}
+                <em>per-thread</em> caches with <em>per-CPU</em> caches using Linux{' '}
+                <strong>Restartable Sequences (<code>rseq</code>)</strong>—keeping one freelist per physical CPU core
+                (e.g., 64 cores instead of 2,000 goroutines/threads) and shrinking idle cache RAM by <code>30×</code>!
               </p>
             </>
           ),
@@ -641,10 +666,17 @@ void fast_free(void *ptr, size_t size) {
           notes: (
             <>
               <p>
-                Notice line 18: <code>ptr_to_slab_arena(ptr)</code> aligns the pointer down to a slab boundary (e.g.,{' '}
-                <code>ptr &amp; ~(64 KiB - 1)</code> in <code>mimalloc</code>, or page-map radix lookup in{' '}
-                <code>jemalloc</code>/<code>tcmalloc</code>) so <code>free(ptr)</code> locates its owning slab metadata
-                in <code>O(1)</code> without storing a hidden header before every object!
+                Walk through lines 5–26 carefully: in <code>fast_alloc()</code> (lines 5–13), the hot path checks{' '}
+                <code>tcache_bins[cls]</code>, pops <code>head = head-&gt;next</code> in ~3 machine instructions, and
+                never touches a mutex or atomic instruction.
+              </p>
+              <p>
+                Now look at <code>fast_free()</code> (line 18): <code>ptr_to_slab_arena(ptr)</code> aligns the pointer
+                down to a slab boundary (e.g., <code>ptr &amp; ~(64 KiB - 1)</code> in <code>mimalloc</code>, or
+                page-map radix lookup in <code>jemalloc</code>/<code>tcmalloc</code>) so <code>free(ptr)</code> locates
+                its owning slab metadata in <code>O(1)</code> without storing an 8-byte header before every object. If
+                the freeing thread differs from the allocating thread (producer-consumer pattern), line 26 routes the
+                pointer back to the owner’s remote queue—avoiding unbounded per-thread RSS hoarding.
               </p>
             </>
           ),
@@ -821,10 +853,18 @@ void fast_free(void *ptr, size_t size) {
           notes: (
             <>
               <p>
-                A notorious JVM production incident is <code>TTSP</code> induced by memory-mapped I/O or uncounted{' '}
-                <code>int</code> loops: if Thread 63 reads a <code>MappedByteBuffer</code> that hits a major disk fault,
-                the OS puts Thread 63 to sleep inside the kernel while still marked “in Java code,” freezing all other
-                threads at the safepoint until disk I/O returns!
+                Walk through Panels A and B of the diagram above: in <strong>Panel A (Tri-Color Invariant)</strong>,
+                live objects start <strong>WHITE</strong> (unvisited), enter <strong>GREY</strong> when queued for
+                scanning, and turn <strong>BLACK</strong> once all outgoing pointers are scanned. If application code
+                mutates a BLACK object to point to a WHITE object while the collector runs concurrently, the GC could
+                miss the WHITE object and free live memory—so a compiler-inserted <strong>write barrier</strong> shades
+                that WHITE target GREY immediately.
+              </p>
+              <p>
+                In <strong>Panel B (Time-to-Safepoint, TTSP)</strong>, even concurrent collectors must briefly pause all
+                application threads to scan thread stacks. Because <code>T0..T62</code> wait idle until the single
+                slowest thread <code>T63</code> reaches a safepoint poll, an uncounted loop or a major page fault on a{' '}
+                <code>MappedByteBuffer</code> stalls all 64 cores for <code>14 ms</code> before GC work even begins!
               </p>
             </>
           ),
@@ -896,10 +936,19 @@ void fast_free(void *ptr, size_t size) {
           notes: (
             <>
               <p>
-                In Go 1.24+ and recent runtime work, reducing small-object scanning overhead (e.g., Green Tea GC research
-                and <code>GOMEMLIMIT</code> soft CPU-cap pacing) helps, but no collector can cheat physics: as{' '}
-                <code>GOMEMLIMIT − H_live → 0</code>, the work per allocated byte grows hyperbolically. Always size
-                memory limits for headroom!
+                Trace the 3-step derivation above with concrete numbers: suppose <code>H_live = 1.5 GiB</code> and{' '}
+                <code>GOMEMLIMIT = 3.6 GiB</code>. Normally <code>GOGC=100</code> gives <code>H_target = 3.0 GiB</code>{' '}
+                (<code>1.5 GiB</code> headroom). When <code>H_live</code> climbs to <code>3.3 GiB</code>,{' '}
+                <code>GOMEMLIMIT</code> clamps <code>H_target</code> to <code>3.6 GiB</code>, shrinking headroom{' '}
+                <MathFormula tex="\Delta H" /> from <code>1.5 GiB</code> down to <code>0.3 GiB</code>—triggering GC
+                cycles <code>5×</code> more often and forcing request goroutines into inline <strong>Mark Assist</strong>!
+              </p>
+              <p>
+                In Go 1.24+ and recent runtime improvements, reducing small-object scanning overhead and capping sudden
+                background spikes helps, yet no collector can beat the hyperbolic{' '}
+                <MathFormula tex="1 / (\text{GOMEMLIMIT} - H_{\text{live}})" /> wall. Meanwhile, JVM{' '}
+                <strong>Generational ZGC</strong> avoids multi-millisecond evacuation pauses via colored pointers and
+                concurrent load barriers—holding pauses under <code>0.2 ms</code> at ~5–10% extra CPU cost.
               </p>
             </>
           ),
@@ -978,6 +1027,12 @@ void fast_free(void *ptr, size_t size) {
           ),
           notes: (
             <>
+              <p>
+                Pair the native and managed CLI checklists side by side during live incidents: for C/C++/Rust services,
+                always verify whether RSS growth comes from leaked objects or stranded <code>ptmalloc2</code> arenas (
+                <code>/proc/&lt;pid&gt;/smaps_rollup</code> + <code>jeprof</code>); for Go/JVM services, inspect GC
+                logs before tuning flags so you distinguish <code>TTSP</code> stalls from Mark Assist CPU throttling.
+              </p>
               <Callout kind="production" title="Watch alloc_space vs. inuse_space in pprof">
                 A Go or JVM service can have tiny <code>inuse_space</code> (say <code>150 MiB</code>) while thrashing
                 P99 latency via huge <code>alloc_space</code> (<code>2 GiB/s</code> of short-lived JSON/protobuf
@@ -1028,9 +1083,16 @@ void fast_free(void *ptr, size_t size) {
           notes: (
             <>
               <p>
-                This exact pattern is one of the most common post-<code>GOMEMLIMIT</code> production outages: engineers
-                see sub-millisecond STW pauses and conclude GC isn’t the culprit, missing that{' '}
-                <strong>concurrent Mark Assist</strong> charges GC work directly onto request goroutine execution time!
+                <strong>Walk through the pacing numbers:</strong> With <code>H_live = 3.3 GiB</code> and{' '}
+                <code>GOMEMLIMIT = 3.6 GiB</code>, headroom <MathFormula tex="\Delta H" /> is just <code>300 MiB</code>.
+                At <code>400 MiB/s</code> allocation rate, Go must complete a full heap mark every{' '}
+                <code>300 / 400 = 0.75 s</code>—forcing request goroutines to pause and perform heap marking inline (
+                <strong>Mark Assist</strong>) before they are allowed to allocate!
+              </p>
+              <p>
+                This is why engineers looking only at sub-millisecond STW pauses (<code>0.35 ms</code>) miss the cliff:
+                Mark Assist charges GC CPU directly onto request goroutines without raising STW pause metrics, ruling out
+                Linux swap (Option A), OOM kills (Option B), and write-barrier cache misses (Option D).
               </p>
             </>
           ),

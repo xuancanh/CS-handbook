@@ -123,7 +123,7 @@ function HlcAndUncertaintySvg() {
         HLC RPC Trace: Fast Node A → Lagging Node B
       </text>
       <text x="199" y="42" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)" className="mono">
-        HLC = (l, c): l = max(wall, msg.l, prev.l); c++ if tied
+        Hybrid Logical Clock (l, c): l = max(wall, msg.l, prev.l); c++ on tie
       </text>
 
       <rect x="22" y="54" width="150" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -201,7 +201,7 @@ function HlcAndUncertaintySvg() {
         Ambiguous: Did T₁ (@ 108) happen BEFORE or AFTER T₂ (@ 100)?
       </text>
       <text x="436" y="165" fontSize="7.8" fill="var(--text-secondary)">
-        Fix: T₂ bumps its read timestamp → (108, 1) and performs a Read Restart!
+        Fix: T₂ bumps read ts → (108, 1) (after T₁) and performs a Read Restart!
       </text>
     </svg>
   );
@@ -311,8 +311,8 @@ function TidbHtapArchitectureSvg() {
 
       {/* Top Right: PD Central TSO */}
       <rect x="434" y="36" width="340" height="42" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="604" y="53" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--purple)">
-        Placement Driver (PD) — Centralized TSO + Scheduler
+      <text x="604" y="53" textAnchor="middle" fontSize="9.3" fontWeight="750" fill="var(--purple)">
+        Placement Driver (PD) — Timestamp Oracle (TSO)
       </text>
       <text x="604" y="68" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)" className="mono">
         Issues monotonic 64-bit start_ts &amp; commit_ts (1-DC Raft)
@@ -687,27 +687,30 @@ export const newsqlArchitecturesTopic: Topic = {
               <SpannerArchitectureSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Tablets &amp; Colossus + 2PL</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Data lives in range-partitioned LSM <strong>Tablets</strong> stored on <strong>Colossus</strong>{' '}
-                      (Google’s distributed filesystem). Read-write txns use <strong>Wound-Wait 2PL</strong>,
-                      buffer writes at client, then run 2PC across Paxos leaders.
+                      Data lives in range-partitioned <strong>LSM (Log-Structured Merge-Tree)</strong> Tablets stored on{' '}
+                      <strong>Colossus</strong> (Google’s distributed filesystem). Read-write txns use{' '}
+                      <strong>Wound-Wait 2PL (Two-Phase Locking)</strong>, buffer writes, then run{' '}
+                      <strong>Two-Phase Commit (2PC)</strong> over Multi-Paxos leaders.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Read-Only Snapshots</div>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Read-Only Snapshots (MVCC)</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      <strong>100% Lock-Free!</strong> Pick a safe read timestamp{' '}
-                      <MathFormula tex="s_{\text{read}}" /> and read from <em>any</em> up-to-date Paxos replica
-                      without touching the Lock Table or blocking writers!
+                      <strong>100% Lock-Free!</strong> Using <strong>MVCC (Multi-Version Concurrency Control)</strong>, a
+                      read-only query picks a safe timestamp <MathFormula tex="s_{\text{read}}" /> and reads from{' '}
+                      <em>any</em> up-to-date Paxos replica without touching the Lock Table!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Why Not Blocking?</div>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Why Non-Blocking 2PC?</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Both the participant’s <code>PREPARE</code> and the coordinator’s <code>COMMIT</code> are
-                      replicated to Paxos quorums — so single-server crashes never leave locks stranded!
+                      In classic 2PC, one coordinator crash blocks locks. Here, every participant’s{' '}
+                      <code>PREPARE</code> and coordinator’s <code>COMMIT</code> RPC (Remote Procedure Call) replicate to{' '}
+                      <strong>Multi-Paxos</strong> quorums — delivering global <strong>ACID</strong> (Atomicity,
+                      Consistency, Isolation, Durability)!
                     </div>
                   </div>
                 </div>
@@ -792,12 +795,23 @@ export const newsqlArchitecturesTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="panel-box" style={{ padding: '0.48rem 0.75rem', borderColor: 'var(--accent-border)' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
-                  Numerical Walkthrough (ε = 3 ms, 2ε = 6 ms): T₁ Finishes → Alice Texts Bob → T₂ Starts
+                  Numerical Walkthrough (<span style={{ textTransform: 'none' }}>ε = 3 ms, 2ε = 6 ms</span>): T₁ Finishes → Alice Texts Bob → T₂ Starts
                 </div>
-                <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                  1. <strong>T₁</strong> acquires 2PL locks &amp; starts commit at <code>TT=[100, 106]</code> → picks <code>s₁ = 106</code> (≥ max prepare_ts). &nbsp;
-                  2. <strong>Commit-Wait</strong> sleeps holding locks until <code>TT=[107, 113]</code> (<code>earliest=107 &gt; 106</code>), then releases locks &amp; ACKs Alice. &nbsp;
-                  3. <strong>T₂</strong> begins after ACK and starts commit at <code>TT=[108, 114]</code> → picks <code>s₂ = 114 &gt; 106</code>!
+                <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <div>
+                    1. <strong>T₁ Commit-Start</strong> (true time <MathFormula tex="t_{\text{abs}} = 103\text{ ms}" />, error{' '}
+                    <MathFormula tex="\pm 3\text{ ms}" />): <code>TT.now() = [100, 106]</code> → picks{' '}
+                    <code>s₁ = 106 ms</code> (≥ max <code>prepare_ts</code>).
+                  </div>
+                  <div>
+                    2. <strong>Commit-Wait (≤ 2ε = 6 ms)</strong>: holds 2PL locks until <code>earliest &gt; 106</code>{' '}
+                    (at <MathFormula tex="t_{\text{abs}} = 110\text{ ms}" />, <code>TT = [107, 113]</code>), then releases locks &amp; ACKs Alice.
+                  </div>
+                  <div>
+                    3. <strong>T₂ Starts After ACK</strong> (<MathFormula tex="t_{\text{abs}} \ge 110\text{ ms}" />):{' '}
+                    <code>TT.now() = [108, 114]</code> (<code>earliest &gt; 106</code>) → picks{' '}
+                    <code>s₂ = 114 &gt; 106 = s₁</code>!
+                  </div>
                 </div>
               </div>
               <Derivation
@@ -905,18 +919,19 @@ export const newsqlArchitecturesTopic: Topic = {
               <HlcAndUncertaintySvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       HLC Update Rule (Kulkarni et al., OPODIS 2014)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Running on standard <strong>NTP (Network Time Protocol)</strong> clocks, each node tracks{' '}
-                      <code>HLC = (l, c)</code>. On receiving an RPC with <MathFormula tex="(l_m, c_m)" />, it
-                      sets <MathFormula tex="l' = \max(\text{wall}, l, l_m)" /> and increments <MathFormula tex="c'" />{' '}
-                      if <MathFormula tex="l'" /> ties—guaranteeing monotonic causality without blocking!
+                      Running on standard <strong>NTP (Network Time Protocol)</strong> clocks, each node tracks a{' '}
+                      <strong>Hybrid Logical Clock</strong> <code>HLC = (l, c)</code>. On receiving an RPC with{' '}
+                      <MathFormula tex="(l_m, c_m)" />, it sets <MathFormula tex="l' = \max(\text{wall}, l, l_m)" />{' '}
+                      and increments <MathFormula tex="c'" /> if <MathFormula tex="l'" /> ties—guaranteeing monotonic
+                      causality without blocking!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.8rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Read Uncertainty vs. Spanner’s Commit-Wait
                     </div>
@@ -1108,24 +1123,26 @@ export const newsqlArchitecturesTopic: Topic = {
               </Fragment>
               <Fragment index={2}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.15rem' }}>
-                      Isolation Contrast: TiDB SI vs. Spanner/CRDB Serializability
+                      Isolation Contrast: TiDB SI vs. Spanner/CRDB SSI &amp; Serializability
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Unlike Spanner and CockroachDB (Serializable), TiDB defaults to <strong>Snapshot Isolation (SI)</strong>{' '}
-                      (Repeatable Read), which permits <strong>Write Skew</strong> (Ch. 6) unless you explicitly use{' '}
-                      <code>SELECT ... FOR UPDATE</code> pessimistic locking!
+                      Unlike Spanner and CockroachDB (full Serializability / stronger than{' '}
+                      <strong>SSI — Serializable Snapshot Isolation</strong>), TiDB defaults to{' '}
+                      <strong>Snapshot Isolation (SI)</strong> (Repeatable Read), which permits{' '}
+                      <strong>Write Skew</strong> unless you use <code>SELECT ... FOR UPDATE</code>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ padding: '0.52rem 0.75rem', borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.15rem' }}>
-                      3 Column Families, DeltaTree &amp; Raft Read Index
+                      Central TSO, Column Families &amp; TiFlash HTAP
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      PD’s centralized <strong>TSO (Timestamp Oracle)</strong> avoids clock skew inside one region.
                       RocksDB <strong>Column Families</strong> isolate Lock/Default/Write scans sharing one WAL.{' '}
-                      <strong>TiFlash</strong> converts Raft logs into a columnar <strong>DeltaTree</strong> engine
-                      and checks the leader’s <strong>Raft Read Index</strong> for strong HTAP freshness!
+                      <strong>TiFlash</strong> powers <strong>HTAP (Hybrid Transactional/Analytical Processing)</strong>{' '}
+                      via columnar <strong>DeltaTree</strong> + <strong>Raft Read Index</strong> freshness!
                     </div>
                   </div>
                 </div>
@@ -1294,23 +1311,23 @@ export const newsqlArchitecturesTopic: Topic = {
               <FoundationDbUnbundledSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.2rem' }}>
-                      Worked 2-Txn OCC Resolver Conflict Trace (5 s Window)
+                      Worked 2-Txn OCC (Optimistic Concurrency Control) Trace (5 s)
                     </div>
                     <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       1. <strong>T₁</strong> reads <code>k</code> @ <code>read_ver=100</code>, writes <code>k</code>, commits @ <code>commit_ver=105</code> → Resolver logs <code>k:105</code>.<br />
                       2. <strong>T₂</strong> read <code>k</code> @ <code>read_ver=101</code>, tries commit @ <code>106</code> → Resolver sees <code>105 ∈ (101, 106)</code> ⇒ <strong>ABORT T₂!</strong>
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
+                  <div className="panel-box" style={{ padding: '0.58rem 0.78rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
                       Production Pedigree &amp; Record Layer
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      FDB is an ultra-reliable ordered transactional KV core powering <strong>Apple CloudKit</strong>{' '}
-                      (billions of iCloud users via Record Layer), <strong>Snowflake</strong> (global metadata
-                      catalog), and <strong>Adobe / Tigris</strong>!
+                      <strong>FoundationDB (FDB)</strong> is an ultra-reliable ordered transactional KV core powering{' '}
+                      <strong>Apple CloudKit</strong> (billions of iCloud users via Record Layer),{' '}
+                      <strong>Snowflake</strong> (global metadata catalog), and <strong>Adobe / Tigris</strong>!
                     </div>
                   </div>
                 </div>
@@ -1488,7 +1505,7 @@ export const newsqlArchitecturesTopic: Topic = {
               <CalvinPipelineSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Calvin’s Core Trade-Off: Dependent Reads &amp; Recon
                     </div>
@@ -1497,21 +1514,21 @@ export const newsqlArchitecturesTopic: Topic = {
                       <strong>read/write key set upfront</strong>! What about{' '}
                       <code>UPDATE users SET tier='VIP' WHERE email='a@b.com'</code> (secondary index lookup)?
                       <br />
-                      <strong>Fix — Reconnaissance Read:</strong> Run a cheap pre-read to discover the PK{' '}
+                      <strong>Fix — Reconnaissance Read:</strong> Run a cheap pre-read to discover the Primary Key{' '}
                       <code>user_id=99</code>, submit <code>{'{email→99, user_id=99}'}</code> to the Sequencer,
                       and abort/retry only if the mapping changed before execution!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.82rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       SLOG (Ren et al., PVLDB 2019): Fixing Geo-Latency
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Vanilla Calvin requires a single global sequencing agreement across regions (~60–160 ms
-                      latency even for single-region writes!). <strong>SLOG</strong> assigns each data granule a{' '}
-                      <strong>Home Region</strong>: single-home transactions commit deterministically inside
-                      their local region in <strong>2 ms</strong>, while rare multi-home transactions use a
-                      global Paxos ordering layer!
+                      latency even for single-region writes!). <strong>SLOG (Serializable, Low-latency, Geo-replicated)</strong>{' '}
+                      assigns each data granule a <strong>Home Region</strong>: single-home transactions commit
+                      deterministically inside their local region in <strong>2 ms</strong>, while rare multi-home
+                      transactions use a global Paxos ordering layer!
                     </div>
                   </div>
                 </div>
@@ -1639,18 +1656,18 @@ export const newsqlArchitecturesTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.48rem 0.72rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--purple)', fontSize: '0.8rem', marginBottom: '0.15rem' }}>
-                  Amazon Aurora DSQL (2024–2025): Unbundled Active-Active Serverless Postgres
+                  Amazon Aurora DSQL (Distributed SQL, 2024–2025): Unbundled Serverless Postgres
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                   Stateless <strong>Firecracker Query Processors</strong> read local Storage at{' '}
-                  <strong>EC2 Time Sync</strong> (µs hardware clock) snapshots, validate WW conflicts at sharded{' '}
-                  <strong>OCC Adjudicators</strong>, and persist to a multi-region <strong>Journal</strong> — zero
-                  cross-WAN 2PL lock holding!
+                  <strong>AWS EC2 (Elastic Compute Cloud) Time Sync</strong> (µs hardware clock) snapshots, validate
+                  write-write (WW) conflicts at sharded <strong>OCC (Optimistic Concurrency Control) Adjudicators</strong>,
+                  and persist to a multi-region <strong>Journal</strong> — zero cross-WAN 2PL lock holding!
                 </div>
               </div>
 
               <StateTrace
-                title="Google F1 Online Schema Trace (2 Mixed Gateways: v1 Old vs. v2 New Index on `email`)"
+                title="Google F1 Online Schema Trace (2 Mixed Gateways: v1 Old vs. v2 New Index on email)"
                 columns={['Schema Phase / Gateway', 'Active Behavior (Row ID=7)', 'Invariant Check']}
                 steps={[
                   {
@@ -1777,7 +1794,7 @@ export const newsqlArchitecturesTopic: Topic = {
                   </tr>
                   <tr>
                     <td><strong>Aurora / AlloyDB / Neon</strong></td>
-                    <td className="mono">1 Writer + RO</td>
+                    <td className="mono">1 Writer + Read-Only</td>
                     <td>Full Local ACID</td>
                     <td style={{ color: 'var(--ok)' }}>1–3 ms · fast failover</td>
                     <td>Cloud Postgres; Neon CoW branching</td>
@@ -1790,11 +1807,11 @@ export const newsqlArchitecturesTopic: Topic = {
                     <td>Multi-tenant SaaS with shard key</td>
                   </tr>
                   <tr>
-                    <td><strong>Spanner / CockroachDB / YB</strong></td>
+                    <td><strong>Spanner / CockroachDB / YugabyteDB</strong></td>
                     <td className="mono" style={{ color: 'var(--ok)' }}>Linear + Auto-Split</td>
-                    <td style={{ color: 'var(--ok)', fontWeight: 700 }}>Global Serial.</td>
+                    <td style={{ color: 'var(--ok)', fontWeight: 700 }}>Global Serializability</td>
                     <td style={{ color: 'var(--warn)' }}>2 ms reg. · WAN global</td>
-                    <td>Global ledgers, GDPR geo-pin, RPO=0</td>
+                    <td>Global ledgers, GDPR geo-pin, RPO = 0 (zero data loss)</td>
                   </tr>
                   <tr>
                     <td><strong>Amazon Aurora DSQL</strong></td>
@@ -1806,7 +1823,7 @@ export const newsqlArchitecturesTopic: Topic = {
                   <tr>
                     <td><strong>TiDB + TiKV + TiFlash</strong></td>
                     <td className="mono" style={{ color: 'var(--ok)' }}>Linear (Multi-Raft)</td>
-                    <td style={{ color: 'var(--ok)' }}>Percolator SI</td>
+                    <td style={{ color: 'var(--ok)' }}>Percolator Snapshot Isolation</td>
                     <td>2–8 ms (1 region)</td>
                     <td>MySQL scale + real-time HTAP</td>
                   </tr>

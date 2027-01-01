@@ -243,6 +243,82 @@ function ComputeSpectrumSvg() {
   );
 }
 
+function NitroOffloadPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison of traditional host-CPU hypervisor I/O emulation versus AWS Nitro PCIe card offload"
+    >
+      <rect x="8" y="8" width="402" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="24" y="30" fontSize="11" fontWeight="700" fill="var(--warn)">
+        A. Legacy Host-CPU Hypervisor (15–30% CPU Tax)
+      </text>
+      <rect x="24" y="44" width="370" height="46" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="209" y="64" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+        Tenant Virtual Machines (Guest OS + Apps)
+      </text>
+      <text x="209" y="80" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Loses ~20% of host CPU cores &amp; cache to I/O traps
+      </text>
+      <rect x="24" y="104" width="370" height="52" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="209" y="125" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
+        Host CPU Runs Virtual NIC, Disk &amp; Firewall Software
+      </text>
+      <text x="209" y="142" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Every packet/disk I/O traps from VM → Host Hypervisor
+      </text>
+      <rect x="24" y="168" width="370" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="209" y="186" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Dumb Physical NIC + Local Disk
+      </text>
+
+      <rect x="430" y="8" width="402" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="446" y="30" fontSize="11" fontWeight="700" fill="var(--ok)">
+        B. AWS Nitro Hardware Offload (&lt; 1% Host Tax)
+      </text>
+      <rect x="446" y="44" width="370" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="631" y="66" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+        Tenant VMs Receive ~99%+ of Host CPU &amp; RAM
+      </text>
+      <text x="631" y="83" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Direct hardware queues via thin KVM hypervisor
+      </text>
+      <rect x="446" y="114" width="116" height="82" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="504" y="138" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--teal)">
+        Nitro VPC Card
+      </text>
+      <text x="504" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Packet routing
+      </text>
+      <text x="504" y="170" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        &amp; Security Groups
+      </text>
+      <rect x="573" y="114" width="116" height="82" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="631" y="138" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+        Nitro EBS Card
+      </text>
+      <text x="631" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Network disk
+      </text>
+      <text x="631" y="170" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        as NVMe drive
+      </text>
+      <rect x="700" y="114" width="116" height="82" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="758" y="138" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
+        Nitro Security
+      </text>
+      <text x="758" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Hardware Root
+      </text>
+      <text x="758" y="170" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        of Trust &amp; Boot
+      </text>
+    </svg>
+  );
+}
+
 const CLOUD_INSPECT_BASH = `# 1. Verify physical AZ IDs across accounts (logical names are randomized!)
 aws ec2 describe-availability-zones --region us-east-1 \\
   --query "AvailabilityZones[].{Logical:ZoneName,Physical:ZoneId,State:State}"
@@ -414,12 +490,34 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This elementary algebra explains why nearly every production multi-AZ Kubernetes cluster, cache tier, and
-              stateless API fleet deploys across <strong>3 Availability Zones</strong> rather than 2: 3 AZs drop
-              single-fault headroom cost from <code>+100%</code> to <code>+50%</code>, while 4 AZs drop it further to{' '}
-              <code>+33%</code>.
-            </p>
+            <>
+              <p>
+                <strong>Walk through the four algebraic steps above:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Steady-state load):</strong> With peak traffic <code>D_peak</code> split evenly
+                  across <code>N</code> AZs, each AZ normally handles <code>D_peak / N</code> while provisioning{' '}
+                  <code>c_az</code> units of capacity.
+                </li>
+                <li>
+                  <strong>Step 2 (Failure constraint):</strong> When 1 AZ goes offline and the Control Plane is frozen,
+                  the remaining <code>(N − 1)</code> AZs must carry <code>100%</code> of <code>D_peak</code>{' '}
+                  immediately, forcing <code>c_az &gt;= D_peak / (N − 1)</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (Total capacity &amp; max utilization):</strong> Multiplying by all <code>N</code> AZs
+                  gives total fleet capacity <code>C_total = [N / (N − 1)] × D_peak</code> and caps safe steady-state
+                  utilization at <code>u_max = (N − 1) / N</code>.
+                </li>
+                <li>
+                  <strong>Step 4 (2 AZs vs. 3 AZs):</strong> For <code>D_peak = 120</code> nodes, 2 AZs force you to run
+                  <code>240</code> nodes (<code>+100%</code> spare reserve, 50% max utilization), whereas 3 AZs drop total
+                  capacity to <code>180</code> nodes (<code>+50%</code> spare reserve, 66.7% max utilization)—saving
+                  25% of total infrastructure spend.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -488,33 +586,54 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Contrast Step 3 with a tightly packed <code>92%</code> fleet: without N+1 headroom, AZ-b and AZ-c jump to{' '}
-              <code>138%</code> offered load at T+8s, queues overflow, health-check endpoints time out, and the Load
-              Balancer marks <em>all three AZs</em> unhealthy!
-            </p>
+            <>
+              <p>
+                <strong>Step-by-step walkthrough of the outage trace above:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>T+0s (Healthy baseline):</strong> 180 pre-warmed nodes (60 per AZ) sit at 58% utilization—well
+                  below the <code>66.7%</code> 3-AZ Static Stability limit.
+                </li>
+                <li>
+                  <strong>T+2s (Dual fault):</strong> AZ-a loses utility power at the exact moment fleet-wide retry
+                  storms overwhelm the regional EC2 Control Plane (<code>RunInstances</code> returns 503). Any architecture
+                  depending on Auto Scaling to boot replacement VMs is now stranded.
+                </li>
+                <li>
+                  <strong>T+8s &amp; T+30s (Pure Data-Plane recovery):</strong> Local Load Balancer health checks mark
+                  AZ-a unreachable and drain traffic onto the surviving 120 nodes in AZ-b and AZ-c. Utilization rises to{' '}
+                  <code>87%</code>—high, yet safely below 100%—with zero Control-Plane API calls.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="The 92% Utilization Collapse">
+                Contrast Step 3 with a tightly packed <code>92%</code> fleet: losing 1 AZ sends AZ-b and AZ-c to{' '}
+                <code>138%</code> offered load, queues overflow, health checks time out, and the Load Balancer marks{' '}
+                <em>all three AZs</em> unhealthy!
+              </Callout>
+            </>
           ),
         },
         {
           id: 'shared-responsibility-security-model',
-          title: 'Shared Responsibility Security Model & Common Cloud Breach Vectors',
-          subtitle:
-            'Provider "Security OF the Cloud" vs. Customer "Security IN the Cloud" — Identity and Access Management (IAM) & Instance Metadata Service (IMDSv2)',
+          title: 'Shared Responsibility Model (SRM) & Common Cloud Breach Vectors',
+          subtitle: 'Provider Security OF the Cloud vs. Customer Security IN the Cloud across IAM and IMDSv2',
           tag: 'Internals · Security Boundary',
           fragments: 2,
           takeaway:
-            'Cloud providers secure physical racks, fiber, and the Nitro/KVM hypervisor; customers own Identity and Access Management (IAM) least privilege, network rules, Key Management Service (KMS) policies, and application security.',
+            'Under the Shared Responsibility Model (SRM), providers secure racks, fiber, and the Nitro/KVM hypervisor; customers own IAM least privilege, Security Groups, KMS keys, and IMDSv2.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <SharedResponsibilitySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Dynamic Boundary Across IaaS → SaaS</div>
+                    <div className="panel-box-title">1. SRM Boundary Across IaaS → SaaS</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      In <strong>IaaS</strong>, you patch the guest Linux kernel and configure Security Groups. In{' '}
-                      <strong>PaaS/FaaS</strong>, the provider patches the OS—but <strong>IAM permissions</strong>,{' '}
-                      <strong>KMS encryption</strong>, and <strong>public bucket ACLs</strong> remain 100% yours.
+                      Under the <strong>Shared Responsibility Model (SRM)</strong>, in <strong>IaaS</strong> you patch
+                      the guest Linux kernel and configure Security Groups. In <strong>PaaS/FaaS</strong>, the provider
+                      patches the OS—but <strong>Identity and Access Management (IAM)</strong> permissions,{' '}
+                      <strong>Key Management Service (KMS)</strong> encryption, and public bucket ACLs remain 100% yours.
                     </p>
                   </div>
                 </Fragment>
@@ -525,9 +644,9 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       In the 2019 Capital One breach, an attacker exploited a Server-Side Request Forgery (
-                      <strong>SSRF</strong>) bug to query <code>169.254.169.254</code> (IMDSv1) and steal an
-                      over-privileged IAM role. <strong>IMDSv2</strong> stops this by requiring a{' '}
-                      <code>PUT</code> session token and <code>hop-limit=1</code>.
+                      <strong>SSRF</strong>) bug to query <code>169.254.169.254</code> (Instance Metadata Service v1,{' '}
+                      <strong>IMDSv1</strong>) and steal an over-privileged IAM role. <strong>IMDSv2</strong> stops this
+                      by requiring a <code>PUT</code> session token and <code>hop-limit=1</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -537,8 +656,10 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Hypervisor escapes are extraordinarily rare; over 95% of cloud security incidents occur inside the
-                customer&apos;s half of the Shared Responsibility boundary:
+                <strong>Reading the Shared Responsibility Model (SRM) diagram above:</strong> The bottom green layer is
+                <em>Security OF the Cloud</em> (physical biometrics, guards, Nitro hardware root-of-trust, and the KVM
+                hypervisor managed by the cloud provider). The top blue layer is <em>Security IN the Cloud</em>—over 95%
+                of cloud data breaches occur here through customer misconfiguration rather than hypervisor escapes.
               </p>
               <ul>
                 <li>
@@ -546,14 +667,14 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
                   single compromised container or SSRF bug into full data exfiltration.
                 </li>
                 <li>
-                  <strong>Defense-in-Depth Checklist:</strong> Enforce IMDSv2 (<code>http-tokens=required</code>),
-                  block public S3 access at the AWS Organization level, isolate workloads in private subnets, and audit
-                  IAM policies with automated analyzers (Ch 8–9).
+                  <strong>Defense-in-Depth Checklist:</strong> Enforce <code>IMDSv2</code> (
+                  <code>http-tokens=required</code>), block public S3 access at the Organization level, isolate workloads
+                  in private VPC subnets, and audit IAM policies continuously (Chapters 8–9).
                 </li>
               </ul>
             </>
           ),
-          terms: ['Shared Responsibility Model', 'Instance Metadata Service (IMDSv2)'],
+          terms: ['Shared Responsibility Model (SRM)', 'Instance Metadata Service (IMDSv2)'],
           references: [
             {
               label: 'AWS Shared Responsibility Model',
@@ -601,11 +722,26 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how Static Stability and Shared Responsibility work together: clean fault isolation prevents
-              cascading outages, while IMDSv2 + least-privilege IAM contains blast radius if an app process is
-              compromised.
-            </p>
+            <>
+              <p>
+                <strong>Step-by-step check against Static Stability and SRM:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option A works:</strong> With <code>N = 3</code> AZs, the static-stability ceiling is{' '}
+                  <code>u_max = (3 − 1) / 3 = 66.7%</code>. If one AZ fails while the Control Plane is down, Data-Plane
+                  health checks eject the dead AZ and the surviving 2 AZs run cleanly at{' '}
+                  <code>66.7% × 1.5 = 100%</code> without launching a single new instance. Meanwhile, enforcing IMDSv2
+                  (<code>PUT</code> session tokens) and least-privilege IAM fulfills your SRM duties.
+                </li>
+                <li>
+                  <strong>Why Options B, C, and D fail:</strong> Two AZs at 85% CPU jump to 170% load on 1-AZ loss and
+                  Nitro does not inspect Layer-7 SSRF URLs (B); 3 AZs at 90% jump to 135% load and calling Route 53 APIs
+                  reintroduces a Control-Plane dependency (C); and PaaS RDS never covers your web application’s IAM role
+                  or SSRF bugs (D).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -628,8 +764,7 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
         {
           id: 'compute-isolation-spectrum',
           title: 'The Compute Spectrum: Bare Metal vs. VMs vs. Containers vs. MicroVMs',
-          subtitle:
-            'Hardware Kernel-based Virtual Machine (KVM + Extended Page Tables, EPT) vs. shared-kernel Linux namespaces/cgroups v2 vs. minimal Rust MicroVMs (Firecracker)',
+          subtitle: 'Comparing hardware KVM/EPT isolation, shared-kernel OCI containers, and Firecracker MicroVMs',
           tag: 'Internals · Compute Isolation',
           fragments: 2,
           takeaway:
@@ -710,6 +845,70 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
           ],
         },
         {
+          id: 'nitro-virtualization-offload-primer',
+          title: 'First Principles: Nitro Virtualization Offload & Eliminating Host CPU Tax',
+          subtitle: 'Why hyperscalers move virtual networking, storage, and root-of-trust onto PCIe offload cards',
+          tag: 'Internals · Virtualization Offload',
+          fragments: 2,
+          takeaway:
+            'Traditional hypervisors spend 15–30% of host CPU emulating virtual NICs and disks; AWS Nitro offloads VPC, EBS, and security onto dedicated PCIe cards so guests reclaim ~99%+ of host compute.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <NitroOffloadPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      1. Why Legacy Hypervisors Tax Host Cores
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Even when CPU instructions run natively on Intel VT-x/AMD-V, a software{' '}
+                      <strong>Virtual Machine Monitor (VMM)</strong> on the host CPU still intercepts network packets and
+                      disk I/O to enforce VPC firewalling and encryption—stealing 15–30% of cores and causing noisy-neighbor
+                      cache jitter.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Dedicated PCIe Cards (AWS Nitro Model)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>AWS Nitro</strong> moves VPC packet routing, Elastic Block Store (<strong>EBS</strong>)
+                      network disks, and motherboard security verification onto independent <strong>PCIe</strong>{' '}
+                      (Peripheral Component Interconnect Express) offload chips. The host hypervisor stays under 1% CPU,
+                      giving even multi-tenant VMs near-bare-metal speed (explored down to IOMMU &amp; Geneve in Ch 2).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Walk through the left vs. right side of the diagram above:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Legacy Host-CPU Hypervisor):</strong> Every time a tenant VM sends a network packet
+                  or writes a disk block, execution traps out of the guest into host hypervisor software running on the
+                  same physical CPU sockets. One packet-flooding neighbor burns host CPU cycles and L3 cache lines
+                  belonging to every VM on that server.
+                </li>
+                <li>
+                  <strong>Panel B (AWS Nitro Hardware Offload):</strong> Dedicated PCIe cards sit alongside the CPU: the
+                  <em>Nitro VPC Card</em> handles virtual subnet routing and Security Groups, the <em>Nitro EBS Card</em>{' '}
+                  presents remote replicated disks as standard local NVMe drives, and the <em>Nitro Security Chip</em>{' '}
+                  locks firmware boot. Chapter 2 unpacks the exact SR-IOV, IOMMU, and Geneve wire mechanics underneath.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['AWS Nitro System', 'Hypervisor Tax'],
+        },
+        {
           id: 'compute-overhead-benchmarks',
           title: 'Compute Startup Latency & Memory Overhead Comparison',
           subtitle:
@@ -758,11 +957,26 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how MicroVMs unlocked modern multi-tenant serverless: before Firecracker (2018–2020), AWS Lambda
-              had to dedicate whole EC2 VMs per customer account to avoid shared-kernel container escapes, creating huge
-              idle capacity waste.
-            </p>
+            <>
+              <p>
+                <strong>How to read the log-scale benchmark chart and cards above:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Three orders of magnitude in startup time:</strong> Notice the <code>Log₁₀</code> axis—Linux
+                  containers (<code>40 ms</code>) and Firecracker MicroVMs (<code>125 ms</code>) boot 140–450× faster
+                  than full Cloud VMs (<code>18,000 ms</code>) and over 1,400× faster than Bare Metal BIOS/PXE wipes (
+                  <code>180,000 ms</code>).
+                </li>
+                <li>
+                  <strong>Why VMM memory overhead drives serverless packing:</strong> On a <code>64 GiB</code> physical
+                  host, reserving <code>100 MiB</code> per full QEMU VMM wastes gigabytes on idle emulator state before
+                  application code even loads. Firecracker’s stripped <code>&lt; 5 MiB</code> footprint unlocks
+                  thousands of concurrent KVM-isolated sandboxes per server—and pairing those MicroVMs with VM memory
+                  snapshots (Chapter 6) cuts runtime initialization down to tens of milliseconds.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -784,11 +998,31 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Every command in this walkthrough maps directly to an architectural boundary from Chapter 1: physical
-              placement (<code>ZoneId</code>), customer-side IAM hardening (<code>IMDSv2</code>), software resource
-              limits (<code>cgroups v2</code>), and hardware-isolated MicroVMs (<code>Firecracker</code>).
-            </p>
+            <>
+              <p>
+                <strong>Walk through each of the four production verification commands above:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Lines 1–3 (<code>describe-availability-zones</code>):</strong> Maps your account’s randomized
+                  logical AZ names (<code>ZoneName</code>) to canonical physical buildings (<code>ZoneId</code>, e.g.,{' '}
+                  <code>use1-az4</code>) so cross-account VPC links stay in the same physical facility.
+                </li>
+                <li>
+                  <strong>Lines 5–7 (<code>modify-instance-metadata-options</code>):</strong> Enforces{' '}
+                  <code>IMDSv2</code> session tokens and sets <code>hop-limit = 1</code> so containers inside a VM
+                  cannot steal IAM credentials via SSRF.
+                </li>
+                <li>
+                  <strong>Lines 9–10 (<code>lsns</code> &amp; <code>/sys/fs/cgroup</code>):</strong> Proves containers are
+                  isolated only by kernel namespaces and cgroups v2 quotas while sharing one host Linux kernel.
+                </li>
+                <li>
+                  <strong>Lines 12–14 (Firecracker Unix socket):</strong> Triggers a hardware-isolated KVM MicroVM boot
+                  without BIOS or legacy PCI overhead in ~125 ms.
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -933,11 +1167,24 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With cloud economics, service boundaries, global fault domains, static stability, shared security, and the
-              compute isolation spectrum mastered, Chapter 2 descends into hardware virtualization mechanics and
-              <strong>AWS Nitro PCIe offload + VPC Overlay SDN</strong>!
-            </p>
+            <>
+              <p>
+                <strong>Walk through why Option C hits both requirements and why the other three miss:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option C works:</strong> Firecracker MicroVMs strip legacy BIOS/PCI emulation to boot in
+                  ~125 ms (&lt; 200 ms target) at &lt; 5 MiB VMM overhead (packing thousands on 64 GiB RAM) while giving
+                  every untrusted user script its own guest kernel and hardware KVM/EPT memory isolation.
+                </li>
+                <li>
+                  <strong>Why Options A, B, and D fail:</strong> Standard OCI containers (A) share one host kernel, so a
+                  single syscall CVE breaks cross-tenant isolation; Bare Metal PXE reboots (B) take minutes (~180,000 ms)
+                  not milliseconds; and full QEMU/ACPI VMs (D) take 10–45 seconds to boot and burn ~100–150 MiB VMM RAM
+                  per instance.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

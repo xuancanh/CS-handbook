@@ -817,7 +817,7 @@ export function SyncCollabNotificationsLab() {
                 <AlertTriangle size={17} style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 2 }} />
               )
             ) : null}
-            <div style={{ fontSize: '0.84rem' }}>
+              <div style={{ fontSize: '0.84rem' }}>
               <strong>{STEP_LABELS[step]}:</strong> {preset.stepSummaries[step]}
               {showVerdict && (
                 <div style={{ marginTop: '0.35rem', fontWeight: 600 }}>
@@ -828,6 +828,94 @@ export function SyncCollabNotificationsLab() {
                   {preset.verdictText}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* Plain-English Lab Glossary */}
+        <div className="panel-box scn-lab-anim" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box-title">Lab Vocabulary Key (Plain-English Definitions)</div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: '0.4rem 0.9rem',
+              fontSize: '0.76rem',
+              lineHeight: 1.46,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <div style={{ minWidth: 0 }}>
+              <strong>FastCDC:</strong> Fast Content-Defined Chunking—uses a rolling Gear hash to cut file blocks at
+              byte-content boundaries so insertions only shift one chunk.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>SHA-256:</strong> 256-bit cryptographic hash producing a unique content fingerprint used as each
+              immutable S3 block&apos;s storage key.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>WAN:</strong> Wide Area Network—the public internet link between user devices and cloud data
+              centers where upload bandwidth is scarce.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>RGA (Replicated Growable Array):</strong> Sequence CRDT algorithm assigning unique causal IDs and
+              left-neighbor links so concurrent text edits merge identically.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>Yjs:</strong> High-performance open-source Sequence CRDT library using run-length encoded item
+              structs and structural garbage collection (GC).
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>CRDT (Conflict-Free Replicated Data Type):</strong> Replicated data structure whose concurrent
+              updates commute without requiring central locking.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>SEC (Strong Eventual Consistency):</strong> Guarantee that any two peers who have received the
+              same set of CRDT updates arrive at the exact same state regardless of order.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>OTP (One-Time Password):</strong> Short-lived login or verification code (typically expiring in
+              minutes) that fails user sign-in if delayed.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>2FA (Two-Factor Authentication):</strong> Secondary login verification step (such as an SMS or
+              push OTP) requiring sub-2-second delivery.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>APNs (Apple Push Notification service):</strong> Apple&apos;s cloud push gateway delivering mobile
+              notifications to iOS/macOS devices over persistent HTTP/2.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>FCM (Firebase Cloud Messaging):</strong> Google&apos;s push notification gateway routing mobile and
+              web push alerts via HTTP/2 APIs.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>FIFO (First-In, First-Out):</strong> Single-lane queue draining items strictly in arrival order—allowing
+              a 10M marketing blast to block new OTPs behind it.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>410 Gone:</strong> Permanent HTTP/APNs status (<code>410 Unregistered</code>) meaning the user
+              uninstalled the app and the device token must be deleted immediately.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>429 (Too Many Requests):</strong> HTTP rate-limit signal from APNs/FCM telling workers to slow
+              down rather than retry immediately.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>AIMD (Additive Increase / Multiplicative Decrease):</strong> Pacing rule that halves sending
+              concurrency on <code>429</code> throttling and slowly ramps back up on success.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>HTTP/2:</strong> Multiplexed binary transport protocol allowing ~100 concurrent push streams over
+              one long-lived encrypted TCP/TLS socket.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>TTL (Time To Live):</strong> Maximum freshness deadline (<code>expires_at</code>) after which a
+              delayed breaking-news or flash-sale alert is dropped instead of sent late.
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <strong>CB (Circuit Breaker):</strong> Fault-isolation guard that stops hammering a degraded SMS/push
+              vendor after repeated <code>429/503</code> errors and routes to a backup.
             </div>
           </div>
         </div>

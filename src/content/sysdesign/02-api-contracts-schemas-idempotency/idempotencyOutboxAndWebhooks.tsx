@@ -132,6 +132,87 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
       terms: ['Idempotency', 'Idempotency-Key', 'Atomic Lease', 'Recovery Point'],
       slides: [
         {
+          id: 'idempotency-primer-and-vocabulary',
+          title: 'Why Double-Clicks and Dropped Packets Cause Double Charges',
+          subtitle:
+            'Motivating idempotency with a $50 checkout example and plain-English network retry vocabulary',
+          tag: 'Concept · Motivation & Primer',
+          fragments: 2,
+          takeaway:
+            'Retrying a failed network request is safe only when the server records a unique Idempotency-Key so repeat attempts return the first result instead of running the side effect again.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.75rem 0.95rem' }}>
+                <div className="panel-box-title">Plain-English Network &amp; Retry Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>At-Least-Once Delivery:</strong> Retrying failed requests guarantees the server receives
+                  your action <em>one or more times</em>—never zero, sometimes twice.{' '}
+                  <strong>Idempotency:</strong> Running an operation twice leaves the exact same system state as running
+                  it once. <strong>Idempotency-Key:</strong> A client-generated request header identifying one unique
+                  user intent. <strong>HTTP POST vs. GET / PUT:</strong> <code>GET</code> (read) and <code>PUT</code>{' '}
+                  (overwrite at ID) are naturally idempotent; <code>POST</code> (create a charge) is <em>not</em>.{' '}
+                  <strong>TCP Timeout:</strong> Client timer expiring while waiting for a reply over Transmission Control
+                  Protocol (TCP) without knowing if the server ran the action.{' '}
+                  <strong>UUID (Universally Unique Identifier):</strong> A 128-bit random ID (e.g.,{' '}
+                  <code>k-9f3a...</code>) generated once per button click.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      1. Concrete $50 Double-Click / Wi-Fi Drop
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Alice taps <strong>Pay $50</strong> on her phone. Attempt 1 reaches the server and charges{' '}
+                      <code>$50</code>, then her elevator Wi-Fi drops before the <code>200 OK</code> reaches her app.
+                      Her app hits a TCP timeout and retries <code>POST /charges</code>—without an{' '}
+                      <code>Idempotency-Key</code>, Alice is charged <strong>$100 ($50 + $50)</strong>!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. How One UUID Fixes Both Double-Clicks &amp; Retries
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      When Alice clicks <strong>Pay $50</strong>, the UI creates one UUID{' '}
+                      <code>Idempotency-Key: k-9f3a</code> and disables/reuses it across every network retry. Attempt 1
+                      commits charge <code>ch_1</code> ($50) and saves the response under <code>k-9f3a</code>; Attempt 2
+                      sees <code>k-9f3a</code> already completed and returns <code>ch_1</code> ($50 total)!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the $50 payment example before diving into the sequence diagram and database state machine:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why HTTP POST is dangerous under retries (Card 1):</strong> Reading a profile (<code>GET</code>)
+                  or setting a flag to <code>true</code> (<code>PUT</code>) can safely execute twice. Creating a
+                  financial charge (<code>POST /v1/charges</code>) appends a brand-new side effect every time it runs.
+                  Yet mobile SDKs and load balancers must retry on <code>TCP timeout</code> or <code>503</code> to give
+                  users reliability—creating a tension between <em>at-least-once delivery</em> and{' '}
+                  <em>at-most-once billing</em>.
+                </li>
+                <li>
+                  <strong>Why the UUID belongs to the user action, not the retry loop (Card 2):</strong> Generating one
+                  UUID (<code>k-9f3a</code>) when Alice presses &quot;Pay&quot; ensures that whether her app retries 3
+                  times after Wi-Fi drops or a flaky load balancer replays the request, the server recognizes every retry
+                  as the exact same logical $50 payment.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Idempotency', 'Idempotency-Key'],
+        },
+        {
           id: 'at-least-once-idempotency-problem',
           title: 'The Ambiguous Timeout Problem: Why Retries Cause Double Charges',
           subtitle:
@@ -186,11 +267,33 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
           notes: (
             <>
               <p>
-                Hypertext Transfer Protocol (HTTP) defines <code>GET</code>, <code>PUT</code>, and <code>DELETE</code>{' '}
-                as idempotent in specification, whereas <code>POST</code> (create payment, submit order) is{' '}
-                <strong>not</strong> naturally idempotent. Yet every resilient client library implements automatic
-                retries on <code>502/503/504</code> and socket timeouts.
+                Trace all four arrows of the sequence diagram from top to bottom:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Client → Payments API):</strong> Before issuing any network call, the client generates
+                  a single UUID (<code>k-9f3a</code>) and attaches it as <code>Idempotency-Key: k-9f3a</code> on{' '}
+                  <code>POST /v1/charges ($50)</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Payments API → ACID Ledger DB, 45 ms):</strong> The server opens an ACID transaction
+                  in PostgreSQL and durably commits the <code>$50</code> charge (<code>ch_1</code>). From the server’s
+                  perspective, the payment succeeded.
+                </li>
+                <li>
+                  <strong>Step 3 (Payments API → Client, DROPPED at 2001 ms):</strong> The <code>200 OK</code> packet
+                  is dropped or a gateway resets the TCP socket right past the client’s 2000 ms timeout. The client sees
+                  only a <code>SocketTimeoutException</code>—it has no way to tell whether the server never received the
+                  request or already committed it!
+                </li>
+                <li>
+                  <strong>Step 4 (Retry with same key <code>k-9f3a</code>):</strong> The client’s retry policy re-sends{' '}
+                  <code>POST /v1/charges</code> with the <em>same</em> <code>k-9f3a</code>. Without server-side
+                  deduplication, a naive API creates <code>ch_2</code> and charges $100; with an{' '}
+                  <code>Idempotency-Key</code> store, the API intercepts <code>k-9f3a</code> and replays the exact
+                  cached <code>200 OK {`{charge_id: ch_1}`}</code>.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Never Generate the Idempotency-Key Inside the Retry Loop">
                 A classic client bug is calling <code>uuid.v4()</code> <em>inside</em> the retry function rather than
                 once when the user clicks "Pay"—giving each retry a fresh key and silently bypassing server
@@ -209,96 +312,129 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
           takeaway:
             'Back Idempotency-Keys with an ACID database unique constraint—storing request_hash, status (IN_PROGRESS | COMPLETED), recovery_point, and cached response—not a volatile best-effort Redis cache.',
           visual: (
-            <StateTrace
-              title="PostgreSQL idempotency_keys Row Lifecycle (Key = k-9f3a, User = u_42)"
-              columns={['Column / State', 'Current Value', 'Transition']}
-              steps={[
-                {
-                  label: '1. Atomic Lease Acquire',
-                  status: 'normal',
-                  summary:
-                    'Req 1 runs INSERT INTO idempotency_keys ... ON CONFLICT DO NOTHING and wins the unique (user_id, key) lease.',
-                  state: {
-                    status: 'IN_PROGRESS',
-                    request_hash: 'sha256(amount=50,cur=USD)',
-                    recovery_point: 'STARTED',
-                    response_code: 'NULL',
-                    locked_at: '2026-12-25T23:00:01Z',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">State-Machine Mechanisms &amp; Status Codes</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>ACID (Atomicity, Consistency, Isolation, Durability):</strong> All-or-nothing database commit
+                  guarantees. <strong>ON CONFLICT DO NOTHING:</strong> Atomic PostgreSQL insert clause—Request 1 wins the
+                  row while concurrent racers get 0 inserted rows. <strong>SHA-256:</strong> 256-bit cryptographic
+                  fingerprint of the request body. <strong>409 Conflict:</strong> Tells a concurrent retry to back off
+                  while Request 1 is still running. <strong>422 Unprocessable Entity:</strong> Rejects reusing an old key
+                  with a different payload. <strong>O(1):</strong> Constant-time primary-key lookup returning the cached
+                  response without calling the card processor.
+                </p>
+              </div>
+              <StateTrace
+                title="PostgreSQL idempotency_keys Row Lifecycle (Key = k-9f3a, User = u_42)"
+                columns={['Column / State', 'Current Value', 'Transition']}
+                steps={[
+                  {
+                    label: '1. Atomic Lease Acquire',
+                    status: 'normal',
+                    summary:
+                      'Req 1 runs INSERT INTO idempotency_keys ... ON CONFLICT DO NOTHING and wins the unique (user_id, key) lease.',
+                    state: {
+                      status: 'IN_PROGRESS',
+                      request_hash: 'sha256(amount=50,cur=USD)',
+                      recovery_point: 'STARTED',
+                      response_code: 'NULL',
+                      locked_at: '2026-12-25T23:00:01Z',
+                    },
                   },
-                },
-                {
-                  label: '2. Concurrent Retry (409)',
-                  status: 'fault',
-                  summary:
-                    'Retry 2 arrives at t+2s while Req 1 is still calling Stripe/Visa. ON CONFLICT hits status=IN_PROGRESS → return 409 Conflict + Retry-After: 2.',
-                  state: {
-                    status: 'IN_PROGRESS (CONCURRENT GUARD)',
-                    request_hash: 'sha256(amount=50,cur=USD)',
-                    recovery_point: 'CHARGE_SUBMITTED',
-                    response_code: '409 Conflict (ephemeral)',
-                    locked_at: '2026-12-25T23:00:01Z',
+                  {
+                    label: '2. Concurrent Retry (409)',
+                    status: 'fault',
+                    summary:
+                      'Retry 2 arrives at t+2s while Req 1 is still calling Stripe/Visa. ON CONFLICT hits status=IN_PROGRESS → return 409 Conflict + Retry-After: 2.',
+                    state: {
+                      status: 'IN_PROGRESS (CONCURRENT GUARD)',
+                      request_hash: 'sha256(amount=50,cur=USD)',
+                      recovery_point: 'CHARGE_SUBMITTED',
+                      response_code: '409 Conflict (ephemeral)',
+                      locked_at: '2026-12-25T23:00:01Z',
+                    },
                   },
-                },
-                {
-                  label: '3. Tampered Body (422)',
-                  status: 'fault',
-                  summary:
-                    'If a buggy client reuses k-9f3a with amount=999, stored request_hash != incoming hash → immediately reject 422 Unprocessable Entity.',
-                  state: {
-                    status: 'HASH_MISMATCH_REJECT',
-                    request_hash: 'expected sha256(50) != sha256(999)',
-                    recovery_point: 'UNCHANGED',
-                    response_code: '422 Unprocessable Entity',
-                    locked_at: '2026-12-25T23:00:01Z',
+                  {
+                    label: '3. Tampered Body (422)',
+                    status: 'fault',
+                    summary:
+                      'If a buggy client reuses k-9f3a with amount=999, stored request_hash != incoming hash → immediately reject 422 Unprocessable Entity.',
+                    state: {
+                      status: 'HASH_MISMATCH_REJECT',
+                      request_hash: 'expected sha256(50) != sha256(999)',
+                      recovery_point: 'UNCHANGED',
+                      response_code: '422 Unprocessable Entity',
+                      locked_at: '2026-12-25T23:00:01Z',
+                    },
                   },
-                },
-                {
-                  label: '4. Atomic Commit & Cache',
-                  status: 'ok',
-                  summary:
-                    'Req 1 finishes and updates the row in the same ACID transaction as the local ledger write, caching status 200 and JSON body.',
-                  state: {
-                    status: 'COMPLETED',
-                    request_hash: 'sha256(amount=50,cur=USD)',
-                    recovery_point: 'FINISHED',
-                    response_code: '200 OK {id: "ch_1"}',
-                    locked_at: 'NULL (released)',
+                  {
+                    label: '4. Atomic Commit & Cache',
+                    status: 'ok',
+                    summary:
+                      'Req 1 finishes and updates the row in the same ACID transaction as the local ledger write, caching status 200 and JSON body.',
+                    state: {
+                      status: 'COMPLETED',
+                      request_hash: 'sha256(amount=50,cur=USD)',
+                      recovery_point: 'FINISHED',
+                      response_code: '200 OK {id: "ch_1"}',
+                      locked_at: 'NULL (released)',
+                    },
                   },
-                },
-                {
-                  label: '5. Late Retry Replay',
-                  status: 'ok',
-                  summary:
-                    'Retry 3 arrives hours later (within 24h Time-To-Live): reads COMPLETED row and returns cached 200 OK in O(1) without touching the card processor.',
-                  state: {
-                    status: 'COMPLETED (REPLAYED)',
-                    request_hash: 'sha256(amount=50,cur=USD)',
-                    recovery_point: 'FINISHED',
-                    response_code: '200 OK {id: "ch_1"}',
-                    locked_at: 'NULL (TTL 24h)',
+                  {
+                    label: '5. Late Retry Replay',
+                    status: 'ok',
+                    summary:
+                      'Retry 3 arrives hours later (within 24h Time-To-Live): reads COMPLETED row and returns cached 200 OK in O(1) without touching the card processor.',
+                    state: {
+                      status: 'COMPLETED (REPLAYED)',
+                      request_hash: 'sha256(amount=50,cur=USD)',
+                      recovery_point: 'FINISHED',
+                      response_code: '200 OK {id: "ch_1"}',
+                      locked_at: 'NULL (TTL 24h)',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice why Brandur Leach’s Stripe idempotency architecture emphasizes two production subtleties:
+                Step through all five states of the <code>idempotency_keys</code> row lifecycle:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Do NOT hold one long DB transaction across external HTTP calls:</strong> Holding a PostgreSQL
-                  transaction open while calling Visa/PayPal ties up DB connection pools and MVCC horizons for seconds!
-                  Instead, acquire the <code>idempotency_keys</code> lease in a short 2 ms transaction, run the external
-                  call, and advance <code>recovery_point</code> in short discrete transactions.
+                  <strong>State 1 (Atomic Lease Acquire):</strong> Request 1 inserts{' '}
+                  <code>(u_42, k-9f3a, IN_PROGRESS, sha256(50))</code> with <code>ON CONFLICT DO NOTHING</code>. The
+                  unique constraint guarantees only one worker ever wins the lease.
                 </li>
                 <li>
-                  <strong>Stale lock reaper (<code>locked_at</code>):</strong> If the worker pod holding{' '}
-                  <code>IN_PROGRESS</code> gets OOM-killed mid-flight, <code>locked_at</code> expires after e.g. 60 s so
-                  a subsequent retry can safely reclaim the lease and resume from <code>recovery_point</code>.
+                  <strong>State 2 (Concurrent Retry → 409 Conflict):</strong> Retry 2 arrives at <code>t+2s</code> while
+                  Request 1 is mid-flight. Seeing <code>status = IN_PROGRESS</code>, the API refuses to launch a second
+                  charge and returns an ephemeral <code>409 Conflict</code> with <code>Retry-After: 2</code>.
                 </li>
-              </ul>
+                <li>
+                  <strong>State 3 (Tampered Body → 422 Unprocessable Entity):</strong> If a buggy client accidentally
+                  reuses <code>k-9f3a</code> for <code>amount=999</code>, the stored SHA-256 hash mismatches and the
+                  server rejects it with <code>422</code> instead of silently returning the old <code>$50</code> receipt.
+                </li>
+                <li>
+                  <strong>State 4 (Atomic Commit &amp; Cache):</strong> Request 1 commits the local ledger write and
+                  sets <code>status = COMPLETED</code> + cached <code>200 OK</code> in one ACID transaction.
+                </li>
+                <li>
+                  <strong>State 5 (Late Retry Replay):</strong> Hours later (within the 24h TTL), Retry 3 looks up the
+                  primary key in <code>O(1)</code> and replays the exact cached <code>200 OK</code>.
+                </li>
+              </ol>
+              <p>
+                Notice Brandur Leach’s two production subtleties: (a) <strong>never hold one long DB transaction across
+                external HTTP calls</strong> (acquire the lease in 2 ms, call Visa/PayPal outside the transaction, then
+                advance <code>recovery_point</code> in short discrete commits); (b) use a{' '}
+                <strong>stale lock reaper (<code>locked_at</code>)</strong> so if a pod gets OOM-killed mid-flight, a
+                retry after 60 s can reclaim the lease and resume from <code>recovery_point</code>.
+              </p>
             </>
           ),
           terms: ['Atomic Lease', 'Recovery Point'],
@@ -337,49 +473,79 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
           takeaway:
             'Updating two independent storage systems (PostgreSQL + Kafka) sequentially always has a crash/reorder window—and cross-system Two-Phase Commit (2PC) couples availability to both coordinators.',
           visual: (
-            <SequenceDiagram
-              title="Two Symmetric Failure Modes of Naive Dual-Write (Orders DB + Kafka)"
-              actors={[
-                { id: 'app', label: 'Order Service', sublabel: 'Application pod' },
-                { id: 'pg', label: 'PostgreSQL', sublabel: 'OLTP primary' },
-                { id: 'kafka', label: 'Kafka Broker', sublabel: 'Event log' },
-              ]}
-              steps={[
-                {
-                  from: 'app',
-                  to: 'pg',
-                  label: 'Case A: COMMIT order #881',
-                  detail:
-                    'Order #881 is durably committed to PostgreSQL Online Transaction Processing (OLTP) storage.',
-                },
-                {
-                  from: 'app',
-                  to: 'kafka',
-                  label: 'Case A: Pod OOM / Network timeout BEFORE Kafka ack',
-                  detail:
-                    'SILENT LOST EVENT: The order exists in Postgres, yet billing/fulfillment never learns about #881!',
-                  kind: 'fault',
-                },
-                {
-                  from: 'app',
-                  to: 'kafka',
-                  label: 'Case B (Reversed): Publish OrderCreated #882 first',
-                  detail:
-                    'An engineer reverses the order: publish to Kafka inside the DB transaction before COMMIT.',
-                },
-                {
-                  from: 'app',
-                  to: 'pg',
-                  label: 'Case B: DB COMMIT fails (serialization conflict / deadlock)',
-                  detail:
-                    'PHANTOM EVENT: Downstream warehouse ships item #882 even though the DB rolled back the order!',
-                  kind: 'fault',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">Dual-Write &amp; Crash Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>Dual-Write:</strong> Having an app write directly to two separate storage systems (e.g.,
+                  PostgreSQL and Kafka) in sequence without a shared commit. <strong>OLTP (Online Transaction Processing):</strong>{' '}
+                  Live user-facing database workloads. <strong>OOM (Out of Memory):</strong> Operating system killing a
+                  server process abruptly when it exceeds its RAM limit. <strong>2PC (Two-Phase Commit):</strong>{' '}
+                  Distributed locking protocol (prepare → commit) that blocks both systems if the coordinator pauses.
+                </p>
+              </div>
+              <SequenceDiagram
+                title="Two Symmetric Failure Modes of Naive Dual-Write (Orders DB + Kafka)"
+                actors={[
+                  { id: 'app', label: 'Order Service', sublabel: 'Application pod' },
+                  { id: 'pg', label: 'PostgreSQL', sublabel: 'OLTP primary' },
+                  { id: 'kafka', label: 'Kafka Broker', sublabel: 'Event log' },
+                ]}
+                steps={[
+                  {
+                    from: 'app',
+                    to: 'pg',
+                    label: 'Case A: COMMIT order #881',
+                    detail:
+                      'Order #881 is durably committed to PostgreSQL Online Transaction Processing (OLTP) storage.',
+                  },
+                  {
+                    from: 'app',
+                    to: 'kafka',
+                    label: 'Case A: Pod OOM / Network timeout BEFORE Kafka ack',
+                    detail:
+                      'SILENT LOST EVENT: The order exists in Postgres, yet billing/fulfillment never learns about #881!',
+                    kind: 'fault',
+                  },
+                  {
+                    from: 'app',
+                    to: 'kafka',
+                    label: 'Case B (Reversed): Publish OrderCreated #882 first',
+                    detail:
+                      'An engineer reverses the order: publish to Kafka inside the DB transaction before COMMIT.',
+                  },
+                  {
+                    from: 'app',
+                    to: 'pg',
+                    label: 'Case B: DB COMMIT fails (serialization conflict / deadlock)',
+                    detail:
+                      'PHANTOM EVENT: Downstream warehouse ships item #882 even though the DB rolled back the order!',
+                    kind: 'fault',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
+              <p>
+                Walk through both symmetric failure modes in the sequence diagram to see why ordering two separate writes
+                can never make them atomic:
+              </p>
+              <ol>
+                <li>
+                  <strong>Case A — Commit DB first, then publish to Kafka (Order #881):</strong> PostgreSQL commits
+                  order <code>#881</code>, then the pod hits an Out of Memory (OOM) kill or network timeout before Kafka
+                  acknowledges the message. Result: <strong>silent lost event</strong>—the customer sees order{' '}
+                  <code>#881</code> confirmed, while fulfillment never ships it.
+                </li>
+                <li>
+                  <strong>Case B — Publish to Kafka first, then commit DB (Order #882):</strong> Reversing the order
+                  publishes <code>OrderCreated #882</code> while the DB transaction is still open, and then the DB{' '}
+                  <code>COMMIT</code> aborts on a deadlock or serialization conflict. Result: <strong>phantom event</strong>
+                  —the warehouse ships item <code>#882</code> even though no order exists in Postgres!
+                </li>
+              </ol>
               <p>
                 Why not just run XA / <strong>Two-Phase Commit (2PC)</strong> across PostgreSQL and Kafka? First, Kafka
                 does not participate in XA 2PC with external relational databases; second, even where XA exists, blocking
@@ -409,10 +575,21 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
             'Write domain rows and outbox_events in one ACID transaction, stream commits via Debezium Change Data Capture (CDC) from the Write-Ahead Log (WAL), and deduplicate at consumers.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">WAL &amp; CDC Internals Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>WAL (Write-Ahead Log):</strong> Sequential append-only disk log where PostgreSQL records every
+                  committed change before updating table pages. <strong>fsync:</strong> Operating system flush ensuring
+                  WAL bytes survive power loss. <strong>CDC (Change Data Capture):</strong> Reading committed row changes
+                  from the WAL stream instead of polling tables. <strong>pgoutput:</strong> PostgreSQL’s built-in
+                  logical replication decoder plugin used by Debezium. <strong>LSN (Log Sequence Number):</strong>{' '}
+                  Monotonic byte offset tracking Debezium’s exact position in the WAL.
+                </p>
+              </div>
               <OutboxCdcPipelineSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why WAL-Tailing CDC Beats Polling</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Polling <code>SELECT ... FOR UPDATE SKIP LOCKED</code> every 100 ms burns Primary CPU, creates
@@ -423,7 +600,7 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Consumers MUST Still Deduplicate
                     </div>
@@ -441,10 +618,34 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a neat storage optimization for high-throughput PostgreSQL outboxes: because Debezium captures
-                the <code>INSERT</code> directly from the WAL stream, the application (or a partitioned cleanup job) can
-                even delete or partition-drop old <code>outbox_events</code> rows without blocking Debezium—or truncate
-                daily time-range partitions cleanly without causing vacuum bloat!
+                Walk left-to-right across all four stages of the Transactional Outbox + CDC pipeline in the SVG:
+              </p>
+              <ol>
+                <li>
+                  <strong>Stage 1 — Single ACID Tx:</strong> The app writes both <code>INSERT INTO orders</code> and{' '}
+                  <code>INSERT INTO outbox_events</code> inside one local PostgreSQL transaction, committed via a
+                  single <code>fsync commit</code>. If the pod crashes right after commit, both rows already live
+                  together in the WAL.
+                </li>
+                <li>
+                  <strong>Stage 2 — Postgres WAL (<code>pgoutput</code> slot):</strong> PostgreSQL streams committed
+                  outbox inserts directly from sequential WAL bytes with zero polling load on table indexes.
+                </li>
+                <li>
+                  <strong>Stage 3 — Debezium → Kafka (sub-10 ms CDC tail):</strong> Debezium’s Outbox Event Router
+                  publishes each event keyed by <code>agg_id</code> (preserving per-order ordering) with an{' '}
+                  <code>event_id</code> (UUID) under at-least-once delivery.
+                </li>
+                <li>
+                  <strong>Stage 4 — Consumer + Dedup:</strong> Downstream consumers insert <code>event_id</code> into{' '}
+                  <code>processed_events (PK)</code> using <code>ON CONFLICT DO NOTHING</code> inside their own DB
+                  transaction, turning at-least-once replays (such as Debezium restarting before flushing its LSN) into
+                  effectively-once state.
+                </li>
+              </ol>
+              <p>
+                Storage tip: because Debezium captures the <code>INSERT</code> directly from the WAL, you can delete or
+                partition-drop old <code>outbox_events</code> rows cleanly without blocking CDC or causing vacuum bloat.
               </p>
             </>
           ),
@@ -473,11 +674,25 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
           takeaway:
             'Producer atomically writes domain + outbox_events + idempotency_keys; Consumer atomically inserts processed_events(event_id) ON CONFLICT DO NOTHING before applying state changes.',
           visual: (
-            <CodeWalkthrough
-              title="Producer Outbox Transaction + Consumer Idempotent Deduplication"
-              filename="outbox_and_consumer.sql"
-              language="sql"
-              code={`-- PRODUCER: Single ACID transaction (no external broker RPC inside!)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
+                <div className="panel-box-title">SQL Pattern Primer &amp; Worked Replay Trace</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>RPC (Remote Procedure Call):</strong> Network call to an external service or broker—kept{' '}
+                  <em>outside</em> the database transaction so locks never stall.{' '}
+                  <strong>CTE (Common Table Expression):</strong> A temporary named subquery (<code>WITH dedup AS (...)</code>).{' '}
+                  <strong>Trace for <code>event_id = e_77</code>, <code>qty = 2</code>:</strong> On delivery #1,{' '}
+                  <code>INSERT INTO processed_events</code> inserts <code>e_77</code> and <code>RETURNING 1</code>{' '}
+                  yields <strong>1 row</strong> → <code>UPDATE inventory</code> adds <code>+2</code> once. On duplicate
+                  delivery #2, <code>ON CONFLICT DO NOTHING</code> inserts <strong>0 rows</strong> →{' '}
+                  <code>dedup</code> is empty → <code>UPDATE inventory ... FROM dedup</code> touches <strong>0 rows</strong>!
+                </p>
+              </div>
+              <CodeWalkthrough
+                title="Producer Outbox Transaction + Consumer Idempotent Deduplication"
+                filename="outbox_and_consumer.sql"
+                language="sql"
+                code={`-- PRODUCER: Single ACID transaction (no external broker RPC inside!)
 BEGIN;
   INSERT INTO orders (order_id, user_id, total_cents)
   VALUES ($1, $2, $3);
@@ -502,38 +717,56 @@ BEGIN;
   FROM dedup
   WHERE inv.sku = $sku;
 COMMIT;`}
-              steps={[
-                {
-                  title: '1. Atomic Domain + Outbox + Idempotency Commit',
-                  lines: [1, 2, 3, 4, 6, 7, 9, 10, 11, 12],
-                  tag: 'Producer ACID',
-                  explanation:
-                    'All three writes share one local PostgreSQL WAL commit: either the order, outbox event, and cached HTTP response all exist, or none do. No external Kafka I/O occurs inside this transaction.',
-                },
-                {
-                  title: '2. Partitioning Key = aggregate_id',
-                  lines: [6, 7],
-                  tag: 'Ordering',
-                  explanation:
-                    'Debezium routes outbox_events to Kafka using aggregate_id ($1 = order_id) as the partition key, preserving per-order causal ordering (OrderCreated before OrderCancelled).',
-                },
-                {
-                  title: '3. Atomic Consumer Deduplication CTE',
-                  lines: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-                  tag: 'Consumer Inbox',
-                  explanation:
-                    'Wrapping INSERT ... ON CONFLICT DO NOTHING RETURNING 1 inside a WITH dedup Common Table Expression (CTE) ensures duplicate Kafka/CDC deliveries yield 0 rows in dedup—so UPDATE inventory ... FROM dedup is a guaranteed no-op even if executed verbatim!',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: '1. Atomic Domain + Outbox + Idempotency Commit',
+                    lines: [1, 2, 3, 4, 6, 7, 9, 10, 11, 12],
+                    tag: 'Producer ACID',
+                    explanation:
+                      'All three writes share one local PostgreSQL WAL commit: either the order, outbox event, and cached HTTP response all exist, or none do. No external Kafka I/O occurs inside this transaction.',
+                  },
+                  {
+                    title: '2. Partitioning Key = aggregate_id',
+                    lines: [6, 7],
+                    tag: 'Ordering',
+                    explanation:
+                      'Debezium routes outbox_events to Kafka using aggregate_id ($1 = order_id) as the partition key, preserving per-order causal ordering (OrderCreated before OrderCancelled).',
+                  },
+                  {
+                    title: '3. Atomic Consumer Deduplication CTE',
+                    lines: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+                    tag: 'Consumer Inbox',
+                    explanation:
+                      'Wrapping INSERT ... ON CONFLICT DO NOTHING RETURNING 1 inside a WITH dedup Common Table Expression (CTE) ensures duplicate Kafka/CDC deliveries yield 0 rows in dedup—so UPDATE inventory ... FROM dedup is a guaranteed no-op even if executed verbatim!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice how cleanly the <strong>Transactional Outbox</strong> (producer side) and the{' '}
-                <strong>Transactional Inbox / Deduplication Table</strong> (consumer side) mirror each other: both
-                piggyback on local single-database ACID guarantees so neither side ever needs distributed 2PC!
+                Step through both halves of <code>outbox_and_consumer.sql</code> to see how local database ACID replaces
+                distributed Two-Phase Commit (2PC):
               </p>
+              <ol>
+                <li>
+                  <strong>Producer Step (Lines 1–12):</strong> One <code>BEGIN ... COMMIT</code> atomically records the
+                  order, inserts the outbox event, and marks the <code>idempotency_keys</code> row{' '}
+                  <code>COMPLETED</code> with the cached HTTP 201 response—with zero external broker RPC calls inside the
+                  transaction.
+                </li>
+                <li>
+                  <strong>Ordering Step (Lines 6–7):</strong> Using <code>aggregate_id</code> (the <code>order_id</code>)
+                  as the Kafka partition key keeps all events for a given order strictly ordered.
+                </li>
+                <li>
+                  <strong>Consumer CTE Step (Lines 14–25):</strong> The <code>WITH dedup AS (...)</code> Common Table
+                  Expression attempts to insert <code>event_id</code> first. On the initial delivery, <code>dedup</code>{' '}
+                  emits 1 row and joins with <code>inventory</code> to reserve stock; on any replay, <code>ON CONFLICT
+                  DO NOTHING</code> emits 0 rows so the <code>UPDATE</code> becomes an automatic, race-free no-op!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -577,9 +810,21 @@ COMMIT;`}
           notes: (
             <>
               <p>
-                Option D enforces the two core invariants of Section 3.2: <strong>mutual exclusion on in-flight leases</strong>{' '}
-                (409 Conflict) and <strong>idempotent consumers</strong> behind at-least-once Outbox + CDC streams.
+                Break down all four choices against the two invariants of Section 3.2:
               </p>
+              <ul>
+                <li>
+                  <strong>Option D (Correct):</strong> An active <code>IN_PROGRESS</code> lease blocks concurrent retries
+                  with <code>409 Conflict</code>, and Billing’s <code>processed_events</code> table deduplicates
+                  Debezium’s at-least-once WAL replay via <code>ON CONFLICT DO NOTHING</code>.
+                </li>
+                <li>
+                  <strong>Why A, B, and C fail:</strong> Running Request 2 in parallel double-orders, and Kafka
+                  partitioning orders messages rather than deduplicating them (A); caching <code>200 OK</code> before{' '}
+                  <code>COMMIT</code> lies to clients on rollback, and Kafka doesn’t support XA 2PC with Postgres (B);
+                  <code>422</code> is for payload-hash mismatches, not identical in-flight retries (C).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -600,6 +845,93 @@ COMMIT;`}
         'Durable Execution',
       ],
       slides: [
+        {
+          id: 'webhooks-problem-and-vocabulary',
+          title: 'Why Webhooks Get Spoofed, Replayed & Clogged by Poison Pills',
+          subtitle:
+            'Motivating receiver-side HMAC-SHA256 verification and sender-side Dead Letter Queues before diving into code',
+          tag: 'SOTA · Motivation & Primer',
+          fragments: 2,
+          takeaway:
+            'Webhooks invert the API call (server pushes to customer URLs), requiring cryptographic signatures + replay windows on receivers and per-tenant backoff + Dead Letter Queues on senders.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.75rem 0.95rem' }}>
+                <div className="panel-box-title">Webhook, Security &amp; Reliability Vocabulary</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <strong>Webhook:</strong> An outbound HTTP <code>POST</code> notification sent from a provider’s
+                  server to your server when an event occurs. <strong>HMAC-SHA256 (Hash-based Message Authentication
+                  Code using SHA-256):</strong> A keyed cryptographic digest proving the sender owns the shared secret
+                  and the body was not altered. <strong>Replay Attack Window:</strong> A short freshness cutoff (e.g.,{' '}
+                  <code>300 s</code>) rejecting stolen valid webhooks re-sent later. <strong>Timing Side-Channel:</strong>{' '}
+                  Measuring microsecond comparison delays in naive <code>==</code> checks to guess a signature byte by
+                  byte. <strong>DLQ (Dead Letter Queue):</strong> Quarantine queue for repeatedly failing &ldquo;poison
+                  pill&rdquo; deliveries. <strong>Protobuf / Avro:</strong> Schema-driven binary formats checked by
+                  automated compatibility gates. <strong>Saga:</strong> A multi-step distributed workflow where each step
+                  has idempotent retries or compensating rollbacks.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      1. Receiver Threat: Forged &amp; Replayed POSTs
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Any public <code>/webhooks/stripe</code> URL on the internet can be hit by anyone! Without{' '}
+                      <code>HMAC-SHA256</code> verification, an attacker sends a fake <code>payment.succeeded</code>{' '}
+                      payload to ship free orders; without a signed <code>Replay Attack Window</code>, they re-send one
+                      captured legitimate webhook 10 times.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Sender Threat: Poison Pills Starving Tenants
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      When Tenant A’s endpoint hangs for 30 seconds or returns <code>500</code> forever, retrying it
+                      inline on a shared dispatch queue stalls Tenant B’s healthy webhooks. Per-tenant concurrency caps,
+                      exponential backoff + jitter, and a <strong>Dead Letter Queue (DLQ)</strong> isolate failures
+                      cleanly.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Webhooks flip the normal client-server relationship: your platform acts as an HTTP client calling
+                thousands of external customer URLs, while your customers expose public endpoints that must trust only
+                genuine events from you.
+              </p>
+              <ul>
+                <li>
+                  <strong>Card 1 — Receiver Security Threats:</strong> Because webhook URLs are publicly reachable,
+                  attackers attempt three attacks: (a) forging fake payloads, solved by <code>HMAC-SHA256</code> over
+                  raw bytes; (b) replaying old captured requests, solved by signing the timestamp and rejecting anything
+                  older than a 300-second <code>Replay Attack Window</code>; and (c) probing secret bytes via a{' '}
+                  <code>Timing Side-Channel</code>, solved by constant-time comparison.
+                </li>
+                <li>
+                  <strong>Card 2 — Sender Reliability Threats:</strong> A broken receiver acts as a &ldquo;poison
+                  pill&rdquo; that blocks shared worker threads (head-of-line blocking). Moving failures to per-tenant
+                  backoff + jitter queues and quarantining persistent failures in a <code>DLQ</code> keeps healthy
+                  tenants flowing—while automated schema registries (<code>Protobuf / Avro</code>) and durable{' '}
+                  <code>Saga</code> runners tie the whole chapter together.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: [
+            'Hash-based Message Authentication Code (HMAC)',
+            'Dead Letter Queue (DLQ)',
+            'Replay Attack Window',
+          ],
+        },
         {
           id: 'webhooks-hmac-replay-dlq',
           title: 'Hardening Webhooks: Timestamped HMAC-SHA256, Jitter Backoff & Dead Letter Queues (DLQs)',
@@ -654,20 +986,33 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                On the <strong>sender</strong> side, outbound webhook delivery faces two operational hazards:
+                Walk through the three verification checks in <code>verify_webhook.py</code> and the two sender-side
+                operational invariants:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Poison pills blocking healthy tenants:</strong> If Tenant A’s endpoint returns{' '}
-                  <code>500</code> or hangs for 30 s, retrying it inline on shared worker queues starves Tenant B’s
-                  webhooks. Route failures to an exponential backoff + full-jitter retry queue (e.g., 5s → 30s → 5m →
-                  1h), enforce strict per-tenant concurrency caps + 5 s connect/read timeouts, and after N attempts move
-                  the payload to a <strong>Dead Letter Queue (DLQ)</strong> with redrive/replay tooling.
+                  <strong>Lines 4–6 (Bounded Replay Window):</strong> Rejecting any timestamp more than <code>300</code>{' '}
+                  seconds away from wall clock ensures a stolen webhook cannot be replayed indefinitely.
                 </li>
                 <li>
-                  <strong>Dual-secret key rotation:</strong> When rotating webhook secrets, sign with both{' '}
-                  <code>v1_old</code> and <code>v1_new</code> during a 24-hour overlap window so receivers can verify
-                  either signature before retiring the old key.
+                  <strong>Lines 8–10 (Exact Raw Bytes):</strong> Concatenating <code>header_ts</code> and{' '}
+                  <code>raw_body</code> before hashing binds the timestamp to the exact wire payload—never parse and
+                  re-dump JSON before checking the HMAC, because whitespace or key-order changes invalidate the digest.
+                </li>
+                <li>
+                  <strong>Lines 12–13 (Constant-Time Compare):</strong> <code>hmac.compare_digest</code> prevents
+                  timing-oracle byte guessing.
+                </li>
+              </ol>
+              <ul>
+                <li>
+                  <strong>Poison pills blocking healthy tenants:</strong> Route failing deliveries to per-tenant
+                  exponential backoff + full-jitter retry queues (e.g., 5s → 30s → 5m → 1h) with strict timeouts (5 s),
+                  and quarantine persistent failures in a <strong>Dead Letter Queue (DLQ)</strong> with redrive tooling.
+                </li>
+                <li>
+                  <strong>Dual-secret key rotation:</strong> Sign with both <code>v1_old</code> and <code>v1_new</code>{' '}
+                  during a 24-hour overlap window so receivers can verify either signature before retiring the old key.
                 </li>
               </ul>
             </>
@@ -698,7 +1043,7 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           visual: (
             <div className="lab-grid-3">
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box">
+                <div className="panel-box" style={{ minWidth: 0 }}>
                   <div className="panel-box-title">1. Automated Compatibility Gates</div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Tools like <strong>Buf</strong> (<code>buf breaking</code>) for Protobuf/gRPC and{' '}
@@ -709,7 +1054,7 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                     2. Shadow-Table Online DDL
                   </div>
@@ -721,7 +1066,7 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
                 </div>
               </Fragment>
               <Fragment index={3} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     3. Durable Execution Engines
                   </div>
@@ -737,21 +1082,29 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                Notice how every SOTA tool here directly automates a Chapter 3 failure mode:
+                Walk across all three State-of-the-Art (SOTA) platform pillars and notice how each automates a core
+                failure mode from earlier in this chapter:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Buf / Schema Registry:</strong> Eliminates human error in Section 3.1.2 compatibility checks.
+                  <strong>Card 1 — Automated Compatibility Gates (Buf &amp; Confluent Schema Registry):</strong> Instead
+                  of relying on code reviewers to spot a reused Protobuf tag or a breaking Avro type change (Section
+                  3.1.2), CI runs <code>buf breaking</code> or schema-registry checks on every pull request and blocks
+                  merges that violate Backward, Forward, or Full compatibility.
                 </li>
                 <li>
-                  <strong>Vitess VReplication / gh-ost:</strong> Automates Section 3.1.3 Expand–Contract + throttled
-                  backfill at petabyte scale.
+                  <strong>Card 2 — Shadow-Table Online DDL (Vitess VReplication &amp; gh-ost):</strong> Automates the
+                  Expand–Contract + throttled backfill + cutover cycle (Section 3.1.3) for multi-terabyte MySQL/Vitess
+                  tables by copying into an empty shadow table, tailing the binlog while watching replica lag, and
+                  swapping names atomically in milliseconds.
                 </li>
                 <li>
-                  <strong>Temporal / Restate:</strong> Turns Section 3.2.1–3.2.2 idempotency leases, timers, retries,
-                  and saga recovery points into first-class runtime primitives.
+                  <strong>Card 3 — Durable Execution Engines (Temporal &amp; Restate):</strong> Replaces brittle
+                  hand-rolled <code>recovery_point</code> columns, cron lock reapers, and multi-step Saga state machines
+                  (Sections 3.2.1–3.2.2) with an append-only execution log that replays completed steps deterministically
+                  after pod crashes.
                 </li>
-              </ul>
+              </ol>
             </>
           ),
           terms: ['Durable Execution'],
@@ -768,23 +1121,27 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                Run all four presets in <strong>Predict → Observe → Explain (POE)</strong> order:
+                Use the <strong>Predict → Observe → Explain (POE)</strong> workflow inside the simulator: on Step 1, lock
+                in your prediction <em>before</em> advancing, then step through Steps 2–4 across all four presets and
+                compare your prediction against the bottom invariant banner:
               </p>
               <ol>
                 <li>
-                  <strong>Expand–Contract (Safe):</strong> Watch both <code>App v1</code> and <code>App v2</code> stay
-                  green across all four phases with zero <code>ACCESS EXCLUSIVE</code> stalls.
+                  <strong>Preset 1 — Expand–Contract (Safe):</strong> Watch both <code>App v1</code> and{' '}
+                  <code>App v2</code> stay green across all four phases with <code>Active Queries Blocked = 0</code>.
                 </li>
                 <li>
-                  <strong>Unsafe Single-Step DDL:</strong> Observe the unresolvable v1/v2 skew deadlock and lock pileup.
+                  <strong>Preset 2 — Unsafe Single-Step DDL:</strong> Observe the <code>ACCESS EXCLUSIVE</code> lock
+                  stall in Step 2 followed by surviving <code>App v1</code> pods throwing <code>HTTP 500</code> errors.
                 </li>
                 <li>
-                  <strong>Idempotency-Key Retry Race:</strong> Step through concurrent <code>409 Conflict</code> lease
-                  protection followed by post-commit cached <code>200 OK</code> replay.
+                  <strong>Preset 3 — Idempotency-Key Retry Race:</strong> Step through concurrent{' '}
+                  <code>409 Conflict</code> lease protection at <code>t=2s</code> and cached <code>200 OK</code>{' '}
+                  replay at <code>t=6s</code> while <code>Charges</code> stays pinned at <code>1 ($50)</code>.
                 </li>
                 <li>
-                  <strong>Dual-Write vs. Outbox CDC:</strong> Toggle the crash simulation to contrast silent lost
-                  events against WAL-backed Debezium CDC + consumer deduplication.
+                  <strong>Preset 4 — Dual-Write vs. Outbox CDC:</strong> Toggle the crash simulation button to contrast
+                  silent split-brain loss against WAL-backed Debezium CDC + consumer deduplication.
                 </li>
               </ol>
             </>
@@ -830,9 +1187,25 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                With Chapter 3 complete, you now have the full toolkit for designing decoupled domain boundaries,
-                zero-downtime APIs and database migrations, and crash-safe idempotent event pipelines—preparing directly
-                for <strong>Chapter 4 (Caching, Sharding &amp; Multi-Region Active-Active)</strong>.
+                Review each option to lock in the security and isolation invariants of Section 3.2.3:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A (Correct):</strong> Re-dumping JSON alters whitespace/formatting and breaks HMAC checks,
+                  omitting the timestamp check leaves the endpoint open to indefinite replays (plus <code>==</code> leaks
+                  timing side-channels), and inline retries without per-tenant backoff + a DLQ cause head-of-line
+                  blocking across all tenants.
+                </li>
+                <li>
+                  <strong>Why B, C, and D fail:</strong> Sorted JSON cannot stop replays and <code>==</code> short-circuits
+                  rather than running in constant time (B); HMAC verification is stateless without 2PC DB locks and DLQs
+                  store failures, not <code>200 OK</code>s (C); Protobuf tags and jitter are unrelated to JSON webhook
+                  signatures (D).
+                </li>
+              </ul>
+              <p>
+                With Chapter 3 complete, you are ready for{' '}
+                <strong>Chapter 4 (Caching, Sharding &amp; Multi-Region Active-Active)</strong>.
               </p>
             </>
           ),

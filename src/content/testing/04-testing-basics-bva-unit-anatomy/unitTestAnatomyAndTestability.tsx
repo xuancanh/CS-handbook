@@ -237,12 +237,21 @@ export const unitTestAnatomyAndTestabilityTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Arrange–Act–Assert (AAA)</strong> (Bill Wake) and <strong>Given–When–Then (GWT)</strong> (Dan
-              North) are identical three-phase patterns. Keep <code>Act</code> to a single method call whenever
-              possible; if a test needs three <code>Act</code> phases just to inspect an output, split it into focused
-              unit tests or build the prerequisite state cleanly in <code>Arrange</code>.
-            </p>
+            <>
+              <p>
+                Compare Panel A and Panel B in <code>AaaAnatomySvg</code>. <strong>Arrange–Act–Assert (AAA)</strong>{' '}
+                (Bill Wake) and <strong>Given–When–Then (GWT)</strong> (Dan North) organize every test into three clean
+                zones: (1) <em>Arrange</em> builds only the minimal fixture inputs relevant to the boundary under test,
+                (2) <em>Act</em> executes a single public function or method call (<code>price_order(cart)</code>), and
+                (3) <em>Assert</em> checks the observable result.
+              </p>
+              <p>
+                In Panel B, interleaving multiple Act/Assert blocks creates a diagnostic blind spot: when Assert #1
+                aborts at line 2, Assert #2 never runs—hiding whether downstream checkout logic also broke. Checking
+                multiple fields of one returned object (subtotal, discount, total) is still one cohesive behavior; what
+                breaks localization is chaining unrelated actions inside one test.
+              </p>
+            </>
           ),
           terms: ['Arrange–Act–Assert (AAA)'],
           references: [
@@ -385,11 +394,28 @@ def test_checkout_applies_10pct_tax_on_standard_item():
             </div>
           ),
           notes: (
-            <p>
-              <strong>Quick smell check:</strong> If deleting one test causes another test in the same file to start
-              failing (or passing!), you have hidden state coupling. Running your suite under randomized order flags
-              immediately surfaces polluted singletons before they waste hours in Continuous Integration (CI).
-            </p>
+            <>
+              <p>
+                Walk through the 3 cards left to right to connect Khorikov&apos;s Four Pillars directly to fixture
+                hygiene:
+              </p>
+              <ul>
+                <li>
+                  <strong>Pillar Trade-Off:</strong> You want high protection against real bugs, high resistance to
+                  refactoring, fast sub-millisecond feedback, and low maintenance. Mocking internal methods trades away
+                  refactoring resistance; pushing logic into pure functions maximizes all four pillars at once.
+                </li>
+                <li>
+                  <strong>Shared-State Pollution:</strong> If deleting one test causes another test in the same file to
+                  flip from pass to fail, a global cache, singleton, or temp file is leaking state across tests.
+                </li>
+                <li>
+                  <strong>Test Data Builders:</strong> Replace mysterious 200-line external JSON fixtures with local
+                  builders (<code>make_order(qty=50)</code>) so a reader immediately sees which boundary input drives
+                  the assertion.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Shared-State Test Pollution', 'Test Data Builder'],
         },
@@ -494,12 +520,21 @@ def test_checkout_applies_10pct_tax_on_standard_item():
             </div>
           ),
           notes: (
-            <p>
-              Gary Bernhardt’s <strong>Functional Core, Imperative Shell</strong> pairs seamlessly with Topic 1.1’s{' '}
-              <code>EP</code>, <code>BVA</code>, and <code>Decision Tables</code>: pure cores have zero side effects,
-              so every boundary value and decision-table rule can be tested in plain, deterministic, sub-millisecond
-              functions without patching system clocks or mocking network sockets.
-            </p>
+            <>
+              <p>
+                Trace <code>FunctionalCoreShellSvg</code> from left to right. Traditional code mixes I/O (reading the
+                system clock, querying PostgreSQL, calling random UUIDs) inside business rules—forcing tests to mock 8
+                collaborators. Instead, the <strong>Imperative Shell</strong> on the left reads raw requests, current
+                time (<code>now_ts</code>), and seeded randomness, then hands plain immutable snapshots to the pure{' '}
+                <strong>Functional Core</strong> in the center.
+              </p>
+              <p>
+                Because the Functional Core performs zero I/O, every Equivalence Partition, Boundary Value Analysis (BVA)
+                edge (such as <code>23:59:59</code> vs. <code>00:00:00</code>), and Decision Table rule can be verified
+                in deterministic sub-millisecond unit tests with zero mocks, while the right-hand{' '}
+                <strong>Side-Effect Executor</strong> commits the returned commands.
+              </p>
+            </>
           ),
           terms: ['Functional Core, Imperative Shell', 'Dependency Injection (DI)'],
           references: [
@@ -553,9 +588,10 @@ java -jar acts_3.2.jar cmd model.txt  # NIST ACTS (2-way..6-way)
 clang++ -O2 -fsanitize=undefined,address -fno-sanitize-recover=all`}</code>
                   </pre>
                   <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    <strong>Staff Suite Health Metrics:</strong> track <em>False-Positive Refactor Churn</em> (tests broken
-                    by behavior-preserving pull requests) alongside <em>Defect Escape Rate</em>—two numbers that separate
-                    real regression armor from brittle coverage theater.
+                    <strong>Flag Check:</strong> <code>-fsanitize=undefined,address</code> compiles runtime traps that
+                    abort immediately on signed overflow or out-of-bounds reads. <strong>Staff Health Metrics:</strong>{' '}
+                    track <em>False-Positive Refactor Churn</em> alongside <em>Defect Escape Rate</em> to separate real
+                    regression armor from brittle coverage theater.
                   </p>
                 </div>
               </Fragment>
@@ -632,12 +668,26 @@ clang++ -O2 -fsanitize=undefined,address -fno-sanitize-recover=all`}</code>
             'Interior Equivalence Partitioning catches gross errors, BVA edges catch off-by-one boundaries, Decision Tables eliminate missing rule combinations, and Functional Core contracts survive valid refactors.',
           visual: <BvaEquivalenceUnitLab />,
           notes: (
-            <p>
-              Work through all four presets at <strong>Step 0</strong> before advancing: commit to a prediction first,
-              then step through partition/rule evaluation and toggle the remediation switches to verify how{' '}
-              <code>BVA</code> edges, collapsed Decision Tables, and contract-based <code>AAA</code> assertions close
-              each failure mode.
-            </p>
+            <>
+              <p>
+                Work through all four presets in <code>BvaEquivalenceUnitLab</code> starting at <strong>Step 0</strong>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Read the code &amp; commit to a prediction first:</strong> Before clicking Next, decide whether
+                  the base tests catch the bug or leave it undetected.
+                </li>
+                <li>
+                  <strong>Step through partition &amp; rule evaluation:</strong> Watch which equivalence intervals,
+                  boundary values (<code>min-1, min, min+1</code>), or decision-table combinations get exercised.
+                </li>
+                <li>
+                  <strong>Toggle the remediation switch:</strong> Compare how adding exact boundary probes, completing
+                  missing decision-table rules, and rewriting mock-coupled assertions into public-contract{' '}
+                  <code>AAA</code> checks closes each failure mode.
+                </li>
+              </ol>
+            </>
           ),
         },
         {

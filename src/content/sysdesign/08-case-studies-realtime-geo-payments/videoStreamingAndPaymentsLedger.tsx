@@ -226,6 +226,114 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
       terms: ['S3 Multipart Upload', 'Transcoding DAG', 'GOP Keyframe Alignment', 'Adaptive Bitrate (ABR)'],
       slides: [
         {
+          id: 'video-pipeline-motivating-primer',
+          title: 'Why Raw 4K Uploads Break API Pods & Media Pipeline Vocabulary',
+          subtitle:
+            'Decoupling control plane from data plane, a 4-second GOP parallel DAG trace, and streaming vocabulary',
+          tag: 'Case Study 3 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Proxying gigabyte video uploads through API pods exhausts sockets and restarting on drop wastes bandwidth; pre-signed chunked uploads + 4-second DAG transcoding solve both.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Raw 4K Upload &amp; 3G Playback
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Suppose a creator uploads a <strong>2 GB raw 4K file</strong> from a train. Streaming 2 GB through
+                    stateless API servers pins worker threads for minutes and fails completely if signal drops at 80%.
+                    Meanwhile, a viewer on a <code>1.5 Mbps</code> 3G phone cannot play a raw <code>20 Mbps</code> 4K
+                    stream without freezing.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Worked DAG Transcoding Trace
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Upload <code>16 MB</code> chunks directly to S3 with per-part resume. Then split <strong>1 video</strong>{' '}
+                    at fixed <strong>4-second</strong> keyframe boundaries (e.g., 15 chunks for a 1-minute clip) and fan
+                    out across <strong>4 quality rungs</strong> (<code>1080p</code>, <code>720p</code>,{' '}
+                    <code>480p</code>, <code>360p</code>) in a parallel worker <strong>DAG</strong>!
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Media Upload &amp; Transcoding Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.48,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Multipart Upload &amp; ETag:</strong> Splitting big files into independent chunks uploaded
+                      in parallel; each chunk returns a checksum <code>ETag</code> for resume verification.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Control Plane vs Data Plane:</strong> Lightweight API metadata/auth signing (control)
+                      separated from heavy gigabyte media transfers direct to S3 (data).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>DAG (Directed Acyclic Graph):</strong> Dependency pipeline fanning out independent chunk
+                      encodes across parallel GPU/CPU workers with no cycles.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>GOP &amp; IDR Keyframe:</strong> Group of Pictures (fixed 4 s chunk) starting with an
+                      Instantaneous Decoder Refresh full image so players switch rungs cleanly.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>ABR (Adaptive Bitrate):</strong> Player logic automatically switching between 1080p/480p/360p
+                      segments as network bandwidth fluctuates.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>CMAF / fMP4 &amp; HLS / DASH:</strong> Common Media Application Format fragmented MP4 (
+                      <code>.m4s</code>) shared by Apple HLS (<code>.m3u8</code>) and MPEG-DASH (<code>.mpd</code>).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>PB / Tbps:</strong> Petabyte (<code>1,000 TB</code> storage) and Terabits per second (
+                      <code>1,000 Gbps</code> global streaming egress).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Video platforms live or die by keeping gigabyte media streams off stateless application servers and
+                converting monolithic encoding jobs into parallel chunk pipelines. A raw <code>2 GB</code> 4K file cannot
+                traverse API reverse proxies without exhausting worker threads, and a <code>1.5 Mbps</code> 3G phone
+                will buffer endlessly on a 20 Mbps raw stream.
+              </p>
+              <p>
+                The worked trace shows the two-step fix: upload 16 MB parts straight to S3 using{' '}
+                <strong>Multipart Upload</strong> + <strong>ETag</strong> verification (separating{' '}
+                <strong>Control Plane vs Data Plane</strong>), then slice 1 video at <strong>4-second</strong>{' '}
+                <strong>IDR Keyframe</strong> boundaries across 4 <strong>ABR</strong> quality rungs in a parallel{' '}
+                <strong>DAG</strong>. Packaging outputs as shared <strong>CMAF / fMP4</strong> segments serves both{' '}
+                <strong>HLS</strong> and <strong>DASH</strong> players at <strong>PB / Tbps</strong> scale.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'video-sizing-and-multipart-upload',
           title: 'Video Platform Scale & Pre-Signed S3 Multipart Uploads',
           subtitle:
@@ -258,6 +366,33 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Upload Protocol &amp; Storage Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>PUT &amp; MD5/SHA-256:</strong> HTTP upload verb writing each 16 MB chunk straight to S3;
+                    cryptographic hashes (<code>MD5/SHA-256</code>) verify chunk integrity via ETag.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>CompleteMultipartUpload &amp; Kafka:</strong> Final S3 API call stitching parts into one
+                    immutable object, emitting a <code>Kafka</code> event to launch transcoding.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>NICs &amp; S3 Glacier:</strong> Server Network Interface Cards (protected from proxy upload
+                    saturation) and cold archival object storage (<code>S3 Glacier</code>) cutting costs after 90 days.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Why API Pods Must Stay Out of the Media Data Plane">
                   Streaming a 4 GB video through an application reverse proxy pins worker threads for minutes and exhausts
@@ -270,8 +405,18 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <strong>deduplicated chunk hashing</strong> allows instant upload completion if the same
-                creator re-uploads an identical clip or resumes after losing subway signal at part 19 of 32.
+                Walk all three <strong>Derivation</strong> steps carefully. Step 1 (Storage): 500k daily uploads × 500 MB
+                average = <code>250 TB/day</code> raw; encoding 4 ABR rungs across 2 codecs adds ~3× ={' '}
+                <code>750 TB/day</code> (~274 PB/year), so cold videos tier to <strong>S3 Glacier</strong> after 90
+                days. Step 2 (Egress): 50M views × 200 MB = <code>10 PB/day</code> (<code>925 Gbps</code> avg,{' '}
+                <code>2.5 Tbps</code> peak), where a 95% CDN Edge hit ratio keeps S3 origin traffic at ~125 Gbps.
+              </p>
+              <p>
+                Step 3 (Multipart Protocol): a 500 MB file splits into 32 parallel 16 MB HTTP <code>PUT</code>s signed by
+                the API with <code>MD5/SHA-256</code> ETag checks; if subway signal drops on part 19, only part 19
+                retries before <code>CompleteMultipartUpload</code> emits a <strong>Kafka</strong> job. As the
+                data-plane callout warns, keeping API pods out of byte streaming protects pod memory and{' '}
+                <strong>NICs</strong> from multi-minute proxy stalls.
               </p>
             </>
           ),
@@ -289,6 +434,38 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <VideoTranscodingDagSvg />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Codec, Flag &amp; Container Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>H.264 / AV1 &amp; GPU:</strong> Universal compatibility codec (<code>H.264</code>) vs.
+                    high-compression royalty-free codec (<code>AV1</code>) encoded in parallel on <code>GPU</code>{' '}
+                    worker pools.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>seg_000..N &amp; --keyint=4s:</strong> Sequential 4 s chunk outputs;{' '}
+                    <code>--keyint=4s</code> forces every rung to emit a matching IDR keyframe every 4 seconds.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>AAC &amp; .m4s:</strong> Advanced Audio Coding track multiplexed alongside CMAF fragmented
+                    MP4 media chunks (<code>.m4s</code>).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>.m3u8 &amp; .mpd:</strong> HLS text playlist manifest (<code>.m3u8</code>) and MPEG-DASH
+                    XML manifest (<code>.mpd</code>) pointing to the same <code>.m4s</code> files.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Unaligned Keyframes Break ABR Switching">
                   If <code>1080p</code> places an IDR keyframe at <code>t = 4.0 s</code> while <code>720p</code> places
@@ -302,9 +479,20 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
           notes: (
             <>
               <p>
-                Facebook (SVE) and Netflix (Cosmos) both moved from monolithic per-video encoding jobs to{' '}
-                <strong>chunked GOP-level DAGs</strong>. A 2-hour movie splits into ~1,800 four-second chunks that fan
-                out across idle spot GPU/CPU instances and finish encoding in under a minute!
+                Walk all four stages of <strong>VideoTranscodingDagSvg</strong> left to right. Stage 1 ingests the{' '}
+                <strong>Raw S3 Object</strong> assembled from 16 MB multipart chunks. Stage 2 runs a fast{' '}
+                <strong>GOP Splitter</strong> at IDR keyframes to slice the video into independent 4-second closed-GOP
+                segments. Stage 3 fans those chunks out across parallel worker pools: <strong>GPU</strong> workers encode
+                high rungs (<code>1080p @ 5 Mbps</code> H.264/AV1 and <code>720p/480p</code> with{' '}
+                <code>--keyint=4s</code>) into <code>seg_000..N</code>, while CPU spot workers handle{' '}
+                <code>360p @ 450 kbps</code> plus <strong>AAC</strong> audio.
+              </p>
+              <p>
+                Stage 4 packages all rungs into single-copy <strong>CMAF</strong> <code>.m4s</code> segments referenced
+                by both HLS <code>.m3u8</code> and DASH <code>.mpd</code> manifests—achieving 95%+ CDN hit rates and
+                turning a 90-minute sequential 4K encode (900 chunks) into ~45 seconds across 100 workers. Remember the
+                pitfall callout: disabling scene-cut drift via <code>--keyint=4s --no-scenecut</code> ensures ABR switches
+                never freeze or repeat frames.
               </p>
             </>
           ),
@@ -334,6 +522,110 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
         'Client MPEG-4 Part 14 (MP4) / CMAF segment fetching, Megabits per second (Mbps) buffer-based ABR state transitions, Edge Point of Presence (PoP) vs. Origin Shield request coalescing, and per-title encoding.',
       terms: ['HLS (RFC 8216)', 'MPEG-DASH', 'CMAF (.m4s)', 'Origin Shield'],
       slides: [
+        {
+          id: 'video-abr-cdn-primer',
+          title: 'Why Commuter Bandwidth Swings & Viral Premieres Break Naive CDNs',
+          subtitle:
+            'Mid-train 25 Mbps -> 1.5 Mbps step-down trace, 100-PoP Origin Shield coalescing, and edge caching vocabulary',
+          tag: 'Case Study 3 · ABR & CDN Primer',
+          fragments: 1,
+          takeaway:
+            'ABR players prevent rebuffer stalls by stepping down quality at 4 s segment boundaries, while an Origin Shield collapses hundreds of simultaneous PoP cache misses into a single S3 read.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    Trace 1: 25 Mbps -&gt; 1.5 Mbps Mid-Train Drop
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    A viewer starts streaming <code>1080p @ 5 Mbps</code> on 5G (<code>25 Mbps</code>). As the train
+                    enters a tunnel, speed drops to <code>1.5 Mbps</code>. Instead of freezing, the player reads{' '}
+                    <code>master.m3u8</code> and switches from <code>1080p</code> to <code>480p @ 1 Mbps</code> at the
+                    very next <strong>4 s</strong> segment boundary!
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Trace 2: 100 Edge PoP Misses -&gt; 1 Origin Fetch
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    When a viral premiere drops, <strong>100 global Edge PoPs</strong> miss on{' '}
+                    <code>seg_001.m4s</code> in the same millisecond. Without protection, 100 concurrent fetches slam
+                    origin storage. Placing an <strong>Origin Shield</strong> in front coalesces all 100 misses into{' '}
+                    <strong>1 S3 Origin read</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup CDN &amp; ABR Playback Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.48,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>PoP (Point of Presence):</strong> Regional CDN edge server close to end users caching hot
+                      video segments in RAM and flash storage.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>NVMe:</strong> Non-Volatile Memory Express—ultra-fast local SSD drives inside Edge PoPs
+                      serving 92–96% of segment hits under 10 ms.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Origin Shield:</strong> Dedicated mid-tier cache sitting between global Edge PoPs and S3
+                      Origin to absorb viral and long-tail misses.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Request Coalescing:</strong> Singleflight deduplication collapsing thousands of identical
+                      concurrent cache-miss requests into one upstream S3 read.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>11-Nines Durability:</strong> <code>99.999999999%</code> annual data survival guarantee
+                      on S3 object storage across multiple availability zones.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>master.m3u8:</strong> Top-level HLS manifest listing every bitrate rung and resolution so
+                      the player selects chunks dynamically.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Playback scale faces two distinct failure modes: last-mile wireless volatility and origin thundering
+                herds. In Trace 1, a commuter’s bandwidth collapses from <code>25 Mbps</code> to <code>1.5 Mbps</code>{' '}
+                inside a tunnel; because every quality rung shares aligned 4-second IDR keyframes, the player cleanly
+                steps down from <code>1080p</code> to <code>480p</code> on the next segment fetch instead of stalling
+                with a buffering spinner.
+              </p>
+              <p>
+                In Trace 2, 100 global Edge <strong>PoPs</strong> missing simultaneously on a premiere would hammer S3
+                origin bandwidth. Inserting an <strong>Origin Shield</strong> tier with{' '}
+                <strong>Request Coalescing</strong> collapses 100 PoP misses into 1 S3 read, while{' '}
+                <strong>NVMe</strong> edge caches, <code>master.m3u8</code> playlists, and{' '}
+                <strong>11-nines durability</strong> keep origin traffic under 2%.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'video-abr-and-cmaf',
           title: 'HLS/DASH Manifests, ABR Buffer Switching & CMAF Storage Savings',
@@ -393,10 +685,20 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
           notes: (
             <>
               <p>
-                2024–2026 SOTA video pipelines add <strong>Per-Title / Shot-Based Encoding</strong> (pioneered by
-                Netflix): instead of forcing every video through a static bitrate ladder, complexity analysis assigns
-                1.2 Mbps to flat animation at 1080p and 6.5 Mbps to fast-action sports, saving ~35% CDN egress at
-                higher perceptual visual quality (VMAF).
+                Walk across <strong>CdnTieringSvg</strong> from left to right: the <strong>Client ABR Player</strong>{' '}
+                fetches <code>master.m3u8</code>, picks a bitrate rung, and requests <code>seg_004.m4s</code>.{' '}
+                <strong>Edge PoP (RAM + NVMe)</strong> serves 92–96% of requests in &lt; 10 ms using immutable
+                content-hashed URLs (<code>Cache-Control: max-age=31536000</code>). On cache misses, the{' '}
+                <strong>Origin Shield Tier</strong> applies request coalescing (1,000 misses -&gt; 1 S3 read), keeping
+                &lt; 2% of traffic on the 11-nines <strong>S3 Media Origin</strong>.
+              </p>
+              <p>
+                Now walk the three <strong>StateTrace</strong> steps: (1) <em>Startup</em> begins at 480p @ 1.0 Mbps for
+                &lt; 400 ms time-to-first-frame; (2) <em>Step-Up</em> climbs to 1080p @ 5.0 Mbps once bandwidth hits 9.4
+                Mbps and buffer_ahead reaches 16.0 s; (3) <em>Cellular Tunnel Drop</em> rescues playback at{' '}
+                <code>seg_012.m4s</code> when throughput crashes to 1.4 Mbps, dropping to 480p with 6.0 s buffer intact.
+                SOTA <strong>Per-Title Encoding</strong> further tailors ladders per shot complexity (VMAF), cutting
+                egress ~35%.
               </p>
             </>
           ),
@@ -458,9 +760,12 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
           notes: (
             <>
               <p>
-                Now let’s examine Case Study 4 — <strong>Global Double-Entry Payments Ledger</strong> — where data
-                integrity and auditability are absolute invariants, and hot merchant flash sales require sub-ledger
-                sharding.
+                Option <strong>c</strong> resolves every symptom in the scenario: fixed closed-GOP IDR splitting unlocks
+                parallel DAG encoding and clean ABR switching, shared CMAF <code>.m4s</code> segments halve cache
+                footprint across HLS/DASH, and a coalescing CDN Origin Shield shields S3 during viral premieres. Options{' '}
+                <strong>a</strong>, <strong>b</strong>, and <strong>d</strong> fail due to serialized encoding,
+                mismatched keyframes/doubled caches, and unadaptive stalling. Next: Case Study 4 on Global Double-Entry
+                Payments!
               </p>
             </>
           ),
@@ -482,6 +787,116 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
         'Why mutable balance columns fail audits, the immutable double-entry invariant (ΣDebits = ΣCredits), integer minor-unit arithmetic (never IEEE-754 float), SQL ledger schema, and decoupling ACID DB transactions from external Payment Service Provider (PSP) HTTP calls.',
       terms: ['Double-Entry Ledger', 'Minor Units (BigInt)', 'Idempotency-Key', 'PSP Decoupling'],
       slides: [
+        {
+          id: 'payments-double-entry-primer',
+          title: 'Why Mutable Balances & Floats Break Money + Ledger Vocabulary',
+          subtitle:
+            'Auditability vs. in-place balance updates, IEEE-754 drift, a worked $100.00 posting trace, and payments terminology',
+          tag: 'Case Study 4 · Motivating Primer',
+          fragments: 1,
+          takeaway:
+            'Updating balance = balance - 100 erases audit history and binary floats lose pennies; represent money in integer minor units and append immutable zero-sum DEBIT/CREDIT rows.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Motivating Problem: Mutable Rows &amp; Float Math
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Running <code>UPDATE accounts SET balance = balance - 100</code> overwrites past state, leaving
+                    zero proof of <em>where</em> money moved if a bug strikes. Worse, storing dollars as{' '}
+                    <code>IEEE-754</code> floats breaks exact arithmetic because{' '}
+                    <code>0.1 + 0.2 = 0.30000000000000004</code>!
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Small-Number Worked $100.00 Ledger Posting
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Store <code>$100.00</code> as integer cents: <code>amount_minor = 10000</code>. Inside one{' '}
+                    <strong>ACID</strong> transaction, append two immutable postings: <strong>DEBIT</strong>{' '}
+                    <code>buyer -10000</code> and <strong>CREDIT</strong> <code>seller +10000</code>. Sum ={' '}
+                    <code>0</code>—every cent is conserved and auditable forever.
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box">
+                  <div className="panel-box-title">Zero-Lookup Payments &amp; Accounting Vocabulary</div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.48,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Double-Entry Bookkeeping:</strong> Accounting invariant requiring every transaction to
+                      record equal and opposite postings whose net sum is zero.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>DEBIT / CREDIT:</strong> Directional journal legs—money flowing out of a source account
+                      paired with money flowing into destination accounts.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Minor Units &amp; ISO-4217:</strong> Smallest currency integer (<code>10000</code> cents
+                      for <code>$100.00</code>) paired with 3-letter currency codes (<code>USD</code>, <code>EUR</code>,{' '}
+                      <code>JPY</code>).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>IEEE-754:</strong> Binary floating-point number representation whose base-2 rounding makes
+                      it unsafe for decimal financial balances.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>PSP (Payment Service Provider):</strong> External card acquirer/processor (Stripe, Adyen)
+                      talking to Visa/Mastercard networks over HTTP.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>PCI-DSS Vault:</strong> Isolated compliance boundary encrypting raw card numbers into
+                      opaque tokens so ledger services never touch PANs.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Idempotency-Key &amp; ACID:</strong> Client retry token preventing duplicate charges,
+                      paired with all-or-nothing SQL transaction durability.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before inspecting SQL tables and external payment retries, anchor the two non-negotiable rules of
+                financial engineering. First, never mutate a balance column in place—when regulators or merchants ask
+                why a balance changed, an overwritten number proves nothing. Second, never store money in{' '}
+                <strong>IEEE-754</strong> floats where <code>0.1 + 0.2 !== 0.3</code> silently bleeds pennies across
+                millions of transactions.
+              </p>
+              <p>
+                In the worked <code>$100.00</code> example, we convert dollars into integer <strong>Minor Units</strong>{' '}
+                (<code>amount_minor = 10000</code> under <strong>ISO-4217</strong> <code>USD</code>) and append two
+                immutable <strong>Double-Entry Bookkeeping</strong> rows inside one <strong>ACID</strong> commit:{' '}
+                <strong>DEBIT</strong> buyer <code>-10000</code> and <strong>CREDIT</strong> seller <code>+10000</code>,
+                summing strictly to <code>0</code>. The vocabulary box also defines <strong>PSP</strong>,{' '}
+                <strong>PCI-DSS Vault</strong>, and <strong>Idempotency-Key</strong> for the upcoming slides.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'payments-double-entry-schema',
           title: 'Double-Entry Ledger Invariant & Append-Only SQL Schema',
@@ -560,10 +975,20 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Notice why auditors and regulators reject mutable <code>UPDATE accounts SET balance = balance - 100</code>{' '}
-                designs: if a bug or crash mutates a balance, there is no cryptographic or accounting proof of{' '}
-                <em>where</em> the money went. Append-only double-entry postings create a complete, tamper-evident
-                financial trail.
+                Walk all three SQL tables in <code>payments_ledger.sql</code>. First, <code>accounts</code> stores{' '}
+                <code>CHAR(3)</code> ISO-4217 currencies and a <code>BIGINT cached_balance</code> in exact integer minor
+                units. Second, <code>ledger_transactions</code> enforces <code>UNIQUE (merchant_id, idempotency_key)</code>{' '}
+                at the database layer so retried checkouts never double-post. Third, <code>ledger_postings</code>{' '}
+                constrains <code>direction</code> to <code>DEBIT</code> or <code>CREDIT</code> with strictly positive{' '}
+                <code>BIGINT amount_minor</code>—zero <code>UPDATE</code> or <code>DELETE</code> operations are allowed;
+                refunds append reversing transactions.
+              </p>
+              <p>
+                Walk the three annotated steps (Precision, Idempotency, Audit) and then check the{' '}
+                <strong>Zero-Sum Conservation Law</strong> callout: a <code>$100.00</code> payment with a{' '}
+                <code>$2.90</code> fee commits <strong>DEBIT</strong> <code>buyer_clearing: 10000</code> against{' '}
+                <strong>CREDIT</strong> <code>merchant_payable: 9710</code> + <strong>CREDIT</strong>{' '}
+                <code>platform_fee_revenue: 290</code>, conserving <code>10000 == 10000</code>.
               </p>
             </>
           ),
@@ -628,11 +1053,42 @@ CREATE TABLE ledger_postings (
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas PSP &amp; Timeout Vocabulary</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>PENDING_HOLD:</strong> Temporary reserve clearing account holding authorized funds while the
+                    external PSP network call is in flight.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>MERCHANT_PAYABLE:</strong> Destination liability account credited once settlement confirms
+                    that funds are owed to the merchant.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>HTTP 504:</strong> Gateway Timeout—ambiguous network failure where the upstream PSP may
+                    have already charged the card before the response dropped.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>PSP (Payment Service Provider):</strong> External processor (Stripe/Adyen) handling card
+                    network authorization and settlement over ~600 ms HTTP calls.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Why Open DB Transactions Across HTTP Calls Cause Cascading Outages">
                   If 200 concurrent checkouts hold PostgreSQL transactions open for a 2-second PSP slowdown, the entire
-                  database connection pool (`max_connections = 200`) saturates—taking down unrelated reads, refunds, and
-                  health checks across the whole payment platform.
+                  database connection pool (<code>max_connections = 200</code>) saturates—taking down unrelated reads,
+                  refunds, and health checks across the whole payment platform.
                 </Callout>
               </Fragment>
             </div>
@@ -640,9 +1096,21 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Notice also <strong>PCI-DSS scope reduction</strong>: raw 16-digit PANs (card numbers) enter an isolated
-                vault/tokenizer edge proxy and never touch the Payment Service or Ledger DB—only opaque tokens (
-                <code>tok_visa_4242</code>) travel through the ledger.
+                Walk all five steps of the <strong>SequenceDiagram</strong>. Step 1 (1 ms): Checkout submits a PCI-DSS
+                vault token and <code>Idempotency-Key: k9</code>. Step 2 (3 ms): <code>TX 1</code> commits{' '}
+                <code>PROCESSING</code> intent <code>pi_77</code> plus a <code>$50</code> reserve in{' '}
+                <code>PENDING_HOLD</code>, then immediately closes the DB transaction before touching the network. Step
+                3 (600 ms): Payment Service sends <code>POST /psp/v1/charges</code> with deterministic key{' '}
+                <code>pi_77</code> to the external <strong>PSP</strong> while the DB connection pool stays completely
+                idle.
+              </p>
+              <p>
+                Step 4 models an ambiguous <strong>HTTP 504</strong> timeout after the card was charged: instead of
+                assuming failure, Payment Service safely retries using the same <code>pi_77</code> key or polls{' '}
+                <code>GET /charges/pi_77</code>. Step 5 (3 ms): <code>TX 2</code> settles <code>$50</code> from{' '}
+                <code>PENDING_HOLD</code> into <code>MERCHANT_PAYABLE</code> and marks <code>SUCCEEDED</code>. As the
+                pitfall callout notes, wrapping HTTP calls inside SQL transactions starves <code>max_connections</code>,
+                and PCI-DSS tokenization keeps raw PANs out of core services.
               </p>
             </>
           ),
@@ -705,6 +1173,42 @@ CREATE TABLE ledger_postings (
                 ]}
               />
 
+              <div className="panel-box">
+                <div className="panel-box-title">On-Canvas Sharding, Engine &amp; Reconciliation Terms</div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.4rem 0.9rem',
+                    fontSize: '0.78rem',
+                    lineHeight: 1.48,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TPS_max(K=1), t_lock &amp; t_fsync:</strong> Serial throughput ceiling on one unsharded row
+                    governed by row lock hold time (<code>t_lock</code>) + WAL disk flush time (<code>t_fsync</code>).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>hash(tx_id) mod K:</strong> Deterministic shard router distributing writes evenly across{' '}
+                    <code>K</code> merchant sub-accounts (<code>#00..#63</code>).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>TigerBeetle &amp; Strict Serializable:</strong> Purpose-built double-entry database batching
+                    fixed-size transfers per fsync under the strongest serializable transaction guarantee.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>FX &amp; T+1:</strong> Foreign Exchange currency conversion fees and next-business-day
+                    settlement cycle (Trade date + 1 day).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Bank Nostro Statement &amp; Spark/SQL:</strong> Our platform’s authoritative bank account
+                    statement reconciled nightly against ledger + PSP data using distributed <code>Spark/SQL</code>{' '}
+                    batch joins.
+                  </div>
+                </div>
+              </div>
+
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="T+1 Three-Way Reconciliation Pipeline">
                   Even with idempotent APIs, external PSP webhooks drop or FX settlement fees differ by cents. Every night
@@ -718,10 +1222,19 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Note one subtle detail about <strong>sub-ledger sharding</strong>: it works cleanly for{' '}
-                <em>inbound credits</em> (4,000 shoppers paying Amazon simultaneously). For <em>outbound payouts</em>{' '}
-                requiring an exact single balance check (preventing overdraft), either keep payouts on the master
-                account after periodic sweeps or maintain a shard-local floor threshold.
+                Walk all three <strong>Derivation</strong> steps. Step 1: updating a single merchant row serially with{' '}
+                <code>t_lock + t_fsync = 0.004 s</code> caps throughput at <code>TPS_max(K=1) = 250 TPS</code>—a 4,000
+                TPS flash sale creates a 16× queue collapse. Step 2: routing via <code>hash(tx_id) mod 64</code> across{' '}
+                <code>K = 64</code> sub-ledger buckets raises the ceiling 64× to <code>16,000 TPS</code> (just 62.5
+                TPS per bucket), while a periodic sweeper rolls credits into the master account (keeping outbound
+                overdraft checks on the swept master balance).
+              </p>
+              <p>
+                Step 3 highlights SOTA <strong>TigerBeetle</strong>, which batches 8,190 fixed-size transfers per
+                consensus/WAL fsync under <strong>Strict Serializable</strong> semantics for &gt; 1M TPS. Finally, walk
+                the <strong>T+1 Three-Way Reconciliation</strong> callout: every night, a <strong>Spark/SQL</strong> job
+                joins (1) Internal Ledger Postings, (2) PSP Settlement CSV/API, and (3) the{' '}
+                <strong>Bank Nostro Statement</strong> to catch dropped webhooks or <strong>FX</strong> rounding cents.
               </p>
             </>
           ),
@@ -755,9 +1268,18 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Walk through all 4 presets starting at Step 0, and toggle <strong>Fence &amp; Idempotency Guard: OFF</strong>{' '}
-                on presets 2 and 4 to verify how missing atomic leases or idempotency keys still corrupt correctness
-                even when spatial indexing or sub-sharding scales throughput!
+                Walk through all 4 presets of <strong>GeoPaymentsArchitectureLab</strong> starting at Step 0 (Predict)
+                before stepping forward: (1) <em>Geohash-6 Single Cell</em> shows a rider 60 m from border{' '}
+                <code>9q8yyk</code> missing a driver 120 m away in <code>9q8yym</code>; (2) <em>H3 Hex kRing(1) + Lock</em>{' '}
+                scans 7 equidistant hexes and acquires a Redis <code>SET NX PX 15000</code> lease to meet the 100 ms
+                SLO; (3) <em>Hot Merchant Row Lock</em> hits the 250 TPS lock wall under a 4,000 TPS flash sale; and
+                (4) <em>Sub-Ledger Sharding (SOTA)</em> spreads writes across <code>K=64</code> buckets at 62.5 TPS
+                each.
+              </p>
+              <p>
+                Toggle <strong>Fence &amp; Idempotency Guard: OFF</strong> on Presets 2 and 4 to observe how scaling
+                throughput still fails correctness (double-booked drivers or duplicate webhook charges) without atomic
+                leases and idempotency keys.
               </p>
             </>
           ),
@@ -803,9 +1325,18 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Next in <strong>Chapter 10 (Flagship Case Studies III)</strong>, we conclude the System Design track with{' '}
-                <strong>Cloud File Sync (FastCDC)</strong>, <strong>Collaborative Workspaces (OT/CRDT/Local-First)</strong>,
-                and a <strong>100M-DAU Multi-Channel Notification Engine</strong>!
+                Option <strong>b</strong> resolves all four production failures in the flash-sale scenario simultaneously:
+                exact <code>BIGINT</code> minor-unit postings eliminate the <code>$14.20</code> IEEE-754 rounding drift;
+                3-phase PSP decoupling with <code>Idempotency-Key</code> keeps database pools free during slow external
+                PSP HTTP calls; <code>K=64</code> sub-ledger sharding lifts the 250 TPS row-lock ceiling to 16,000 TPS;
+                and T+1 3-way reconciliation catches any external settlement discrepancy.
+              </p>
+              <p>
+                Why the distractors fail: (<strong>a</strong>) <code>READ UNCOMMITTED</code> and{' '}
+                <code>DOUBLE PRECISION</code> worsen double-spends and float drift; (<strong>c</strong>) holding locks
+                across HTTP + fresh UUIDs causes pool collapse and double-charges; (<strong>d</strong>) Redis-only
+                updates destroy auditability. Next in <strong>Chapter 10</strong>, we cover Cloud File Sync, CRDTs, and
+                a 100M-DAU Notification Engine!
               </p>
             </>
           ),

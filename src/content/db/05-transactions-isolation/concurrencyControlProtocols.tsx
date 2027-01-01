@@ -66,15 +66,15 @@ function TwoPhaseLockingSvg() {
       <text x="576" y="124" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
         Hold ALL X-Locks Until COMMIT/ABORT
       </text>
-      <text x="576" y="139" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Strong Strict (Rigorous) 2PL holds S &amp; X until COMMIT
+      <text x="576" y="139" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Strong Strict 2PL (SS2PL / Rigorous) holds S &amp; X until COMMIT
       </text>
       <text x="576" y="154" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Atomic release on commit/abort
       </text>
 
-      <rect x="416" y="182" width="338" height="20" rx="5" fill="var(--ok-soft)" />
-      <text x="585" y="195" textAnchor="middle" fontSize="9.4" fontWeight="600" fill="var(--ok)">
+      <rect x="412" y="182" width="346" height="20" rx="5" fill="var(--ok-soft)" />
+      <text x="585" y="195" textAnchor="middle" fontSize="9" fontWeight="600" fill="var(--ok)">
         Conflict Serializable + Zero Dirty Reads + Zero Cascading Aborts!
       </text>
     </svg>
@@ -130,18 +130,18 @@ function IntentLockTreeSvg() {
       </defs>
 
       {/* Level 1: Database */}
-      <rect x="112" y="6" width="156" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="86" y="6" width="208" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="190" y="21" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">Database (app_db)</text>
-      <text x="190" y="35" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="190" y="35" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
         T1: IS  ·  T2: IX (compatible ✓)
       </text>
 
       <line x1="190" y1="42" x2="190" y2="58" stroke="var(--border-strong)" strokeWidth="1.5" markerEnd="url(#il-arr)" />
 
       {/* Level 2: Table */}
-      <rect x="64" y="60" width="252" height="40" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <rect x="52" y="60" width="276" height="40" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
       <text x="190" y="76" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">Table: orders</text>
-      <text x="190" y="91" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <text x="190" y="91" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         T1: IS  +  T2: SIX (S whole table + IX rows) ✓!
       </text>
 
@@ -196,7 +196,7 @@ function InnoDbNextKeySvg() {
 
       {/* Gap (10, 20) */}
       <rect x="180" y="48" width="124" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" strokeDasharray="4 2" />
-      <text x="242" y="67" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">GAP LOCK (10, 20)</text>
+      <text x="242" y="67" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">GAP LOCK (10, 20)</text>
       <text x="242" y="82" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">Blocks INSERT 15..19</text>
 
       {/* Record 20 */}
@@ -210,14 +210,14 @@ function InnoDbNextKeySvg() {
       <text x="442" y="82" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">Blocks INSERT 21..29</text>
 
       {/* Record 30 */}
-      <rect x="514" y="48" width="114" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="571" y="67" textAnchor="middle" fontSize="11.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">30 (Terminator)</text>
-      <text x="571" y="82" textAnchor="middle" fontSize="8.2" fill="var(--danger)">1st key &gt; 25 scanned!</text>
+      <rect x="514" y="48" width="124" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="576" y="67" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">30 (Terminator)</text>
+      <text x="576" y="82" textAnchor="middle" fontSize="7.8" fill="var(--danger)">1st key &gt; 25 scanned!</text>
 
       {/* (30, +inf) */}
-      <rect x="636" y="48" width="110" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" strokeDasharray="3 3" />
-      <text x="691" y="68" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">Gap (30, +∞)</text>
-      <text x="691" y="83" textAnchor="middle" fontSize="8.5" fill="var(--ok)">Unlocked</text>
+      <rect x="646" y="48" width="100" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" strokeDasharray="3 3" />
+      <text x="696" y="68" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">Gap (30, +∞)</text>
+      <text x="696" y="83" textAnchor="middle" fontSize="8.5" fill="var(--ok)">Unlocked</text>
 
       {/* Brackets */}
       <path d="M 180 98 L 180 108 L 370 108 L 370 98" fill="none" stroke="var(--accent)" strokeWidth="1.7" />
@@ -225,8 +225,8 @@ function InnoDbNextKeySvg() {
         Next-Key Lock #1: (10, 20]
       </text>
 
-      <path d="M 378 98 L 378 108 L 628 108 L 628 98" fill="none" stroke="var(--purple)" strokeWidth="1.7" />
-      <text x="503" y="123" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <path d="M 378 98 L 378 108 L 638 108 L 638 98" fill="none" stroke="var(--purple)" strokeWidth="1.7" />
+      <text x="508" y="123" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         Terminating Next-Key Lock #2: (20, 30]
       </text>
 
@@ -265,7 +265,7 @@ function LockQueueConvoySvg() {
       <rect x="24" y="44" width="196" height="58" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.7" />
       <text x="122" y="64" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">1. Running BI Query (3 min)</text>
       <text x="122" y="80" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">Holds: ACCESS SHARE</text>
-      <text x="122" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">Normal read on table `users`</text>
+      <text x="122" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">Normal read on table &quot;users&quot;</text>
 
       <line x1="258" y1="73" x2="224" y2="73" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#lq-arr)" />
 
@@ -407,8 +407,8 @@ function PostgresMvccHeapSvg() {
 
       {/* Version 1 */}
       <rect x="254" y="48" width="144" height="100" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="326" y="65" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
-        Slot 1 · v1 (DEAD later)
+      <text x="326" y="65" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
+        Slot 1 · v1 (DEAD)
       </text>
       <text x="266" y="84" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">t_xmin = 100</text>
       <text x="266" y="99" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--warn)">t_xmax = 105</text>
@@ -420,8 +420,8 @@ function PostgresMvccHeapSvg() {
 
       {/* Version 2 */}
       <rect x="436" y="48" width="144" height="100" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="508" y="65" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
-        Slot 2 · v2 (Old Snap)
+      <text x="508" y="65" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
+        Slot 2 · v2 (Old)
       </text>
       <text x="448" y="84" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">t_xmin = 105</text>
       <text x="448" y="99" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--warn)">t_xmax = 112</text>
@@ -433,7 +433,7 @@ function PostgresMvccHeapSvg() {
 
       {/* Version 3 (Live) */}
       <rect x="614" y="48" width="138" height="100" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="683" y="65" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <text x="683" y="65" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         Slot 3 · v3 (LIVE)
       </text>
       <text x="626" y="84" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">t_xmin = 112</text>
@@ -442,15 +442,15 @@ function PostgresMvccHeapSvg() {
       <text x="626" y="135" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">bal = $350</text>
 
       {/* Accurate Visibility Rule including xip[] and my_xid */}
-      <rect x="248" y="160" width="504" height="60" rx="7" fill="var(--bg-code)" stroke="var(--border-strong)" />
-      <text x="500" y="177" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <rect x="244" y="160" width="512" height="60" rx="7" fill="var(--bg-code)" stroke="var(--border-strong)" />
+      <text x="500" y="177" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         Exact Visibility for Snap(snap_xmin, snap_xmax, xip[]) of txn my_xid:
       </text>
-      <text x="500" y="194" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
-        1) Created visible: t_xmin == my_xid OR (t_xmin committed ∧ t_xmin &lt; snap_xmax ∧ t_xmin ∉ xip[])
+      <text x="500" y="194" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1) Visible: t_xmin == my_xid OR (t_xmin committed ∧ t_xmin &lt; snap_xmax ∧ t_xmin ∉ xip[])
       </text>
-      <text x="500" y="210" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--warn)">
-        2) Not deleted:     t_xmax == 0 OR t_xmax aborted OR t_xmax ≥ snap_xmax OR t_xmax ∈ xip[]
+      <text x="500" y="210" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--warn)">
+        2) Alive:   t_xmax == 0 OR t_xmax aborted OR t_xmax ≥ snap_xmax OR t_xmax ∈ xip[]
       </text>
     </svg>
   );
@@ -534,11 +534,11 @@ function MultiXactInternalsSvg() {
       <text x="121" y="121" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
         1 locker fits in 32-bit t_xmax;
       </text>
-      <text x="121" y="135" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-        2+ lockers (e.g. FK FOR KEY
+      <text x="121" y="135" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        2+ lockers (e.g. Foreign Key
       </text>
-      <text x="121" y="149" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-        SHARE) allocate MultiXactId!
+      <text x="121" y="149" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        FOR KEY SHARE) use MultiXactId!
       </text>
 
       <line x1="232" y1="71" x2="262" y2="71" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#mx-arr)" />
@@ -597,7 +597,7 @@ function MultiXactInternalsSvg() {
 function InnoDbUndoMvccSvg() {
   return (
     <svg
-      viewBox="0 0 780 182"
+      viewBox="0 0 780 198"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="MySQL InnoDB MVCC architecture showing the newest tuple updated in place in the clustered B+Tree leaf with DB_TRX_ID and DB_ROLL_PTR pointing backward into the Undo Log rollback segment"
@@ -608,47 +608,48 @@ function InnoDbUndoMvccSvg() {
         </marker>
       </defs>
 
-      <rect x="14" y="12" width="236" height="156" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="132" y="34" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+      <rect x="14" y="10" width="236" height="142" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="132" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         Clustered B+Tree Leaf (In-Place)
       </text>
-      <text x="132" y="49" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="132" y="46" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Always holds NEWEST version!
       </text>
 
-      <rect x="28" y="60" width="208" height="94" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="40" y="80" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">PK id=1 · bal=$350 (v3)</text>
-      <text x="40" y="99" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID  = 112 (6B)</text>
-      <text x="40" y="117" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--teal)">DB_ROLL_PTR → Undo#92 (7B)</text>
-      <text x="40" y="138" fontSize="9" fill="var(--text-muted)">Secondary idx stores PK=1 (0 bloat!)</text>
+      <rect x="28" y="56" width="208" height="86" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="40" y="74" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">PK id=1 · bal=$350 (v3)</text>
+      <text x="40" y="92" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID  = 112 (6B)</text>
+      <text x="40" y="109" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--teal)">DB_ROLL_PTR → Undo#92 (7B)</text>
+      <text x="40" y="129" fontSize="9" fill="var(--text-muted)">Secondary idx stores PK=1 (0 bloat!)</text>
 
-      <line x1="250" y1="104" x2="294" y2="104" stroke="var(--teal)" strokeWidth="2" markerEnd="url(#inno-arr)" />
-      <text x="272" y="94" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">N2O</text>
+      <line x1="250" y1="96" x2="294" y2="96" stroke="var(--teal)" strokeWidth="2" markerEnd="url(#inno-arr)" />
+      <text x="272" y="86" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">N2O</text>
 
-      <rect x="298" y="12" width="468" height="156" rx="10" fill="var(--bg-subtle)" stroke="var(--teal-border)" strokeWidth="1.8" />
-      <text x="532" y="34" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+      <rect x="298" y="10" width="468" height="142" rx="10" fill="var(--bg-subtle)" stroke="var(--teal-border)" strokeWidth="1.8" />
+      <text x="532" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--teal)">
         Rollback Segment / Undo Log (Older Delta Chain)
       </text>
 
-      <rect x="314" y="50" width="194" height="80" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="411" y="68" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+      <rect x="314" y="46" width="194" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="411" y="65" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
         Undo#92 · Delta to v2
       </text>
-      <text x="326" y="87" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">bal was $400</text>
-      <text x="326" y="103" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID = 105</text>
-      <text x="326" y="119" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--teal)">roll_ptr → Undo#41</text>
+      <text x="326" y="84" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">bal was $400</text>
+      <text x="326" y="101" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID = 105</text>
+      <text x="326" y="118" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--teal)">roll_ptr → Undo#41</text>
 
-      <line x1="508" y1="90" x2="548" y2="90" stroke="var(--teal)" strokeWidth="2" markerEnd="url(#inno-arr)" />
+      <line x1="508" y1="89" x2="548" y2="89" stroke="var(--teal)" strokeWidth="2" markerEnd="url(#inno-arr)" />
 
-      <rect x="552" y="50" width="198" height="80" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="651" y="68" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+      <rect x="552" y="46" width="198" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="651" y="65" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
         Undo#41 · Delta to v1
       </text>
-      <text x="564" y="87" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">bal was $500</text>
-      <text x="564" y="103" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID = 100</text>
-      <text x="564" y="119" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">roll_ptr = NULL</text>
+      <text x="564" y="84" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">bal was $500</text>
+      <text x="564" y="101" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">DB_TRX_ID = 100</text>
+      <text x="564" y="118" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">roll_ptr = NULL</text>
 
-      <text x="532" y="152" textAnchor="middle" fontSize="9.2" fontWeight="600" fill="var(--warn)">
+      <rect x="14" y="162" width="752" height="26" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="390" y="179" textAnchor="middle" fontSize="9.2" fontWeight="600" fill="var(--warn)">
         ReadView (snapshot struct) kept open → blocks Purge Thread → History List Length (unpurged undo count) explodes!
       </text>
     </svg>
@@ -675,48 +676,48 @@ function SsiDangerousStructureSvg() {
       </text>
 
       {/* T1 */}
-      <rect x="38" y="58" width="154" height="64" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="115" y="80" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--text)">T1</text>
-      <text x="115" y="96" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <rect x="26" y="58" width="144" height="64" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="98" y="80" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--text)">T1</text>
+      <text x="98" y="96" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         holds SIREAD(X)
       </text>
-      <text x="115" y="112" textAnchor="middle" fontSize="8.4" fill="var(--danger)">
+      <text x="98" y="112" textAnchor="middle" fontSize="8.2" fill="var(--danger)">
         (aborted if T2 committed!)
       </text>
 
-      <line x1="192" y1="90" x2="306" y2="90" stroke="var(--danger)" strokeWidth="2.3" strokeDasharray="6 3" markerEnd="url(#ssi-arr-danger)" />
-      <text x="249" y="79" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <line x1="170" y1="90" x2="292" y2="90" stroke="var(--danger)" strokeWidth="2.3" strokeDasharray="6 3" markerEnd="url(#ssi-arr-danger)" />
+      <text x="231" y="79" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         rw-antidependency
       </text>
-      <text x="249" y="107" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="231" y="107" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
         T2 overwrites X read by T1
       </text>
 
       {/* T2 (Pivot) */}
-      <rect x="312" y="52" width="160" height="76" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2.2" />
-      <text x="392" y="74" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--danger)">T2 (PIVOT)</text>
-      <text x="392" y="91" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="296" y="52" width="188" height="76" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2.2" />
+      <text x="390" y="74" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--danger)">T2 (PIVOT)</text>
+      <text x="390" y="91" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         in-conflict AND out-conflict
       </text>
-      <text x="392" y="106" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">
+      <text x="390" y="106" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">
         ABORT → SQLSTATE 40001
       </text>
-      <text x="392" y="120" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+      <text x="390" y="120" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
         (or abort T1 if T2 committed 1st)
       </text>
 
-      <line x1="472" y1="90" x2="584" y2="90" stroke="var(--danger)" strokeWidth="2.3" strokeDasharray="6 3" markerEnd="url(#ssi-arr-danger)" />
-      <text x="528" y="79" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <line x1="484" y1="90" x2="604" y2="90" stroke="var(--danger)" strokeWidth="2.3" strokeDasharray="6 3" markerEnd="url(#ssi-arr-danger)" />
+      <text x="544" y="79" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         rw-antidependency
       </text>
-      <text x="528" y="107" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="544" y="107" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
         T3 overwrites Y read by T2
       </text>
 
       {/* T3 */}
-      <rect x="590" y="58" width="154" height="64" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="667" y="82" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ok)">T3 (or T1!)</text>
-      <text x="667" y="100" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="610" y="58" width="144" height="64" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="682" y="82" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ok)">T3 (or T1!)</text>
+      <text x="682" y="100" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">
         COMMITS FIRST ✓
       </text>
 
@@ -868,15 +869,15 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <TwoPhaseLockingSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <div className="panel-box" style={{ padding: '0.48rem 0.65rem' }}>
-                  <div className="panel-box-title" style={{ marginBottom: '0.2rem', fontSize: '0.79rem' }}>S / X Lock Modes &amp; Compatibility</div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem' }}>
+                  <div className="panel-box-title" style={{ marginBottom: '0.2rem', fontSize: '0.79rem' }}>2PL Lock Modes &amp; Strictness</div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                     • <strong><code>S</code> (Shared):</strong> Read lock; compatible with other <code>S</code> locks.<br />
                     • <strong><code>X</code> (Exclusive):</strong> Write lock; blocks ALL other <code>S</code> and <code>X</code> locks.<br />
-                    • <strong>Strong Strict (Rigorous) 2PL:</strong> Holds both <code>S</code> &amp; <code>X</code> until <code>COMMIT/ABORT</code>.
+                    • <strong>Strong Strict 2PL (<code>SS2PL</code> / Rigorous):</strong> Holds both <code>S</code> &amp; <code>X</code> until <code>COMMIT/ABORT</code>.
                   </div>
                 </div>
-                <div className="panel-box" style={{ padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ marginBottom: '0.2rem', fontSize: '0.79rem', color: 'var(--danger)' }}>
                     Worked Trace: Why Basic 2PL Breaks Recovery
                   </div>
@@ -943,7 +944,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
             'Detection finds cycles in a Wait-For Graph and aborts a victim; Prevention assigns monotonic timestamps so wait edges only point one direction (Wait-Die or Wound-Wait).',
           visual: (
             <div className="lab-grid-2">
-              <div className="panel-box" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', gap: '0.48rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: 0 }}>
                   1. Deadlock Detection (Wait-For Graph)
                 </div>
@@ -959,8 +960,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </div>
               </div>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: 0 }}>
                     2. Deadlock Prevention (Timestamp Priority)
                   </div>
@@ -1106,11 +1107,18 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what would happen if an aborted transaction were assigned a <em>new</em> timestamp (say{' '}
-                <code>TS=30</code>, then <code>TS=40</code>, then <code>TS=50</code>) on every restart: it would forever
-                remain the youngest transaction and could be aborted indefinitely (<strong>starvation</strong>). Keeping
-                its <strong>original <code>TS=25</code></strong> guarantees it eventually becomes the oldest transaction
-                in the database and cannot be aborted again!
+                Walk through Steps 2 and 3 in the trace carefully: at Step 2, older <code>T1 (TS=10)</code> needs{' '}
+                <code>X(Row_A)</code> currently held by younger <code>T2 (TS=25)</code>. Under{' '}
+                <strong>Wait-Die</strong>, <code>T1</code> passively waits; under <strong>Wound-Wait</strong>,{' '}
+                <code>T1</code> preemptively aborts <code>T2</code> and runs immediately.
+              </p>
+              <p>
+                At Step 3, notice what happens when <code>T2</code> restarts while <code>T1</code> is still holding{' '}
+                <code>X(Row_A)</code>: under Wait-Die, young <code>T2</code> hits old <code>T1</code> and dies again
+                and again until <code>T1</code> commits! Under Wound-Wait, young <code>T2</code> calmly waits for{' '}
+                <code>T1</code> to finish. Equally crucial: <code>T2</code> MUST restart with its{' '}
+                <strong>original <code>TS=25</code></strong> (never bumped to <code>TS=30</code>), otherwise a stream of
+                newer transactions could keep preempting it forever (<strong>starvation</strong>).
               </p>
             </>
           ),
@@ -1126,8 +1134,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
             'Intent locks (IS, IX) advertise descendant locks on ancestor nodes top-down (DB → Table → Page → Row); SIX (S + IX) lets a txn scan a whole table while selectively X-locking a few rows.',
           visual: (
             <div className="lab-grid-2">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.35rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: 0 }}>
                     Top-Down Acquisition Walkthrough
                   </div>
@@ -1135,7 +1143,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </div>
               </Fragment>
 
-              <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.3rem' }}>
@@ -1183,8 +1191,9 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                    <strong>Why does <code>SIX</code> exist — and why is <code>SIX</code> compatible with <code>IS</code>?</strong>
-                    <br />
+                    <strong>Intent Modes:</strong> <code>IS</code> (Intent Shared — reading a descendant),{' '}
+                    <code>IX</code> (Intent Exclusive — writing a descendant), <code>SIX</code> (Shared table + IX rows).{' '}
+                    <strong>Why is <code>SIX</code> compatible with <code>IS</code>?</strong>{' '}
                     <code>T2</code> scans every row in <code>orders</code> and updates 3 overdue rows. Taking <code>S</code>{' '}
                     on the whole table + <code>IX</code> (<code>SIX</code>) avoids 1M individual row <code>S</code>-locks.
                     Another reader <code>T1</code> holding <code>IS</code> can still read non-modified rows (like Row #42)
@@ -1234,8 +1243,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                       1. General Predicate Locking (Eswaran et al., 1976)
                     </div>
@@ -1256,8 +1265,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.55rem 0.72rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.82rem', marginBottom: '0.2rem' }}>
                       2. ARIES/KVL (Mohan, SIGMOD 1990) &amp; Index-Range Locks
                     </div>
@@ -1335,7 +1344,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <InnoDbNextKeySvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.68rem', borderColor: 'var(--warn-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.2rem', fontSize: '0.79rem' }}>
                     Pitfall: Gap Locks + Insert Intention Deadlock
                   </div>
@@ -1345,7 +1354,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                     <strong>Insert Intention Lock</strong> blocked by the other’s Gap Lock → instant deadlock!
                   </div>
                 </div>
-                <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.68rem', borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem', fontSize: '0.79rem' }}>
                     Staff Pattern: SKIP LOCKED &amp; NOWAIT Job Queues
                   </div>
@@ -1481,19 +1490,21 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               <OccPipelineSvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <MetricChart
-                  title="Throughput: 2PL vs. OCC (Low vs. Hot-Key Contention)"
-                  defaultScale="linear"
-                  allowScaleToggle={false}
-                  items={[
-                    { label: 'OCC — Uniform Keys', sublabel: '0 lock overhead', value: 96, displayValue: '96k TPS', tone: 'ok' },
-                    { label: '2PL — Uniform Keys', sublabel: 'Lock-table tax', value: 58, displayValue: '58k TPS', tone: 'accent' },
-                    { label: '2PL — Single Hot Key', sublabel: 'Clean FIFO queue', value: 42, displayValue: '42k TPS', tone: 'purple' },
-                    { label: 'OCC — Single Hot Key', sublabel: 'Abort storm / livelock', value: 7, displayValue: '7k TPS', tone: 'danger' },
-                  ]}
-                  footnote="Illustrative 32-core OLTP crossover pattern (Kung & Robinson 1981; Yu et al. VLDB 2014)."
-                />
-                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '0.52rem 0.68rem' }}>
+                <div style={{ minWidth: 0 }}>
+                  <MetricChart
+                    title="Throughput: 2PL vs. OCC (Low vs. Hot-Key Contention)"
+                    defaultScale="linear"
+                    allowScaleToggle={false}
+                    items={[
+                      { label: 'OCC — Uniform Keys', sublabel: '0 lock overhead', value: 96, displayValue: '96k TPS', tone: 'ok' },
+                      { label: '2PL — Uniform Keys', sublabel: 'Lock-table tax', value: 58, displayValue: '58k TPS', tone: 'accent' },
+                      { label: '2PL — Single Hot Key', sublabel: 'Clean FIFO queue', value: 42, displayValue: '42k TPS', tone: 'purple' },
+                      { label: 'OCC — Single Hot Key', sublabel: 'Abort storm / livelock', value: 7, displayValue: '7k TPS', tone: 'danger' },
+                    ]}
+                    footnote="Illustrative 32-core OLTP crossover pattern (Kung & Robinson 1981; Yu et al. VLDB 2014)."
+                  />
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.35rem', padding: '0.52rem 0.68rem' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: 0, fontSize: '0.79rem' }}>
                     Worked 2-Txn OCC Validation Trace &amp; Livelock
                   </div>
@@ -1569,7 +1580,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
-                      1. Basic T/O (BTO)
+                      1. Basic Timestamp Ordering (BTO)
                     </div>
                     <div className="mono" style={{ fontSize: '0.7rem', background: 'var(--bg-code)', padding: '0.35rem 0.45rem', borderRadius: 5, lineHeight: 1.48, marginBottom: '0.28rem' }}>
                       Read(X) by T:<br />
@@ -1581,8 +1592,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                       else W-TS(X) = TS(T)
                     </div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
-                      Enforces <strong>CSR</strong> in timestamp order with zero deadlocks, but aborts late writes and
-                      mutates <code>R-TS</code> on every read.
+                      Enforces <strong>Conflict Serializability (CSR)</strong> in timestamp order with zero deadlocks,
+                      but aborts late writes and mutates <code>R-TS</code> on every read.
                     </div>
                   </div>
                 </Fragment>
@@ -1609,7 +1620,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.8rem', marginBottom: '0.18rem' }}>
-                      3. MVTO (Reed 1978 / B&amp;G 1981)
+                      3. Multi-Version T/O (MVTO — Reed 1978)
                     </div>
                     <div className="mono" style={{ fontSize: '0.7rem', background: 'var(--bg-code)', padding: '0.35rem 0.45rem', borderRadius: 5, lineHeight: 1.48, marginBottom: '0.28rem' }}>
                       Versions: (val, W-TS, R-TS)<br />
@@ -1699,7 +1710,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario={`Engine uses Wound-Wait deadlock prevention (smaller TS = older transaction).\nT1 starts at TS = 10.\nT2 starts at TS = 25 and currently holds Exclusive Lock X(Row_7).\nNow T1 requests X(Row_7).`}
+              scenario="Engine uses Wound-Wait deadlock prevention (smaller TS = older transaction). T1 starts at TS = 10. T2 starts at TS = 25 and currently holds Exclusive Lock X(Row_7). Now T1 requests X(Row_7)."
               prompt="What happens immediately under Wound-Wait?"
               options={[
                 {
@@ -1731,9 +1742,16 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Mnemonic: read the two words in order for <strong>(Old requests lock held by Young)</strong> —{' '}
-                <strong>Wait-Die</strong> (Old <em>Waits</em>; Young <em>Dies</em>) vs. <strong>Wound-Wait</strong>{' '}
-                (Old <em>Wounds</em> Young; Young <em>Waits</em>).
+                Here is a reliable mnemonic — read the two protocol names in order for the case where{' '}
+                <strong>Old requests a lock held by Young</strong>: in <strong>Wait-Die</strong>, Old <em>Waits</em> (and
+                Young <em>Dies</em> if it requests from Old); in <strong>Wound-Wait</strong>, Old <em>Wounds</em>{' '}
+                (preemptively aborts) Young, while Young <em>Waits</em> peacefully if it requests from Old.
+              </p>
+              <p>
+                Why are Options A, B, and D wrong? Option A describes non-preemptive Wait-Die; Option B would cause
+                livelock/starvation if a restarted transaction received a fresher timestamp <code>TS = 30</code>; and
+                Option D describes reactive <em>deadlock detection</em> (Wait-For Graph), whereas timestamp protocols{' '}
+                <em>prevent</em> cycles upfront without any background detector.
               </p>
             </>
           ),
@@ -1783,8 +1801,9 @@ export const concurrencyControlProtocolsTopic: Topic = {
               <Fragment index={0} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.81rem' }}>
                   <div>
-                    <strong>Golden MVCC Invariant:</strong> Readers read an older committed version while writers create a
-                    new version — <strong>Readers never block Writers, Writers never block Readers</strong>.{' '}
+                    <strong>Golden MVCC (Multi-Version Concurrency Control) Invariant:</strong> Readers read an older
+                    committed version while writers create a new version —{' '}
+                    <strong>Readers never block Writers, Writers never block Readers</strong>.{' '}
                     <span style={{ color: 'var(--warn)', fontWeight: 600 }}>
                       (Concurrent writers on the SAME row still lock each other!)
                     </span>
@@ -1850,7 +1869,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
 
               <Fragment index={2} focusMode="highlight">
                 <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)' }}>
                       PostgreSQL Trade-Off
                     </div>
@@ -1858,7 +1877,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                       O(1) instant <code>ROLLBACK</code>, but non-HOT updates amplify secondary indexes &amp; require <code>VACUUM</code>.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--teal-border)' }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--teal)' }}>
                       InnoDB Trade-Off
                     </div>
@@ -2113,15 +2132,15 @@ export const concurrencyControlProtocolsTopic: Topic = {
             'Stale transactions/slots pin xmin, default autovacuum (scale_factor=0.2, cost_limit=200) falls behind on NVMe, >64 SAVEPOINTs thrash SubTransSLRU, and hitting 2³¹ XIDs halts writes.',
           visual: (
             <div className="lab-grid-2">
-              <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: 0 }}>
                   Cliff 1: Dead Tuple Bloat, Autovacuum &amp; SubTransSLRU
                 </div>
                 <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                   <li>
-                    <strong><code>VACUUM</code> (Autovacuum):</strong> Marks dead slots older than the global{' '}
-                    <code>xmin</code> horizon reusable in the Free Space Map (unlike <code>VACUUM FULL</code> [locking] or{' '}
-                    <code>pg_repack</code> [online]).
+                    <strong><code>VACUUM</code> (Background Garbage Collector):</strong> Marks dead slots older than the
+                    global <code>xmin</code> horizon (oldest active Transaction ID, <code>XID</code>) reusable in the Free
+                    Space Map (unlike <code>VACUUM FULL</code> [locking] or <code>pg_repack</code> [online]).
                   </li>
                   <li>
                     <strong>Throttling Cliff:</strong> Default <code>autovacuum_vacuum_scale_factor = 0.2</code> waits for
@@ -2137,10 +2156,10 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </ul>
               </div>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '0.35rem', borderColor: 'var(--danger-border)' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', gap: '0.35rem', borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: 0 }}>
-                    Cliff 2: 32-Bit XID Wraparound Catastrophe
+                    Cliff 2: 32-Bit XID (Transaction ID) Wraparound
                   </div>
                   <XidWraparoundClockSvg />
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
@@ -2204,22 +2223,24 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <MultiXactInternalsSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.6rem' }}>
-                <Fragment index={1} focusMode="highlight">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.52rem 0.7rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.25rem' }}>
                       1. Why MultiXact Allocates &amp; Amplifies O(N²)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <li>
-                        A single row locker (including implicit <code>FOR KEY SHARE</code> on a parent PK during a child{' '}
-                        <code>FOREIGN KEY</code> insert) fits in 32-bit <code>t_xmax</code> +{' '}
+                        A single row locker (including implicit <code>FOR KEY SHARE</code> on a parent Primary Key during
+                        a child Foreign Key insert) fits in 32-bit <code>t_xmax</code> +{' '}
                         <code>HEAP_XMAX_LOCK_ONLY</code>.
                       </li>
                       <li>
                         When a <strong>2nd</strong> concurrent txn locks the same tuple (<code>FOR KEY SHARE</code>,{' '}
                         <code>FOR SHARE</code>, or <code>FOR KEY SHARE</code> + non-key <code>UPDATE</code>), Postgres
-                        writes a synthetic 32-bit <code>MultiXactId</code> (<code>HEAP_XMAX_IS_MULTI</code>) mapped
-                        via <code>pg_multixact/offsets</code> to a member array in <code>pg_multixact/members</code>.
+                        allocates a synthetic 32-bit <strong>MultiXact</strong> ID (<code>MultiXactId</code>, a
+                        multi-transaction lock-array ID flagged by <code>HEAP_XMAX_IS_MULTI</code>) mapped via{' '}
+                        <code>pg_multixact/offsets</code> (in an SLRU — Simple LRU page cache) to a member list in{' '}
+                        <code>pg_multixact/members</code>.
                       </li>
                       <li>
                         <strong>Copy-on-Join Amplification:</strong> Each new concurrent locker allocates a{' '}
@@ -2230,21 +2251,22 @@ export const concurrencyControlProtocolsTopic: Topic = {
                     </ul>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.52rem 0.7rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.25rem' }}>
                       2. 2³¹ Member Freeze Wall &amp; Tuning / Monitoring
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <li>
-                        <strong>Emergency Autovacuum Freeze:</strong> When <code>MultiXact</code> members approach{' '}
+                        <strong>Emergency Autovacuum Freeze:</strong> When <code>pg_multixact/members</code> approaches{' '}
                         <code>2³¹</code> (~2.14B entries) or <code>mxid_age(datminmxid)</code> exceeds{' '}
                         <code>autovacuum_multixact_freeze_max_age</code> (default 400M), PostgreSQL triggers aggressive
                         emergency freeze vacuums (and stops accepting new MultiXacts at the hard limit).
                       </li>
                       <li>
-                        <strong>Freeze Age GUCs:</strong> Lower <code>vacuum_multixact_freeze_min_age</code> (default 5M)
-                        and <code>vacuum_multixact_freeze_table_age</code> (150M) on hot FK parent tables so{' '}
+                        <strong>Freeze Age Settings (GUCs):</strong> Lower{' '}
+                        <code>vacuum_multixact_freeze_min_age</code> (default 5M) and{' '}
+                        <code>vacuum_multixact_freeze_table_age</code> (150M) on hot Foreign-Key parent tables so{' '}
                         <code>VACUUM</code> clears dead <code>MultiXactId</code>s early and truncates{' '}
                         <code>pg_multixact/</code>.
                       </li>
@@ -2400,7 +2422,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario={`Incident A: An engineer opens BEGIN; SELECT ... in psql on a busy OLTP database, forgets to COMMIT, and goes to lunch for 6 hours.\nIncident B: A batch script runs UPDATE orders SET status='archived' on 10,000,000 rows, hits a constraint error on row 9,999,999, and issues ROLLBACK.`}
+              scenario="Incident A: An engineer opens BEGIN; SELECT ... in psql on a busy OLTP database, forgets to COMMIT, and goes to lunch for 6 hours. Incident B: A batch script runs UPDATE orders SET status='archived' on 10,000,000 rows, hits a constraint error on row 9,999,999, and issues ROLLBACK."
               prompt="How do PostgreSQL (Append-Only Heap) and MySQL InnoDB (In-Place Undo Log) behave in Incidents A and B?"
               options={[
                 {
@@ -2432,9 +2454,19 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                This single question tests mastery of all four MVCC storage axes: version storage (append-only vs. delta
-                undo), garbage collection horizons, and rollback complexity. Never leave an interactive transaction open
-                in production!
+                Walk through both incidents across all four MVCC storage axes: in <strong>Incident A</strong>, neither
+                engine blocks concurrent writers with read locks, yet keeping a snapshot open pins the garbage-collection
+                watermark. PostgreSQL’s <code>VACUUM</code> cannot reclaim dead heap versions newer than the open{' '}
+                <code>xmin</code> (bloating tables and indexes), while InnoDB’s Purge Thread cannot truncate rollback
+                segments newer than the open <code>ReadView</code> (driving <strong>History List Length</strong> into the
+                millions).
+              </p>
+              <p>
+                In <strong>Incident B</strong>, PostgreSQL’s append-only heap makes <code>ROLLBACK</code>{' '}
+                <code>O(1)</code> (just flip two commit-status bits in <code>pg_xact</code>), whereas InnoDB overwrote
+                10 million clustered-index rows in place and must replay 10 million undo records backward before
+                returning! Operational rule: always set <code>idle_in_transaction_session_timeout</code> and batch large
+                updates.
               </p>
             </>
           ),
@@ -2478,21 +2510,23 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <SsiDangerousStructureSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.72rem' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       How SIREAD (Snapshot Isolation Read) Locks Work
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       • <strong><code>SIREAD</code></strong> (<em>Snapshot Isolation Read</em>) locks are{' '}
                       <em>non-blocking</em> metadata flags — writers never wait on them!<br />
-                      • Retained even <em>after</em> a txn commits until all overlapping concurrent txns finish.<br />
-                      • If shared-memory budget fills, PostgreSQL escalates: <code>Tuple → Page → Relation</code>.
+                      • Track <strong><code>rw-antidependencies</code></strong> (<em>read-write anti-dependencies</em>:
+                      <code>T1</code> read version <code>X</code> before concurrent <code>T2</code> overwrote it).<br />
+                      • Retained even <em>after</em> a txn commits until all overlapping concurrent txns finish; escalates{' '}
+                      <code>Tuple → Page → Relation</code> if shared memory fills.
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.72rem', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.72rem', borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       False Positives &amp; Mandatory 40001 Retries
                     </div>
@@ -2569,8 +2603,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <ReadOnlyAnomalySvg />
               <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.48rem 0.65rem', borderColor: 'var(--ok-border)', height: '100%' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--ok-border)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.18rem', fontSize: '0.78rem' }}>
                       Why 1 rw-Edge Alone Is Completely Safe
                     </div>
@@ -2581,8 +2615,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                     </div>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)', height: '100%' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.48rem 0.65rem', borderColor: 'var(--danger-border)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.18rem', fontSize: '0.78rem' }}>
                       Why 2 Consecutive rw-Edges Can Close a Cycle
                     </div>
@@ -2694,21 +2728,21 @@ export const concurrencyControlProtocolsTopic: Topic = {
               </div>
 
               <div className="lab-grid-2" style={{ gap: '0.52rem' }}>
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.15rem', fontSize: '0.79rem' }}>
                       1. Silo (Tu et al., SOSP 2013) — Epoch In-Memory OCC
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                       <li><strong>Zero shared writes on reads</strong> — no lock table, no global XID counter!</li>
                       <li>40 ms Epoch + per-tuple 64-bit <strong>Transaction-ID version word</strong> (<em>not</em> PG’s physical Tuple ID!).</li>
-                      <li>~700K+ <strong>TPC-C</strong> (OLTP order-entry benchmark) txns/sec on 32 cores.</li>
+                      <li>~700K+ <strong>TPC-C</strong> (Online Transaction Processing [OLTP] benchmark) txns/sec on 32 cores.</li>
                     </ul>
                   </div>
                 </Fragment>
 
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--purple-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.15rem', fontSize: '0.79rem' }}>
                       2. Cicada (Lim et al., SIGMOD 2017) — Optimistic MVCC
                     </div>
@@ -2720,8 +2754,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.15rem', fontSize: '0.79rem' }}>
                       3. Calvin (SIGMOD 2012) — Deterministic Execution
                     </div>
@@ -2733,13 +2767,13 @@ export const concurrencyControlProtocolsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                <Fragment index={3} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.5rem 0.65rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.15rem', fontSize: '0.79rem' }}>
                       4. Single-Threaded Partitioned (VoltDB/H-Store, LMAX, kdb+)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
-                      <li><strong>HFT / ultra-low-latency extreme:</strong> 1 pinned CPU core owns 1 in-memory partition!</li>
+                      <li><strong>High-Frequency Trading (HFT) / ultra-low-latency extreme:</strong> 1 pinned CPU core owns 1 in-memory partition!</li>
                       <li>Executes in L1/L2 cache with <code>isolcpus</code>, <code>nohz_full</code> &amp; <code>mlockall()</code> → <strong>0 locks, 0 jitter</strong>!</li>
                       <li>Decouple <code>fsync()</code> via an async <code>O_DIRECT</code> ring-buffer logger off the hot thread!</li>
                     </ul>
@@ -2939,6 +2973,16 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
+                Read this matrix as an architectural decision tree: for general-purpose OLTP with mixed reads, reports, and
+                strict multi-row invariants, <strong>MVCC + SSI</strong> wins because readers never block writers and
+                Write Skew is eliminated (just pair it with a <code>SQLSTATE 40001</code> retry loop). When extreme
+                single-row contention causes <code>40001</code> or OCC abort storms, switch that hot path to{' '}
+                <strong>pessimistic row locks</strong> (<code>SELECT ... FOR UPDATE</code> / Strict 2PL) or shard the hot
+                key; when workloads fit in RAM on partitioned cores (e.g., matching engines),{' '}
+                <strong>single-threaded execution</strong> removes locking altogether. Across every protocol, keeping
+                transactions short is the universal multiplier.
+              </p>
+              <p>
                 With concurrency control mastered, one giant half of ACID remains unsolved: what happens when the power
                 cord is yanked right after <code>COMMIT</code> (while dirty buffer-pool pages are still only in RAM) or
                 mid-transaction (when half-written uncommitted pages were already flushed to disk)?{' '}
@@ -2959,8 +3003,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
             'In PostgreSQL, pair pg_stat_activity + pg_locks/pg_blocking_pids() + age(datfrozenxid); in MySQL InnoDB, inspect SHOW ENGINE INNODB STATUS\\G (History list length) and performance_schema.data_lock_waits.',
           visual: (
             <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.55rem 0.7rem', height: '100%' }}>
+              <Fragment index={0} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)', padding: '0.55rem 0.7rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.8rem', marginBottom: '0.28rem' }}>
                     1. PostgreSQL Live Lock &amp; Vacuum Triage
                   </div>
@@ -2978,8 +3022,8 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </div>
               </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', padding: '0.55rem 0.7rem', height: '100%' }}>
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)', padding: '0.55rem 0.7rem', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)', fontSize: '0.8rem', marginBottom: '0.28rem' }}>
                     2. MySQL InnoDB Live Undo &amp; Lock Triage
                   </div>
@@ -3016,7 +3060,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                   In MySQL InnoDB, rising <code>History list length</code> in <code>SHOW ENGINE INNODB STATUS\G</code>{' '}
                   alongside an old row in <code>information_schema.innodb_trx</code> proves an open <code>ReadView</code>{' '}
                   is stalling background Undo Purge, while <code>performance_schema.data_locks</code> reveals exact
-                  Record vs. Gap (`LOCK_REC_NOT_GAP` vs. `LOCK_GAP`) conflicts.
+                  Record vs. Gap (<code>LOCK_REC_NOT_GAP</code> vs. <code>LOCK_GAP</code>) conflicts.
                 </li>
               </ul>
             </>
@@ -3029,7 +3073,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario={`You switch a PostgreSQL billing service to ISOLATION LEVEL SERIALIZABLE (SSI).\nIn staging, two concurrent transactions update COMPLETELY UNRELATED customers (cust_id=101 and cust_id=102) whose rows happen to live on the same 8 KiB heap page.\nOccasionally, one transaction fails with:\nERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001).`}
+              scenario="You switch a PostgreSQL billing service to ISOLATION LEVEL SERIALIZABLE (SSI). In staging, two concurrent transactions update COMPLETELY UNRELATED customers (cust_id=101 and cust_id=102) whose rows happen to live on the same 8 KiB heap page. Occasionally, one transaction fails with: ERROR: could not serialize access due to read/write dependencies among transactions (SQLSTATE 40001)."
               prompt="Why did PostgreSQL abort two logically unrelated transactions, and what is the correct production fix?"
               options={[
                 {
@@ -3061,10 +3105,19 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                False-positive <code>40001</code> aborts from page-level <code>SIREAD</code> lock escalation are one of
-                the most common surprises when teams adopt PostgreSQL <code>SERIALIZABLE</code> for the first time.
-                Testing your retry middleware under synthetic <code>40001</code> fault injection before shipping to
-                production is a Staff-level best practice.
+                Walk through why unrelated customers on the same 8 KiB heap page can collide under PostgreSQL{' '}
+                <code>SERIALIZABLE</code>: to keep predicate-lock memory bounded, PostgreSQL promotes tuple-level{' '}
+                <code>SIREAD</code> locks to <strong>page granularity</strong> when a transaction or shared-memory table
+                crosses its threshold (<code>max_pred_locks_per_transaction</code> / <code>max_pred_locks_per_page</code>).
+                Once both <code>cust_id=101</code> and <code>cust_id=102</code> share that page-level <code>SIREAD</code>{' '}
+                lock, SSI conservatively sees an apparent <code>rw</code>-cycle and aborts one transaction with{' '}
+                <code>SQLSTATE 40001</code>.
+              </p>
+              <p>
+                Crucially, <code>SIREAD</code> locks never block writers (ruling out Option C), and SSI trades occasional{' '}
+                <strong>false positives</strong> to guarantee <strong>zero false negatives</strong>. Testing your
+                application&apos;s idempotent <code>40001</code> retry middleware under synthetic fault injection before
+                shipping is a Staff-level best practice.
               </p>
             </>
           ),

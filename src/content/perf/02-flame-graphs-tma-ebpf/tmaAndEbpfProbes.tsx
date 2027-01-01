@@ -30,10 +30,10 @@ function TmaPipelineAllocationSvg() {
       <line x1="340" y1="54" x2="215" y2="86" stroke="var(--ok)" strokeWidth="1.8" />
       <line x1="480" y1="54" x2="605" y2="86" stroke="var(--warn)" strokeWidth="1.8" />
 
-      <text x="242" y="74" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">
+      <text x="256" y="72" textAnchor="end" fontSize="9.3" fontWeight="700" fill="var(--ok)">
         Slot Issued uOp? YES
       </text>
-      <text x="578" y="74" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+      <text x="564" y="72" textAnchor="start" fontSize="9.3" fontWeight="700" fill="var(--warn)">
         Slot Empty? (Stall)
       </text>
 
@@ -116,10 +116,10 @@ function EbpfArchitectureSvg() {
     >
       {/* Left: Legacy event copying */}
       <rect x="14" y="10" width="386" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.8" fontWeight="700" fill="var(--warn)">
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--warn)">
         A. Legacy Event Dump (perf sched / strace)
       </text>
-      <text x="30" y="50" fontSize="9.8" fill="var(--text-muted)">
+      <text x="30" y="50" fontSize="9.4" fill="var(--text-muted)">
         Copies every raw kernel event across boundary to disk/userspace
       </text>
 
@@ -143,19 +143,19 @@ function EbpfArchitectureSvg() {
       </text>
 
       <rect x="30" y="130" width="354" height="56" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="207" y="150" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+      <text x="207" y="150" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">
         High ring-buffer contention &amp; event drops
       </text>
-      <text x="207" y="168" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        strace ptrace halts target thread twice per syscall (10–100× slowdown)
+      <text x="207" y="168" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        strace ptrace halts target thread twice/syscall (10–100× slower)
       </text>
 
       {/* Right: eBPF */}
       <rect x="420" y="10" width="386" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
-        B. Extended Berkeley Packet Filter (eBPF) In-Kernel Aggregation
+      <text x="436" y="33" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. eBPF In-Kernel Aggregation (Zero Dump)
       </text>
-      <text x="436" y="50" fontSize="9.8" fill="var(--text-muted)">
+      <text x="436" y="50" fontSize="9.4" fill="var(--text-muted)">
         Static Verifier → Just-In-Time (JIT) native code → Kernel Maps
       </text>
 
@@ -190,11 +190,11 @@ function EbpfArchitectureSvg() {
       </text>
 
       <rect x="436" y="130" width="354" height="56" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="613" y="150" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
-        User space reads 64-slot histogram once per second (~512 B/s!)
+      <text x="613" y="150" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
+        User space reads 64-slot histogram 1×/sec (~512 B/s!)
       </text>
-      <text x="613" y="168" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        Zero context-switch overhead per event · Safe without kernel modules
+      <text x="613" y="168" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Zero context-switch overhead/event · Safe without kernel modules
       </text>
     </svg>
   );
@@ -235,12 +235,23 @@ export const tmaAndEbpfProbesTopic: Topic = {
           takeaway:
             'Every pipeline allocation slot in every unhalted cycle belongs to exactly one of four mutually exclusive buckets summing to 100%: Retiring, Bad Speculation, Frontend Bound, or Backend Bound.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--border-strong)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Core Vocabulary:</strong> <strong>Instructions Per Cycle (IPC)</strong> measures average
+                  instructions completed per clock tick (e.g., max 4.0 on a 4-wide core). Modern x86/ARM CPUs decode
+                  instructions into tiny <strong>Micro-Operations (uOps)</strong> queued in the Frontend’s{' '}
+                  <strong>Instruction Decode Queue (IDQ)</strong>, then issue up to <code>W = 4–6</code> uOps/cycle
+                  into the Backend’s <strong>Reorder Buffer (ROB)</strong> for out-of-order execution.
+                </div>
+              </div>
               <TmaPipelineAllocationSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Why Low IPC Is Ambiguous Without TMA</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Why Low IPC Is Ambiguous Without TMA
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Observing <code>IPC = 0.5</code> on a 4-wide superscalar core only tells you that <code>87.5%</code>{' '}
                       of theoretical bandwidth was lost. It could be <strong>Frontend Bound</strong> (instruction cache
@@ -252,7 +263,7 @@ export const tmaAndEbpfProbesTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. The Allocation-Point Conservation Law
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -473,8 +484,8 @@ export const tmaAndEbpfProbesTopic: Topic = {
             'Backend Bound = 1 − (Retiring + Bad Speculation + Frontend Bound); Memory Bound dominates when ROB fills waiting on LLC/DRAM misses.',
           visual: (
             <CheckQuestion
-              scenario="On a 4-wide CPU core (`W = 4`), `perf stat` on a pointer-chasing hash-table benchmark reports `IPC = 0.44`, `Retiring = 11%`, `Bad Speculation = 4%`, and `Frontend Bound = 6%`."
-              prompt="What is `Backend Bound`, and which Level-2 bucket explains why the core stalled?"
+              scenario="On a 4-wide CPU core (W = 4), perf stat on a pointer-chasing hash-table benchmark reports IPC = 0.44, Retiring = 11%, Bad Speculation = 4%, and Frontend Bound = 6%."
+              prompt="What is Backend Bound, and which Level-2 bucket explains why the core stalled?"
               options={[
                 {
                   id: 'a',
@@ -504,7 +515,14 @@ export const tmaAndEbpfProbesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option D tests a crucial boundary: TMA operates strictly on{' '}
+                <strong>Step through the TMA conservation math:</strong> Over unhalted clock cycles, the four Level-1
+                categories must sum to 100%, so{' '}
+                <code>Backend Bound = 100% − (11% + 4% + 6%) = 79%</code>. Since the workload chases pointers across a
+                large hash table, dependent cache misses stall the execution backend waiting on DRAM—landing inside{' '}
+                <strong>Backend Bound → Memory Bound</strong>.
+              </p>
+              <p>
+                Notice Option D tests a crucial boundary: TMA divides strictly by{' '}
                 <code>CPU_CLK_UNHALTED.THREAD</code> (active unhalted cycles), so OS scheduler sleep time is outside
                 TMA’s denominator. That is precisely why we pair TMA with Off-CPU / eBPF tracing!
               </p>
@@ -742,7 +760,7 @@ int handle_bio_issue(struct request *rq) {
             'Match the symptom to the right instrument: On-CPU Flame Graph (hot function), TMA (pipeline slot), Off-CPU Flame Graph (futex/I/O sleep), eBPF runqlat (CPU run-queue wait).',
           visual: (
             <CheckQuestion
-              scenario="A latency-critical microservice running 96 worker threads on an 8-vCPU container suddenly hits P₉₉ = 160 ms during traffic bursts. Each request performs only ~1.8 ms of CPU work with IPC = 1.95 and Retiring = 62% when running, and eBPF `biolatency` P₉₉ is 95 us."
+              scenario="A latency-critical microservice running 96 worker threads on an 8-vCPU container suddenly hits P₉₉ = 160 ms during traffic bursts. Each request performs only ~1.8 ms of CPU work with IPC = 1.95 and Retiring = 62% when running, and eBPF biolatency P₉₉ is 95 us."
               prompt="Which diagnostic finding explains the 160 ms P₉₉ tail, and why do On-CPU Flame Graphs and TMA miss it?"
               options={[
                 {
@@ -767,17 +785,22 @@ int handle_bio_issue(struct request *rq) {
                 },
               ]}
               correctId="d"
-              explanation="When threads are runnable (`TASK_RUNNING`) waiting in the Linux Completely Fair Scheduler (`CFS`) run-queue for one of 8 vCPUs, they burn zero unhalted CPU cycles on silicon—so neither On-CPU Flame Graphs nor TMA (which divides by `CPU_CLK_UNHALTED.THREAD`) sees the delay! Only `eBPF runqlat` (`sched_wakeup` → `sched_switch`) captures the scheduler queue wait `W`."
+              explanation="When threads are runnable (TASK_RUNNING) waiting in the Linux Completely Fair Scheduler (CFS) run-queue for one of 8 vCPUs, they burn zero unhalted CPU cycles on silicon—so neither On-CPU Flame Graphs nor TMA (which divides by CPU_CLK_UNHALTED.THREAD) sees the delay! Only eBPF runqlat (sched_wakeup → sched_switch) captures the scheduler queue wait W."
             />
           ),
           notes: (
             <>
               <p>
-                Notice how cleanly Chapters 2 and 3 unify here: <code>R = W + S</code> is not just a queueing formula—it
-                is your diagnostic map across tools. <code>eBPF runqlat</code> measures scheduler <code>W</code>,{' '}
-                <code>Off-CPU</code> measures sleep/lock/I/O <code>W</code>, <code>On-CPU Flame Graphs</code> locate
-                where <code>S</code> is spent, and <code>TMA</code> explains why <code>S</code> took that many clock
-                cycles.
+                <strong>Walk through the elimination logic:</strong> First, <code>IPC = 1.95</code> and{' '}
+                <code>Retiring = 62%</code> rule out TMA Backend DRAM stalls (Option A). Second,{' '}
+                <code>biolatency = 95 us</code> is blazingly fast NVMe flash, ruling out disk saturation (Option B).
+                Third, <code>99 Hz</code> is deliberately coprime to periodic timers (Option C).
+              </p>
+              <p>
+                Notice how cleanly Chapters 1–3 unify here: <code>R = W + S</code> is your diagnostic map across tools.{' '}
+                <code>eBPF runqlat</code> measures CPU scheduler <code>W</code>, <code>Off-CPU</code> measures
+                sleep/lock/I/O <code>W</code>, <code>On-CPU Flame Graphs</code> locate where <code>S</code> is spent,
+                and <code>TMA</code> explains why <code>S</code> took that many clock cycles.
               </p>
             </>
           ),

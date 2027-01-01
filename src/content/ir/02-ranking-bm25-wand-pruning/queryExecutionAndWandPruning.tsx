@@ -371,9 +371,10 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                       1. TAAT: Sequential Reads, Random Accumulator Writes
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <strong>Term-at-a-Time (TAAT)</strong> reads posting list 0 start-to-finish, adding partial BM25
-                      scores into <code>acc[docID]</code>, then list 1, etc. You do not know any document&apos;s final
-                      score until the <em>very last</em> term finishes—so top-K pruning cannot start early!
+                      <strong>Term-at-a-Time (TAAT)</strong> reads posting list 0 start-to-finish, writing partial BM25
+                      scores into an <MathFormula tex="N" />-element accumulator array <code>acc[docID]</code>, then list
+                      1, etc. You do not know any document&apos;s final score until the <em>very last</em> term
+                      finishes—so top-<MathFormula tex="K" /> pruning cannot start early!
                     </p>
                   </div>
                 </Fragment>
@@ -383,9 +384,10 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                       2. DAAT: Synchronized Cursors &amp; Tiny Top-K Heap
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <strong>Document-at-a-Time (DAAT)</strong> opens one cursor per query term, always advancing the
-                      lowest Document Identifier (<code>docID</code>) first. Once <code>K</code> candidates enter the
-                      min-heap, its minimum score <MathFormula tex="\theta" /> becomes a live pruning threshold.
+                      <strong>Document-at-a-Time (DAAT)</strong> opens one cursor per query term (<MathFormula tex="|Q|" />{' '}
+                      cursors), always scoring the lowest <code>docID</code> first. Once <MathFormula tex="K" /> candidates
+                      fill the min-heap, its lowest score <MathFormula tex="\theta" /> becomes a live pruning
+                      threshold!
                     </p>
                   </div>
                 </Fragment>
@@ -393,12 +395,27 @@ export const queryExecutionAndWandPruningTopic: Topic = {
             </div>
           ),
           notes: (
+            <>
               <p>
-                Note that TAAT was attractive in early 1990s disk-bound engines when reading one contiguous posting list
-                from spinning Hard Disk Drives (HDDs) minimized disk seeks. Once indexes moved into Solid-State Drives
-                (SSDs) and memory-mapped RAM, TAAT&apos;s huge accumulator array became its bottleneck while DAAT enabled
-                dynamic pruning.
+                Compare the two traversal flows side by side in the diagram above—both touch the exact same posting
+                lists, yet their memory and pruning behavior are opposites:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A (TAAT — Horizontal Scan):</strong> Reads <code>List &quot;rust&quot;</code> completely
+                  first, scattering partial scores into <code>Accumulator[N]</code> (size <MathFormula tex="O(N)" /> for{' '}
+                  <MathFormula tex="N" /> corpus docs), then reads <code>List &quot;async&quot;</code>. TAAT helped
+                  1990s spinning Hard Disk Drives (HDDs) avoid disk seeks, yet on modern SSDs/RAM it cannot maintain a
+                  live top-<MathFormula tex="K" /> threshold <MathFormula tex="\theta" />.
+                </li>
+                <li>
+                  <strong>Panel B (DAAT — Vertical Sweep):</strong> Advances one cursor per query term in lockstep by{' '}
+                  <code>docID</code>. Whenever all matching cursors hit <code>doc 4</code>, we finish{' '}
+                  <code>doc 4</code>&apos;s complete score immediately and push it into an <MathFormula tex="O(K)" />{' '}
+                  min-heap—raising <MathFormula tex="\theta" /> right away!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Term-at-a-Time (TAAT)', 'Document-at-a-Time (DAAT)', 'Top-K Min-Heap'],
           references: [
@@ -477,12 +494,25 @@ export const queryExecutionAndWandPruningTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that sparse hash tables or segmented accumulators mitigate TAAT&apos;s 400 MB dense footprint (e.g.,
-              clearing only dirty 64 KB pages), yet still require random lookups and defer top-K thresholding until
-              postings finish unless combined with heuristic term-pruning (like early-termination by static impact
-              ordering).
-            </p>
+            <>
+              <p>
+                Look at the logarithmic bar chart above—the gap between dense TAAT (<code>400 MB/query</code>) and DAAT
+                (<code>~4 KB/query</code>) is a staggering <strong>100,000×</strong> reduction in mutable per-query RAM:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why TAAT Hurts Multi-Core Throughput:</strong> Even if a 100M-doc shard has spare RAM, zeroing
+                  and randomly updating a 400 MB array per query blows through the CPU&apos;s shared Level-3 (L3) cache
+                  (32–256 MB), forcing sibling query threads to wait on main-memory stalls.
+                </li>
+                <li>
+                  <strong>Why DAAT Fits L1 Cache:</strong> A 20-item min-heap plus 4 small 128-int block buffers occupy
+                  roughly 4 KB—staying completely inside each CPU core&apos;s private 32 KB L1 data cache even at 500+
+                  Queries Per Second (QPS)! (Sparse hash maps or dirty-page clearing shrink TAAT to ~24 MB, yet still
+                  lack DAAT&apos;s live threshold <MathFormula tex="\theta" />.)
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Accumulator Table'],
         },
@@ -545,12 +575,32 @@ export const queryExecutionAndWandPruningTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Look closely at Step 4: exhaustive DAAT had to decode and evaluate <code>docID=22</code> even though{' '}
-              <code>&quot;index&quot;</code> alone could never beat <MathFormula tex="\theta = 1.9" />. Section 3.2.2
-              introduces WAND and Block-Max WAND to skip those wasted evaluations while guaranteeing 100% identical top-K
-              results!
-            </p>
+            <>
+              <p>
+                Walk step-by-step through the 4 states of this exhaustive DAAT trace (<MathFormula tex="K = 2" />) to spot
+                the exact moment dynamic pruning becomes possible:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (<code>Init → docID=10</code>):</strong> Both cursors start on <code>docID = 10</code>,
+                  so we sum both terms (<code>2.1 + 1.4 = 3.5</code>) and insert <code>(10, 3.5)</code> into the heap.
+                  Because the heap only holds 1 of <MathFormula tex="K=2" /> entries, threshold{' '}
+                  <MathFormula tex="\theta" /> stays <code>0.0</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (<code>docID=14</code>):</strong> Next lowest cursor is <code>&quot;vector&quot;</code>{' '}
+                  at <code>14</code> (score <code>1.9</code>). Pushing <code>(14, 1.9)</code> fills the size-2 heap,
+                  raising our live bar <MathFormula tex="\theta" /> from <code>0.0</code> to <code>1.9</code>!
+                </li>
+                <li>
+                  <strong>Step 4 (Wasted Decode at <code>docID=22</code>):</strong> Plain exhaustive DAAT still decodes
+                  and scores <code>docID = 22</code> (<code>1.8 &lt; 1.9</code>) because it has no upper bound telling it{' '}
+                  <code>&quot;index&quot;</code> alone cannot beat <MathFormula tex="\theta = 1.9" />. Next, Section
+                  3.2.2 adds WAND and Block-Max WAND to skip those wasted evaluations while keeping 100% identical top-K
+                  results!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -633,22 +683,22 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                 {
                   label: 'Step 1 — Precompute Per-Term Global Upper Bound U_t',
                   tex: 'U_t = \\max_{d \\in L_t} \\text{BM25}(t, d) \\le \\text{IDF}(t) \\cdot (k_1 + 1)',
-                  note: 'Stored once in the term dictionary / posting header. Non-negativity guarantees scores only add upward.',
+                  note: 'Here L_t is term t posting list and U_t is the highest BM25 score term t can ever add to any doc, stored once in the dictionary.',
                 },
                 {
                   label: 'Step 2 — Sort Active Cursors by Current docID',
                   tex: 'c_0.\\text{docID} \\le c_1.\\text{docID} \\le \\dots \\le c_{m-1}.\\text{docID}',
-                  note: 'Any document d < c_i.docID cannot appear in list c_i (since posting lists are sorted ascending!).',
+                  note: 'm = active query term cursors; since each posting list is ascending, any doc d < c_i.docID cannot appear in list c_i.',
                 },
                 {
                   label: 'Step 3 — Locate Minimal Pivot Index p Against Heap Threshold θ',
                   tex: 'p = \\min \\left\\{ j : \\sum_{i=0}^{j} U_{c_i} > \\theta \\right\\}, \\quad d_{\\text{pivot}} = c_p.\\text{docID}',
-                  note: 'By minimality of p, the strict prefix sum before p satisfies Σ_{i=0}^{p-1} U_{c_i} ≤ θ.',
+                  note: 'θ = current K-th best score in top-K min-heap. By minimality of p, all cursors before p sum to at most θ.',
                 },
                 {
                   label: 'Step 4 — Soundness Guarantee for Jumping to d_pivot',
                   tex: '\\forall\\, d < d_{\\text{pivot}}: \\; \\text{Score}(d) \\le \\sum_{i:\\, c_i.\\text{docID} \\le d} U_{c_i} \\le \\sum_{i=0}^{p-1} U_{c_i} \\le \\theta',
-                  note: 'No skipped document d < d_pivot can possibly beat θ! Jumping any c_i (i < p) via advance(d_pivot) preserves exact top-K.',
+                  note: 'No skipped doc d < d_pivot can beat θ! Jumping any c_i (i < p) via advance(d_pivot) preserves 100% exact top-K.',
                 },
               ]}
             />
@@ -656,11 +706,24 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           notes: (
             <>
               <p>
-                Why is it called <strong>Weak AND (WAND)</strong>? Because Boolean <code>AND</code> requires all{' '}
-                <code>m</code> terms to match, while Boolean <code>OR</code> requires just <code>1</code> term. WAND
-                dynamically requires any subset of terms whose upper-bound sum exceeds <MathFormula tex="\theta" />—acting
-                like a weighted, adaptive threshold gate!
+                Walk through the 4-step proof above carefully—this is one of the cleanest correctness invariants in systems
+                engineering:
               </p>
+              <ul>
+                <li>
+                  <strong>Why the Prefix Sum Bound Holds (Steps 2–4):</strong> Because active cursors are sorted by
+                  current <code>docID</code>, any document <MathFormula tex="d &lt; d_{\text{pivot}} = c_p.\text{docID}" />{' '}
+                  can <em>only</em> match cursors <MathFormula tex="c_0 \dots c_{p-1}" /> (cursors{' '}
+                  <MathFormula tex="p \dots m-1" /> are already past <MathFormula tex="d" />). Even if <MathFormula tex="d" />{' '}
+                  matched every single earlier cursor at its maximum possible score <MathFormula tex="U_{c_i}" />, their
+                  sum is <MathFormula tex="\le \theta" /> by definition of the minimal pivot <MathFormula tex="p" />!
+                </li>
+                <li>
+                  <strong>Why It&apos;s Called Weak AND (WAND):</strong> Boolean <code>AND</code> demands all{' '}
+                  <MathFormula tex="m" /> terms; <code>OR</code> demands 1 term. WAND dynamically demands just enough
+                  terms to exceed <MathFormula tex="\theta" />!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Tie-Breaking Subtlety: Strict &gt; vs. &gt;=">
                 If you use <MathFormula tex="\sum_{i=0}^p U_i &gt; \theta" />, documents tied with{' '}
                 <MathFormula tex="\theta" /> are skipped (safe if ties aren&apos;t needed, or if tie-breaking by lower{' '}
@@ -726,11 +789,32 @@ export const queryExecutionAndWandPruningTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice line 35: picking the cursor with largest <code>upper_bound</code> (or highest <code>IDF</code> /
-              shortest remaining list) among <code>cursors[:pivot_idx]</code> maximizes skip distance per jump, reducing
-              how many times the loop iterates before reaching alignment!
-            </p>
+            <>
+              <p>
+                Step through the 4 phases of <code>wand_top_k</code> in the <code>CodeWalkthrough</code> above to see how
+                the loop translates the WAND proof into code:
+              </p>
+              <ul>
+                <li>
+                  <strong>Phases 1–2 (Sort &amp; Pivot Scan, lines 6–20):</strong> Sort active cursors by{' '}
+                  <code>doc_id</code> and accumulate global upper bounds <code>U_t</code> until the sum beats{' '}
+                  <code>theta</code>. If even all remaining cursors sum to <MathFormula tex="\le \theta" />,{' '}
+                  <code>break</code> immediately—early termination!
+                </li>
+                <li>
+                  <strong>Phase 3 (Aligned Pivot, lines 24–32):</strong> If <code>cursors[0].doc_id == d_pivot</code>,
+                  then every cursor from <code>0</code> through <code>pivot_idx</code> sits on <code>d_pivot</code>.
+                  Decode their <code>tf</code> values, compute exact BM25, push onto the min-heap, and raise{' '}
+                  <code>theta</code>.
+                </li>
+                <li>
+                  <strong>Phase 4 (Unaligned Skip, lines 33–36):</strong> When <code>cursors[0].doc_id &lt; d_pivot</code>,
+                  pick a victim cursor before <code>pivot_idx</code>—heuristically the rarest term (highest{' '}
+                  <code>upper_bound</code> / shortest list)—and call <code>victim.advance(d_pivot)</code> using skip
+                  pointers to leap directly over intermediate postings!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -776,11 +860,25 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how neatly Chapter 2 and Chapter 3 interlock: integer compression already packs postings in
-                aligned 128-doc SIMD (Single Instruction, Multiple Data) blocks. Adding one 16-bit/32-bit{' '}
-                <code>blockMax</code> value per 128 postings adds &lt; 1–2% index space overhead while eliminating
-                80–95% of block decompression CPU!
+                Trace the diagram above left-to-right across Blocks 0, 1, and 2 to see why Block-Max WAND (<code>BMW</code>)
+                crushes plain WAND in speed while returning 100% identical top-K results:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Plain WAND Stalls on Block 1:</strong> Look at the global upper bounds on the left:{' '}
+                  <MathFormula tex="U_{\text{bm25}} = 3.2" /> and <MathFormula tex="U_{\text{pruning}} = 4.6" />. Their
+                  global sum is <MathFormula tex="3.2 + 4.6 = 7.8 &gt; \theta = 5.0" />, so plain WAND thinks Block 1
+                  could beat <MathFormula tex="\theta" /> and decompresses all 128 postings in Block 1—even though those
+                  high scores live way over in Block 2!
+                </li>
+                <li>
+                  <strong>How BMW Skips Block 1 With Zero Integer Decoding:</strong> Because Chapter 2 already groups
+                  postings into 128-doc <code>FOR</code> / <code>PFOR-DELTA</code> blocks, BMW stores each block&apos;s
+                  local peak score <code>blockMax</code> in the tiny skip header (&lt; 1–2% space). Peeking at Block
+                  1&apos;s metadata shows <MathFormula tex="1.8 + 2.4 = 4.2 \le \theta = 5.0" />—proving no document in
+                  Block 1 can enter the top-K, so BMW leaps straight into Block 2!
+                </li>
+              </ul>
               <Callout kind="research" title="Ding &amp; Suel (SIGIR 2011) Speedup">
                 In their original SIGIR 2011 benchmark on ClueWeb09, Block-Max WAND cut disjunctive top-10 query latency
                 by 3x–4x over standard WAND (and &gt;10x over exhaustive DAAT) purely by avoiding wasted decompression
@@ -990,11 +1088,29 @@ export const queryExecutionAndWandPruningTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              When debugging a sudden 10x <code>p99</code> search latency regression in production Elasticsearch/OpenSearch,
-              always check <code>track_total_hits: true</code>, unbounded <code>size</code>/deep pagination, and{' '}
-              <code>function_score</code> scripts that bypass <code>WANDScorer</code>!
-            </p>
+            <>
+              <p>
+                Whenever a production Elasticsearch or OpenSearch cluster suffers a sudden 5×–10× <code>p99</code>{' '}
+                latency spike after a client deploy, check the three pruning-killer traps on the left card above:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. <code>track_total_hits: true</code>:</strong> Asking for an exact count of all 1.4M matching
+                  documents forbids skipping any matching posting block—forcing exhaustive DAAT! Keep{' '}
+                  <code>track_total_hits: 10000</code> (or false) for top-K pages.
+                </li>
+                <li>
+                  <strong>2. Deep <code>from / size</code> Pagination:</strong> Fetching page 500 (<code>K = 10,000</code>)
+                  keeps the min-heap threshold <MathFormula tex="\theta \approx 0" /> until 10,000 hits arrive, turning
+                  BMW off completely. Always use cursor pagination (<code>search_after</code>).
+                </li>
+                <li>
+                  <strong>3. Custom Script Multipliers:</strong> Arbitrary <code>function_score</code> scripts break
+                  precomputed <code>blockMax</code> upper bounds unless the static signal (PageRank, popularity) is
+                  indexed in a monotonic <code>FeatureField</code> / <code>rank_feature</code>!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Deep-K Threshold Collapse'],
         },

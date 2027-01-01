@@ -251,6 +251,15 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
             'Token Bucket allows controlled bursts up to capacity b while enforcing steady refill rate r; Leaky Bucket smooths bursts into a constant outflow rate r.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Vocabulary:</strong>{' '}
+                  <strong>Hypertext Transfer Protocol (HTTP)</strong> status <code>HTTP 200 OK</code> means the request
+                  is admitted; <code>HTTP 429 Too Many Requests</code> rejects excess traffic early (with a{' '}
+                  <code>Retry-After</code> wait hint). <strong>RPS</strong> = Requests Per Second;{' '}
+                  <MathFormula tex="b" /> = burst bucket capacity; <MathFormula tex="r" /> = steady refill/drain rate.
+                </div>
+              </div>
               <StateTrace
                 title="Token Bucket State Machine (Capacity b = 5 tokens, Refill r = 2 tokens/sec)"
                 columns={['State / Field', 'Current Value', 'Transition']}
@@ -282,7 +291,7 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
                     state: {
                       tokens_avail: '0.0 / 5.0',
                       burst_allowance: '0 tokens (empty)',
-                      decision: '1 × 200 OK, 1 × HTTP 429 (Retry-After: 1s)',
+                      decision: '1 × HTTP 200 OK, 1 × HTTP 429 (Retry-After: 1s)',
                     },
                   },
                   {
@@ -299,7 +308,7 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Token Bucket (Burst-Friendly APIs)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Maintains two numbers per tenant: <code>tokens</code> and <code>last_refill_ts</code>. Lets
@@ -310,7 +319,7 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Leaky Bucket / GCRA (Constant Pacing)
                     </div>
@@ -332,6 +341,29 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
                 anyway. Returning <code>HTTP 429 Too Many Requests</code> with a <code>Retry-After</code> header costs
                 microseconds and isolates noisy neighbors before queues hit the Chapter 2 saturation cliff.
               </p>
+              <p>
+                <strong>Step-by-step trace walkthrough (<MathFormula tex="b = 5,\; r = 2\text{ tokens/s}" />):</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong><code>t = 0.0 s</code> (Idle Start):</strong> The bucket begins full at <code>5.0 / 5.0</code>{' '}
+                  tokens, granting an immediate burst allowance of 5 calls.
+                </li>
+                <li>
+                  <strong><code>t = 0.1 s</code> (4-Call Burst):</strong> Four parallel client calls consume 4 tokens
+                  instantly, returning <code>4 × HTTP 200 OK</code> and leaving <code>1.0 / 5.0</code> token.
+                </li>
+                <li>
+                  <strong><code>t = 0.2 s</code> (2 More Calls):</strong> The 5th call spends the remaining token (
+                  <code>0.0 / 5.0</code>), so the 6th call fails admission immediately with{' '}
+                  <code>HTTP 429 (Retry-After: 1s)</code> instead of queuing downstream.
+                </li>
+                <li>
+                  <strong><code>t = 1.2 s</code> (+1.0 s Refill):</strong> After <code>Δt = 1.0 s</code> of idle time,
+                  the next check lazily credits <code>r × Δt = 2 × 1.0 = 2.0</code> tokens, bounded by{' '}
+                  <code>min(b, tokens + r·Δt) = 2.0 / 5.0</code>.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Two Numbers Beat a Physical Queue">
                 Neither Token Bucket nor GCRA requires a background timer thread ticking every millisecond. Both compute
                 refill/leak lazily on each incoming request using elapsed wall-clock time{' '}
@@ -365,6 +397,18 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
             'Fixed Windows permit 2× capacity spikes across window edges; Sliding Window Counter eliminates 2× boundary bursts in O(1) memory using only two integer buckets.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>Vocabulary &amp; Math Key:</strong>{' '}
+                  <strong>Sorted Set (ZSET)</strong> = Redis ordered log storing each request timestamp as a score (
+                  <code>ZREMRANGEBYSCORE</code> prunes timestamps older than 60 s; <code>ZCARD</code> counts active
+                  entries; <code>ZADD</code> records the new request). <strong>RAM</strong> = Random-Access Memory;{' '}
+                  <strong>RPS</strong> = Requests Per Second. Symbols: <MathFormula tex="T" /> = window boundary (e.g.,{' '}
+                  <code>01:00</code>), <MathFormula tex="\epsilon" /> = tiny offset around <MathFormula tex="T" /> (e.g.,{' '}
+                  <code>5 s</code>), <MathFormula tex="L" /> = request limit per window (<code>100</code>),{' '}
+                  <MathFormula tex="W" /> = window length (<code>60 s</code>).
+                </div>
+              </div>
               <RateLimitWindowsSvg />
               <Derivation
                 title="Boundary Burst & Sliding Window Counter Approximation"
@@ -392,21 +436,31 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off across all three windowing schemes:
+                <strong>Diagram &amp; Derivation Walkthrough:</strong>
               </p>
               <ul>
                 <li>
-                  <strong>Fixed Window:</strong> Cheapest (<code>INCR + EXPIRE</code>), but vulnerable to synchronized
-                  <code>2×</code> bursts right around <code>:59 / :00</code> boundaries—especially dangerous when cron
-                  jobs across thousands of clients fire at top-of-minute!
+                  <strong>1. Fixed Window (Diagram Row 1 &amp; Derivation Step 1):</strong> Cheapest (
+                  <code>INCR + EXPIRE</code>), but resetting at boundary <MathFormula tex="T = \text{01:00}" /> lets a
+                  client send <MathFormula tex="L = 100" /> requests at <code>00:55</code> and another{' '}
+                  <MathFormula tex="L = 100" /> at <code>01:05</code>—yielding{' '}
+                  <MathFormula tex="N_{\max}([T - \epsilon, T + \epsilon]) = 2L = 200" /> requests in 10 seconds,
+                  especially dangerous when synchronized cron jobs fire at top-of-minute.
                 </li>
                 <li>
-                  <strong>Sliding Window Log:</strong> 100% exact, appropriate only for low-volume, high-value limits
-                  (e.g., 5 password resets per hour).
+                  <strong>2. Sliding Window Log (Diagram Row 2 &amp; Derivation Step 2):</strong> Uses a Redis Sorted
+                  Set (<code>ZREMRANGEBYSCORE → ZCARD → ZADD</code>) for 0% edge burst, but{' '}
+                  <MathFormula tex="\text{RAM} = K_{\text{tenants}} \times L \times \text{sizeof}(\text{timestamp})" />{' '}
+                  blows up memory at high RPS—making it practical mainly for low-volume, high-value limits (e.g., 5
+                  password resets per hour).
                 </li>
                 <li>
-                  <strong>Sliding Window Counter:</strong> Assumes prior-window traffic was roughly uniform, giving{' '}
-                  <code>O(1)</code> space and time with negligible approximation error at production scale.
+                  <strong>3. Sliding Window Counter (Diagram Row 3 &amp; Derivation Step 3):</strong> Keeps only two
+                  integers per tenant (<code>prev_count = 80</code>, <code>curr_count = 40</code> at{' '}
+                  <code>01:15</code>). Applying{' '}
+                  <MathFormula tex="E(t) = C_{\text{curr}} + C_{\text{prev}} \cdot (1 - t_{\text{elapsed}}/W)" /> gives{' '}
+                  <code>40 + 80 × (1 − 15/60) = 100</code> in <strong>16 bytes (<code>O(1)</code>)</strong>, taming 2×
+                  spikes with negligible approximation error.
                 </li>
               </ul>
             </>
@@ -430,11 +484,21 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
           takeaway:
             'Execute Token Bucket refill and decrement inside a single-threaded Redis Lua script with a Time To Live (TTL), and fail open to a local in-memory bucket if Redis times out.',
           visual: (
-            <CodeWalkthrough
-              title="Atomic Redis Lua Token Bucket + Local Fail-Open Fallback"
-              filename="token_bucket_redis.py"
-              language="python"
-              code={`import time, redis
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Terminology:</strong> <strong><code>EVAL</code> / <code>EVALSHA</code></strong>{' '}
+                  execute a Lua script (or its cached SHA-1 hash) atomically on Redis’s single command thread;{' '}
+                  <strong><code>HMGET</code> / <code>HSET</code></strong> read and write multiple hash fields on one key (
+                  <code>HSET</code> replaces the deprecated <code>HMSET</code> command);{' '}
+                  <strong>Single Point of Failure (SPOF)</strong> = any dependency whose stall takes down the entire API.
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="Atomic Redis Lua Token Bucket + Local Fail-Open Fallback"
+                filename="token_bucket_redis.py"
+                language="python"
+                code={`import time, redis
 
 TOKEN_BUCKET_LUA = """
 local key, cap, rate, now = KEYS[1], tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3])
@@ -460,50 +524,67 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
     except redis.RedisError:
         # Fail-open to per-pod in-memory bucket so Redis outage never causes total API outage
         return local_bucket.allow(tenant_id)`}
-              steps={[
-                {
-                  title: '1. Why Naive GET + SET Fails Under Concurrency',
-                  lines: [4, 5, 6, 7],
-                  tag: 'Atomic Execution',
-                  explanation:
-                    'If two API pods run GET then SET separately, both read 1 remaining token and both allow the request (a classic lost-update race). Running inside Redis EVAL/EVALSHA executes the entire Lua script atomically on Redis’s single command thread.',
-                },
-                {
-                  title: '2. Lazy Refill, Monotonic Timestamp & Bounded Admission',
-                  lines: [8, 9, 10, 11, 12, 13, 14, 15],
-                  tag: 'Token Math',
-                  explanation:
-                    'Refills tokens proportionally to elapsed seconds (capped at capacity b = 50), clamps next_ts = math.max(last_ts, now) so clock-skewed pods never rewind "ts" backward, and writes back with HSET (replacing deprecated HMSET).',
-                },
-                {
-                  title: '3. Mandatory Time To Live (TTL) Cleanup',
-                  lines: [16, 17],
-                  tag: 'Memory Safety',
-                  explanation:
-                    'Setting EXPIRE to 2× full-refill time guarantees idle tenant keys self-evict from Redis Random-Access Memory (RAM) instead of leaking forever.',
-                },
-                {
-                  title: '4. Fail-Open to Per-Pod Local Bucket',
-                  lines: [20, 21, 22, 23, 24, 25, 26],
-                  tag: 'No SPOF',
-                  explanation:
-                    'A rate limiter protects availability—it must never become the outage! Catching Redis timeouts (with strict 5–10 ms socket timeouts) and falling back to an in-memory per-pod bucket keeps healthy traffic flowing.',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: '1. Why Naive GET + SET Fails Under Concurrency',
+                    lines: [4, 5, 6, 7],
+                    tag: 'Atomic Execution',
+                    explanation:
+                      'If two API pods run GET then SET separately, both read 1 remaining token and both allow the request (a classic lost-update race). Running inside Redis EVAL/EVALSHA executes the entire Lua script atomically on Redis’s single command thread.',
+                  },
+                  {
+                    title: '2. Lazy Refill, Monotonic Timestamp & Bounded Admission',
+                    lines: [8, 9, 10, 11, 12, 13, 14, 15],
+                    tag: 'Token Math',
+                    explanation:
+                      'Refills tokens proportionally to elapsed seconds (capped at capacity b = 50), clamps next_ts = math.max(last_ts, now) so clock-skewed pods never rewind "ts" backward, and writes back with HSET (replacing deprecated HMSET).',
+                  },
+                  {
+                    title: '3. Mandatory Time To Live (TTL) Cleanup',
+                    lines: [16, 17],
+                    tag: 'Memory Safety',
+                    explanation:
+                      'Setting EXPIRE to 2× full-refill time guarantees idle tenant keys self-evict from Redis Random-Access Memory (RAM) instead of leaking forever.',
+                  },
+                  {
+                    title: '4. Fail-Open to Per-Pod Local Bucket',
+                    lines: [20, 21, 22, 23, 24, 25, 26],
+                    tag: 'No SPOF',
+                    explanation:
+                      'A rate limiter protects availability—it must never become the outage! Catching Redis timeouts (with strict 5–10 ms socket timeouts) and falling back to an in-memory per-pod bucket keeps healthy traffic flowing.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice two subtle production invariants when running distributed rate limiters across many API pods:
+                <strong>Lua Script &amp; Fallback Walkthrough:</strong>
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Clock skew &amp; Redis TIME:</strong> Passing <code>time.time()</code> from app pods risks
-                  clock-skew rewinds if Pod B trails Pod A; clamping <code>math.max(0, now - last_ts)</code> AND storing{' '}
-                  <code>next_ts = math.max(last_ts, now)</code> via <code>HSET</code> (or calling Redis{' '}
-                  <code>TIME</code> directly inside Lua) prevents negative subtraction and phantom token minting.
+                  <strong>Atomic Read (Lines 4–7):</strong> Calling via Redis <code>EVAL</code>/<code>EVALSHA</code>{' '}
+                  runs <code>HMGET</code> inside the single-threaded event loop, preventing two pods from reading the
+                  same remaining token concurrently.
                 </li>
+                <li>
+                  <strong>Lazy Refill &amp; Clock-Skew Guard (Lines 8–15):</strong> Adds{' '}
+                  <code>max(0, now - last_ts) * rate</code> up to <code>cap</code>, decrements 1 token if available, and
+                  persists <code>next_ts = math.max(last_ts, now)</code> via <code>HSET</code> so a lagging pod clock
+                  never rewinds time.
+                </li>
+                <li>
+                  <strong>Bounded Memory via TTL (Lines 16–17):</strong> <code>EXPIRE</code> deletes idle keys after{' '}
+                  <code>2 × ceil(cap / rate)</code> seconds so Redis Random-Access Memory (RAM) stays bounded.
+                </li>
+                <li>
+                  <strong>Fail-Open Fallback (Lines 20–26):</strong> Catching <code>redis.RedisError</code> on short
+                  5–10 ms socket timeouts delegates to <code>local_bucket.allow(tenant_id)</code> instead of crashing
+                  with HTTP 500.
+                </li>
+              </ol>
+              <ul>
                 <li>
                   <strong>Local batching for ultra-high RPS:</strong> At 500k+ Requests Per Second (RPS), even one Redis
                   round-trip per request adds latency. Gateways either shard Redis keys across a cluster or acquire
@@ -558,10 +639,32 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
             />
           ),
           notes: (
-            <p>
-              Always separate <em>correctness of admission</em> from <em>availability of the gateway</em>: rate limiters
-              are guardrails, not the system of record.
-            </p>
+            <>
+              <p>
+                Always separate <em>correctness of admission</em> from <em>availability of the gateway</em>: rate limiters
+                are guardrails, not the system of record.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (A) is correct:</strong> Sliding Window Counter eliminates 2× boundary bursts in{' '}
+                  <code>O(1)</code> memory; atomic Lua eliminates the multi-pod read-increment race; TTL bounds RAM; and
+                  local fail-open prevents Redis stalls from taking down the API.
+                </li>
+                <li>
+                  <strong>Why (B) fails:</strong> Redis ZSET timestamp logs consume <code>O(L)</code> RAM per tenant at
+                  high RPS, and failing closed turns any Redis hiccup into a 100% customer-facing outage.
+                </li>
+                <li>
+                  <strong>Why (C) fails:</strong> Keeping separate <code>GET</code>/<code>INCR</code> Fixed Window calls
+                  leaves both the concurrency race and the 2× edge burst intact, while a 5 s socket timeout stalls
+                  gateway threads during Redis slowdowns.
+                </li>
+                <li>
+                  <strong>Why (D) fails:</strong> Acquiring synchronous PostgreSQL row locks on every API call adds
+                  millisecond disk/lock contention and turns the relational database into a massive bottleneck.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -584,6 +687,80 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
       ],
       slides: [
         {
+          id: 'metastable-overload-motivating-primer',
+          title: 'Why Systems Stay Broken After Recovery: Overload & Retry Primer',
+          subtitle:
+            'The real-world domino effect behind metastable failures—and plain-English definitions before diving into retry storms',
+          tag: 'Primer · Motivating Problem & Vocabulary',
+          fragments: 0,
+          takeaway:
+            'Blind retries across D service layers multiply load by R^D (e.g., 3^3 = 27×), pushing utilization ρ > 1.0 and trapping the system in hysteresis even after the initial glitch ends.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--warn-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  Motivating Problem: Why a 500 ms Glitch Causes a 30-Minute Outage
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Imagine a 3-hop checkout chain (<code>Edge Proxy → Order Service → Storage</code>) running smoothly at
+                  normal traffic. A brief 500 ms database pause causes requests to time out. Every layer automatically
+                  retries 3 times—multiplying load by <MathFormula tex="3^3 = 27\times" />. Even after the database
+                  recovers 500 ms later, the flood of queued retries keeps servers 100% pinned serving already-expired
+                  callers!
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Core Overload Vocabulary</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <li>
+                      <strong><MathFormula tex="R^D" /> (Retry Multiplier):</strong> Amplified load when{' '}
+                      <MathFormula tex="D" /> synchronous layers each retry <MathFormula tex="R" /> times.{' '}
+                      <em>Worked example:</em> 3 attempts across 3 hops = <MathFormula tex="3^3 = 27\times" /> traffic.
+                    </li>
+                    <li>
+                      <strong>Utilization (<MathFormula tex="\rho" />):</strong> Ratio of arrival rate to worker
+                      capacity. Above <MathFormula tex="\rho > 1.0" />, queues grow without bound.
+                    </li>
+                    <li>
+                      <strong>Hysteresis:</strong> System stays stuck in overloaded collapse even after user traffic
+                      drops back below normal thresholds.
+                    </li>
+                  </ul>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    Resource &amp; Priority Terms
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>CPU (Central Processing Unit):</strong> Compute cycles wasted finishing work for callers
+                      who already timed out and disconnected.
+                    </li>
+                    <li>
+                      <strong><code>SHEDDABLE</code> Priority Tier:</strong> Lowest-criticality requests (e.g.,
+                      analytics, recommendations) dropped first under overload so payments stay fast.
+                    </li>
+                    <li>
+                      <strong>Goodput:</strong> Useful requests completed <em>before</em> their caller’s deadline—unlike
+                      raw throughput spent on expired retries.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <p>
+              In Section 6.1.1, rate limiting stopped malicious or noisy tenants at the edge. Here in Section 6.1.2,
+              the threat comes from <em>your own well-intentioned retry logic</em>: when downstream latency spikes,
+              uncoordinated retries across multiple microservice hops act as self-inflicted amplification fuel. Keep the
+              worked <MathFormula tex="3^3 = 27\times" /> example and <MathFormula tex="\rho > 1.0" /> threshold in mind
+              as we trace the feedback loop next.
+            </p>
+          ),
+        },
+        {
           id: 'metastable-retry-storms-amplification',
           title: 'Metastable Failure Loops & Exponential Retry Amplification',
           subtitle:
@@ -597,7 +774,7 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
               <MetastableRetryLoopSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Multiplicative Retry Amplification (R^D)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       If an Edge Proxy retries <MathFormula tex="R = 3" /> times, calling an Order Service that retries{' '}
@@ -607,7 +784,7 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       2. Hysteresis: Why Healing Fails
                     </div>
@@ -625,10 +802,29 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
             <>
               <p>
                 A <strong>metastable failure</strong> has two equilibrium states under the exact same incoming user
-                traffic: a healthy low-latency state, and a collapsed high-retry state. A small perturbation pushes the
-                system past the tipping point, and normal traffic reduction alone will not bring it back because retries
-                and queue bloat act as self-sustaining fuel.
+                traffic: a healthy low-latency state, and a collapsed high-retry state. Walk Panel A’s 4-stage loop
+                clockwise:
               </p>
+              <ol>
+                <li>
+                  <strong>Stage 1 — Brief Trigger (500 ms):</strong> A short Garbage Collection (GC) pause or minor DB
+                  stall pushes tail latency past caller timeouts.
+                </li>
+                <li>
+                  <strong>Stage 2 — Timeouts + <MathFormula tex="R^D" /> Retries:</strong> Uncoordinated layers retry
+                  immediately (e.g., 2 hops × 3 retries = <MathFormula tex="9\times" /> load; 3 hops ={' '}
+                  <MathFormula tex="27\times" /> load).
+                </li>
+                <li>
+                  <strong>Stage 3 — Queue Cliff (<MathFormula tex="\rho > 1.0" />):</strong> Arrival rate exceeds
+                  service capacity; workers burn 100% CPU on calls whose upstream callers already disconnected.
+                </li>
+                <li>
+                  <strong>Stage 4 — Hysteresis Lock-In:</strong> Even after the 500 ms trigger clears, the backlog keeps
+                  new arrivals timing out, locking the loop until Panel B’s defenses (Full Jitter + 10% Retry Budget,
+                  Adaptive Load Shedding of <code>SHEDDABLE</code> calls, and single-layer edge/leaf retries) drain it.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Retry at Only One Layer + Propagate Deadlines">
                 Never enable automatic retries at every hop of a synchronous call tree. Prefer retrying only at the
                 outermost client or edge proxy, and propagate remaining request deadlines (e.g.,{' '}
@@ -656,14 +852,18 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
             'Full Jitter spreads exponential retry delays uniformly over [0, min(cap, base · 2^k)], while a per-client Retry Budget caps retries at ≤ 10% of normal requests.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
-                <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Pure exponential backoff (<MathFormula tex="t = T_{\text{base}} \cdot 2^k" />) still aligns every
-                  failed caller onto discrete waves at <code>1s, 2s, 4s</code>.{' '}
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Pure exponential backoff (<MathFormula tex="t = T_{\text{base}} \cdot 2^k" />, where{' '}
+                  <MathFormula tex="T_{\text{base}}" /> = initial delay e.g. <code>0.1 s</code>,{' '}
+                  <MathFormula tex="T_{\text{cap}}" /> = max delay ceiling e.g. <code>8.0 s</code>, and{' '}
+                  <MathFormula tex="k" /> = retry attempt <code>0, 1, 2...</code> giving{' '}
+                  <code>0.1 s, 0.2 s, 0.4 s</code>) still aligns every failed caller onto discrete waves.{' '}
                   <strong>Full Jitter</strong> (Marc Brooker, 2015) draws{' '}
-                  <MathFormula tex="t \sim \text{Uniform}(0, \min(T_{\text{cap}}, T_{\text{base}} \cdot 2^k))" />—cutting
-                  server contention and total completion time by more than 2×.
-                </span>
+                  <MathFormula tex="t \sim \text{Uniform}(0, \min(T_{\text{cap}}, T_{\text{base}} \cdot 2^k))" /> (for{' '}
+                  <code>k = 2</code>, anywhere in <code>[0, 0.4 s]</code>)—cutting server contention and total
+                  completion time by more than 2×.
+                </div>
               </div>
               <CodeWalkthrough
                 title="Production Retry Policy: Full Jitter + Token-Bucket Retry Budget"
@@ -738,10 +938,32 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
           notes: (
             <>
               <p>
-                Brooker’s simulations compared <em>No Jitter</em>, <em>Full Jitter</em>, <em>Equal Jitter</em> (half
-                fixed + half random), and <em>Decorrelated Jitter</em>. Full Jitter consistently produced the fewest
-                total server calls and lowest contention under high concurrency.
+                <strong>Formula &amp; Code Walkthrough:</strong>
               </p>
+              <ol>
+                <li>
+                  <strong>Why Pure Exponential Backoff Still Spikes:</strong> With{' '}
+                  <MathFormula tex="t = T_{\text{base}} \cdot 2^k" /> (<MathFormula tex="T_{\text{base}} = 0.1\text{ s}" />),
+                  a thousand clients that fail together at <code>t = 0</code> all wake up together at{' '}
+                  <code>0.1 s</code>, <code>0.2 s</code>, and <code>0.4 s</code>, recreating synchronized bursts.
+                </li>
+                <li>
+                  <strong>How Full Jitter Desynchronizes Waves:</strong> Sampling{' '}
+                  <MathFormula tex="t \sim \text{Uniform}(0, \min(T_{\text{cap}}, T_{\text{base}} \cdot 2^k))" />{' '}
+                  spreads retries smoothly across <code>[0, 0.4 s]</code> (capped at{' '}
+                  <MathFormula tex="T_{\text{cap}} = 8.0\text{ s}" />). Brooker’s simulations compared <em>No Jitter</em>,{' '}
+                  <em>Full Jitter</em>, <em>Equal Jitter</em> (half fixed + half random), and{' '}
+                  <em>Decorrelated Jitter</em>—finding Full Jitter consistently produced the fewest server calls and
+                  lowest contention.
+                </li>
+                <li>
+                  <strong>How the 10% Retry Budget Caps Fleet Amplification:</strong> Every original request deposits{' '}
+                  <code>0.10</code> token (<code>ratio = 0.10</code>, starting with <code>min_tokens = 10.0</code> for
+                  low-traffic bursts), and each retry consumes <code>1.0</code> token. Across 1,000 normal requests, at
+                  most 100 retries can fire—capping amplification at <code>1.10×</code> instead of <code>3×</code> or{' '}
+                  <code>9×</code>.
+                </li>
+              </ol>
               <Callout kind="production" title="Server-Side Retry Budgets in Envoy &amp; Linkerd">
                 Modern service meshes enforce retry budgets automatically at the proxy layer (for example, Envoy’s{' '}
                 <code>retry_budget</code> with 20% budget + minimum concurrency), decoupling retry safety from individual
@@ -769,6 +991,19 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
             'Circuit Breakers protect callers from a dead dependency; Adaptive Concurrency (AIMD + CoDel) and Priority Load Shedding protect the server itself by keeping in-flight concurrency near Little’s Law optimum and dropping SHEDDABLE work first.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-Canvas Definitions:</strong>{' '}
+                  <strong>AIMD</strong> = <em>Additive Increase, Multiplicative Decrease</em> (grow concurrency limit{' '}
+                  <code>w</code> by <code>+1</code> per clean Round-Trip Time, cut sharply by <code>×0.8</code> on
+                  congestion); <strong>CoDel</strong> = <em>Controlled Delay</em> (evicts stale queued requests beyond a
+                  sojourn target, e.g., <code>20 ms</code>); <strong>P99</strong> = 99th-percentile latency;{' '}
+                  <strong>RPS</strong> = Requests Per Second. <strong>Priority Tiers:</strong>{' '}
+                  <code>CRITICAL_PLUS</code> (payments/auth) &gt; <code>IMPORTANT</code> (cart/profile) &gt;{' '}
+                  <code>SHEDDABLE_PLUS</code> (degradable UI) &gt; <code>SHEDDABLE</code> (analytics/logs—dropped
+                  first).
+                </div>
+              </div>
               <StateTrace
                 title="Adaptive Concurrency (AIMD + CoDel) & Priority Load Shedding Trace"
                 columns={['Control Variable', 'Current Value', 'Transition']}
@@ -864,6 +1099,27 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
           notes: (
             <>
               <p>
+                <strong>StateTrace &amp; MetricChart Walkthrough:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Trace Steps 1 → 4:</strong> At 60% load, concurrency sits safely below{' '}
+                  <code>w = 80</code> with <code>2 ms</code> queue delay. During a 1.6× surge, queue delay hits{' '}
+                  <code>34 ms</code> (&gt; 20 ms CoDel target), so AIMD cuts <code>w ← 0.8w = 64</code>, Last-In,
+                  First-Out (LIFO) CoDel drops expired heads down to <code>18 ms</code>, and <code>SHEDDABLE</code>{' '}
+                  calls receive <code>HTTP 503</code>. At 2× load, <code>w</code> tightens to <code>51</code> and sheds{' '}
+                  <code>SHEDDABLE_PLUS</code> so <code>CRITICAL_PLUS</code> stays at <code>15 ms P99</code>; once traffic
+                  eases, AIMD probes back up slowly (<code>+1/RTT</code> to <code>62</code>) without oscillation.
+                </li>
+                <li>
+                  <strong>Chart Comparison (2,400 RPS vs. 1,200 RPS Cap):</strong> AIMD + Priority keeps{' '}
+                  <code>100%</code> of <code>CRITICAL_PLUS</code> (600 RPS @ 15 ms P99) and <code>100%</code> of{' '}
+                  <code>IMPORTANT</code> (600 RPS @ 19 ms P99). By contrast, an unbounded FIFO queue collapses goodput
+                  to <code>14%</code> (2.8 s latency), while a static Circuit Breaker trips open and drops{' '}
+                  <code>0%</code> all-or-nothing.
+                </li>
+              </ul>
+              <p>
                 Understand the sharp architectural difference between <strong>Circuit Breakers</strong> and{' '}
                 <strong>Adaptive Concurrency Limits</strong>:
               </p>
@@ -942,10 +1198,32 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
             />
           ),
           notes: (
-            <p>
-              Note why (C) fails business SLOs: an all-or-nothing static Circuit Breaker drops 100% of revenue-critical
-              payments along with sheddable analytics, whereas priority shedding degrades gracefully.
-            </p>
+            <>
+              <p>
+                Always combine upstream retry discipline with server-side admission control so overload degrades
+                gracefully rather than collapsing indiscriminately:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (B) is correct:</strong> Full Jitter + a 10% Retry Budget prevents synchronized{' '}
+                  <MathFormula tex="R^D" /> retry amplification; AIMD/CoDel caps in-flight concurrency near the true
+                  saturation knee; and Priority Load Shedding drops <code>SHEDDABLE</code> analytics first so{' '}
+                  <code>CRITICAL_PLUS</code> checkout writes stay ~100% healthy.
+                </li>
+                <li>
+                  <strong>Why (A) fails:</strong> Raising timeouts to 30 s and max retries to 5 increases{' '}
+                  <MathFormula tex="R^D" /> fuel (up to <code>5^2 = 25×</code>) and holds expired callers in memory longer.
+                </li>
+                <li>
+                  <strong>Why (C) fails:</strong> An all-or-nothing static Circuit Breaker drops 100% of
+                  revenue-critical payments alongside sheddable analytics once tripped.
+                </li>
+                <li>
+                  <strong>Why (D) fails:</strong> Synchronous sleep loops inside worker threads still pin finite threads
+                  and memory, starving payments instead of failing fast with <code>HTTP 503</code>.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

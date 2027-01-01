@@ -439,7 +439,7 @@ export function SqlWindowsAndTemporalLab() {
 
             <div className="lab-grid-2" style={{ gap: '0.65rem', alignItems: 'stretch' }}>
               {/* Interactive Row Table */}
-              <div className="panel-box" style={{ padding: '0.5rem 0.65rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
                   <span className="panel-box-title" style={{ margin: 0, fontSize: '0.78rem' }}>
                     Click a Row to Inspect Its Active Frame
@@ -534,7 +534,7 @@ export function SqlWindowsAndTemporalLab() {
               </div>
 
               {/* Engine Telemetry & Insight */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <div
                   className="panel-box"
                   style={{
@@ -650,7 +650,7 @@ export function SqlWindowsAndTemporalLab() {
 
             <div className="lab-grid-2" style={{ gap: '0.65rem', alignItems: 'stretch' }}>
               {/* 2D Bitemporal Plane SVG */}
-              <div className="panel-box" style={{ padding: '0.5rem 0.65rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.65rem' }}>
                 <svg
                   viewBox="0 0 420 225"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
@@ -722,17 +722,44 @@ export function SqlWindowsAndTemporalLab() {
                           strokeWidth={isHit ? 2.5 : 1.3}
                           opacity={isHit ? 1 : 0.72}
                         />
-                        <text
-                          x={x + w / 2}
-                          y={yTop + h / 2 + 4}
-                          textAnchor="middle"
-                          fontSize="10.5"
-                          fontWeight="700"
-                          fontFamily="var(--font-mono)"
-                          fill={`var(--${t.tone})`}
-                        >
-                          {t.id}: {t.salary}
-                        </text>
+                        {w < 80 ? (
+                          <>
+                            <text
+                              x={x + w / 2}
+                              y={yTop + h / 2 - 4}
+                              textAnchor="middle"
+                              fontSize="9.5"
+                              fontWeight="700"
+                              fontFamily="var(--font-mono)"
+                              fill={`var(--${t.tone})`}
+                            >
+                              {t.id}:
+                            </text>
+                            <text
+                              x={x + w / 2}
+                              y={yTop + h / 2 + 10}
+                              textAnchor="middle"
+                              fontSize="9.5"
+                              fontWeight="700"
+                              fontFamily="var(--font-mono)"
+                              fill={`var(--${t.tone})`}
+                            >
+                              {t.salary}
+                            </text>
+                          </>
+                        ) : (
+                          <text
+                            x={x + w / 2}
+                            y={yTop + h / 2 + 4}
+                            textAnchor="middle"
+                            fontSize="10.5"
+                            fontWeight="700"
+                            fontFamily="var(--font-mono)"
+                            fill={`var(--${t.tone})`}
+                          >
+                            {t.id}: {t.salary}
+                          </text>
+                        )}
                       </g>
                     );
                   })}
@@ -781,7 +808,7 @@ export function SqlWindowsAndTemporalLab() {
               </div>
 
               {/* Query Readout & Postgres 18 Temporal PK Feedback */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <div className="panel-box" style={{ padding: '0.55rem 0.7rem', borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.79rem' }}>
                     Bitemporal Point-in-Time Readout

@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   StateTrace,
 } from '@/primitives';
@@ -368,7 +369,17 @@ export const loadTestingAndCapacityPlanningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that even if you only measure <code>P99</code> over a 10-second window, a single <code>200 ms</code> outage affects <code>200 ms / 10,000 ms = 2%</code> of time—so at least <code>2%</code> of real open-loop requests MUST suffer high latency! Whenever a closed-loop benchmark reports <code>P99 &lt; 10 ms</code> during a known <code>200 ms</code> pause, you are looking directly at Coordinated Omission.
+                Walk through the four-step derivation above with concrete numbers: in a 10-second run at{' '}
+                <code>200 req/s</code> with one <code>200 ms</code> GC pause, that outage spans{' '}
+                <code>200 ms / 10,000 ms = 2%</code> of total wall-clock time—meaning at least <code>2%</code> of real
+                open-loop users (here <code>40</code> arriving during the pause + <code>~35</code> queued during the
+                drain wave = <code>3.75%</code>) MUST experience elevated latency!
+              </p>
+              <p>
+                In contrast, the 10 closed-loop Virtual Users freeze during the stall and record only{' '}
+                <code>10 / 1,970 = 0.51%</code> slow samples, slipping cleanly under the <code>P99</code> threshold and
+                reporting a deceptive <code>7.2 ms</code>. Whenever a closed-loop benchmark reports <code>P99 &lt; 10 ms</code>{' '}
+                during a known <code>200 ms</code> pause, you are looking directly at Coordinated Omission.
               </p>
             </>
           ),
@@ -426,7 +437,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
                   lines: [1, 2],
                   tag: 'Pitfall',
                   explanation:
-                    'ApacheBench (`ab -c 64`) keeps 64 in-flight sockets and issues the next request only upon completion. Any server stall throttles the arrival rate directly.',
+                    'ApacheBench (ab -c 64) keeps 64 in-flight sockets and issues the next request only upon completion. Any server stall throttles the arrival rate directly.',
                 },
                 {
                   title: 'Pin Wall-Clock Rate with wrk2 -R',
@@ -455,7 +466,12 @@ k6 run --discard-response-bodies load_open_loop.js`}
           notes: (
             <>
               <p>
-                A classic production testing mistake is setting <code>maxVUs: 50</code> on a <code>2,000 req/s</code> <code>k6</code> script: the instant backend latency crosses <code>25 ms</code>, all 50 VUs are occupied, <code>k6</code> emits <code>insufficient VUs</code> / <code>dropped_iterations</code>, and your open-loop test degrades back into closed-loop Coordinated Omission!
+                Walk through the 4 steps of <code>run_open_loop.sh</code>: Step 1 warns against <code>ab -c 64</code>{' '}
+                (closed-loop). Step 2 uses <code>wrk2 -R2000</code> for fixed wall-clock pacing. Step 3 configures{' '}
+                <code>k6</code>’s <code>constant-arrival-rate</code> executor, where sizing <code>maxVUs</code> via
+                Little’s Law (<MathFormula tex="2{,}000\text{ req/s} \times 0.5\text{ s tail} = 1{,}000\text{ VUs}" />)
+                prevents the generator from running out of VUs and emitting <code>dropped_iterations</code>—which
+                silently turns an open-loop test right back into closed-loop Coordinated Omission!
               </p>
             </>
           ),
@@ -593,7 +609,16 @@ k6 run --discard-response-bodies load_open_loop.js`}
           notes: (
             <>
               <p>
-                A step-stress test holds each RPS plateau for 3–5 minutes (longer than GC cycles and TCP TIME_WAIT windows) so you verify steady-state stability, not transient buffer absorption. Always wire an automatic abort circuit-breaker if error rate exceeds <code>2%</code> so you identify the Crash threshold without taking down shared dependencies.
+                Trace the 4 plateaus in the StateTrace and MetricChart above: from <code>30%</code> to{' '}
+                <code>70%</code> load, goodput scales linearly and P99 stays at <code>24 ms</code>. Crossing to{' '}
+                <code>88%</code> enters the M/M/1 cliff (P99 jumps <code>7.7×</code> to <code>185 ms</code> and timeouts
+                start). Pushing past <code>100%</code> triggers retry storms and retrograde collapse—goodput crashes from{' '}
+                <code>8,150 RPS</code> down to <code>2,400 RPS</code>!
+              </p>
+              <p>
+                A step-stress test holds each RPS plateau for 3–5 minutes (longer than GC cycles and TCP TIME_WAIT
+                windows) so you verify steady-state stability, not transient buffer absorption. Always wire an automatic
+                abort circuit-breaker if error rate exceeds <code>2%</code> so you identify the Crash threshold cleanly.
               </p>
             </>
           ),
@@ -617,7 +642,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
             'Passing a closed-loop uniform-key staging benchmark validates neither tail latency under stalls nor single-shard capacity under Zipfian traffic.',
           visual: (
             <CheckQuestion
-              scenario="An engineering team certifies a checkout API in staging using ApacheBench (`ab -c 32`) with randomly generated UUID product keys at 12,000 RPS (P99 = 9 ms). Two days after launch at 12,000 RPS, production suffers 340 ms P99 spikes during 150 ms JVM GC pauses and Shard 0 Redis CPU hits 100% while Shards 1–7 sit at 30%."
+              scenario="An engineering team certifies a checkout API in staging using ApacheBench (ab -c 32) with randomly generated UUID product keys at 12,000 RPS (P99 = 9 ms). Two days after launch at 12,000 RPS, production suffers 340 ms P99 spikes during 150 ms JVM GC pauses and Shard 0 Redis CPU hits 100% while Shards 1–7 sit at 30%."
               prompt="Which pair of load-testing flaws explains why staging missed BOTH the GC tail cliff and the Redis shard meltdown?"
               options={[
                 {
@@ -627,7 +652,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
                 },
                 {
                   id: 'b',
-                  label: 'Closed-loop `ab -c 32` hid the 150 ms GC pauses via Coordinated Omission, and uniform UUID keys hid production Zipfian hot-key skew on Shard 0',
+                  label: 'Closed-loop ab -c 32 hid the 150 ms GC pauses via Coordinated Omission, and uniform UUID keys hid production Zipfian hot-key skew on Shard 0',
                   detail: 'Closed-loop VUs paused during GC stalls, while uniform keys distributed load 12.5% per shard instead of Zipfian hotspot concentration.',
                 },
                 {
@@ -648,7 +673,14 @@ k6 run --discard-response-bodies load_open_loop.js`}
           notes: (
             <>
               <p>
-                Notice how cleanly two independent flaws compound: open-loop pacing (<code>k6 constant-arrival-rate</code> or <code>wrk2</code>) catches the GC queue wave, while Zipfian key sampling catches Shard 0 saturation.
+                <strong>Walk through how two independent flaws masked two separate outages:</strong> First,{' '}
+                <code>ab -c 32</code> is closed-loop—every VU pauses during a <code>150 ms</code> GC stop-the-world
+                event, hiding the tail cliff via Coordinated Omission. Second, uniform random UUIDs spread keys evenly (
+                <code>12.5%</code> per Redis shard), masking real-world Zipfian hot keys that overload Shard 0.
+              </p>
+              <p>
+                Open-loop pacing (<code>k6 constant-arrival-rate</code> or <code>wrk2</code>) catches the GC queue wave,
+                while Zipfian key sampling catches Shard 0 saturation.
               </p>
             </>
           ),
@@ -857,7 +889,16 @@ promql 'histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{track
           notes: (
             <>
               <p>
-                Notice how cleanly the exact formula works: <code>⌈70,000 / (40,000 × 0.70 × 0.90)⌉ + 1 = ⌈70,000 / 25,200⌉ + 1 = ⌈2.78⌉ + 1 = 3 + 1 = 4 AZs</code>! Always work out the division cleanly before signing off on multi-AZ budgets.
+                <strong>Verify the exact N+2 sizing arithmetic:</strong> With <code>3 AZs</code>, losing 1 AZ leaves{' '}
+                <code>2</code> surviving zones; subtracting a <code>10%</code> rolling deploy leaves{' '}
+                <MathFormula tex="2 \times 40{,}000 \times 0.90 = 72{,}000\text{ RPS}" /> raw capacity, pushing{' '}
+                <code>70,000 / 72,000 = 97.2%</code> utilization—deep inside the M/M/1 crash zone!
+              </p>
+              <p>
+                With <code>4 AZs</code> (<code>N+2</code>), losing 1 AZ leaves <code>3</code> surviving zones (
+                <code>3 × 40,000 × 0.90 = 108,000 RPS</code>), holding utilization at{' '}
+                <code>70,000 / 108,000 = 64.8%</code> safely below the 70% knee. And under 130% overload, LIFO + CoDel
+                protects fresh requests while FIFO turns all CPU into stale timeout waste.
               </p>
             </>
           ),

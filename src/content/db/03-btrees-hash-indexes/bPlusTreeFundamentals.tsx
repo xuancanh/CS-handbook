@@ -40,8 +40,8 @@ function BstVsDiskPageSvg() {
       <line x1="252" y1="122" x2="220" y2="140" stroke="var(--danger)" strokeWidth="1.8" />
       <line x1="280" y1="122" x2="312" y2="140" stroke="var(--border-strong)" strokeWidth="1.4" />
 
-      <rect x="184" y="140" width="72" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="220" y="155" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)" className="mono">...24 more</text>
+      <rect x="178" y="140" width="84" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="220" y="155" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)" className="mono">...24 more</text>
 
       <text x="196" y="184" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">
         Each 8 KiB read fetches 1 key (24 B) → 99.7% wasted I/O
@@ -57,9 +57,9 @@ function BstVsDiskPageSvg() {
       </text>
 
       {/* Root page */}
-      <rect x="458" y="60" width="276" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="596" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--accent)" className="mono">
-        ROOT (8 KiB): [ 250k | 500k | ... | 124.7M ] (500 ptrs)
+      <rect x="420" y="60" width="352" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="596" y="77" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)" className="mono">
+        ROOT (8 KiB): [250k | 500k |...| 124.7M] (500 ptrs)
       </text>
 
       {/* Level 2 */}
@@ -78,9 +78,9 @@ function BstVsDiskPageSvg() {
 
       {/* Level 3 Leaf */}
       <line x1="596" y1="128" x2="596" y2="148" stroke="var(--ok)" strokeWidth="2" />
-      <rect x="462" y="148" width="268" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="596" y="164" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)" className="mono">
-        LEAF (1 Cold NVMe Read) → [ key → RID ] → next leaf
+      <rect x="420" y="148" width="352" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="596" y="164" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--teal)" className="mono">
+        LEAF (1 Cold SSD Read): [key → RID] → next leaf
       </text>
 
       <text x="596" y="186" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">
@@ -108,7 +108,7 @@ function BTreeVsBPlusTreeSvg() {
       </text>
 
       {/* B-Tree Root */}
-      <rect x="76" y="62" width="246" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <rect x="58" y="62" width="282" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="199" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)" className="mono">
         [ 20 → Row/RID ]  |  [ 40 → Row/RID ]
       </text>
@@ -147,7 +147,7 @@ function BTreeVsBPlusTreeSvg() {
       </text>
 
       {/* B+Tree Root */}
-      <rect x="488" y="62" width="216" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="466" y="62" width="260" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="596" y="78" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)" className="mono">
         [ 20  |  40 ]  (pure signposts)
       </text>
@@ -200,31 +200,31 @@ function WorkedLeafSplitSvg() {
         1. Insert 28 → Leaf L2 Overflows (4/3 Keys)
       </text>
 
-      <rect x="126" y="44" width="124" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="116" y="44" width="144" height="30" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="188" y="63" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)" className="mono">
         Root: [ 20 | 40 ]
       </text>
 
-      <line x1="148" y1="74" x2="72" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <line x1="188" y1="74" x2="188" y2="108" stroke="var(--warn)" strokeWidth="2.2" />
-      <line x1="228" y1="74" x2="302" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <line x1="148" y1="74" x2="65" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <line x1="188" y1="74" x2="186" y2="108" stroke="var(--warn)" strokeWidth="2.2" />
+      <line x1="228" y1="74" x2="309" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
 
-      <rect x="24" y="108" width="90" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="69" y="128" textAnchor="middle" fontSize="9.5" fill="var(--text)" className="mono">L1: 10 15</text>
+      <rect x="20" y="108" width="90" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="65" y="128" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">L1: 10 15</text>
 
-      <rect x="124" y="108" width="128" height="32" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="188" y="128" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)" className="mono">
+      <rect x="118" y="108" width="136" height="32" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="186" y="128" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)" className="mono">
         L2: 20 25 28 30!
       </text>
 
-      <rect x="262" y="108" width="90" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="307" y="128" textAnchor="middle" fontSize="9.5" fill="var(--text)" className="mono">L3: 40 50</text>
+      <rect x="262" y="108" width="94" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="309" y="128" textAnchor="middle" fontSize="8.8" fill="var(--text)" className="mono">L3: 40 50 60</text>
 
-      <rect x="34" y="156" width="308" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="188" y="174" textAnchor="middle" fontSize="9.5" fontWeight="650" fill="var(--text)">
+      <rect x="24" y="156" width="328" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="188" y="174" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text)">
         Search path: Root (20 ≤ 28 &lt; 40) → middle child L2
       </text>
-      <text x="188" y="191" textAnchor="middle" fontSize="9.2" fill="var(--danger)">
+      <text x="188" y="191" textAnchor="middle" fontSize="9" fill="var(--danger)">
         L2 exceeds max 3 keys! Allocate new leaf L4 &amp; split 50/50.
       </text>
 
@@ -244,34 +244,34 @@ function WorkedLeafSplitSvg() {
         Root: [ 20 | 28★ | 40 ]
       </text>
 
-      <line x1="528" y1="74" x2="462" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <line x1="572" y1="74" x2="552" y2="108" stroke="var(--accent)" strokeWidth="1.6" />
-      <line x1="620" y1="74" x2="642" y2="108" stroke="var(--warn)" strokeWidth="2" />
-      <line x1="664" y1="74" x2="732" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <line x1="528" y1="74" x2="454" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <line x1="572" y1="74" x2="544" y2="108" stroke="var(--accent)" strokeWidth="1.6" />
+      <line x1="620" y1="74" x2="637" y2="108" stroke="var(--warn)" strokeWidth="2" />
+      <line x1="664" y1="74" x2="734" y2="108" stroke="var(--border-strong)" strokeWidth="1.3" />
 
-      <rect x="418" y="108" width="80" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="458" y="128" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">L1: 10 15</text>
+      <rect x="414" y="108" width="80" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="454" y="128" textAnchor="middle" fontSize="8.8" fill="var(--text)" className="mono">L1: 10 15</text>
 
-      <rect x="508" y="108" width="80" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="548" y="128" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)" className="mono">L2: 20 25</text>
+      <rect x="504" y="108" width="80" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="544" y="128" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)" className="mono">L2: 20 25</text>
 
-      <rect x="598" y="108" width="86" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
-      <text x="641" y="128" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--warn)" className="mono">L4: 28★ 30</text>
+      <rect x="594" y="108" width="86" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
+      <text x="637" y="128" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)" className="mono">L4: 28★ 30</text>
 
-      <rect x="694" y="108" width="80" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="734" y="128" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">L3: 40 50</text>
+      <rect x="688" y="108" width="92" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="734" y="128" textAnchor="middle" fontSize="8.5" fill="var(--text)" className="mono">L3: 40 50 60</text>
 
       {/* Sibling links */}
-      <text x="503" y="127" textAnchor="middle" fontSize="10" fill="var(--teal)" fontWeight="700">→</text>
-      <text x="593" y="127" textAnchor="middle" fontSize="10" fill="var(--warn)" fontWeight="700">→</text>
-      <text x="689" y="127" textAnchor="middle" fontSize="10" fill="var(--teal)" fontWeight="700">→</text>
+      <text x="499" y="127" textAnchor="middle" fontSize="10" fill="var(--teal)" fontWeight="700">→</text>
+      <text x="589" y="127" textAnchor="middle" fontSize="10" fill="var(--warn)" fontWeight="700">→</text>
+      <text x="684" y="127" textAnchor="middle" fontSize="10" fill="var(--teal)" fontWeight="700">→</text>
 
-      <rect x="424" y="156" width="344" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="596" y="174" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text)">
+      <rect x="416" y="156" width="360" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="596" y="174" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--text)">
         Leaf Split = COPY UP (28 stays in L4 AND appears in Root)
       </text>
-      <text x="596" y="191" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
-        Internal/Root Split = PUSH UP (middle key moves up; height +1 at Root)
+      <text x="596" y="191" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Internal/Root Split = PUSH UP (middle key moves up; height +1)
       </text>
     </svg>
   );
@@ -292,8 +292,8 @@ function WorkedRootSplitSvg() {
       </text>
 
       {/* Overflowing Root */}
-      <rect x="68" y="42" width="244" height="30" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="190" y="61" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)" className="mono">
+      <rect x="48" y="42" width="284" height="30" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="190" y="61" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)" className="mono">
         Root: [ 20 | 28 | 40★ | 55 ]  (5 ptrs!)
       </text>
 
@@ -347,8 +347,8 @@ function WorkedRootSplitSvg() {
       </text>
 
       {/* New Root */}
-      <rect x="538" y="40" width="116" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
-      <text x="596" y="57" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)" className="mono">
+      <rect x="524" y="40" width="144" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
+      <text x="596" y="57" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)" className="mono">
         New Root: [ 40★ ]
       </text>
 
@@ -400,9 +400,9 @@ function WorkedRootSplitSvg() {
         </g>
       ))}
 
-      <rect x="420" y="176" width="352" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="596" y="194" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--ok)">
-        40 is NOT duplicated in Int L or Int R (pure Push Up) · All 5 leaves sit at depth 3!
+      <rect x="414" y="176" width="364" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="596" y="194" textAnchor="middle" fontSize="8.4" fontWeight="650" fill="var(--ok)">
+        40 is NOT in Int L or Int R (pure Push Up) · All 5 leaves at depth 3!
       </text>
     </svg>
   );
@@ -430,8 +430,8 @@ function DeleteBorrowMergeSvg() {
 
       {/* Before */}
       <text x="26" y="84" fontSize="8.5" fontWeight="700" fill="var(--text-muted)">BEFORE</text>
-      <rect x="78" y="70" width="106" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="131" y="86" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)" className="mono">L1: [10] (low!)</text>
+      <rect x="72" y="70" width="118" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="131" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)" className="mono">L1: [10] (low!)</text>
       <rect x="218" y="70" width="154" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="295" y="86" textAnchor="middle" fontSize="9" fill="var(--text)" className="mono">L2: [20★, 25, 30]</text>
       <path d="M 238 94 Q 200 107 166 94" fill="none" stroke="var(--ok)" strokeWidth="1.6" />
@@ -444,7 +444,7 @@ function DeleteBorrowMergeSvg() {
       <text x="212" y="130" textAnchor="middle" fontSize="10" fill="var(--teal)" fontWeight="700">→</text>
       <rect x="220" y="114" width="152" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="296" y="130" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">L2: [25, 30]</text>
-      <text x="202" y="152" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="202" y="152" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         Sibling has spare key ⇒ steal 1 entry &amp; update parent separator (0 pages freed)
       </text>
 
@@ -461,19 +461,19 @@ function DeleteBorrowMergeSvg() {
 
       {/* Before */}
       <text x="422" y="84" fontSize="8.5" fontWeight="700" fill="var(--text-muted)">BEFORE</text>
-      <rect x="474" y="70" width="114" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="531" y="86" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)" className="mono">L1: [10] (low!)</text>
+      <rect x="470" y="70" width="122" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="531" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)" className="mono">L1: [10] (low!)</text>
       <rect x="614" y="70" width="154" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="691" y="86" textAnchor="middle" fontSize="9" fill="var(--text)" className="mono">L2: [20, 25] (at min)</text>
+      <text x="691" y="86" textAnchor="middle" fontSize="8.8" fill="var(--text)" className="mono">L2: [20, 25] (at min)</text>
 
       {/* After */}
       <text x="422" y="128" fontSize="8.5" fontWeight="700" fill="var(--warn)">AFTER</text>
       <rect x="474" y="114" width="166" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="557" y="130" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)" className="mono">L1: [10, 20, 25] → L3</text>
+      <text x="557" y="130" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)" className="mono">L1: [10, 20, 25] → L3</text>
       <rect x="656" y="114" width="112" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" strokeDasharray="3 2" />
       <text x="712" y="130" textAnchor="middle" fontSize="8.8" fill="var(--danger)" className="mono">L2 FREED</text>
-      <text x="598" y="152" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-        Sibling also at min ⇒ coalesce into L1, free L2, delete parent key (may cascade!)
+      <text x="598" y="152" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Sibling at min ⇒ coalesce into L1, free L2, drop parent key (may cascade!)
       </text>
 
       {/* Bottom Strip: Lazy Deletion / Bloat Visual */}
@@ -481,11 +481,11 @@ function DeleteBorrowMergeSvg() {
       <text x="26" y="190" fontSize="9.8" fontWeight="700" fill="var(--purple)">
         Production Reality · Lazy Tombstones (PostgreSQL / InnoDB):
       </text>
-      <text x="26" y="207" fontSize="8.8" fill="var(--text-secondary)">
-        Flag dead entries in-place (0 parent/sibling latches, 0 split–merge thrashing) → empty pages reclaimed later.
+      <text x="26" y="207" fontSize="8.7" fill="var(--text-secondary)">
+        Flag dead entries in-place (0 parent/sibling latches) → reclaim empty pages later.
       </text>
-      <rect x="526" y="180" width="248" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="650" y="198" textAnchor="middle" fontSize="9.2" className="mono">
+      <rect x="540" y="180" width="234" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="657" y="198" textAnchor="middle" fontSize="9" className="mono">
         <tspan fill="var(--text)" fontWeight="700">10</tspan>
         <tspan fill="var(--text-faint)"> | </tspan>
         <tspan fill="var(--danger)" textDecoration="line-through">15×</tspan>
@@ -545,8 +545,8 @@ function ClusteredVsHeapSvg() {
       <text x="296" y="137" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">Leaf = Full Row!</text>
       <text x="296" y="151" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)" className="mono">42 | Ada | $900 | ...</text>
 
-      <rect x="28" y="176" width="348" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="202" y="194" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--danger)">
+      <rect x="20" y="176" width="364" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="202" y="194" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--danger)">
         UUIDv4 PK = random leaf splits + 16 B bloat in EVERY secondary index!
       </text>
 
@@ -556,39 +556,39 @@ function ClusteredVsHeapSvg() {
         PostgreSQL: Heap File + Unclustered Indexes
       </text>
       <text x="598" y="46" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
-        Every index stores direct physical TID (page_id, slot_num)
+        Every index stores Tuple ID: TID = (page_id, slot_num)
       </text>
 
       {/* Secondary Index */}
-      <rect x="424" y="60" width="154" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.4" />
-      <text x="501" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)">
+      <rect x="422" y="60" width="156" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.4" />
+      <text x="500" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)">
         Any B+Tree (PK or email)
       </text>
-      <text x="501" y="95" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">
+      <text x="500" y="95" textAnchor="middle" fontSize="9" fill="var(--text)" className="mono">
         "ada@co" → (p17, s4)
       </text>
-      <text x="501" y="111" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="500" y="111" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         6-byte physical ctid pointer
       </text>
 
       {/* Direct Arrow to Heap */}
-      <line x1="578" y1="92" x2="612" y2="92" stroke="var(--ok)" strokeWidth="2.2" />
-      <polygon points="614,92 607,88 607,96" fill="var(--ok)" />
-      <text x="596" y="84" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">1 hop</text>
+      <line x1="578" y1="92" x2="608" y2="92" stroke="var(--ok)" strokeWidth="2.2" />
+      <polygon points="610,92 603,88 603,96" fill="var(--ok)" />
+      <text x="594" y="84" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">1 hop</text>
 
       {/* Heap Page */}
-      <rect x="616" y="60" width="156" height="106" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="694" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text)">
+      <rect x="612" y="60" width="166" height="106" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="695" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text)">
         Slotted Heap Page #17
       </text>
-      <rect x="628" y="88" width="132" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="694" y="103" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">slot 3: 91 | Bob | ...</text>
-      <rect x="628" y="116" width="132" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="694" y="132" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">slot 4: 42 | Ada | $900</text>
-      <text x="694" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">Unsorted row order on disk</text>
+      <rect x="620" y="88" width="150" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="695" y="103" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)" className="mono">slot 3: 91 | Bob | ...</text>
+      <rect x="620" y="116" width="150" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="695" y="132" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--ok)" className="mono">slot 4: 42 | Ada | $900</text>
+      <text x="695" y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">Unsorted row order on disk</text>
 
-      <rect x="424" y="176" width="348" height="28" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="598" y="194" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--warn)">
+      <rect x="416" y="176" width="364" height="28" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="598" y="194" textAnchor="middle" fontSize="8.6" fontWeight="650" fill="var(--warn)">
         Trade-off: Fast 1-hop secondary reads, but row moves update ALL indexes!
       </text>
     </svg>
@@ -609,7 +609,7 @@ function HotAndCoveringSvg() {
         Covering Index: INDEX (user_id) INCLUDE (status)
       </text>
 
-      <rect x="86" y="45" width="230" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="56" y="45" width="290" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="201" y="63" textAnchor="middle" fontSize="9.2" fill="var(--text)" className="mono">
         Internal: [ user_id only ] → high fanout!
       </text>
@@ -634,42 +634,42 @@ function HotAndCoveringSvg() {
 
       {/* Right: PostgreSQL HOT (Heap-Only Tuples) */}
       <rect x="406" y="10" width="382" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--teal-border)" strokeWidth="1.4" />
-      <text x="597" y="31" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--teal)">
-        PostgreSQL HOT: UPDATE non-indexed col (0 Index Writes!)
+      <text x="597" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+        Heap-Only Tuples (HOT): Non-Indexed Update (0 Index Writes!)
       </text>
 
       {/* Unchanged indexes */}
-      <rect x="424" y="48" width="128" height="86" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="488" y="66" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
+      <rect x="420" y="48" width="128" height="86" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="484" y="66" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
         5 B+Tree Indexes
       </text>
-      <text x="488" y="84" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
+      <text x="484" y="84" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
         idx_1 → (p17, s4)
       </text>
-      <text x="488" y="99" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
+      <text x="484" y="99" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" className="mono">
         idx_2 → (p17, s4)
       </text>
-      <text x="488" y="120" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
+      <text x="484" y="120" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
         UNTOUCHED (0 writes)
       </text>
 
-      <line x1="552" y1="88" x2="584" y2="88" stroke="var(--teal)" strokeWidth="2" />
-      <polygon points="586,88 579,84 579,92" fill="var(--teal)" />
+      <line x1="548" y1="88" x2="576" y2="88" stroke="var(--teal)" strokeWidth="2" />
+      <polygon points="578,88 571,84 571,92" fill="var(--teal)" />
 
       {/* Heap page with intra-page HOT chain */}
-      <rect x="588" y="48" width="184" height="114" rx="6" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="680" y="65" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--teal)">
-        Heap Page #17 (fillfactor &lt; 100%: free %)
+      <rect x="580" y="48" width="198" height="114" rx="6" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="679" y="65" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--teal)">
+        Heap Page #17 (fillfactor &lt; 100%)
       </text>
-      <rect x="602" y="74" width="156" height="26" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="680" y="91" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)" className="mono">
+      <rect x="596" y="74" width="166" height="26" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="679" y="91" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)" className="mono">
         s4 (old): balance=$900
       </text>
-      <text x="680" y="114" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--teal)">
+      <text x="679" y="114" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--teal)">
         ↓ in-page HOT chain
       </text>
-      <rect x="602" y="121" width="156" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="680" y="139" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">
+      <rect x="596" y="121" width="166" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="679" y="139" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)" className="mono">
         s9 (new): balance=$850
       </text>
 
@@ -718,11 +718,11 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           id: 'why-bst-fails-on-disk',
           title: 'Why Binary Search Trees Fail on Disk',
           subtitle:
-            'An index is a lookup structure mapping search keys to row RIDs — but disk pages are 8 KiB blocks, not single pointers.',
+            'An index maps search keys to row locations (RIDs: page_id + slot_num) — but disk pages are 8 KiB blocks, not single pointers.',
           tag: 'Motivation',
           fragments: 2,
           takeaway:
-            'A Binary Search Tree wastes 99.7% of every 8 KiB disk read and burns ~27 random I/Os on 100M rows; B+Trees pack ~500 keys per page to finish in 3 reads.',
+            'A Binary Search Tree (BST) wastes 99.7% of every 8 KiB disk read and burns ~27 random I/Os on 100M rows; B+Trees pack ~500 keys per page to finish in 3 reads.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <BstVsDiskPageSvg />
@@ -739,7 +739,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                       tone: 'danger',
                     },
                     {
-                      label: 'Disk Binary Search Tree',
+                      label: 'Disk Binary Search Tree (BST)',
                       sublabel: '1 key/node ⇒ log₂(10⁸) random hops',
                       value: 27,
                       displayValue: '27 random reads',
@@ -747,7 +747,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                     },
                     {
                       label: 'B+Tree (Fanout F ≈ 500)',
-                      sublabel: 'Root + L2 cached in RAM ⇒ 1 cold NVMe read',
+                      sublabel: 'Root + L2 cached in RAM ⇒ 1 cold SSD read',
                       value: 3,
                       displayValue: '3 reads (1 cold)',
                       tone: 'ok',
@@ -757,9 +757,14 @@ export const bPlusTreeFundamentalsTopic: Topic = {
               </Fragment>
               <Fragment index={2}>
                 <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.82rem' }}>
-                  <strong>Core Design Rule:</strong> An index maps a <strong>primary key</strong> (unique row ID) or{' '}
-                  <strong>secondary search key</strong> (any non-PK column like <code>email</code>) to matching rows.
-                  Match every tree node to one fixed-size disk page (4–16 KiB) so 1 I/O eliminates hundreds of subtrees!
+                  <div>
+                    <strong>Core Design Rule &amp; Vocabulary:</strong> A <strong>Binary Search Tree (BST)</strong>{' '}
+                    branches 2 ways per node, whereas a <strong>B+Tree</strong> (balanced multi-way page tree) packs
+                    hundreds of sorted keys into each 4–16 KiB disk page (<em>I/O</em> = disk read/write). Its leaves
+                    map a <strong>Primary Key (PK)</strong> or <strong>secondary search key</strong> (like{' '}
+                    <code>email</code>) to each row’s physical <strong>RID (Row ID: <code>(page_id, slot_num)</code>)</strong>{' '}
+                    so 1 NVMe flash read eliminates ~500 subtrees!
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -1022,6 +1027,28 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the left and right panels of the diagram step-by-step for an <strong>order-4 B+Tree</strong>{' '}
+                (max <MathFormula tex="M = 4" /> child pointers and max <MathFormula tex="M - 1 = 3" /> keys per page):
+              </p>
+              <ol>
+                <li>
+                  <strong>Search for key <code>28</code>:</strong> Start at <code>Root [20 | 40]</code>. Because{' '}
+                  <code>20 ≤ 28 &lt; 40</code>, follow the middle child pointer down to leaf{' '}
+                  <code>L2 [20, 25, 30]</code>.
+                </li>
+                <li>
+                  <strong>Insert &amp; overflow:</strong> Inserting <code>28</code> in sorted order produces{' '}
+                  <code>[20, 25, 28, 30]</code> (4 keys &gt; max 3). Allocate a new leaf <code>L4</code>, keep the
+                  lower half <code>[20, 25]</code> in <code>L2</code>, move the upper half <code>[28, 30]</code> into{' '}
+                  <code>L4</code>, and stitch the leaf linked list: <code>L2 → L4 → L3</code>.
+                </li>
+                <li>
+                  <strong>Copy <code>28</code> up to Root:</strong> Insert separator <code>28</code> and pointer{' '}
+                  <code>L4</code> into <code>Root</code>, yielding <code>Root [20 | 28★ | 40]</code> (3 keys ≤ max 3,
+                  so splitting stops here!).
+                </li>
+              </ol>
+              <p>
                 Why does a <strong>leaf split</strong> <em>copy</em> the separator key up, whereas an{' '}
                 <strong>internal split</strong> <em>pushes</em> the middle key up?
               </p>
@@ -1094,26 +1121,38 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           notes: (
             <>
               <p>
-                This visual trace resolves the #1 confusion engineers hit when recalling B+Trees from memory:{' '}
-                <strong>why does <code>55</code> stay in leaf <code>L5</code>, while <code>40</code> disappears from
-                the Level 2 internal nodes?</strong>
+                Continuing from the previous slide’s tree (<code>Root [20 | 28 | 40]</code>, where rightmost leaf{' '}
+                <code>L3 [40, 50, 60]</code> is already full at 3/3 keys), trace inserting <code>55</code> across
+                both panels:
               </p>
               <ol>
                 <li>
-                  <strong>Leaf level holds the actual index entries:</strong> Leaf <code>L3</code> still contains
-                  row <code>40</code> and leaf <code>L5</code> still contains row <code>55</code>! Every leaf is
-                  part of the sorted linked list <code>L1 → L2 → L4 → L3 → L5</code>.
+                  <strong>Descend &amp; split Leaf <code>L3</code> (Copy Up):</strong> Because <code>55 ≥ 40</code>, the
+                  search routes to <code>L3</code>. Adding <code>55</code> yields <code>[40, 50, 55, 60]</code> (4/3
+                  keys → overflow!). Split <code>L3</code> into <code>L3 [40, 50]</code> and new{' '}
+                  <code>L5 [55, 60]</code>, stitch <code>L3 → L5</code>, and <strong>copy</strong> <code>55</code>{' '}
+                  up into the parent Root.
                 </li>
                 <li>
-                  <strong>Internal levels hold only boundary signposts:</strong> Inside the overflowing old root{' '}
-                  <code>[20, 28, 40, 55]</code> with 5 child pointers <code>[L1, L2, L4, L3, L5]</code>, key{' '}
-                  <code>40</code> separates everything in <code>{'{L1, L2, L4}'}</code> (all keys{' '}
-                  <code>&lt; 40</code>) from everything in <code>{'{L3, L5}'}</code> (all keys{' '}
-                  <code>≥ 40</code>). Moving <code>40</code> up to the brand-new root means{' '}
-                  <code>Int L [20, 28]</code> keeps 3 child pointers and <code>Int R [55]</code> keeps 2 child
-                  pointers — zero redundant signposts!
+                  <strong>Overflowing Root <code>[20, 28, 40, 55]</code> (5 child pointers!):</strong> Now the Root
+                  itself holds 4 keys (&gt; max 3) and 5 child pointers <code>[L1, L2, L4, L3, L5]</code>.
+                </li>
+                <li>
+                  <strong>Split Root &amp; Push <code>40</code> Up:</strong> Pick middle key <code>40</code> (index 2).
+                  Everything before <code>40</code> becomes <code>Int L [20, 28]</code> (3 pointers{' '}
+                  <code>L1, L2, L4</code>); everything after <code>40</code> becomes <code>Int R [55]</code> (2
+                  pointers <code>L3, L5</code>); and <code>40</code> is <strong>pushed out</strong> into a brand-new{' '}
+                  <code>New Root [40]</code>.
                 </li>
               </ol>
+              <p>
+                This resolves the #1 confusion engineers hit when recalling B+Trees:{' '}
+                <strong>
+                  <code>55</code> stays in leaf <code>L5</code> (Copy Up), while <code>40</code> disappears from Level 2
+                  internal nodes (Push Up)
+                </strong>{' '}
+                — yet key <code>40</code>’s actual data entry still lives safely inside leaf <code>L3</code>!
+              </p>
               <Callout kind="invariant" title="Uniform Depth Guarantee">
                 Notice how every single leaf (<code>L1</code> through <code>L5</code>) sits at exact depth 3 after
                 the root split. Because a B+Tree grows taller <em>only</em> at the root (never by hanging an extra
@@ -1160,9 +1199,27 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every textbook proves that a B+Tree stays at least half full by borrowing or merging whenever a
-                deletion drops a leaf below <MathFormula tex="\lceil (M-1)/2 \rceil" /> keys. In real multi-core
-                databases, strict immediate merging creates two serious headaches:
+                Walk through the two textbook rebalancing cases in an order-4 leaf (max 3 keys, minimum{' '}
+                <MathFormula tex="\lceil (4-1)/2 \rceil = 2" /> keys) after deleting key <code>15</code> drops{' '}
+                <code>L1 [10, 15]</code> to <code>L1 [10]</code> (underflow: 1 &lt; min 2):
+              </p>
+              <ul>
+                <li>
+                  <strong>Remedy A — Borrow (Redistribute):</strong> Right sibling <code>L2 [20, 25, 30]</code> has 3
+                  keys (strictly above minimum 2). Move <code>20</code> into <code>L1 [10, 20]</code>, leaving{' '}
+                  <code>L2 [25, 30]</code>, and update the parent separator from <code>20</code> to <code>L2</code>’s
+                  new smallest key <code>25</code>. Zero pages are freed and the parent’s key count does not change.
+                </li>
+                <li>
+                  <strong>Remedy B — Merge (Coalesce):</strong> If sibling <code>L2 [20, 25]</code> is already at
+                  minimum occupancy (2 keys), borrowing would make <code>L2</code> underflow. Instead, coalesce{' '}
+                  <code>L1 [10]</code> and <code>L2 [20, 25]</code> into <code>L1 [10, 20, 25]</code>, free page{' '}
+                  <code>L2</code>, and delete separator <code>20</code> from the parent (which can cascade up to the
+                  root!).
+                </li>
+              </ul>
+              <p>
+                In real multi-core databases, strict immediate merging creates two serious headaches:
               </p>
               <ol>
                 <li>
@@ -1237,12 +1294,25 @@ export const bPlusTreeFundamentalsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always keep indexed search keys narrow! Even when strings are unavoidable, modern engines apply{' '}
-              <strong>suffix truncation</strong> inside internal nodes (Topic 4.2.3) to keep separator keys as
-              short as possible, though random high-entropy strings (like hashes or Base64 tokens) defeat prefix
-              sharing.
-            </p>
+            <>
+              <p>
+                The core invariant is the fanout equation{' '}
+                <MathFormula tex="F = \lfloor B_{\text{usable}} / (k + p) \rfloor" />: internal routing pages must
+                store separator keys alongside child pointers to route descending searches. Widening the key{' '}
+                <MathFormula tex="k" /> from 8 bytes to 256 bytes shrinks fanout by ~16× (from ~500 to ~30), pushing
+                100M-row tree height from 3 to 6 and exploding internal routing RAM from ~3.91 MiB to over 1 GiB —
+                evicting hot upper pages and multiplying random disk reads.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(b)</strong> is false because B+Trees cannot offload internal
+                separator keys to the heap (doing so would require extra random heap I/Os at every tree level);{' '}
+                <strong>(c)</strong> is false because B+Tree leaf sibling chains link any lexicographically ordered
+                type, including <code>VARCHAR</code>; and <strong>(d)</strong> is false because leaf splits always{' '}
+                <em>copy</em> keys up regardless of byte width so leaf scans remain complete. Even when strings are
+                unavoidable, modern engines apply <strong>suffix truncation</strong> inside internal nodes (Topic
+                4.2.3) to keep separator prefixes short, though random high-entropy tokens defeat prefix sharing.
+              </p>
+            </>
           ),
         },
       ],
@@ -1330,19 +1400,20 @@ export const bPlusTreeFundamentalsTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">InnoDB Clustered PK</div>
+                    <div className="panel-box-title">InnoDB Clustered PK (Primary Key)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Table rows <em>are</em> the PK B+Tree leaves. PK range scans are sequential, but secondary
-                      lookups probe <strong>two</strong> B+Trees (Secondary → PK).
+                      Table rows <em>are</em> the Primary Key (PK) B+Tree leaves. PK range scans are sequential, but
+                      secondary lookups probe <strong>two</strong> B+Trees (Secondary → PK).
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">PostgreSQL Heap + TID</div>
+                    <div className="panel-box-title">PostgreSQL Heap + TID (Tuple ID)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      All indexes store a direct 6-byte physical <code>ctid = (block, offset)</code> to an unsorted
-                      heap page: 1-hop secondary reads, but row moves update <em>every</em> index.
+                      All indexes store a direct 6-byte physical <strong>Tuple Identifier</strong> (<code>ctid</code>{' '}
+                      = <code>(block, offset)</code>) to an unsorted heap page: 1-hop reads, but row moves update{' '}
+                      <em>every</em> index.
                     </div>
                   </div>
                 </Fragment>
@@ -1350,9 +1421,9 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">UUIDv4 vs. UUIDv7 (PG 18!)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Random <strong>UUIDv4</strong> scatters inserts (~50% fill, random splits). Time-ordered{' '}
-                      <strong>UUIDv7</strong> (native <code>uuidv7()</code> in PostgreSQL 18!) appends cleanly to
-                      the rightmost leaf!
+                      <strong>UUID</strong> (128-bit Universally Unique Identifier): random <strong>UUIDv4</strong>{' '}
+                      scatters inserts (~50% fill, random splits). Time-ordered <strong>UUIDv7</strong> (native{' '}
+                      <code>uuidv7()</code> in PostgreSQL 18!) appends cleanly to the rightmost leaf!
                     </div>
                   </div>
                 </Fragment>
@@ -1442,13 +1513,13 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">PostgreSQL HOT (Write Win)</div>
+                    <div className="panel-box-title">PostgreSQL HOT — Heap-Only Tuples (Write Win)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Because PostgreSQL preserves old row versions for concurrent readers (<em>MVCC</em>, Ch. 6),
-                      an <code>UPDATE</code> writes a new tuple version at a new TID. With <strong>HOT</strong>, if
-                      no indexed column changed and the same heap page has reserved space (
-                      <code>fillfactor &lt; 100</code> = % filled on insert), PostgreSQL chains{' '}
-                      <code>old → new</code> inside that page — <strong>0 index writes!</strong>
+                      Because PostgreSQL keeps old row versions for concurrent readers (<strong>MVCC</strong> =
+                      Multi-Version Concurrency Control, Ch. 6), an <code>UPDATE</code> writes a new tuple version at
+                      a new TID. With <strong>Heap-Only Tuples (HOT)</strong>, if no indexed column changed and the
+                      same heap page has reserved space (<code>fillfactor &lt; 100</code> = % filled on insert),
+                      PostgreSQL chains <code>old → new</code> inside that page — <strong>0 index writes!</strong>
                     </div>
                   </div>
                 </Fragment>
@@ -1834,11 +1905,25 @@ export const bPlusTreeFundamentalsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In PostgreSQL (heap + 6-byte <code>ctid</code>), secondary indexes would <em>not</em> embed the
-              36-byte PK — though a random <code>UUIDv4</code> PK index itself still suffers random leaf-split
-              fragmentation and poor cache hit rate compared to <code>BIGINT</code> or binary <code>UUIDv7</code>.
-            </p>
+            <>
+              <p>
+                The governing invariant in MySQL InnoDB is that <strong>the table is the Primary Key (PK) B+Tree</strong>,
+                and every secondary index embeds the logical PK as its row pointer so clustered leaf splits never
+                require rewriting secondary indexes. Switching from an 8-byte monotonic <code>BIGINT</code> to a
+                random 36-byte <code>CHAR(36)</code> UUIDv4 breaks rightmost-leaf append locality (causing cold page
+                reads, mid-leaf splits, and ~50% fill factor) while adding 28 bytes per row across all 5 secondary
+                indexes (~3.36 GB raw bloat per secondary index before page overhead).
+              </p>
+              <p>
+                Why the distractors fail: <strong>(b)</strong> confuses InnoDB with PostgreSQL’s heap + 6-byte{' '}
+                <code>ctid</code> architecture; <strong>(c)</strong> mistakes random leaf scatter for free RAM hits
+                (random keys thrash the buffer pool and trigger disk reads on every insert); and <strong>(d)</strong>{' '}
+                confuses random UUIDv4 with time-ordered UUIDv7, and a PK index still cannot cover arbitrary{' '}
+                <code>created_at</code> scans. In PostgreSQL, secondary indexes stay compact via <code>ctid</code>,
+                though a random UUIDv4 PK index itself still suffers random splits compared to <code>BIGINT</code> or
+                binary <code>UUIDv7</code>.
+              </p>
+            </>
           ),
         },
       ],

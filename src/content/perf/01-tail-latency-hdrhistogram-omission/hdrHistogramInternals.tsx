@@ -334,9 +334,16 @@ export const hdrHistogramInternalsTopic: Topic = {
           notes: (
             <>
               <p>
-                This logarithmic scaling with range is why <code>HdrHistogram</code> handles nanosecond-to-hour ranges
-                effortlessly: going from <code>1 second</code> to <code>1 hour</code> (<code>3,600× ≈ 2¹²</code>) adds
-                only <code>12</code> buckets!
+                <strong>Walk through the bucket sizing math:</strong> For <MathFormula tex="d = 2" /> significant digits,{' '}
+                <MathFormula tex="m = \lceil \log_2(10^2) \rceil = 7" />, so each upper half-bucket holds{' '}
+                <MathFormula tex="H = 2^7 = 128" /> 64-bit counters (<code>8 B</code> each). Doubling the max range adds
+                exactly <code>1</code> new power-of-2 bucket of <code>128</code> slots.
+              </p>
+              <p>
+                Extending max range by <MathFormula tex="8\times = 2^3" /> (from <MathFormula tex="2^{20}" /> to{' '}
+                <MathFormula tex="2^{23}" />) adds just <MathFormula tex="3 \times 128 = 384" /> counters (
+                <code>3 KiB</code>)! That logarithmic scaling is why <code>HdrHistogram</code> leaps from{' '}
+                <code>1 second</code> to <code>1 hour</code> (<code>3,600× ≈ 2¹²</code>) by adding only 12 buckets.
               </p>
             </>
           ),
@@ -739,7 +746,7 @@ sudo biolatency-bpfcc 1 5     # NVMe/block device service time S!`}</code>
             'Never average per-host percentiles; merge compatible HdrHistograms or exponential sketches after eliminating Coordinated Omission.',
           visual: (
             <CheckQuestion
-              scenario="A 20-node microservice cluster records request latencies using HdrHistogram (d = 3 significant digits). An engineer computes fleet P₉₉ by averaging the 20 per-node P₉₉ values reported every minute, while load-testing the staging cluster with closed-loop `wrk -t4 -c64`."
+              scenario="A 20-node microservice cluster records request latencies using HdrHistogram (d = 3 significant digits). An engineer computes fleet P₉₉ by averaging the 20 per-node P₉₉ values reported every minute, while load-testing the staging cluster with closed-loop wrk -t4 -c64."
               prompt="Which pair of bugs makes BOTH the production fleet P₉₉ and staging P₉₉ dangerously misleading?"
               options={[
                 {
@@ -764,15 +771,22 @@ sudo biolatency-bpfcc 1 5     # NVMe/block device service time S!`}</code>
                 },
               ]}
               correctId="c"
-              explanation="First, percentiles are non-linear order statistics—you cannot average per-node P₉₉ values (especially under unequal Requests Per Second (RPS) or skewed outliers); instead, merge the 20 HdrHistogram counts[] arrays elementwise and extract P₉₉ from the combined histogram. Second, closed-loop `wrk` (even with `-c64`) suffers from Coordinated Omission during stalls; switching to open-loop `wrk2 -R <rate>` fixes the load-generator bias."
+              explanation="First, percentiles are non-linear order statistics—you cannot average per-node P₉₉ values (especially under unequal Requests Per Second (RPS) or skewed outliers); instead, merge the 20 HdrHistogram counts[] arrays elementwise and extract P₉₉ from the combined histogram. Second, closed-loop wrk (even with -c64) suffers from Coordinated Omission during stalls; switching to open-loop wrk2 -R <rate> fixes the load-generator bias."
             />
           ),
           notes: (
             <>
               <p>
-                Notice why Option A is false: <code>HdrHistogram</code> with <code>d = 3</code> has <code>&le; 0.1%</code>{' '}
-                relative error (not 50%!). And Option D flips <code>wrk</code> and <code>wrk2</code> while falsely
-                claiming <code>HdrHistogram</code> allocates on the recording path.
+                <strong>Review each distractor carefully:</strong> Option A is false because <code>HdrHistogram</code>{' '}
+                with <code>d = 3</code> has <code>&le; 0.1%</code> relative error (not 50%, which only happens in naive
+                power-of-two buckets without sub-buckets!). Option B is false because quantiles are mathematically
+                non-additive regardless of precision digits. Option D flips <code>wrk</code> and <code>wrk2</code> while
+                falsely claiming <code>HdrHistogram</code> allocates on the recording hot path.
+              </p>
+              <p>
+                Always combine both disciplines: collect distribution-faithful samples with an open-loop clock (
+                <code>wrk2 -R</code>) and aggregate across pods by summing raw bucket counts before computing{' '}
+                <code>P₉₉</code>.
               </p>
             </>
           ),

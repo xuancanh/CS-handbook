@@ -47,30 +47,30 @@ function L4VsL7ArchitectureSvg() {
         VIP:443
       </text>
 
-      <rect x="240" y="42" width="218" height="60" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="349" y="63" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
+      <rect x="240" y="42" width="234" height="60" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="357" y="63" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
         L4 Packet Forwarder (NAT / Encap)
       </text>
-      <text x="349" y="79" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="357" y="79" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--accent)">
         h(srcIP, srcPort, dstIP, dstPort, proto)
       </text>
-      <text x="349" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="357" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Blind to HTTP headers; 1 TCP conn end-to-end
       </text>
 
-      <line x1="458" y1="72" x2="532" y2="72" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#l47-arr-accent)" />
-      <text x="495" y="63" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="474" y1="72" x2="546" y2="72" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#l47-arr-accent)" />
+      <text x="510" y="63" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
         Flow Pinned
       </text>
 
-      <rect x="536" y="42" width="278" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="675" y="63" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+      <rect x="550" y="42" width="264" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="682" y="63" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         Backend Pod (Terminates TCP &amp; TLS)
       </text>
-      <text x="675" y="79" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="682" y="79" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         Sees client IP via DSR or Proxy Protocol v2
       </text>
-      <text x="675" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="682" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Sub-100 us forwarding · Millions of PPS/core
       </text>
 
@@ -173,7 +173,7 @@ function AnycastVsGeoDnsSvg() {
       </text>
 
       <rect x="28" y="172" width="366" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="211" y="192" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="211" y="192" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
         Failover in seconds on BGP withdraw; stateless L3/L4 route risk
       </text>
 
@@ -216,7 +216,7 @@ function AnycastVsGeoDnsSvg() {
       </text>
 
       <rect x="446" y="172" width="366" height="32" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="629" y="192" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="629" y="192" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
         Slower failover (TTL bound), but clean weighted regional steering
       </text>
     </svg>
@@ -275,13 +275,33 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'vip-and-l4-vs-l7-boundary',
           title: 'Virtual IPs (VIPs) & The Layer 4 vs. Layer 7 Boundary',
           subtitle:
-            'One stable public Virtual IP (VIP) fronting ephemeral backend pools—deciding whether the load balancer forwards packets or terminates TCP & TLS',
+            'How one stable Virtual IP fronts ephemeral servers—and why choosing packet forwarding or TLS termination changes everything',
           tag: 'Concept · Load Balancing Foundations',
           fragments: 2,
           takeaway:
             'L4 load balancers (NLB) forward packets by 5-tuple without terminating TCP/TLS; L7 load balancers (ALB/Envoy) terminate TCP+TLS to route individual HTTP/gRPC requests across pooled backend connections.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Mental Model &amp; Plain-English Terms (Before Packet Routing)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  Servers crash and autoscale constantly, so clients connect to one stable{' '}
+                  <strong>VIP (Virtual IP)</strong>—a permanent front-door address mapped dynamically to healthy
+                  backends. Two load-balancer designs sit behind that VIP: an{' '}
+                  <strong>L4 / NLB (Layer 4 Network Load Balancer)</strong> steers raw packets using only the{' '}
+                  <strong>TCP 5-tuple</strong> (the five header fields identifying a socket:{' '}
+                  <code>srcIP, srcPort, dstIP, dstPort, protocol</code>), while an{' '}
+                  <strong>L7 / ALB (Layer 7 Application Load Balancer)</strong> terminates the client{' '}
+                  <strong>TLS</strong> (Transport Layer Security—HTTPS encryption) session so it can inspect individual{' '}
+                  <strong>HTTP/2</strong> (multiplexed binary web streams over one socket) and{' '}
+                  <strong>gRPC</strong> (Google’s high-performance HTTP/2 Remote Procedure Call protocol) messages.
+                </p>
+              </div>
               <L4VsL7ArchitectureSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -290,9 +310,10 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
                       Layer 4 (L4) Network Load Balancer (NLB)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Inspects only the Transmission Control Protocol (<strong>TCP</strong>) or User Datagram Protocol (
-                      <strong>UDP</strong>) 5-tuple <code>(srcIP, srcPort, dstIP, dstPort, proto)</code>. One end-to-end
-                      TCP socket exists between Client and Backend; TLS 1.3 keys never leave the backend.
+                      Hashes only the Transmission Control Protocol (<strong>TCP</strong>) or User Datagram Protocol (
+                      <strong>UDP</strong>) 5-tuple to pick a backend, forwarding encrypted bytes untouched. One
+                      end-to-end TCP socket exists between Client and Backend, so TLS 1.3 private keys never leave the
+                      backend host.
                     </p>
                   </div>
                 </Fragment>
@@ -302,9 +323,9 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
                       Layer 7 (L7) Application Load Balancer (ALB / Envoy)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Terminates client TCP and Transport Layer Security (<strong>TLS</strong>), parses Hypertext
-                      Transfer Protocol (<strong>HTTP</strong>) or gRPC Remote Procedure Call (<strong>gRPC</strong>)
-                      headers, and forwards requests over persistent warm backend connection pools.
+                      Acts as a dual-connection reverse proxy: terminates client TCP and TLS (Connection #1), parses{' '}
+                      <strong>HTTP/2</strong> or <strong>gRPC</strong> headers, and dispatches individual requests over
+                      persistent warm backend connections (Connection #2) by URL path, hostname, or auth token.
                     </p>
                   </div>
                 </Fragment>
@@ -314,16 +335,24 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           notes: (
             <>
               <p>
-                A single application host cannot handle millions of concurrent sockets or survive a rack power failure.
-                Publishing backend IP addresses directly in DNS breaks whenever instances scale in or crash. Load
-                balancers solve this by exposing a stable <strong>Virtual IP (VIP)</strong> and decoupling client
-                addressing from dynamic backend pools via active health probes.
+                <strong>1. Why Virtual IPs exist:</strong> Publishing individual backend IP addresses directly in DNS
+                breaks whenever instances scale in, deploy, or fail—clients keep trying dead IPs. A{' '}
+                <strong>Virtual IP (VIP)</strong> gives clients one unchanging address while the load balancer tracks
+                healthy backends via active health probes.
               </p>
               <p>
-                Notice the latency math: a client 60 ms away doing a fresh TCP + TLS 1.3 handshake to an origin backend
-                pays <code>2 × 60 ms = 120 ms</code> before sending its first HTTP byte. When an L7 ALB or edge proxy
-                terminates TLS 5 ms from the client and maintains warm persistent connections to backends, handshake
-                latency drops from <code>120 ms</code> to <code>~10 ms</code>.
+                <strong>2. Walking through the diagram (Panel A vs. Panel B):</strong> In <strong>Panel A (L4 NLB)</strong>
+                , the load balancer never completes a TCP handshake with the client—it simply hashes the 5-tuple and
+                forwards every packet of that connection to the exact same backend pod in under 100 microseconds. Because
+                it never decrypts TLS, it cannot read URLs like <code>/api</code> or <code>/auth</code>. In{' '}
+                <strong>Panel B (L7 ALB)</strong>, the load balancer terminates TCP and TLS itself, decrypts the request,
+                and forwards it over a pre-warmed backend connection pool.
+              </p>
+              <p>
+                <strong>3. The handshake latency win:</strong> A client 60 ms away doing a fresh TCP + TLS 1.3
+                handshake straight to an origin server pays <code>2 × 60 ms = 120 ms</code> before sending its first
+                application byte. When an L7 ALB or edge proxy sits 5 ms from the client and maintains warm persistent
+                connections to backends, client handshake latency drops from <code>120 ms</code> to <code>~10 ms</code>.
               </p>
             </>
           ),
@@ -341,7 +370,7 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'http2-grpc-pinning-and-tls-cost',
           title: 'HTTP/2 Multiplexing, gRPC Pinning & Proxy State Cost',
           subtitle:
-            'Why a Layer 4 Network Load Balancer breaks load distribution for long-lived HTTP/2 and gRPC streams—and when L7 CPU/memory parsing becomes the bottleneck',
+            'Why L4 load balancers pin long-lived HTTP/2 and gRPC streams to old pods—and the CPU cost of fixing it at Layer 7',
           tag: 'Concept · Protocol Coupling',
           fragments: 2,
           takeaway:
@@ -383,12 +412,29 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Worked Example:</strong> Suppose 10 upstream API servers each hold 1 persistent gRPC TCP
-              connection to a <code>payments</code> service scaled initially to 10 pods. When traffic spikes 3× and HPA
-              adds 20 new pods (total 30 pods), an L4 NLB keeps all 10 existing 5-tuples pinned to the original 10 pods
-              because TCP connection reuse never re-triggers <code>SYN</code> hashing.
-            </p>
+            <>
+              <p>
+                <strong>1. Why HTTP/1.1 masked this bug:</strong> Under HTTP/1.1, browsers and services opened many
+                short-lived TCP connections, so L4 5-tuple hashing spread new connections naturally as backend pools
+                grew. By contrast, HTTP/2 and gRPC are designed to reuse <em>one</em> persistent TCP connection for
+                hours, multiplexing thousands of independent RPC streams inside that encrypted tunnel.
+              </p>
+              <p>
+                <strong>2. Worked Example (10 → 30 pods):</strong> Suppose 10 upstream API servers each hold 1 persistent
+                gRPC TCP connection to a <code>payments</code> service scaled initially to 10 pods. When traffic spikes
+                3× and Horizontal Pod Autoscaling adds 20 new pods (total 30 pods), an L4 NLB keeps all 10 existing
+                5-tuples pinned to the original 10 pods because connection reuse never triggers a new TCP{' '}
+                <code>SYN</code> hash. The 20 new pods sit at 0% traffic while the original 10 crash under 3× load.
+              </p>
+              <p>
+                <strong>3. Choosing the right fix:</strong> Terminating TLS and HTTP/2 at an L7 ALB or Envoy proxy
+                lets the proxy inspect each gRPC <code>HEADERS</code> frame and spread streams across all 30 pods, at
+                the cost of user-space parsing CPU and ~100–500 µs per hop. If you need L4 speed without an L7 hop,
+                either enable client-side gRPC load balancing (via <code>xDS</code> or headless DNS) or configure
+                server-side <code>GRPC_ARG_MAX_CONNECTION_AGE_MS</code> so backends periodically send <code>GOAWAY</code>{' '}
+                and force clients to open fresh connections.
+              </p>
+            </>
           ),
           terms: ['HTTP/2 Connection Pinning'],
           references: [
@@ -439,11 +485,38 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note the secondary mitigation if you must keep L4 NLB: configure server-side{' '}
-              <code>GRPC_ARG_MAX_CONNECTION_AGE_MS</code> (e.g., 60 s with jitter) so backends gracefully emit{' '}
-              <code>GOAWAY</code> frames and force clients to reconnect across the expanded pool.
-            </p>
+            <>
+              <p>
+                <strong>Walkthrough of the scenario:</strong> Each of the 12 upstream client pods opens exactly one TCP
+                socket and multiplexes 5,000 gRPC requests/sec over it. Because the NLB operates at Layer 4, it maps
+                those 12 TCP 5-tuples to the 12 original inference pods and never touches the packets again—even after
+                Kubernetes doubles the replica count to 24.
+              </p>
+              <p>
+                <strong>Why each option is right or wrong:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (a) is false:</strong> Layer 4 NLBs forward packets at kernel/NIC speed and never
+                  terminate HTTP/2 or buffer gRPC payloads in user space—that describes an L7 proxy, not an NLB.
+                </li>
+                <li>
+                  <strong>Option (b) is correct:</strong> L4 5-tuple hashing pins each long-lived TCP socket to one pod.
+                  Switching to an L7 proxy (ALB or Envoy) terminates HTTP/2 so individual RPC streams fan out across all
+                  24 pods; alternatively, client-side gRPC balancing or server-side{' '}
+                  <code>GRPC_ARG_MAX_CONNECTION_AGE_MS</code> (emitting <code>GOAWAY</code> every ~60 s with jitter)
+                  forces periodic reconnections onto the new pods.
+                </li>
+                <li>
+                  <strong>Option (c) is false:</strong> HTTP/2 and gRPC run over TCP (HTTP/3 uses QUIC/UDP), and NLB
+                  packet forwarding does not disable Kubernetes readiness probes.
+                </li>
+                <li>
+                  <strong>Option (d) is false:</strong> TLS 1.3 imposes no 12-connection cap per Availability Zone, and
+                  session ticket TTL only affects TLS resumption speed, not L4 socket pinning.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -468,57 +541,90 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'ecmp-and-maglev-consistent-hashing',
           title: 'ECMP Instability & Google Maglev Consistent Hashing',
           subtitle:
-            'Why modulo hash(5-tuple) % N resets ~75% of active TCP connections during backend churn—and how Maglev builds an O(1) prime lookup table',
+            'Why modulo hashing drops ~75% of active TCP connections during server churn—and how Google Maglev keeps flows intact in O(1) time',
           tag: 'Mechanism · L4 Load Balancing',
           fragments: 0,
           takeaway:
             'Equal-Cost Multi-Path (ECMP) + naive modulo hashing breaks most active TCP flows whenever a backend or mux joins/leaves; Maglev’s prime-length lookup table preserves > 99% of flow mappings in O(1) time.',
           visual: (
-            <CodeWalkthrough
-              title="Google Maglev Lookup Table Construction (Toy Prime M = 7)"
-              filename="maglev_table.py"
-              language="python"
-              code={MAGLEV_PYTHON_CODE}
-              steps={[
-                {
-                  title: 'Why Naive ECMP Modulo Fails (hash % N)',
-                  lines: [1, 2, 3],
-                  tag: 'Failure Mode',
-                  explanation:
-                    'Border routers spread packets across L4 muxes via Equal-Cost Multi-Path (ECMP) hashing. If a mux assigns backends via hash(5-tuple) % N and N changes from 3 to 4, roughly 75% of keys change buckets—sending established TCP packets to backends that have no socket state (RST!).',
-                },
-                {
-                  title: 'Dual-Hash Permutation Streams per Backend',
-                  lines: [4, 5, 6, 7, 8, 9],
-                  tag: 'Permutation',
-                  explanation:
-                    'Each backend generates a full permutation of [0 .. M-1] using c = (offset + j * skip) mod M where M is prime (65537 in production). Because M is prime and 1 <= skip < M, gcd(skip, M) = 1 guarantees every slot is visited exactly once.',
-                },
-                {
-                  title: 'Round-Robin Slot Claiming Guarantees Balance',
-                  lines: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
-                  tag: 'Minimal Disruption',
-                  explanation:
-                    'Backends take turns claiming their highest-ranked unclaimed slot until all M slots are filled. Every backend gets M/N ± 1 slots (near-perfect uniformity), and removing one backend reassigns only ~1/N of slots while leaving other flows untouched!',
-                },
-                {
-                  title: 'O(1) Dataplane Packet Lookup',
-                  lines: [23],
-                  tag: 'Line Rate',
-                  explanation:
-                    'On every packet, the dataplane computes idx = hash(5-tuple) % M and reads table[idx] in a single L1/L2 cache array read—no binary search over virtual ring nodes, supporting 10M+ PPS per core (Eisenbud et al., NSDI 2016).',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Key Terms: ECMP &amp; Maglev
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>ECMP (Equal-Cost Multi-Path)</strong> lets border routers spread incoming packets across
+                  multiple parallel L4 load-balancer machines (muxes) using a stateless packet hash, so no single router
+                  needs per-connection memory. <strong>Maglev</strong> is Google’s software L4 load balancer that replaces
+                  fragile <code>hash % N</code> bucket math with a precomputed prime-length lookup table so adding or
+                  losing a backend disrupts almost no existing TCP flows.
+                </p>
+              </div>
+              <CodeWalkthrough
+                title="Google Maglev Lookup Table Construction (Toy Prime M = 7)"
+                filename="maglev_table.py"
+                language="python"
+                code={MAGLEV_PYTHON_CODE}
+                steps={[
+                  {
+                    title: 'Why Naive ECMP Modulo Fails (hash % N)',
+                    lines: [1, 2, 3],
+                    tag: 'Failure Mode',
+                    explanation:
+                      'Border routers spread packets across L4 muxes via Equal-Cost Multi-Path (ECMP) hashing. If a mux assigns backends via hash(5-tuple) % N and N changes from 3 to 4, roughly 75% of keys change buckets—sending established TCP packets to backends that have no socket state (RST!).',
+                  },
+                  {
+                    title: 'Dual-Hash Permutation Streams per Backend',
+                    lines: [4, 5, 6, 7, 8, 9],
+                    tag: 'Permutation',
+                    explanation:
+                      'Each backend generates a full permutation of [0 .. M-1] using c = (offset + j * skip) mod M where M is prime (65537 in production). Because M is prime and 1 <= skip < M, gcd(skip, M) = 1 guarantees every slot is visited exactly once.',
+                  },
+                  {
+                    title: 'Round-Robin Slot Claiming Guarantees Balance',
+                    lines: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+                    tag: 'Minimal Disruption',
+                    explanation:
+                      'Backends take turns claiming their highest-ranked unclaimed slot until all M slots are filled. Every backend gets M/N ± 1 slots (near-perfect uniformity), and removing one backend reassigns only ~1/N of slots while leaving other flows untouched!',
+                  },
+                  {
+                    title: 'O(1) Dataplane Packet Lookup',
+                    lines: [23],
+                    tag: 'Line Rate',
+                    explanation:
+                      'On every packet, the dataplane computes idx = hash(5-tuple) % M and reads table[idx] in a single L1/L2 cache array read—no binary search over virtual ring nodes, supporting 10M+ PPS per core (Eisenbud et al., NSDI 2016).',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Classic consistent hashing rings require <code>O(log(N · V))</code> binary search across{' '}
-                <code>V = 100–200</code> virtual nodes per backend, causing pointer-chasing cache misses at 10+ Mpps.
-                Google’s Maglev trades a few milliseconds of control-plane table generation for a flat{' '}
-                <code>65,537</code>-entry array lookup in the fast path, paired with a small local connection-tracking
-                table so even the <code>~1/N</code> disrupted flows stay sticky until closed.
+                <strong>1. Walking through the algorithm:</strong> Imagine border routers using{' '}
+                <strong>ECMP</strong> to spray packets across a fleet of stateless L4 load-balancer muxes. If one mux
+                reboots or one backend dies, naive <code>hash(5-tuple) % N</code> shifts almost every remainder at once,
+                sending mid-flight TCP packets to servers that have never seen the handshake (triggering instant TCP{' '}
+                <code>RST</code> resets).
+              </p>
+              <p>
+                <strong>2. Why Maglev uses a prime table of size M:</strong> In lines 4–9, each backend builds an
+                independent preference order across all <code>M</code> slots using two hashes (<code>offset</code> and{' '}
+                <code>skip</code>). Because <code>M</code> is prime (<code>65,537</code> in production),{' '}
+                <code>(offset + j * skip) % M</code> is guaranteed to touch every slot without repeating. In lines 11–22,
+                backends take turns claiming their top available slot—guaranteeing uniform load (<code>M/N ± 1</code>)
+                while keeping disruption near <code>1/N</code> when a backend leaves.
+              </p>
+              <p>
+                <strong>3. Fast-path advantage over hash rings:</strong> Classic consistent hashing rings require{' '}
+                <code>O(log(N · V))</code> binary search across <code>V = 100–200</code> virtual nodes per backend,
+                causing pointer-chasing CPU cache misses at 10+ Mpps. Maglev spends a few milliseconds in the control
+                plane to build a flat <code>65,537</code>-entry array so every packet lookup is a single{' '}
+                <code>O(1)</code> array read, paired with a small local connection-tracking table so even the{' '}
+                <code>~1/N</code> shifted slots stay sticky until closed.
               </p>
             </>
           ),
@@ -536,75 +642,100 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'direct-server-return-dsr-mechanics',
           title: 'Direct Server Return (DSR): Asymmetric Encapsulation at Line Rate',
           subtitle:
-            'Offloading 10:1 to 50:1 response bandwidth from the load balancer fleet via GRE / Geneve encapsulation and loopback VIP aliasing',
+            'Offloading 10:1 to 50:1 response bandwidth from load balancers using packet encapsulation and loopback VIP aliasing',
           tag: 'Mechanism · Packet Path',
           fragments: 0,
           takeaway:
             'Direct Server Return (DSR) encapsulates small ingress requests (Client → VIP) to the chosen backend, which decapsulates, binds VIP on loopback, and transmits heavy egress directly via the default gateway.',
           visual: (
-            <SequenceDiagram
-              title="Direct Server Return (DSR) Packet Lifecycle (Asymmetric Path)"
-              actors={[
-                { id: 'cli', label: 'Client', sublabel: '198.51.100.4' },
-                { id: 'mux', label: 'L4 Mux (Maglev)', sublabel: 'ECMP VIP: 203.0.113.10' },
-                { id: 'be', label: 'Backend Host', sublabel: 'lo: 203.0.113.10 (ARP off)' },
-                { id: 'gw', label: 'VPC / ToR Gateway', sublabel: 'Direct Return Path' },
-              ]}
-              steps={[
-                {
-                  from: 'cli',
-                  to: 'mux',
-                  label: '1. TCP SYN / HTTP GET (400 B)',
-                  detail: 'Inner packet: src=198.51.100.4, dst=VIP (203.0.113.10:443).',
-                  kind: 'normal',
-                },
-                {
-                  from: 'mux',
-                  to: 'be',
-                  label: '2. GRE / Geneve Encap (+24 B)',
-                  detail: 'Maglev hashes 5-tuple → Backend 2; wraps outer IP (mux → Backend_IP) around untouched inner packet.',
-                  cost: '+24 B header',
-                  kind: 'normal',
-                },
-                {
-                  from: 'be',
-                  to: 'be',
-                  label: '3. Decap & Loopback VIP Match',
-                  detail: 'Kernel strips outer GRE header, matches dst=VIP on lo (with arp_ignore=1), and sees real client IP!',
-                  kind: 'normal',
-                },
-                {
-                  from: 'be',
-                  to: 'gw',
-                  label: '4. Direct Egress (50 MB Video)',
-                  detail: 'Backend sends TCP payload directly to gateway: src=VIP, dst=198.51.100.4 (bypasses L4 Mux!).',
-                  cost: '0 B at LB',
-                  kind: 'return',
-                },
-                {
-                  from: 'gw',
-                  to: 'cli',
-                  label: '5. Asymmetric Return Delivered',
-                  detail: 'Client receives packets from VIP:443 seamlessly; L4 Mux handles 0% of egress bytes.',
-                  kind: 'return',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Key Terms: DSR &amp; L3 Encapsulation
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>DSR (Direct Server Return)</strong> splits the request and response paths: tiny incoming HTTP
+                  requests pass through the load balancer, while huge outgoing responses (video, files, AI tokens) go
+                  straight from the backend server to the network gateway—avoiding the load balancer completely. Modern
+                  clouds do this across subnets using <strong>GRE (Generic Routing Encapsulation)</strong> or{' '}
+                  <strong>Geneve</strong>, lightweight outer IP envelopes that carry the original packet untouched.
+                </p>
+              </div>
+              <SequenceDiagram
+                title="Direct Server Return (DSR) Packet Lifecycle (Asymmetric Path)"
+                actors={[
+                  { id: 'cli', label: 'Client', sublabel: '198.51.100.4' },
+                  { id: 'mux', label: 'L4 Mux (Maglev)', sublabel: 'ECMP VIP: 203.0.113.10' },
+                  { id: 'be', label: 'Backend Host', sublabel: 'lo: 203.0.113.10 (ARP off)' },
+                  { id: 'gw', label: 'VPC / ToR Gateway', sublabel: 'Direct Return Path' },
+                ]}
+                steps={[
+                  {
+                    from: 'cli',
+                    to: 'mux',
+                    label: '1. TCP SYN / HTTP GET (400 B)',
+                    detail: 'Inner packet: src=198.51.100.4, dst=VIP (203.0.113.10:443).',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'mux',
+                    to: 'be',
+                    label: '2. GRE / Geneve Encap (+24 B)',
+                    detail: 'Maglev hashes 5-tuple → Backend 2; wraps outer IP (mux → Backend_IP) around untouched inner packet.',
+                    cost: '+24 B header',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'be',
+                    to: 'be',
+                    label: '3. Decap & Loopback VIP Match',
+                    detail: 'Kernel strips outer GRE header, matches dst=VIP on lo (with arp_ignore=1), and sees real client IP!',
+                    kind: 'normal',
+                  },
+                  {
+                    from: 'be',
+                    to: 'gw',
+                    label: '4. Direct Egress (50 MB Video)',
+                    detail: 'Backend sends TCP payload directly to gateway: src=VIP, dst=198.51.100.4 (bypasses L4 Mux!).',
+                    cost: '0 B at LB',
+                    kind: 'return',
+                  },
+                  {
+                    from: 'gw',
+                    to: 'cli',
+                    label: '5. Asymmetric Return Delivered',
+                    detail: 'Client receives packets from VIP:443 seamlessly; L4 Mux handles 0% of egress bytes.',
+                    kind: 'return',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                <strong>Why not L2 MAC-rewrite DSR?</strong> Older on-premise DSR rewrote destination MAC addresses on the
-                same L2 broadcast domain. Cloud VPCs and modern leaf-spine datacenters are L3-routed overlays, so
-                modern DSR (Meta Katran, Google Maglev, Cloudflare Unimog) uses L3{' '}
-                <strong>Generic Routing Encapsulation (GRE)</strong> or <strong>IP-in-IP / Geneve</strong> tunneling
-                across racks and subnets.
+                <strong>1. Walking through Steps 1–5:</strong> In Step 1, a client sends a 400-byte request addressed to
+                the VIP. In Step 2, the L4 Mux picks Backend 2 via Maglev and wraps the packet in an outer GRE or Geneve
+                header addressed to Backend 2’s real host IP—leaving the inner client IP untouched. In Step 3, Backend 2
+                strips the outer tunnel header and accepts the inner packet because the VIP is configured on its virtual
+                loopback interface (<code>lo</code>, with <code>arp_ignore=1</code> so it never advertises the VIP on
+                local ARP). In Steps 4–5, Backend 2 sends the 50 MB response straight to its default gateway with{' '}
+                <code>src=VIP</code>, bypassing the load balancer entirely.
               </p>
               <p>
-                <strong>Critical Operational Detail:</strong> GRE adds 24 bytes of outer IP + GRE header. Set backend
-                application Maximum Segment Size (MSS) clamping or Maximum Transmission Unit (MTU) accounting (e.g.,{' '}
-                <code>1500 - 24 = 1476 B</code> or jumbo <code>9000 B</code> underlay) to prevent silent fragmentation or
-                PMTUD blackholes!
+                <strong>2. Why not older L2 MAC-rewrite DSR?</strong> Classic on-premise DSR rewrote destination MAC
+                addresses on a shared Ethernet broadcast domain. Cloud VPCs and modern leaf-spine datacenters are
+                L3-routed overlays, so production systems (Meta Katran, Google Maglev, Cloudflare Unimog) use L3{' '}
+                <strong>GRE</strong> or <strong>IP-in-IP / Geneve</strong> tunneling across racks and subnets.
+              </p>
+              <p>
+                <strong>3. Critical MTU/MSS rule:</strong> GRE adds 24 bytes of outer IP + GRE header. Always clamp TCP
+                Maximum Segment Size (MSS) or size the underlay MTU (e.g., <code>1500 - 24 = 1476 B</code> or jumbo{' '}
+                <code>9000 B</code> underlay) so encapsulated packets do not silently drop at routers that block ICMP
+                Path MTU Discovery!
               </p>
             </>
           ),
@@ -634,27 +765,29 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Anycast BGP: Fast Convergence + Stateless Risk
+                      BGP Anycast: One Global IP, Fast Failover + Stateless Risk
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Withdrawing a Border Gateway Protocol (<strong>BGP</strong>) announcement from an impaired Edge
-                      POP reroutes packets across Autonomous Systems (<strong>AS</strong>) in seconds. However, if a
-                      mid-flow BGP path flips from POP A to POP B, stateful TCP connections reset unless POPs share flow
-                      state or terminate TCP only behind a stable unicast VIP.
+                      <strong>BGP Anycast</strong> means announcing the exact same IP prefix from hundreds of{' '}
+                      <strong>POPs (Points of Presence)</strong>—regional edge facilities—so internet routers using the
+                      Border Gateway Protocol (<strong>BGP</strong>) pick the shortest Autonomous System (
+                      <strong>AS</strong>) path. Withdrawing a route shifts traffic away from a failing POP in seconds,
+                      though mid-flow BGP flips can reset TCP connections unless POPs share state or proxy inward.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      GeoDNS: Weighted Control + Resolver Lag
+                      GeoDNS: Weighted Regional Control + Resolver Lag
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      GeoDNS (using EDNS Client Subnet, <code>ECS</code>) lets operators shift 10% → 100% of a region’s
-                      traffic to a healthy Region without touching BGP. The tradeoff: Domain Name System (
-                      <strong>DNS</strong>) Time-to-Live (<strong>TTL</strong>, typically 30–60 s) delays failover, and
-                      stubborn Internet Service Provider (<strong>ISP</strong>) resolvers sometimes cache records beyond
-                      TTL.
+                      <strong>GeoDNS</strong> (Geographic DNS) uses an authoritative name server—aided by EDNS Client
+                      Subnet (<code>ECS</code>), which forwards the user’s anonymized IP prefix—to return different
+                      regional VIPs and shift traffic (10% → 100%) without touching BGP. Its tradeoff is{' '}
+                      <strong>TTL (Time-to-Live)</strong> caching: recursive Internet Service Provider (
+                      <strong>ISP</strong>) resolvers cache answers for 30–60 s (or longer if non-compliant), slowing
+                      failover.
                     </p>
                   </div>
                 </Fragment>
@@ -662,12 +795,30 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Real-World Hybrid Pattern:</strong> Major clouds and CDNs combine both! Cloudflare and AWS
-              CloudFront run <strong>BGP Anycast</strong> at the outer Edge POP tier (absorbing DDoS and terminating TLS
-              within ~15–25 ms Round-Trip Time of the user), and then route over private backbone tunnels or{' '}
-              <strong>GeoDNS/weighted regional endpoints</strong> to reach regional origin ALBs.
-            </p>
+            <>
+              <p>
+                <strong>1. Walking through Panel A (BGP Anycast):</strong> Every Edge POP around the globe announces the
+                same <code>/24</code> IP block (<code>203.0.113.0/24</code>). A user in Tokyo automatically reaches the
+                Tokyo (NRT) POP because BGP picks the shortest network path. If NRT loses power or fiber, withdrawing
+                its BGP announcement shifts users to the next closest POP in seconds—with zero DNS caching delay. The
+                catch is that internet routing has no concept of “90% to NRT and 10% to SJC,” and a sudden BGP path
+                change mid-download can break raw TCP connections.
+              </p>
+              <p>
+                <strong>2. Walking through Panel B (GeoDNS):</strong> Instead of announcing one shared IP, each region
+                has its own unique VIP (e.g., <code>198.51.100.77</code> in Tokyo). When a browser looks up{' '}
+                <code>api.example.com</code>, the GeoDNS server inspects the client’s region (via <code>EDNS0</code>{' '}
+                Client Subnet) and returns the nearest healthy VIP. Operators can smoothly drain 10% → 50% → 100% of
+                traffic during maintenance, but failover speed is bounded by the DNS <strong>TTL</strong> cached at
+                recursive ISP resolvers.
+              </p>
+              <p>
+                <strong>3. Real-World Hybrid Pattern:</strong> Major clouds and CDNs combine both! Edge networks like
+                Cloudflare and AWS CloudFront run <strong>BGP Anycast</strong> at the outer Edge POP tier (absorbing
+                DDoS and terminating TLS within ~15–25 ms of the user), and then route over private backbone tunnels or{' '}
+                <strong>GeoDNS / weighted regional endpoints</strong> to reach regional origin load balancers.
+              </p>
+            </>
           ),
           terms: ['BGP Anycast'],
           references: [
@@ -683,13 +834,28 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'cdn-cache-key-and-origin-shielding',
           title: 'CDN Edge POPs: Cache-Key Normalization & Origin Shield Amplification',
           subtitle:
-            'Deriving why unnormalized query strings and unshielded POP misses multiply origin load by P×—and how Request Collapsing + Origin Shielding flatten it to 1×',
+            'Why unnormalized query strings and unshielded POP misses multiply origin load—and how Request Collapsing + Origin Shield flatten it',
           tag: 'Mechanism · Edge Caching Math',
           fragments: 0,
           takeaway:
             'Strip non-semantic tracking query parameters from CDN cache keys and pair Edge Request Collapsing (singleflight) with a regional Origin Shield to bound origin misses to O(1) per object TTL.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-elevated)', padding: '0.6rem 0.8rem' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', marginBottom: '0.25rem' }}>
+                  Key Terms: CDN, POP &amp; Origin Shield
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  A <strong>CDN (Content Delivery Network)</strong> caches static and semi-dynamic responses across
+                  hundreds of local <strong>POPs (Points of Presence)</strong> close to users. An{' '}
+                  <strong>Origin Shield</strong> is a single designated mid-tier caching POP placed directly in front of
+                  your origin server so that cache misses from 300 global edge POPs funnel into one shared cache instead
+                  of hitting your origin 300 separate times.
+                </p>
+              </div>
               <Derivation
                 title="Origin Request Amplification Under P Global Edge POPs (Without vs. With Origin Shield)"
                 revealAllByDefault={false}
@@ -724,14 +890,26 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Worked Sizing Example:</strong> A 5 MiB product catalog JSON expires every 60 s under 15,000
-              Queries Per Second (QPS) spread across <code>P = 200</code> Edge POPs. Without coalescing or Shield, a
-              500 ms origin fetch window leaks <code>15,000 × 0.5 = 7,500</code> requests (<code>37.5 GiB/s</code> egress
-              spike!) into the origin. With Edge Request Collapsing + Origin Shield, exactly <strong>1</strong> fetch (
-              <code>5 MiB</code>) hits the origin—while <code>stale-while-revalidate=30</code> hides even that single 500
-              ms fetch behind stale cache hits!
-            </p>
+            <>
+              <p>
+                <strong>1. Walking through the 4 derivation steps:</strong> First, if the CDN hashes the raw query
+                string, marketing tags like <code>?fbclid=...</code> give every visitor a brand-new cache key and drop
+                cache hit rate toward 0%. Second, even after allowlisting only semantic query parameters, cold cache
+                expiry across <code>P = 300</code> POPs with <code>C_pop = 20</code> concurrent users triggers{' '}
+                <code>6,000</code> simultaneous origin fetches. Third, <strong>Edge Request Collapsing</strong>{' '}
+                (singleflight) makes each POP send just 1 upstream fetch for concurrent misses (<code>300</code> total).
+                Fourth, placing an <strong>Origin Shield</strong> POP in front of the origin collapses those 300 POP
+                misses down to <strong>1</strong> origin fetch!
+              </p>
+              <p>
+                <strong>2. Worked Sizing Example:</strong> A 5 MiB product catalog JSON expires every 60 s under 15,000
+                Queries Per Second (QPS) spread across <code>P = 200</code> Edge POPs. Without coalescing or Shield, a
+                500 ms origin fetch window leaks <code>15,000 × 0.5 = 7,500</code> requests (<code>37.5 GiB/s</code> egress
+                spike!) into the origin. With Edge Request Collapsing + Origin Shield, exactly <strong>1</strong> fetch (
+                <code>5 MiB</code>) hits the origin—while <code>stale-while-revalidate=30</code> hides even that single 500
+                ms fetch behind stale cache hits.
+              </p>
+            </>
           ),
           terms: ['Origin Shield'],
           references: [
@@ -782,11 +960,44 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With L4/L7 load balancing and global edge caching clear, Topic 4.2 examines how private VPCs interconnect
-              securely and how modern Kubernetes Service Meshes trade off sidecar TCP overhead against eBPF and Ambient
-              architectures.
-            </p>
+            <>
+              <p>
+                <strong>Walkthrough of the scenario:</strong> Notice where the amplification happens—between the 250
+                Edge CDN POPs and the origin. Maglev + GRE DSR handles the 80 Gbps video egress cleanly at the regional
+                load-balancer tier, because video bytes return straight from backend hosts to the Edge POPs without
+                re-crossing the L4 muxes. The fatal trigger is the unique <code>?preview_token=UUID</code> query
+                parameter combined with disabled Origin Shield.
+              </p>
+              <p>
+                <strong>Why each option is right or wrong:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (a) is false:</strong> Maglev’s <code>M = 65,537</code> array size depends on the prime
+                  lookup modulus, not on URL count or bandwidth, and removing DSR onto an L7 proxy would actually{' '}
+                  <em>overload</em> the load balancers with 80 Gbps of egress!
+                </li>
+                <li>
+                  <strong>Option (b) is false:</strong> GRE DSR operates inside the regional datacenter behind the VIP,
+                  completely independent of outer BGP Anycast across Edge POPs (which routinely runs across 300+ POPs).
+                </li>
+                <li>
+                  <strong>Option (c) is correct:</strong> Every unique <code>?preview_token=UUID</code> creates a cache
+                  miss on every single request across all 250 POPs, flooding the origin. Stripping non-semantic query
+                  parameters restores cache hits, and Request Collapsing + Origin Shield bounds cold misses to O(1)
+                  origin fetches.
+                </li>
+                <li>
+                  <strong>Option (d) is false:</strong> Loopback interfaces do not broadcast ARP over Layer 3 GRE
+                  tunnels or across the public internet (and backends configure <code>arp_ignore=1</code> locally).
+                </li>
+              </ul>
+              <p>
+                With L4/L7 load balancing and global edge caching clear, Topic 5.2 examines how private VPCs interconnect
+                securely and how modern Kubernetes Service Meshes trade off sidecar TCP overhead against eBPF and Ambient
+                architectures.
+              </p>
+            </>
           ),
         },
       ],

@@ -226,6 +226,22 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <OtelGatewayTopologySvg />
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Pipeline Terms On-Canvas:</strong> <strong>OTel (OpenTelemetry)</strong> is the vendor-neutral
+                  collector and telemetry standard; <strong>OTLP (OpenTelemetry Protocol)</strong> is its gRPC/HTTP wire
+                  format; a <strong>DaemonSet</strong> runs one local agent on every cluster node; and a{' '}
+                  <strong>TSDB (Time-Series Database)</strong> (such as Prometheus) stores timestamped numeric metrics
+                  indexed by label sets.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -257,11 +273,35 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <strong>OTel SpanMetrics Connector</strong> works cleanly inside Tier 1 or Tier 2: it
-                computes RED metrics (Rate, Errors, Duration histograms) from <em>100% of unsampled spans</em> right in
-                memory before the tail sampler drops 99% of healthy 200 OK traces—giving exact SLO error-budget math at
-                1/100th the trace storage bill!
+                Walk left-to-right across the four stages of the OpenTelemetry (<strong>OTel</strong>) pipeline diagram
+                above:
               </p>
+              <ol>
+                <li>
+                  <strong>Stage 1 — Node DaemonSets:</strong> Application pods emit spans locally to{' '}
+                  <code>localhost:4317</code> over OTLP gRPC. The DaemonSet adds Kubernetes metadata, protects node RAM
+                  via <code>memory_limiter</code>, and uses <code>LoadBalanceExporter</code> to compute{' '}
+                  <code>hash(trace_id) % N</code>.
+                </li>
+                <li>
+                  <strong>Stage 2 — Stateful Tail Gateways (#0, #1, …):</strong> Because of consistent hashing, every
+                  span belonging to <code>trace A</code> converges on Pod #0 for the 20-second{' '}
+                  <code>decision_wait</code> window. Round-robin fails here: if the frontend span lands on Pod #0 and
+                  the downstream DB error span lands on Pod #1, Pod #0 sees an incomplete healthy trace and drops it!
+                </li>
+                <li>
+                  <strong>Stage 3 — Tail Policy Engine:</strong> Once the trace completes, the gateway deterministically
+                  keeps <code>100%</code> of <code>ERROR</code> or slow (<code>&gt; 500ms</code>) traces and keeps only{' '}
+                  <code>1%</code> of healthy <code>200 OK</code> traces.
+                </li>
+                <li>
+                  <strong>Stage 4 — Tempo/Jaeger + TSDB + Exemplars:</strong> Meanwhile, an{' '}
+                  <strong>OTel SpanMetrics Connector</strong> computes RED metrics (Rate, Errors, Duration histograms)
+                  from <em>100% of unsampled spans</em> in memory before tail-dropping—giving exact SLO error-budget
+                  math in Prometheus TSDB at 1/100th the trace storage cost. Note Panel 2’s warning: autoscaling Tier 2
+                  mid-incident reshuffles the hash ring, so provision static headroom.
+                </li>
+              </ol>
             </>
           ),
           terms: ['LoadBalanceExporter (trace_id Hash)', 'Tail-Sampling Gateway Tier'],
@@ -285,7 +325,7 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MetricChart
-                title="Active Prometheus Time Series & Head-Block RAM Growth by Label Design (Log₁₀ Series)"
+                title="Active Prometheus TSDB (Time-Series Database) Series & Head-Block RAM Growth by Label Design (Log₁₀ Series)"
                 defaultScale="log"
                 items={[
                   {
@@ -317,7 +357,7 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
                     tone: 'danger',
                   },
                 ]}
-                footnote="Prometheus stores ~3–5 KiB of inverted-index + XOR chunk head memory per active series over the 2-hour head-block window; SaaS vendors often bill $0.05–$0.10 per custom metric series/month."
+                footnote="TSDB (Time-Series Database) stores ~3–5 KiB of inverted-index + XOR chunk head memory per active series over Prometheus's 2-hour head-block window; SaaS vendors often bill $0.05–$0.10 per custom metric series/month."
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -352,10 +392,36 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Even Kubernetes <code>pod_name</code> on a high-churn Job/Deployment causes a subtle{' '}
-                <strong>series-churn explosion</strong>: every rolling deploy replaces 500 pod names, doubling or
-                tripling active series in the 2-hour TSDB head block until the old series age out. Aggregating away{' '}
-                <code>pod</code> via recording rules or OTel gateway aggregation keeps long-term TSDB storage flat.
+                Walk step-by-step down the log-scale chart above to watch the Cartesian product of metric labels explode
+                inside a Time-Series Database (<strong>TSDB</strong>):
+              </p>
+              <ol>
+                <li>
+                  <strong>Bounded SLO (Service Level Objective) Histogram:</strong>{' '}
+                  <code>10 services × 4 status codes × 8 latency buckets = 320</code> active series—only{' '}
+                  <code>~1 MB</code> of head-block RAM.
+                </li>
+                <li>
+                  <strong>+ Pod &amp; AZ Labels:</strong> Multiplying by <code>200 pods × 3 AZs</code> jumps to{' '}
+                  <code>192,000</code> series (<code>~0.6 GB</code> RAM). Worse, every rolling deployment replaces 500
+                  pod names, causing <em>series churn</em> that doubles or triples active series in Prometheus’s 2-hour
+                  head block until old series age out.
+                </li>
+                <li>
+                  <strong>+ Unbounded <code>customer_id</code>:</strong> Multiplying by <code>50,000</code> tenants hits{' '}
+                  <code>16,000,000</code> series (<code>~48 GB</code> RAM, and at <code>$0.05/series/month</code> on a
+                  SaaS vendor, an instant <code>$800,000/month</code> bill shock!).
+                </li>
+                <li>
+                  <strong>+ <code>request_id</code> / <code>trace_id</code>:</strong> Every single HTTP call mints a
+                  permanent new inverted-index entry until the TSDB OOM-kills.
+                </li>
+              </ol>
+              <p>
+                Panel 2 gives the fix: normalize URLs to parameterized templates (<code>/orders/:id</code>), aggregate
+                away ephemeral <code>pod</code> labels via recording rules, and attach <code>trace_id</code> as an
+                out-of-band <strong>Prometheus Exemplar</strong> so engineers jump straight from a spiked latency bucket
+                to a trace without adding a single TSDB series.
               </p>
             </>
           ),
@@ -400,10 +466,39 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 9.2.2 next examines cross-account PrivateLink governance and sovereign cryptographic boundaries
-              (BYOK vs. HYOK External Key Stores).
-            </p>
+            <>
+              <p>
+                Diagnose both production alerts from the scenario: (1) 80% of slow distributed traces are missing because
+                the 6-pod OTel Tail-Sampling Gateway receives spans via round-robin gRPC, and (2) Prometheus head-block
+                RAM jumped from <code>4 GiB</code> to <code>64 GiB</code> because <code>raw_url</code> contains user
+                UUIDs.
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Fails:</strong> Switching to <code>0.1%</code> head sampling drops <code>99.9%</code> of
+                  rare faults, and unbounded UUID cardinality grows monotonically until even <code>128 GiB</code> OOMs.
+                </li>
+                <li>
+                  <strong>(b) Fails:</strong> HTTP/2 keepalives pin a <em>TCP connection</em> from one pod, not all
+                  spans sharing a <code>trace_id</code> across separate microservices, and moving <code>raw_url</code>{' '}
+                  into alerting labels still explodes series.
+                </li>
+                <li>
+                  <strong>(c) Correct:</strong> <code>LoadBalanceExporter</code> consistent-hashes on{' '}
+                  <code>trace_id</code> so every span of a trace reaches the same gateway pod, while normalized routes
+                  (<code>/orders/:id</code>) + Exemplars restore bounded TSDB memory.
+                </li>
+                <li>
+                  <strong>(d) Fails:</strong> CloudTrail is an AWS API audit log (not a TSDB), and increasing{' '}
+                  <code>decision_wait</code> to <code>600s</code> multiplies gateway buffer RAM by 30× rather than
+                  shrinking it!
+                </li>
+              </ul>
+              <p>
+                Section 9.2.2 next examines cross-account PrivateLink governance and sovereign cryptographic boundaries
+                (BYOK vs. HYOK External Key Stores).
+              </p>
+            </>
           ),
         },
       ],
@@ -438,6 +533,23 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <PrivateLinkGovernanceSvg />
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Private Network Terms On-Canvas:</strong> <strong>PrivateLink</strong> is AWS’s private
+                  backbone fabric connecting a VPC to AWS or third-party SaaS endpoints with zero public internet
+                  routing—even when the VPC has no <strong>IGW (Internet Gateway)</strong> or{' '}
+                  <strong>NAT (Network Address Translation)</strong> gateway. <strong>SSRF (Server-Side Request Forgery)</strong>{' '}
+                  is a vulnerability that tricks a backend pod into issuing unauthorized requests or stealing instance
+                  credentials.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
@@ -473,11 +585,29 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle difference between <code>aws:PrincipalOrgID</code> (checks WHO is making the API call)
-                and <code>aws:ResourceOrgID</code> (checks WHICH account owns the target S3 bucket or KMS key). To stop
-                exfiltration to an external attacker bucket, <code>aws:ResourceOrgID</code> on the VPC Endpoint Policy
-                is the decisive check (plus allowing specific verified vendor buckets/AMIs if needed).
+                Trace the exfiltration path in the diagram above from left to right. A compromised pod inside{' '}
+                <strong>Prod Workload VPC</strong> has no Internet Gateway and no NAT Gateway—many teams assume it is
+                air-gapped from external AWS accounts. However, as Panel 1 warns, the pod still holds a route to the
+                regional <strong>S3 Gateway Endpoint</strong>, whose default policy is <code>Allow *</code> on any S3
+                bucket in the region. Using stolen temporary credentials or an SSRF pivot, the attacker uploads secrets
+                straight into an external bucket over AWS’s private backbone.
               </p>
+              <p>
+                Now trace the purple <strong>VPC Endpoint Policy Gate</strong> in the center: evaluated on the AWS
+                Hyperplane edge before traffic reaches S3, it checks two distinct conditions:
+              </p>
+              <ul>
+                <li>
+                  <code>aws:PrincipalOrgID == o-prod123</code> checks <strong>WHO</strong> is issuing the API call
+                  (blocking stolen external attacker identities from abusing your endpoint).
+                </li>
+                <li>
+                  <code>aws:ResourceOrgID == o-prod123</code> checks <strong>WHICH</strong> organization owns the target
+                  S3 bucket or KMS key—allowing writes to <code>Company Prod S3 (o-prod123)</code> (green) while
+                  denying <code>Attacker S3 Bucket (External)</code> (red) even with valid local pod credentials (plus
+                  explicit allowlist exceptions for verified vendor buckets or AMIs if needed).
+                </li>
+              </ul>
             </>
           ),
           terms: ['VPC Endpoint Policy (PrincipalOrgID)'],
@@ -492,45 +622,65 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           takeaway:
             'BYOK imports customer-generated key material into cloud HSMs for revocable custody at cloud-native speed, whereas HYOK (XKS) keeps root keys physically outside the cloud provider—trading higher latency and external outage coupling for strict sovereignty.',
           visual: (
-            <StateTrace
-              title="KMS Key Custody Spectrum: Cloud Native vs. BYOK vs. HYOK (External Key Store)"
-              columns={['Property / Dimension', 'State & Operational Behavior', 'Shift']}
-              steps={[
-                {
-                  label: '1. Cloud-Native KMS CMK',
-                  status: 'ok',
-                  summary: 'Root key generated inside cloud FIPS 140-3 HSM; lowest latency (~1–2 ms) and 99.999% regional SLA.',
-                  state: {
-                    'Key Material Custody': 'Generated & stored in Cloud HSM',
-                    'Data-Key Latency': '~1–2 ms regional RPC',
-                    'Revocation / Shred': '7–30 day waiting period (ScheduleKeyDeletion)',
-                    'Availability Coupling': 'Cloud Region KMS SLA only',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-strong)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Sovereign Key Terms On-Canvas:</strong> <strong>KMS (Key Management Service)</strong> manages{' '}
+                  <strong>CMKs (Customer Managed Keys)</strong> stored inside FIPS 140-3{' '}
+                  <strong>HSMs (Hardware Security Modules)</strong> to wrap <strong>DEKs (Data Encryption Keys)</strong>.{' '}
+                  <strong>BYOK (Bring Your Own Key)</strong> generates key material on-prem and imports it into cloud
+                  HSMs. <strong>HYOK (Hold Your Own Key)</strong> keeps root keys strictly outside the cloud provider;{' '}
+                  <strong>XKS (External Key Store)</strong> is AWS’s mTLS proxy protocol forwarding every KMS call to
+                  your external HSM.
+                </p>
+              </div>
+              <StateTrace
+                title="KMS Key Custody Spectrum: Cloud Native vs. BYOK vs. HYOK (External Key Store)"
+                columns={['Property / Dimension', 'State & Operational Behavior', 'Shift']}
+                steps={[
+                  {
+                    label: '1. Cloud-Native KMS CMK',
+                    status: 'ok',
+                    summary: 'Root key generated inside cloud FIPS 140-3 HSM; lowest latency (~1–2 ms) and 99.999% regional SLA.',
+                    state: {
+                      'Key Material Custody': 'Generated & stored in Cloud HSM',
+                      'Data-Key Latency': '~1–2 ms regional RPC',
+                      'Revocation / Shred': '7–30 day waiting period (ScheduleKeyDeletion)',
+                      'Availability Coupling': 'Cloud Region KMS SLA only',
+                    },
                   },
-                },
-                {
-                  label: '2. BYOK (Imported Key Material)',
-                  status: 'normal',
-                  summary: 'Customer generates 256-bit key in on-prem HSM, wraps with cloud RSA public key, imports to Cloud KMS.',
-                  state: {
-                    'Key Material Custody': 'Originates on-prem; imported to Cloud HSM',
-                    'Data-Key Latency': '~1–2 ms regional RPC (same dataplane)',
-                    'Revocation / Shred': 'DeleteImportedKeyMaterial = immediate (<1 min)',
-                    'Availability Coupling': 'Cloud KMS SLA (Note: cloud outage does not drop HSM)',
+                  {
+                    label: '2. BYOK (Imported Key Material)',
+                    status: 'normal',
+                    summary: 'Customer generates 256-bit key in on-prem HSM, wraps with cloud RSA public key, imports to Cloud KMS.',
+                    state: {
+                      'Key Material Custody': 'Originates on-prem; imported to Cloud HSM',
+                      'Data-Key Latency': '~1–2 ms regional RPC (same dataplane)',
+                      'Revocation / Shred': 'DeleteImportedKeyMaterial = immediate (<1 min)',
+                      'Availability Coupling': 'Cloud KMS SLA (Note: cloud outage does not drop HSM)',
+                    },
                   },
-                },
-                {
-                  label: '3. HYOK / AWS KMS XKS',
-                  status: 'fault',
-                  summary: 'Key material NEVER enters cloud HSM; Cloud KMS proxies every Encrypt/Decrypt over mTLS to customer XKS HSM.',
-                  state: {
-                    'Key Material Custody': 'Strictly External HSM (never in cloud RAM/HSM)',
-                    'Data-Key Latency': '+8–25 ms cross-WAN mTLS RTT per KMS call!',
-                    'Revocation / Shred': 'Pull on-prem firewall / HSM key = instant kill switch',
-                    'Availability Coupling': 'HIGH RISK: On-prem XKS outage halts cloud DB/EBS!',
+                  {
+                    label: '3. HYOK / AWS KMS XKS',
+                    status: 'fault',
+                    summary: 'Key material NEVER enters cloud HSM; Cloud KMS proxies every Encrypt/Decrypt over mTLS to customer XKS HSM.',
+                    state: {
+                      'Key Material Custody': 'Strictly External HSM (never in cloud RAM/HSM)',
+                      'Data-Key Latency': '+8–25 ms cross-WAN mTLS RTT per KMS call!',
+                      'Revocation / Shred': 'Pull on-prem firewall / HSM key = instant kill switch',
+                      'Availability Coupling': 'HIGH RISK: On-prem XKS outage halts cloud DB/EBS!',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
@@ -596,10 +746,36 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Section 9.2.3 concludes the chapter with 2024–2026 SOTA (OTel eBPF continuous profiling, CNAPP posture
-              graphs, Landing Zone as Code), lateral-movement &amp; bill-runaway postmortems, and our interactive lab.
-            </p>
+            <>
+              <p>
+                Break down both architectural claims in the healthcare scenario—PrivateLink exfiltration and KMS custody
+                models:
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Correct:</strong> An S3 Gateway Endpoint with the default <code>Allow *</code> policy reaches
+                  every S3 bucket in the region unless locked down with <code>aws:ResourceOrgID</code> /{' '}
+                  <code>aws:PrincipalOrgID</code>; meanwhile, HYOK (XKS) keeps root keys physically outside cloud HSMs
+                  at the price of cross-WAN mTLS latency and external availability coupling.
+                </li>
+                <li>
+                  <strong>(b) Fails:</strong> Removing an IGW/NAT stops public internet routing, <em>not</em> private
+                  backbone access to external S3 buckets via an unrestricted S3 Gateway Endpoint.
+                </li>
+                <li>
+                  <strong>(c) Fails:</strong> HYOK/XKS never caches root keys inside cloud KMS or Nitro Hyperplane, so a
+                  10-minute on-prem XKS outage halts uncached EBS, RDS, and S3 KMS calls.
+                </li>
+                <li>
+                  <strong>(d) Fails:</strong> Confuses BYOK with HYOK: BYOK imports customer key material into cloud HSMs,
+                  so <code>GenerateDataKey</code> runs at cloud-native ~1–2 ms latency.
+                </li>
+              </ul>
+              <p>
+                Section 9.2.3 concludes the chapter with 2024–2026 SOTA (OTel eBPF continuous profiling, CNAPP posture
+                graphs, Landing Zone as Code), lateral-movement &amp; bill-runaway postmortems, and our interactive lab.
+              </p>
+            </>
           ),
         },
       ],
@@ -635,9 +811,10 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
                   <div className="panel-box-title">1. OTel eBPF Continuous Profiler</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Donated to OpenTelemetry (2024, originally Parca/Prodfiler lineage), the{' '}
-                    <strong>OTel eBPF Profiler</strong> uses Linux <code>perf_event</code> + kernel-space DWARF/frame
-                    unwinding to sample C, C++, Rust, Go, JVM, Python, and Node stacks fleet-wide at ~1% CPU without SDK
-                    changes—emitting OTLP profile signals linked to trace IDs.
+                    <strong>OTel eBPF (Extended Berkeley Packet Filter) Profiler</strong> uses Linux{' '}
+                    <code>perf_event</code> + kernel-space DWARF/frame unwinding to sample C, C++, Rust, Go, JVM,
+                    Python, and Node stacks fleet-wide at ~1% CPU without SDK changes—emitting OTLP profile signals
+                    linked to trace IDs.
                   </p>
                 </div>
               </Fragment>
@@ -645,9 +822,11 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
                 <div className="panel-box">
                   <div className="panel-box-title">2. CNAPP Security Posture Graphs</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Flat CSPM tools drown teams in 10,000 low-signal alerts. Modern <strong>CNAPPs</strong> build a
-                    unified graph combining Network Reachability + Runtime Vulnerabilities (CWPP) + Effective IAM Paths
-                    (CIEM)—surfacing the 3 toxic chains where an internet-facing CVE leads to an admin role.
+                    Flat CSPM (Cloud Security Posture Management) tools drown teams in 10,000 low-signal alerts. Modern{' '}
+                    <strong>CNAPPs (Cloud-Native Application Protection Platforms)</strong> build a unified graph
+                    combining Network Reachability + Runtime Vulnerabilities (CWPP, Cloud Workload Protection) +
+                    Effective IAM Paths (CIEM, Infrastructure Entitlement)—surfacing the 3 toxic chains where an
+                    internet-facing CVE leads to an admin role.
                   </p>
                 </div>
               </Fragment>
@@ -668,10 +847,28 @@ export const fleetObservabilitySovereignKmsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>CNAPP Security Graphs</strong> mirror distributed tracing for security: instead of
-                looking at one isolated misconfiguration (e.g., an unencrypted EBS snapshot inside an isolated account),
-                the graph computes <em>reachability</em> from an external attacker entry point to sensitive data stores.
+                Walk across the three 2024–2026 platform shifts above—notice how each closes an operational blind spot
+                from earlier sections:
               </p>
+              <ol>
+                <li>
+                  <strong>OTel eBPF Continuous Profiler:</strong> Instead of deploying language-specific agents or
+                  manually wrapping functions with spans, kernel-space eBPF attaches to <code>perf_event</code> and
+                  unwinds user stacks across Go, JVM, Python, Node, C/C++, and Rust at ~1% CPU—linking hot frames
+                  directly to OTLP <code>trace_id</code>s.
+                </li>
+                <li>
+                  <strong>CNAPP Security Posture Graphs:</strong> Just as distributed tracing correlates spans across
+                  services, CNAPPs correlate network exposure, runtime CVEs (CWPP), and IAM privilege chains (CIEM)
+                  into a reachability graph—isolating the handful of toxic external-CVE-to-admin paths out of 10,000
+                  flat CSPM alerts.
+                </li>
+                <li>
+                  <strong>Landing Zone as Code (AFT):</strong> Account vending moves out of manual console click-ops
+                  into GitOps pull requests that stamp out isolated accounts with baseline SCPs, WORM CloudTrail, Flow
+                  Logs, and OIDC CI trust in minutes.
+                </li>
+              </ol>
             </>
           ),
           terms: ['OTel eBPF Continuous Profiler', 'CNAPP Security Posture Graph', 'Landing Zone as Code (AFT)'],
@@ -753,10 +950,28 @@ curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.labelValueCountByLa
           notes: (
             <>
               <p>
-                Notice why having an <strong>OTel Collector tier</strong> in front of your TSDB/SaaS vendor acts like a
-                circuit breaker for observability bills: a 5-line collector config roll stops a $50,000/month runaway
-                metric or debug-log storm in 30 seconds while app teams prepare clean code fixes.
+                Walk step-by-step through both real-world incident playbooks in <code>forensics-lz-obs.sh</code>:
               </p>
+              <ul>
+                <li>
+                  <strong>Postmortem A — Cross-Account Lateral Movement (Lines 1–8):</strong> Start in the immutable
+                  Log Archive account with <code>aws cloudtrail lookup-events</code> filtered on <code>AssumeRole</code>{' '}
+                  (Lines 1–4) to reconstruct the exact hop chain from a compromised Sandbox or CI role into Production.
+                  Then run an <strong>Amazon Athena</strong> SQL aggregation over central S3 CloudTrail logs (Lines 6–8)
+                  grouping <code>AssumeRole</code>, KMS <code>Decrypt</code>, and S3 <code>GetObject</code> counts by{' '}
+                  <code>useridentity.arn</code> and <code>sourceipaddress</code>—exposing anomalous bulk exfiltration
+                  instantly.
+                </li>
+                <li>
+                  <strong>Postmortem B — Observability-Bill Runaway (Lines 10–15):</strong> Hit Prometheus’s built-in{' '}
+                  <code>/api/v1/status/tsdb</code> endpoint (Lines 10–12) to rank the top metrics by active series count
+                  (<code>seriesCountByMetricName</code>) and the offending unbounded label (
+                  <code>labelValueCountByLabelName</code>, e.g., <code>raw_url</code>). Then update the central{' '}
+                  <strong>OTel Collector</strong> <code>metricstransform</code> processor (Lines 14–15) to strip the
+                  runaway label fleet-wide—acting as a 30-second billing circuit breaker while app teams ship clean
+                  parameterized code fixes.
+                </li>
+              </ul>
             </>
           ),
           terms: ['TSDB Status Forensics'],
@@ -836,11 +1051,41 @@ curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.labelValueCountByLa
             />
           ),
           notes: (
-            <p>
-              With Chapter 9 complete, you now master multi-account isolation, zero-trust cloud perimeters, and
-              fleet-wide observability economics. Chapter 10 concludes the course with{' '}
-              <strong>Cloud Autoscaling, FinOps Economics &amp; Multi-Region Disaster Recovery</strong>.
-            </p>
+            <>
+              <p>
+                Synthesize all three findings in the fintech architecture review before checking each option: (1) a
+                leaked Staging IAM role wiped Prod CloudTrail in the same account; (2) an attacker exfiltrated files
+                over an S3 Gateway Endpoint to an external bucket; (3) 1% head sampling missed a rare checkout failure
+                while a <code>trace_id</code> Prometheus label crashed TSDB RAM.
+              </p>
+              <ul>
+                <li>
+                  <strong>(a) Fails:</strong> The Org Management Account is exempt from SCPs, port 22 bastions expand
+                  the perimeter attack surface, and 5% head sampling still drops 95% of rare faults.
+                </li>
+                <li>
+                  <strong>(b) Fails:</strong> Public NAT Gateways do not enforce <code>aws:ResourceOrgID</code>{' '}
+                  boundaries, and putting stack traces into Prometheus metric labels explodes TSDB RAM even faster than{' '}
+                  <code>trace_id</code>.
+                </li>
+                <li>
+                  <strong>(c) Fails:</strong> Deploying HYOK XKS with zero DEK caching creates a severe availability
+                  coupling risk without solving TSDB cardinality, and round-robin UDP scatters spans across tail
+                  gateways so slow/error traces break.
+                </li>
+                <li>
+                  <strong>(d) Correct:</strong> Isolates Staging/Prod accounts under Landing Zone OUs + SCPs + WORM Log
+                  Archive (1), enforces <code>ResourceOrgID</code>/<code>PrincipalOrgID</code> Endpoint Policies +
+                  GWLB/SSM (2), and combines <code>trace_id</code>-hashed OTel tail gateways + Exemplars + eBPF
+                  profiling (3).
+                </li>
+              </ul>
+              <p>
+                With Chapter 9 complete, you now master multi-account isolation, zero-trust cloud perimeters, and
+                fleet-wide observability economics. Chapter 10 concludes the course with{' '}
+                <strong>Cloud Autoscaling, FinOps Economics &amp; Multi-Region Disaster Recovery</strong>.
+              </p>
+            </>
           ),
         },
       ],

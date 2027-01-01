@@ -12,18 +12,18 @@ import { WebWorkerIsolationLab } from './labs/WebWorkerIsolationLab';
 function CspAllowlistVsStrictSvg() {
   return (
     <svg
-      viewBox="0 0 820 208"
+      viewBox="0 0 820 216"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Content Security Policy comparison: domain allowlists fail against JSONP and script gadgets, whereas cryptographic nonces with strict-dynamic propagate trust only from server-authenticated scripts"
     >
-      <rect x="12" y="10" width="796" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="10" width="796" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Content Security Policy (CSP) Evolution: Brittle Host Allowlists vs. Nonce + &apos;strict-dynamic&apos;
       </text>
 
       {/* Legacy Allowlist */}
-      <rect x="28" y="46" width="374" height="138" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
+      <rect x="28" y="46" width="374" height="146" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
       <text x="44" y="67" fontSize="11" fontWeight="700" fill="var(--danger)">
         A. Legacy Host Allowlist (Easily Bypassed)
       </text>
@@ -31,16 +31,19 @@ function CspAllowlistVsStrictSvg() {
         script-src &apos;self&apos; https://trusted-cdn.com
       </text>
       <rect x="44" y="96" width="342" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="215" y="118" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="215" y="118" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
         &lt;script src=&quot;.../jsonp?cb=alert(1)&quot;&gt; -&gt; RUNS!
       </text>
-      <rect x="44" y="138" width="342" height="34" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="215" y="159" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        JSONP (JSON with Padding), open redirects, or Angular gadgets bypass it
+      <rect x="44" y="138" width="342" height="42" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="215" y="155" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        JSONP (JSON with Padding) endpoints,
+      </text>
+      <text x="215" y="170" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        open redirects, or Angular script gadgets bypass it
       </text>
 
       {/* Nonce + strict-dynamic */}
-      <rect x="418" y="46" width="374" height="138" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <rect x="418" y="46" width="374" height="146" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
       <text x="434" y="67" fontSize="11" fontWeight="700" fill="var(--ok)">
         B. Strict CSP Level 3 (Nonce + &apos;strict-dynamic&apos;)
       </text>
@@ -48,12 +51,15 @@ function CspAllowlistVsStrictSvg() {
         script-src &apos;nonce-R4nd0m&apos; &apos;strict-dynamic&apos;
       </text>
       <rect x="434" y="96" width="342" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="605" y="118" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="605" y="118" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Injected &lt;script src=...&gt; (no nonce) -&gt; BLOCKED!
       </text>
-      <rect x="434" y="138" width="342" height="34" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="605" y="159" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Nonced root dynamically loads child bundles transitively
+      <rect x="434" y="138" width="342" height="42" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="605" y="155" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        128-bit single-use nonce root dynamically loads
+      </text>
+      <text x="605" y="170" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        child script bundles transitively
       </text>
     </svg>
   );
@@ -147,41 +153,46 @@ export const browserSecurityAndIsolationTopic: Topic = {
       slides: [
         {
           id: 'csp-allowlist-bypass-to-strict-dynamic',
-          title: "CSP Evolution: Why Host Allowlists Fail & How 'strict-dynamic' Works",
+          title: "Content Security Policy (CSP) Evolution: Why Host Allowlists Fail & How 'strict-dynamic' Works",
           subtitle:
             'Replacing fragile Uniform Resource Locator (URL) domain allowlists with cryptographic per-response nonces to stop Cross-Site Scripting (XSS)',
           tag: 'Mechanism · Script Execution Control',
           fragments: 2,
           takeaway:
-            "Per-request nonces paired with 'strict-dynamic' eliminate brittle host allowlists while automatically trusting child scripts appended by an already-trusted root script.",
+            "Per-request cryptographic nonces paired with 'strict-dynamic' eliminate brittle host allowlists while automatically trusting child scripts appended by an already-trusted root script.",
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <CspAllowlistVsStrictSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      1. Why Allowlists Fail at Scale
+                      1. Why Content Security Policy (CSP) Allowlists Fail
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      A Google study of production policies found over 94% of host-allowlist{' '}
-                      <strong>Content Security Policy (CSP)</strong> headers were trivially bypassable: if even one
-                      allowlisted domain hosts a JSON with Padding (<code>JSONP</code>) endpoint, an open redirect, or
-                      an older framework gadget, an XSS payload executes using a whitelisted URL.
+                      A <strong>Content Security Policy (CSP)</strong> is a Hypertext Transfer Protocol (HTTP) response
+                      header telling the browser which scripts a page may execute. A Google study found over 94% of
+                      host-allowlist policies were bypassable: if an allowlisted domain hosts a{' '}
+                      <strong>JSON with Padding (JSONP)</strong> endpoint (a legacy API wrapping JSON in a
+                      caller-chosen JS callback), an open redirect, or <strong>script gadgets</strong> (benign library
+                      code such as Angular template attributes triggered by injected HTML), Cross-Site Scripting (XSS)
+                      runs from a trusted URL.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. How &apos;strict-dynamic&apos; &amp; Fallbacks Compose
+                      2. How &apos;strict-dynamic&apos; &amp; Nonces Compose
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      When <code>&apos;strict-dynamic&apos;</code> is present alongside a cryptographic{' '}
-                      <code>&apos;nonce-...&apos;</code> (fresh 128-bit random token per HTTP response, never cached in
-                      static HTML!), modern browsers <strong>ignore</strong> any host allowlists and ignore{' '}
-                      <code>&apos;unsafe-inline&apos;</code>—while letting trusted root scripts load dynamic chunks
-                      via <code>document.createElement(&apos;script&apos;)</code>.
+                      Pairing <code>&apos;strict-dynamic&apos;</code> with a{' '}
+                      <strong>128-bit cryptographic nonce</strong> (an unpredictable, single-use random token generated
+                      fresh per HTTP response, never cached in static HTML!) causes modern browsers to{' '}
+                      <strong>ignore</strong> domain allowlists and <code>&apos;unsafe-inline&apos;</code>—while
+                      letting trusted root scripts dynamically load child bundles via{' '}
+                      <code>document.createElement(&apos;script&apos;)</code> into the{' '}
+                      <strong>Document Object Model (DOM)</strong>.
                     </p>
                   </div>
                 </Fragment>
@@ -191,9 +202,30 @@ export const browserSecurityAndIsolationTopic: Topic = {
           notes: (
             <>
               <p>
-                Critical invariant: a CSP nonce MUST be freshly generated on every HTTP response (cryptographically
-                random, &ge;128 bits) and never baked into a static CDN-cached HTML file—otherwise an attacker simply
-                reads the static nonce and injects <code>&lt;script nonce=&quot;leaked&quot;&gt;</code>.
+                Compare Panels A and B in <code>CspAllowlistVsStrictSvg</code> above:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Legacy Host Allowlist):</strong> Saying{' '}
+                  <code>script-src &apos;self&apos; https://trusted-cdn.com</code> trusts <em>every</em> endpoint on
+                  that CDN. If an attacker injects{' '}
+                  <code>&lt;script src=&quot;.../jsonp?cb=alert(1)&quot;&gt;</code>, the browser sees a whitelisted
+                  host and executes the attacker&apos;s callback. Similarly, script gadgets (like Angular template
+                  directives) let injected HTML trigger code already sitting inside a whitelisted library.
+                </li>
+                <li>
+                  <strong>Panel B (Strict CSP Level 3):</strong> The server stamps a fresh, unpredictable{' '}
+                  <strong>128-bit cryptographic nonce</strong> onto both the HTTP header (
+                  <code>&apos;nonce-R4nd0m&apos;</code>) and its legitimate <code>&lt;script nonce=&quot;R4nd0m&quot;&gt;</code>{' '}
+                  tags. Any attacker-injected <code>&lt;script&gt;</code> tag lacks that nonce and is blocked—even if
+                  it points to a CDN. Meanwhile, <code>&apos;strict-dynamic&apos;</code> tells the browser to
+                  transitively trust child bundles created programmatically by that already-authenticated root script.
+                </li>
+              </ul>
+              <p>
+                Critical invariant: a CSP nonce MUST be freshly generated on every HTTP response and never baked into a
+                static Content Delivery Network (CDN)-cached HTML file—otherwise an attacker simply reads the static
+                nonce and injects <code>&lt;script nonce=&quot;leaked&quot;&gt;</code>.
               </p>
               <Callout kind="pitfall" title="Do Not Forget base-uri 'none' and object-src 'none'">
                 Even with a strict nonce policy, omitting <code>base-uri &apos;none&apos;</code> lets an HTML injection
@@ -223,7 +255,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
           id: 'trusted-types-dom-xss-sinks',
           title: 'Trusted Types: Locking Down DOM XSS Injection Sinks',
           subtitle:
-            'Why CSP script-src cannot stop DOM-based Cross-Site Scripting (XSS) via innerHTML, eval(), or script.src—and how Typed Sinks solve it',
+            'Why CSP script-src cannot stop Document Object Model (DOM)-based Cross-Site Scripting (XSS) via innerHTML, eval(), or script.src—and how Typed Sinks solve it',
           tag: 'Mechanism · DOM Sink Enforcement',
           fragments: 2,
           takeaway:
@@ -259,7 +291,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
                     from: 'app',
                     to: 'policy',
                     label: 'sanitizer.createHTML(input)',
-                    detail: 'Code routes untrusted input through DOMPurify inside a centralized TrustedTypePolicy.',
+                    detail: 'Untrusted input passes through DOMPurify (HTML sanitizer stripping executable tags/attributes) inside a TrustedTypePolicy.',
                     cost: 'audited boundary',
                   },
                   {
@@ -274,21 +306,23 @@ export const browserSecurityAndIsolationTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       1. Shrinking the Security Audit Surface
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Without Trusted Types, an XSS audit must inspect every <code>innerHTML</code>,{' '}
                       <code>outerHTML</code>, <code>document.write</code>, <code>eval</code>, and{' '}
-                      <code>script.src</code> across megabytes of bundled code. With{' '}
+                      <code>script.src</code> injection sink across megabytes of bundled code. With{' '}
                       <code>trusted-types app-sanitizer</code>, reviewers only audit the single{' '}
-                      <code>trustedTypes.createPolicy(...)</code> factory!
+                      <code>trustedTypes.createPolicy(...)</code> factory wrapping a sanitizer like{' '}
+                      <strong>DOMPurify</strong> (an HTML sanitizer that strips executable tags and{' '}
+                      <code>onerror</code> attributes)!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Three Branded Sink Types
                     </div>
@@ -306,12 +340,31 @@ export const browserSecurityAndIsolationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>CSP</code> alone fails against DOM XSS: once your legitimate React/TypeScript bundle
-                executes with a valid nonce, CSP allows that script to run. If a single third-party widget or
-                client-side router passes <code>location.hash</code> into <code>element.innerHTML</code>, inline{' '}
-                <code>onerror=</code> handlers or <code>TrustedScriptURL</code> gadgets fire unless Trusted Types blocks
-                raw string sinks at the browser engine boundary.
+                Trace the four steps in the <code>SequenceDiagram</code> above to see why CSP <code>script-src</code>{' '}
+                alone cannot stop DOM-based XSS. Your legitimate application bundle already holds a valid nonce, so CSP
+                lets it run. Look at what happens if a buggy component writes an untrusted query parameter straight into{' '}
+                <code>el.innerHTML</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Raw String Assignment):</strong> Application JS passes the raw string{' '}
+                  <code>&quot;&lt;img onerror=...&gt;&quot;</code> toward the DOM Parser.
+                </li>
+                <li>
+                  <strong>Step 2 (Browser Sink Gate Rejects):</strong> Highlighted in red—because{' '}
+                  <code>require-trusted-types-for &apos;script&apos;</code> is active, the browser checks the runtime
+                  type <em>before</em> parsing any HTML and immediately throws a <code>TypeError</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (Policy Sanitization):</strong> Application code routes the untrusted string through{' '}
+                  <strong>DOMPurify</strong> inside a centralized <code>TrustedTypePolicy</code>, which strips
+                  executable tags/attributes and mints a branded <code>TrustedHTML</code> object.
+                </li>
+                <li>
+                  <strong>Step 4 (Type-Safe Commit):</strong> The Browser Sink Gate verifies that branded{' '}
+                  <code>TrustedHTML</code> instance and commits the sanitized markup to the DOM.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Trusted Types', 'DOM XSS Sink', 'TrustedHTML'],
@@ -389,10 +442,33 @@ export const browserSecurityAndIsolationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice line 9: listing named policies (<code>trusted-types dompurify nextjs#bundler;</code>) prevents
-                rogue third-party code from registering a permissive <code>trustedTypes.createPolicy(&apos;bypass&apos;,
-                &#123; createHTML: (s) =&gt; s &#125;)</code> pass-through!
+                Step through lines 1–10 in the <code>CodeWalkthrough</code> above using the step buttons to inspect how
+                a production-grade response header layers four defenses:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 4–5 (Strict Script Gate):</strong> Modern CSP Level 3 browsers honor{' '}
+                  <code>&apos;nonce-...&apos; &apos;strict-dynamic&apos;</code> and automatically ignore{' '}
+                  <code>https:</code> and <code>&apos;unsafe-inline&apos;</code>—which stay solely as backwards
+                  compatibility for ancient browsers that lack nonce support.
+                </li>
+                <li>
+                  <strong>Lines 6–7 (Non-Script Vectors):</strong> <code>object-src &apos;none&apos;</code> blocks legacy
+                  plugin embeds, while <code>base-uri &apos;none&apos;</code> prevents an injected{' '}
+                  <code>&lt;base href&gt;</code> tag from rewriting relative script paths.
+                </li>
+                <li>
+                  <strong>Lines 8–9 (Trusted Types Lockdown):</strong> Listing explicit policy names (
+                  <code>trusted-types dompurify nextjs#bundler;</code>) is crucial—without it, rogue third-party code
+                  could call <code>trustedTypes.createPolicy(&apos;bypass&apos;, &#123; createHTML: (s) =&gt; s &#125;)</code>{' '}
+                  and sidestep sanitization!
+                </li>
+                <li>
+                  <strong>Lines 3 &amp; 10 (Safe Rollout):</strong> Start with{' '}
+                  <code>Content-Security-Policy-Report-Only</code> pointing <code>report-to</code> at{' '}
+                  <code>Reporting-Endpoints</code> so real user traffic reports violations without breaking the site.
+                </li>
+              </ol>
             </>
           ),
           terms: ['Content-Security-Policy-Report-Only', 'Reporting-Endpoints', 'base-uri'],
@@ -421,7 +497,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
             "'strict-dynamic' ignores domain allowlists while trusting child scripts of nonced roots; Trusted Types stops raw string DOM XSS sinks before HTML parsing.",
           visual: (
             <CheckQuestion
-              scenario="A server returns `Content-Security-Policy: script-src 'nonce-xyz123' 'strict-dynamic' https://cdn.example; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'`. An attacker injects `<script src='https://cdn.example/jsonp?cb=steal'></script>` into HTML, while an already-nonced widget executes `box.innerHTML = location.search`."
+              scenario="A server returns Content-Security-Policy: script-src 'nonce-xyz123' 'strict-dynamic' https://cdn.example; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'. An attacker injects <script src='https://cdn.example/jsonp?cb=steal'></script> into HTML, while an already-nonced widget executes box.innerHTML = location.search."
               prompt="How does a modern browser enforce this policy on both actions?"
               options={[
                 {
@@ -446,7 +522,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Two complementary defenses fire independently: (1) Under CSP Level 3, `'strict-dynamic'` instructs the browser to ignore host allowlists like `https://cdn.example`, so the attacker's injected `<script>` tag is blocked because it lacks `nonce='xyz123'` and was not programmatically created by an already-trusted script; (2) Even though the widget script itself passed CSP, assigning a raw string (`location.search`) to `box.innerHTML` throws a `TypeError` before the HTML parser runs because `require-trusted-types-for 'script'` demands a `TrustedHTML` object."
+              explanation="Two complementary defenses fire independently: (1) Under CSP Level 3, 'strict-dynamic' instructs the browser to ignore host allowlists like https://cdn.example, so the attacker's injected <script> tag is blocked because it lacks nonce='xyz123' and was not programmatically created by an already-trusted script; (2) Even though the widget script itself passed CSP, assigning a raw string (location.search) to box.innerHTML throws a TypeError before the HTML parser runs because require-trusted-types-for 'script' demands a TrustedHTML object."
             />
           ),
           notes: (
@@ -488,29 +564,32 @@ export const browserSecurityAndIsolationTopic: Topic = {
               <SpectreProcessSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      1. Why Coarsening performance.now() Was Not Enough
+                      1. How Spectre Breaks Same-Origin Policy (SOP)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      In January 2018, browsers clamped <code>performance.now()</code> to ~100 &mu;s with jitter.
-                      However, a Dedicated Web Worker spinning an infinite loop incrementing a{' '}
-                      <code>SharedArrayBuffer</code> counter constructs a synthetic{' '}
-                      <strong>sub-nanosecond clock</strong>! Browsers therefore disabled{' '}
-                      <code>SharedArrayBuffer</code> globally until process-level Cross-Origin Isolation shipped.
+                      The <strong>Same-Origin Policy (SOP)</strong> stops one origin (scheme + host + port) from
+                      reading another origin&apos;s DOM, cookies, or fetch responses in software. However,{' '}
+                      <strong>Spectre</strong> exploits CPU <strong>speculative execution</strong>: modern CPUs
+                      guess branch outcomes and read memory before bounds checks finish, leaving footprints in shared{' '}
+                      <strong>Level 1 / Level 3 (L1/L3) CPU cache</strong> lines. Even though browsers clamped{' '}
+                      <code>performance.now()</code> to ~100 &mu;s, a Worker spinning a <code>SharedArrayBuffer</code>{' '}
+                      counter builds a synthetic sub-nanosecond clock to time those cache hits!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Site Isolation vs. Cross-Origin Isolation (COI)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Desktop Chrome&apos;s <strong>Site Isolation</strong> puts cross-site <code>&lt;iframe&gt;</code>s
-                      in separate OS processes, but same-process subresources (images, scripts, mobile memory limits,
-                      and <code>window.open</code> popups) can still leak secrets. <strong>COI</strong> guarantees an
-                      origin&apos;s process contains <em>zero</em> un-opted-in cross-origin bytes.
+                      in separate Operating System (OS) processes, but same-process subresources (images, scripts,
+                      mobile Random Access Memory (RAM) limits, and <code>window.open</code> popups) can still leak
+                      bytes. <strong>Cross-Origin Isolation (COI)</strong> guarantees an origin&apos;s renderer process
+                      contains <em>zero</em> un-opted-in cross-origin bytes.
                     </p>
                   </div>
                 </Fragment>
@@ -520,9 +599,33 @@ export const browserSecurityAndIsolationTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of Cross-Origin Isolation as turning the OS process boundary into the true security perimeter: if
-                no secret cross-origin bytes ever enter your renderer process&apos;s virtual address space, even an
-                attacker wielding a full Spectre v1 cache-timing gadget inside your page has nothing foreign to read!
+                Walk left-to-right across the three boxes of <code>SpectreProcessSvg</code> to see how a software-level{' '}
+                <strong>Same-Origin Policy (SOP)</strong> boundary can be bypassed by hardware timing:
+              </p>
+              <ol>
+                <li>
+                  <strong>Box 1 (Co-Resident Process Memory):</strong> Suppose an attacker page on <code>evil.com</code>{' '}
+                  loads a cross-origin resource like <code>bank.com/secret</code> via an <code>&lt;img&gt;</code>,{' '}
+                  <code>&lt;iframe&gt;</code>, or <code>window.open()</code> popup that lands in the same OS renderer
+                  process—putting both origins&apos; bytes in the same virtual address space.
+                </li>
+                <li>
+                  <strong>Box 2 (CPU Speculative Leak):</strong> When the CPU mispredicts a bounds check, its{' '}
+                  <strong>speculative execution</strong> engine briefly reads a secret byte and indexes{' '}
+                  <code>probe[secretByte * 4096]</code>, pulling a matching cache line into the{' '}
+                  <strong>L1/L3 CPU cache</strong> before discarding the mispredicted instruction.
+                </li>
+                <li>
+                  <strong>Box 3 (High-Resolution Clock Measures Hit):</strong> By timing how fast <code>probe[...]</code>{' '}
+                  reads back (~1 ns L1 cache hit vs. ~80 ns main RAM miss) using a spinning{' '}
+                  <code>SharedArrayBuffer</code> counter or ~5 &mu;s timer, attacker JS reconstructs foreign memory
+                  byte-by-byte!
+                </li>
+              </ol>
+              <p>
+                Cross-Origin Isolation turns the OS process boundary into the true security perimeter: if no secret
+                cross-origin bytes ever enter your renderer process&apos;s virtual address space, even an attacker
+                wielding a full Spectre cache-timing gadget inside your page has nothing foreign to read!
               </p>
             </>
           ),
@@ -560,7 +663,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
                   {
                     label: '1. Cross-Origin-Opener-Policy (COOP) on Top Document',
                     tex: String.raw`\texttt{Cross-Origin-Opener-Policy: same-origin} \implies \text{severs } \texttt{window.opener} \text{ across origins}`,
-                    note: 'Places the top-level document in an isolated Browsing Context Group so cross-origin popups (e.g., OAuth/payment windows) cannot share a renderer process.',
+                    note: 'Places the top-level document in an isolated Browsing Context Group (tabs/popups sharing an opener link and process) so cross-origin popups (e.g., Open Authorization (OAuth) or payment windows) cannot share a renderer process.',
                   },
                   {
                     label: '2. Cross-Origin-Embedder-Policy (COEP) on Top Document',
@@ -570,35 +673,37 @@ export const browserSecurityAndIsolationTopic: Topic = {
                   {
                     label: '3. Subresource Opt-In (CORP or CORS) + Unlocked Capabilities',
                     tex: String.raw`(\texttt{CORP: cross-origin} \;\lor\; \texttt{CORS}) \implies \texttt{crossOriginIsolated} = \texttt{true} \implies \texttt{SAB} + \Delta t \approx 5\,\mu\text{s}`,
-                    note: 'With COOP + COEP active and subresources opted in via Cross-Origin-Resource-Policy (CORP) or Cross-Origin Resource Sharing (CORS), SharedArrayBuffer, Atomics, Wasm pthreads + Single Instruction, Multiple Data (SIMD), and 5 µs timers unlock.',
+                    note: 'With COOP + COEP active and subresources opted in via Cross-Origin-Resource-Policy (CORP) or Cross-Origin Resource Sharing (CORS), SharedArrayBuffer, Atomics, WebAssembly POSIX threads (pthreads) + Single Instruction, Multiple Data (SIMD), and 5 µs timers unlock.',
                   },
                 ]}
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       1. Deploying COEP Without Breaking 3rd-Party CDNs
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      If third-party image CDNs omit <code>Cross-Origin-Resource-Policy: cross-origin</code>,{' '}
-                      <code>COEP: require-corp</code> blocks them. Where CORS headers are missing on public images,{' '}
-                      <code>COEP: credentialless</code> sends those subresource requests <em>without cookies</em>—so
-                      personalized secrets never enter the isolated process!
+                      If third-party image Content Delivery Networks (CDNs) omit{' '}
+                      <code>Cross-Origin-Resource-Policy: cross-origin</code>, <code>COEP: require-corp</code> blocks
+                      them. Where CORS headers are missing on public images, <code>COEP: credentialless</code> sends
+                      those subresource requests <em>without cookies</em>—so personalized secrets never enter the
+                      isolated process!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. OAuth Popup Caveat With COOP: same-origin
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Because <code>COOP: same-origin</code> severs <code>window.opener</code> and{' '}
-                      <code>postMessage</code> to cross-origin popups, legacy OAuth popup flows that reply via{' '}
+                      <code>postMessage</code> to cross-origin popups, legacy{' '}
+                      <strong>Open Authorization (OAuth)</strong> popup flows that reply via{' '}
                       <code>window.opener.postMessage()</code> break. Modern deployments use{' '}
-                      <code>COOP: same-origin-allow-popups</code> (note: does NOT unlock <code>SAB</code>) or redirect /
-                      FedCM flows.
+                      <code>COOP: same-origin-allow-popups</code> (note: does NOT unlock <code>SAB</code>) or
+                      full-page redirects / <strong>Federated Credential Management (FedCM)</strong> flows.
                     </p>
                   </div>
                 </Fragment>
@@ -607,6 +712,28 @@ export const browserSecurityAndIsolationTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Click through the 3 steps of the <code>Derivation</code> above to see how the browser earns{' '}
+                <code>window.crossOriginIsolated === true</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (COOP isolates popups):</strong> <code>Cross-Origin-Opener-Policy: same-origin</code>{' '}
+                  places your document into its own <strong>Browsing Context Group</strong> (the group of tabs/popups
+                  that share a <code>window.opener</code> relationship and often a renderer process), severing links to
+                  cross-origin popups.
+                </li>
+                <li>
+                  <strong>Step 2 (COEP gates subresources):</strong> <code>Cross-Origin-Embedder-Policy</code> ensures
+                  your page cannot silently pull unauthenticated cross-origin bytes into its address space.
+                </li>
+                <li>
+                  <strong>Step 3 (CORP/CORS opt-in unlocks hardware primitives):</strong> Once every embedded asset
+                  explicitly opts in via <code>CORP: cross-origin</code> or CORS, the browser unlocks{' '}
+                  <code>SharedArrayBuffer</code>, WebAssembly <strong>POSIX threads (pthreads)</strong>,{' '}
+                  <strong>Single Instruction, Multiple Data (SIMD)</strong> parallelism, and ~5 &mu;s timers.
+                </li>
+              </ol>
               <p>
                 Always verify isolation at runtime via <code>if (self.crossOriginIsolated) &#123; /* use SAB */ &#125;</code>{' '}
                 and gracefully fall back to single-threaded WebAssembly + <code>Transferable</code> buffers when running
@@ -654,25 +781,33 @@ export const browserSecurityAndIsolationTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all four Predict → Observe → Explain (POE) scenarios:
+                Use this interactive <strong>Predict → Observe → Explain (POE)</strong> simulator to test your
+                intuition across all four Chapter 7 mechanisms. On each preset, pick a prediction button at Step 1 before
+                advancing to Step 2 (Observe) and Step 3 (Explain &amp; Metrics):
               </p>
               <ol>
                 <li>
-                  <strong>Transferable Zero-Copy:</strong> Observe Main Thread&apos;s <code>64 MiB</code> buffer
-                  neuter to <code>byteLength = 0</code> in <code>&lt; 0.1 ms</code> instead of copying 64 MiB.
+                  <strong>1. Transferable Zero-Copy:</strong> Watch the Main UI Thread box drop from{' '}
+                  <code>64 MiB</code> to <code>Neutered: byteLength = 0</code> in <code>&lt; 0.1 ms</code> as sole
+                  ownership moves across the IPC Descriptor Channel to the Worker (keeping peak RAM at 64 MiB instead of
+                  doubling to 128 MiB).
                 </li>
                 <li>
-                  <strong>Service Worker SWR:</strong> Contrast the instant <code>~5 ms</code> stale <code>v1</code>{' '}
-                  cache hit against the <code>185 ms</code> background <code>waitUntil()</code> update to{' '}
-                  <code>v2</code>.
+                  <strong>2. Service Worker SWR:</strong> Watch the green arrow deliver cached <code>v1</code> to the
+                  Controlled Page Tab in <code>~5 ms</code> while the dashed purple arrow fetches <code>v2</code> in
+                  the background and <code>event.waitUntil()</code> keeps the worker alive for the <code>185 ms</code>{' '}
+                  cache update.
                 </li>
                 <li>
-                  <strong>COOP / COEP Isolation:</strong> See why <code>COEP: require-corp</code> blocks a third-party
-                  CDN image lacking <code>CORP</code>/<code>CORS</code> before unlocking <code>SharedArrayBuffer</code>.
+                  <strong>3. COOP / COEP Isolation:</strong> Observe the Browser Process Boundary turn the 3rd-Party CDN
+                  box red (<code>BLOCKED by COEP!</code>) when <code>CORP</code>/<code>CORS</code> headers are missing,
+                  which is the exact precondition that makes unlocking <code>SharedArrayBuffer</code> safe against
+                  Spectre.
                 </li>
                 <li>
-                  <strong>CSP strict-dynamic + Trusted Types:</strong> Watch a nonced root script transitively load a
-                  dynamic plugin while raw <code>el.innerHTML</code> throws a <code>TypeError</code>.
+                  <strong>4. CSP strict-dynamic + TT:</strong> Watch the nonced root script transitively authorize child{' '}
+                  <code>plugin.js</code> while raw string assignment at <code>el.innerHTML</code> immediately triggers a{' '}
+                  <code>TypeError</code> at the Browser Sink Gate.
                 </li>
               </ol>
             </>
@@ -689,7 +824,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
             'Both COOP: same-origin and COEP (require-corp or credentialless) are mandatory to earn window.crossOriginIsolated === true and unlock SharedArrayBuffer.',
           visual: (
             <CheckQuestion
-              scenario="A browser-based video editor deploys `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` so its WebAssembly pthread pool can use `SharedArrayBuffer`. After deploy, `window.crossOriginIsolated` is `true` and `SharedArrayBuffer` works, but user avatars hosted on `https://avatars.partner-cdn.example/u1.png` (which returns neither `CORP` nor `CORS` headers) fail to render."
+              scenario="A browser-based video editor deploys Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp so its WebAssembly POSIX threads (pthreads) pool can use SharedArrayBuffer. After deploy, window.crossOriginIsolated is true and SharedArrayBuffer works, but user avatars hosted on https://avatars.partner-cdn.example/u1.png (which returns neither CORP nor CORS headers) fail to render."
               prompt="Why did the avatars break, and what is the cleanest spec-compliant fix without giving up SharedArrayBuffer?"
               options={[
                 {
@@ -714,14 +849,14 @@ export const browserSecurityAndIsolationTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="`COEP: require-corp` blocks any cross-origin subresource that does not explicitly opt in via `Cross-Origin-Resource-Policy: cross-origin` (or `crossorigin` + CORS `Access-Control-Allow-Origin`), preventing un-opted-in bytes from entering the isolated renderer process where Spectre could probe them. Removing `COOP` would set `crossOriginIsolated = false` and break `SharedArrayBuffer`. The clean fix is either adding `CORP: cross-origin` (or CORS) on the CDN, or switching the document to `COEP: credentialless` so public images load without credentials."
+              explanation="COEP: require-corp blocks any cross-origin subresource that does not explicitly opt in via Cross-Origin-Resource-Policy: cross-origin (or crossorigin + CORS Access-Control-Allow-Origin), preventing un-opted-in bytes from entering the isolated renderer process where Spectre could probe them. Removing COOP would set crossOriginIsolated = false and break SharedArrayBuffer. The clean fix is either adding CORP: cross-origin (or CORS) on the CDN, or switching the document to COEP: credentialless so public images load without credentials."
             />
           ),
           notes: (
             <p>
               In Chrome DevTools → <em>Application → Frames → Top</em>, inspect the{' '}
               <strong>Cross-Origin Isolated</strong> status badge and any COEP blocked subresource reports before
-              shipping WASM multi-threaded features to production.
+              shipping WebAssembly multi-threaded features to production.
             </p>
           ),
         },

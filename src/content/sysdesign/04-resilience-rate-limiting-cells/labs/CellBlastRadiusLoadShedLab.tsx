@@ -466,7 +466,11 @@ export function CellBlastRadiusLoadShedLab() {
                     className={`step-btn ${shedPolicy === pol ? 'active' : ''}`}
                     onClick={() => setShedPolicy(pol)}
                   >
-                    {pol === 'fifo-none' ? 'FIFO (None)' : pol === 'static-cb' ? 'Static CB' : 'AIMD + Priority'}
+                    {pol === 'fifo-none'
+                      ? 'FIFO (None)'
+                      : pol === 'static-cb'
+                      ? 'Static Circuit Breaker'
+                      : 'AIMD + Priority'}
                   </button>
                 ))}
               </div>
@@ -844,6 +848,17 @@ export function CellBlastRadiusLoadShedLab() {
               </text>
             </svg>
           )}
+        </div>
+
+        {/* Plain-English Glossary Strip */}
+        <div className="panel-box" style={{ padding: '0.45rem 0.75rem', borderColor: 'var(--border)' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+            <strong>Lab Key:</strong> <strong>RPS</strong> = Requests Per Second; <strong>P99</strong> = 99th-percentile
+            latency; <strong>Static Circuit Breaker</strong> = coarse all-or-nothing error cutoff;{' '}
+            <strong>AIMD</strong> = Additive Increase, Multiplicative Decrease concurrency cap;{' '}
+            <strong>CoDel</strong> = Controlled Delay (drops stale queued requests exceeding target delay);{' '}
+            <strong>AZ</strong> = Availability Zone (isolated datacenter).
+          </div>
         </div>
 
         {/* Step Narrative & Verdict Banner */}

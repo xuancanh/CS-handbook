@@ -208,11 +208,14 @@ function CatalystTungstenSvg() {
       <text x="168" y="102" textAnchor="middle" fontSize="10" fontWeight="750" fill="var(--danger)">
         Classic JVM Row (Heap + GC Pauses)
       </text>
-      <rect x="22" y="112" width="110" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="77" y="129" textAnchor="middle" fontSize="7.7" fontWeight="700" fill="var(--danger)" className="mono">
-        Row Obj (16B hdr + ptrs)
+      <rect x="18" y="112" width="118" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="77" y="124" textAnchor="middle" fontSize="7.4" fontWeight="700" fill="var(--danger)" className="mono">
+        Row Obj
       </text>
-      <line x1="132" y1="126" x2="162" y2="126" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 2" />
+      <text x="77" y="135" textAnchor="middle" fontSize="6.9" fill="var(--text-muted)" className="mono">
+        16B hdr + ptrs
+      </text>
+      <line x1="136" y1="126" x2="162" y2="126" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 2" />
       <rect x="164" y="112" width="148" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="238" y="125" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="var(--danger)" className="mono">
         String &quot;abc&quot; (~48 B!)
@@ -253,8 +256,8 @@ function CatalystTungstenSvg() {
         &quot;abc&quot; = 3 bytes raw!
       </text>
 
-      <text x="567" y="162" textAnchor="middle" fontSize="7.7" fontWeight="650" fill="var(--ok)">
-        Whole-Stage Codegen (Janino) compiles Filter+Agg into 1 tight register loop · Photon/Velox run SIMD in C++/Rust!
+      <text x="567" y="162" textAnchor="middle" fontSize="7.3" fontWeight="650" fill="var(--ok)">
+        Whole-Stage Codegen (Janino) fuses Filter+Agg into 1 register loop · Photon/Velox run C++/Rust SIMD!
       </text>
     </svg>
   );
@@ -657,10 +660,10 @@ function HnswGraphSvg() {
         Layer 2 (Sparse Express)
       </text>
       <text x="20" y="42" fontSize="7.5" fill="var(--text-secondary)">
-        2D long-range bridges from EP
+        Long-range jumps from EP
       </text>
-      <text x="20" y="54" fontSize="7.3" fill="var(--text-muted)">
-        Greedy descent to v7
+      <text x="20" y="54" fontSize="7.2" fill="var(--text-muted)" className="mono">
+        q=(8,3): EP(1,1) → v7(6,2)
       </text>
 
       <rect x="10" y="72" width="196" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
@@ -670,8 +673,8 @@ function HnswGraphSvg() {
       <text x="20" y="106" fontSize="7.5" fill="var(--text-secondary)">
         Angular-diverse neighbor links
       </text>
-      <text x="20" y="118" fontSize="7.3" fill="var(--text-muted)">
-        Escapes local minima → v9
+      <text x="20" y="118" fontSize="7.2" fill="var(--text-muted)" className="mono">
+        v7(6,2) → v9(7,4) (d=1.41)
       </text>
 
       <rect x="10" y="138" width="196" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
@@ -679,10 +682,10 @@ function HnswGraphSvg() {
         Layer 0 (All N Vectors)
       </text>
       <text x="20" y="172" fontSize="7.5" fill="var(--text-secondary)">
-        2D mesh + efSearch beam queue
+        2D mesh + efSearch=4 beam
       </text>
-      <text x="20" y="184" fontSize="7.3" fill="var(--ok)" fontWeight="700">
-        Finds nearest neighbor Q*
+      <text x="20" y="184" fontSize="7.2" fill="var(--ok)" fontWeight="700" className="mono">
+        v9(7,4) → Q*(8,3) (d=0.0!)
       </text>
 
       {/* Right: 2D Spatial Graph Planes */}
@@ -1023,20 +1026,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <MapReduceVsSparkSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Narrow Transformations (Zero Network)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       <code>map</code>, <code>filter</code>, <code>project</code>: each output partition depends on{' '}
                       <strong>exactly 1 parent partition</strong>. Spark fuses all narrow ops into one single-pass
-                      in-memory pipeline (a <strong>Stage</strong>) with zero disk or network I/O!
+                      in-memory pipeline (a <strong>Stage</strong> inside its execution <strong>DAG — Directed Acyclic Graph</strong>) with zero disk or network I/O!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">Wide Transformations (Shuffle Boundary)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       <code>groupBy</code>, <code>join</code>, <code>orderBy</code>: each child partition reads keys
                       from <strong>all parent partitions</strong>. Spark cuts the DAG here, writes local shuffle files
-                      (no 3× HDFS replication!), and launches the downstream stage.
+                      (unlike <strong>HDFS — Hadoop Distributed File System</strong> 3× replication!), and launches the downstream stage.
                     </div>
                   </div>
                 </div>
@@ -1044,7 +1047,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Lineage Fault Tolerance (Zaharia et al., NSDI 2012):</strong> Instead of paying 3× disk replication after every step, Spark records the DAG recipe (<strong>Lineage</strong>). If executor #42 crashes, only its lost partitions are recomputed from upstream shuffle files or S3!
+                    <strong>Lineage Fault Tolerance (Zaharia et al., NSDI 2012):</strong> Instead of paying 3× disk replication after every step, Spark records the DAG recipe (<strong>RDD — Resilient Distributed Dataset Lineage</strong>). If executor #42 crashes, only its lost partitions are recomputed from upstream shuffle files or S3!
                   </span>
                 </div>
               </Fragment>
@@ -1107,18 +1110,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                 <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
                   <div className="panel-box-title">Tungsten Cache-Aware Sorting &amp; Native Vectorized Engines (Photon / Gluten / Comet)</div>
                   <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                    Instead of chasing pointers across RAM during sorts, Tungsten sorts compact 16-byte{' '}
+                    Instead of chasing pointers across <strong>JVM (Java Virtual Machine)</strong> heap objects (which trigger{' '}
+                    <strong>GC — Garbage Collection</strong> pauses), Tungsten sorts compact 16-byte{' '}
                     <code>(8-byte key prefix, 8-byte record address)</code> pairs sequentially inside L2 cache. Modern
                     accelerators (<strong>Databricks Photon</strong>, <strong>Apache DataFusion Comet</strong>,{' '}
-                    <strong>Apache Gluten + Meta Velox</strong>) replace JVM execution with C++/Rust SIMD pipelines
-                    exchanging zero-copy <strong>Apache Arrow</strong> (standardized columnar memory buffers) for 3–8× speedups!
+                    <strong>Apache Gluten + Meta Velox</strong>) replace JVM execution with C++/Rust{' '}
+                    <strong>SIMD (Single Instruction, Multiple Data)</strong> pipelines exchanging zero-copy{' '}
+                    <strong>Apache Arrow</strong> (standardized columnar memory buffers) for 3–8× speedups!
                   </div>
                 </div>
               </Fragment>
               <Fragment index={2}>
                 <div className="lab-banner lab-banner--warn">
                   <span style={{ fontSize: '0.81rem' }}>
-                    <strong>Python UDF Performance Cliff:</strong> Calling a row-by-row Python UDF forces Spark to serialize off-heap <code>UnsafeRow</code> over a local socket to a Python process — destroying Tungsten by 20–100×! Always prefer native Spark SQL or Arrow-backed <strong>Pandas/Vectorized UDFs</strong>.
+                    <strong>Python UDF (User-Defined Function) Performance Cliff:</strong> Calling a row-by-row Python UDF forces Spark to serialize off-heap <code>UnsafeRow</code> over a local socket to a Python process — destroying Tungsten by 20–100×! Always prefer native Spark SQL or Arrow-backed <strong>Pandas/Vectorized UDFs</strong>.
                   </span>
                 </div>
               </Fragment>
@@ -1168,10 +1173,11 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <Fragment index={1}>
                 <div className="lab-grid-3">
                   <div className="panel-box" style={{ padding: '0.6rem 0.78rem' }}>
-                    <div className="panel-box-title">1. AQE Coalesce Partitions</div>
+                    <div className="panel-box-title">1. AQE (Adaptive Query Execution) Coalesce</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Default <code>spark.sql.shuffle.partitions=200</code> creates 200 tiny tasks for small shuffles.
-                      AQE merges adjacent small shuffle outputs dynamically at the stage boundary!
+                      <strong>AQE (Adaptive Query Execution)</strong> merges adjacent small shuffle outputs and splits{' '}
+                      <strong>OOM (Out of Memory)</strong> skew partitions dynamically at the stage boundary!
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.6rem 0.78rem' }}>
@@ -1276,7 +1282,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner lab-banner--ok">
                   <span style={{ fontSize: '0.81rem' }}>
-                    <strong>Unified Lakehouse Payoff:</strong> Trino joins Iceberg + Postgres + Kafka in 1 query; for multi-hour ETL, <strong>Fault-Tolerant Execution (FTE)</strong> spools exchange buffers to S3 so task failures retry cleanly!
+                    <strong>Unified Lakehouse Payoff:</strong> Trino&apos;s pipelined <strong>MPP (Massively Parallel Processing)</strong> joins Iceberg + Postgres + Kafka in 1 query; for multi-hour ETL, <strong>FTE (Fault-Tolerant Execution)</strong> spools exchange buffers to S3 so task failures retry cleanly!
                   </span>
                 </div>
               </Fragment>
@@ -1348,8 +1354,18 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
             <>
               <p>
                 Always inspect the <strong>Spark UI Stage Summary</strong> (Min / Median / 75th / Max task duration and
-                shuffle read size). Whenever <code>Max &gt;&gt; Median</code> (e.g., 14 min vs. 18 s), you have{' '}
-                <strong>Data Skew</strong>—never throw more nodes at skew before fixing the hot key!
+                shuffle read size) when diagnosing straggler failures. In this scenario, Option (b) is the exact root
+                cause: hash partitioning routes every row with the same hot key (such as <code>user_id = NULL</code> or
+                an unauthenticated guest ID) via <code>hash(user_id) % 200</code> to Partition #147 alone. Because one
+                partition executes single-threaded on one executor, adding 800 extra cores leaves 800 cores idle while
+                Task #147 chokes on 185 GB and OOMs!
+              </p>
+              <p>
+                Notice why the distractors fail: Option (a) ignores that 199 tasks finished in 18 s; Option (c) misses
+                that Trino hash-partitioned joins hit the exact same single-worker skew trap; and Option (d) confuses
+                table-level Iceberg CAS commit metadata with shuffle join execution. Filtering non-matching{' '}
+                <code>NULL</code> keys and enabling <strong>AQE Skew Join</strong> (splitting Partition #147 into
+                parallel sub-tasks) restores balanced parallelism.
               </p>
             </>
           ),
@@ -1408,8 +1424,9 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                     <div className="panel-box-title">Kafka Partitioned Offset Log</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       A <strong>Kafka topic</strong> is split into ordered, append-only <strong>partitions</strong>{' '}
-                      (<code>P0, P1…</code>). Every record gets a monotonic integer <strong>offset</strong> — allowing
-                      Flink to rewind and replay exact ranges after failures!
+                      (<code>P0, P1…</code>) preserving <strong>FIFO (First-In, First-Out)</strong> order per key. Every
+                      record gets a monotonic integer <strong>offset</strong> — allowing Flink to rewind and replay exact
+                      ranges after failures!
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
@@ -1441,10 +1458,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every modern stateful stream pipeline pairs a durable <strong>partitioned log</strong> (Apache Kafka,
-                Redpanda, AWS Kinesis) with a stateful <strong>compute engine</strong> (Apache Flink). Hashing keys
-                (e.g., <code>user_id</code>) to a specific Kafka partition guarantees per-key FIFO ordering while scaling
-                horizontally across dozens of broker partitions.
+                Walk through the diagram from left to right. On the left, a durable <strong>partitioned log</strong>{' '}
+                (Apache Kafka, Redpanda, AWS Kinesis) splits an unbounded stream into ordered partitions{' '}
+                (<code>Partition 0</code> with offsets <code>10..13</code>, <code>Partition 1</code> with offsets{' '}
+                <code>40..43</code>). Producers hash each key (e.g., <code>user_id</code>) to a single partition so
+                per-key FIFO ordering holds while scaling horizontally across brokers, and consumers persist only an
+                integer offset—making deterministic failure replay as simple as rewinding to offset <code>10</code>.
+              </p>
+              <p>
+                On the right, three window semantics slice that infinite log into finite aggregations: (1){' '}
+                <strong>Tumbling</strong> windows partition time into disjoint 5-minute buckets{' '}
+                (<code>[10:00, 10:05)</code>, <code>[10:05, 10:10)</code>) where each event hits one window; (2){' '}
+                <strong>Hopping/Sliding</strong> windows overlap (<code>size=5m, slide=2m</code>) for smooth rolling
+                metrics; and (3) <strong>Session</strong> windows group user activity bursts dynamically until an
+                inactivity gap (e.g., <code>gap &gt; 30m</code>) closes the session.
               </p>
             </>
           ),
@@ -1542,14 +1569,14 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <RocksDbIncrementalCheckpointSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem', borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.82rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Why External DB Lookups Collapse</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       At 1,000,000 events/sec, 1 network RPC to Postgres/Redis per event hits a 2–10 ms RTT wall and makes
                       consistent point-in-time recovery across Kafka + external DB nearly impossible!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.58rem 0.82rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Flink Embedded RocksDB Keyed State</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <code>stream.keyBy(user_id)</code> routes keys deterministically to TaskManagers running a local{' '}
@@ -1605,60 +1632,81 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           takeaway:
             'Checkpoint barriers flow inline with stream records so every operator snapshots its exact causal cut asynchronously, while 2PC sinks commit external outputs only after checkpoint completion.',
           visual: (
-            <SequenceDiagram
-              title="Flink Asynchronous Barrier Snapshotting (ABS) + 2PC Exactly-Once Sink"
-              actors={[
-                { id: 'coord', label: 'JobManager', sublabel: 'Checkpoint Coord' },
-                { id: 'src', label: 'Kafka Sources', sublabel: 'Partitions P0, P1' },
-                { id: 'op', label: 'Stateful Join Op', sublabel: '2 Inputs + RocksDB' },
-                { id: 'sink', label: '2PC Sink + S3', sublabel: 'Kafka / Iceberg' },
-              ]}
-              steps={[
-                {
-                  from: 'coord',
-                  to: 'src',
-                  label: 'Trigger Checkpoint #42',
-                  detail: 'Checkpoint Coordinator periodically triggers Checkpoint #42 without pausing the data plane.',
-                  cost: 'Async RPC',
-                },
-                {
-                  from: 'src',
-                  to: 'op',
-                  label: 'Snapshot Kafka offsets + inject Barrier B(42)',
-                  detail: 'Each Kafka source records its exact partition offset (e.g., P0=9012, P1=4410) and emits special marker B(42) inline in the FIFO record stream.',
-                  cost: 'Inline marker',
-                },
-                {
-                  from: 'op',
-                  to: 'op',
-                  label: 'Barrier Alignment (P0 arrived, wait for P1)',
-                  detail: 'B(42) arrives on Input Channel 0 first. Under Aligned Checkpoints, the operator buffers new post-B(42) records from Channel 0 while continuing to process pre-B(42) records from Channel 1 — ensuring zero mixing of pre/post state!',
-                  cost: 'Exact causal cut',
-                },
-                {
-                  from: 'op',
-                  to: 'sink',
-                  label: 'Async RocksDB SSTable Upload + Forward B(42)',
-                  detail: 'Once B(42) arrives on BOTH inputs, the operator triggers a microsecond RocksDB snapshot (uploaded asynchronously to S3!) and immediately forwards B(42) downstream while resuming processing.',
-                  cost: 'Zero global stop!',
-                },
-                {
-                  from: 'sink',
-                  to: 'coord',
-                  label: 'Sink 2PC preCommit + ACK Checkpoint #42',
-                  detail: 'Upon receiving B(42), the transactional sink flushes its pre-B(42) output into an uncommitted transaction (e.g., Kafka txn / Iceberg staging files) and ACKs the Coordinator.',
-                  cost: '2PC Phase 1',
-                },
-                {
-                  from: 'coord',
-                  to: 'sink',
-                  label: 'Checkpoint #42 Complete → Sink 2PC commit()',
-                  detail: 'Once ALL tasks ACK, Coordinator persists checkpoint metadata to S3 and notifies sinks to execute commit() — making Kafka/Iceberg outputs visible atomically! End-to-End Exactly-Once achieved.',
-                  cost: '2PC Phase 2',
-                  kind: 'return',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <SequenceDiagram
+                title="Flink Asynchronous Barrier Snapshotting (ABS) + 2PC (Two-Phase Commit) Exactly-Once Sink"
+                actors={[
+                  { id: 'coord', label: 'JobManager', sublabel: 'Checkpoint Coord' },
+                  { id: 'src', label: 'Kafka Sources', sublabel: 'Partitions P0, P1' },
+                  { id: 'op', label: 'Stateful Join Op', sublabel: '2 Inputs + RocksDB' },
+                  { id: 'sink', label: '2PC Sink + S3', sublabel: 'Kafka / Iceberg' },
+                ]}
+                steps={[
+                  {
+                    from: 'coord',
+                    to: 'src',
+                    label: 'Trigger Checkpoint #42',
+                    detail: 'Checkpoint Coordinator periodically triggers Checkpoint #42 without pausing the data plane.',
+                    cost: 'Async RPC',
+                  },
+                  {
+                    from: 'src',
+                    to: 'op',
+                    label: 'Snapshot Kafka offsets + inject Barrier B(42)',
+                    detail: 'Each Kafka source records its exact partition offset (e.g., P0=9012, P1=4410) and emits special marker B(42) inline in the FIFO (First-In, First-Out) record stream.',
+                    cost: 'Inline marker',
+                  },
+                  {
+                    from: 'op',
+                    to: 'op',
+                    label: 'Barrier Alignment (P0 arrived, wait for P1)',
+                    detail: 'B(42) arrives on Input Channel 0 first. Under Aligned Checkpoints, the operator buffers new post-B(42) records from Channel 0 while continuing to process pre-B(42) records from Channel 1 — ensuring zero mixing of pre/post state!',
+                    cost: 'Exact causal cut',
+                  },
+                  {
+                    from: 'op',
+                    to: 'sink',
+                    label: 'Async RocksDB SSTable Upload + Forward B(42)',
+                    detail: 'Once B(42) arrives on BOTH inputs, the operator triggers a microsecond RocksDB snapshot (uploaded asynchronously to S3!) and immediately forwards B(42) downstream while resuming processing.',
+                    cost: 'Zero global stop!',
+                  },
+                  {
+                    from: 'sink',
+                    to: 'coord',
+                    label: 'Sink 2PC preCommit + ACK Checkpoint #42',
+                    detail: 'Upon receiving B(42), the transactional sink flushes its pre-B(42) output into an uncommitted transaction (e.g., Kafka txn / Iceberg staging files) and ACKs the Coordinator.',
+                    cost: '2PC Phase 1',
+                  },
+                  {
+                    from: 'coord',
+                    to: 'sink',
+                    label: 'Checkpoint #42 Complete → Sink 2PC commit()',
+                    detail: 'Once ALL tasks ACK, Coordinator persists checkpoint metadata to S3 and notifies sinks to execute commit() — making Kafka/Iceberg outputs visible atomically! End-to-End Exactly-Once achieved.',
+                    cost: '2PC Phase 2',
+                    kind: 'return',
+                  },
+                ]}
+              />
+              <div className="panel-box" style={{ padding: '0.52rem 0.78rem' }}>
+                <div className="panel-box-title">
+                  Worked 2-Stream ABS (Asynchronous Barrier Snapshotting) Alignment Trace (Sum Operator)
+                </div>
+                <div className="kv-list mono" style={{ fontSize: '0.73rem' }}>
+                  <div className="kv-row">
+                    <span>Input Stream Ch 0 / Ch 1</span>
+                    <span>Ch 0: <code>[e1=+10, B(42), e3=+5]</code> · Ch 1: <code>[e2=+20, e4=+15, B(42)]</code></span>
+                  </div>
+                  <div className="kv-row">
+                    <span>1. B(42) hits Ch 0 first</span>
+                    <span>Operator processed <code>e1=+10, e2=+20</code> (sum=30); pauses Ch 0 and buffers <code>e3=+5</code> while draining <code>e4=+15</code> from Ch 1.</span>
+                  </div>
+                  <div className="kv-row">
+                    <span style={{ color: 'var(--ok)', fontWeight: 700 }}>2. B(42) hits Ch 1 → Snap!</span>
+                    <span style={{ color: 'var(--ok)', fontWeight: 700 }}>Causal cut Ckpt #42 records sum = 10 + 20 + 15 = 45 (and offsets P0=9012, P1=4410); then unblocks e3=+5 for Ckpt #43!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
@@ -1743,7 +1791,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <AlignedVsUnalignedSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.6rem 0.82rem', borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Aligned Checkpoints (Default)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Barrier <code>B(42)</code> travels strictly in FIFO order behind queued records. When Channel 1 is
@@ -1751,7 +1799,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                       blocked — causing checkpoint timeouts!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.6rem 0.82rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.6rem 0.82rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Unaligned Checkpoints (Chandy–Lamport Channel State)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <code>B(42)</code> jumps straight to the head of input/output network buffers! Flink snapshots
@@ -1773,10 +1821,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>Unaligned Checkpoints</strong> directly mirror the original 1985{' '}
-                <strong>Chandy–Lamport distributed snapshot</strong> paper: when a snapshot marker cannot wait for a
-                channel to drain, you record the <em>in-flight channel messages</em> inside the checkpoint state so they
-                can be replayed cleanly upon recovery without violating causal consistency!
+                Trace the top vs. bottom panels of the diagram carefully. In the <strong>top panel (Aligned Checkpoints)</strong>,{' '}
+                <code>B(42)</code> reaches the Join operator early on <code>Ch 0</code>, so <code>Ch 0</code> blocks and
+                buffers post-<code>B(42)</code> records while waiting for <code>Ch 1</code> to drain 100,000 queued
+                backpressured messages ahead of <code>B(42)</code>—stretching checkpoint completion to 15 minutes and
+                triggering timeouts.
+              </p>
+              <p>
+                In the <strong>bottom panel (Unaligned Checkpoints)</strong>, Flink directly mirrors the 1985{' '}
+                <strong>Chandy–Lamport</strong> distributed snapshot paper: <code>B(42)</code> jumps straight to the
+                head of input/output network buffers, overtaking in-flight messages <code>[m1, m2, m3...]</code>. The
+                operator snapshots its RocksDB SSTables <em>plus</em> those bypassed channel-buffer bytes to S3 in under
+                a second without losing causal consistency. Using{' '}
+                <code>execution.checkpointing.aligned-checkpoint-timeout: 30s</code> keeps checkpoints tiny during normal
+                traffic and flips to Unaligned only during backpressure spikes.
               </p>
             </>
           ),
@@ -1794,7 +1852,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-2">
-                <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.68rem 0.85rem', borderColor: 'var(--warn-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Traditional Batch Materialized Views</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     Running <code>REFRESH MATERIALIZED VIEW</code> in Postgres or Snowflake re-scans billions of rows
@@ -1802,12 +1860,13 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                     <MathFormula tex="O(N)" /> per refresh, and data is always minutes-to-hours stale.
                   </div>
                 </div>
-                <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.68rem 0.85rem', borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Incremental View Maintenance (IVM)</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     <strong>Materialize</strong> (built on <strong>Differential Dataflow</strong>, McSherry et al. CIDR
-                    2013) &amp; <strong>RisingWave</strong> maintain live SQL views continuously! Every CDC insert/update/delete
-                    emits signed deltas <MathFormula tex="(\text{row}, t, \pm 1)" /> — work is{' '}
+                    2013) &amp; <strong>RisingWave</strong> maintain live SQL views continuously! Every{' '}
+                    <strong>CDC (Change Data Capture)</strong> insert/update/delete emits signed deltas{' '}
+                    <MathFormula tex="(\text{row}, t, \pm 1)" /> (formalized in <strong>DBSP — Z-set Algebraic Stream Processor</strong>) — work is{' '}
                     <MathFormula tex="O(|\Delta|)" />!
                   </div>
                 </div>
@@ -1921,9 +1980,19 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                In production Flink operations, teams typically enable <code>execution.checkpointing.aligned-checkpoint-timeout</code>{' '}
-                (e.g., 30 seconds): checkpoints stay small and aligned during normal operation, and automatically fall
-                back to Unaligned Checkpointing only when backpressure delays barrier alignment past 30 seconds!
+                Notice why Option (b) captures the exact physical mechanism behind Flink&apos;s checkpoint timeout: under
+                Aligned Checkpoints, barrier <code>B(n)</code> must travel strictly behind queued records in FIFO
+                network buffers. When downstream backpressure fills Channel 1&apos;s buffers, <code>B(n)</code> takes 15
+                minutes to arrive while Channel 0 sits paused waiting to align! Enabling{' '}
+                <strong>Unaligned Checkpoints</strong> lets <code>B(n)</code> jump ahead of queued records and snapshot
+                those in-flight buffer bytes alongside RocksDB SSTables.
+              </p>
+              <p>
+                The distractors miss the actual bottleneck: RocksDB SSTables are immutable and never lock globally for 15
+                minutes (Option a); watermarks track event-time progress rather than barrier markers (Option c); and ABS
+                is explicitly asynchronous without pausing Kafka producers (Option d). In production, set{' '}
+                <code>execution.checkpointing.aligned-checkpoint-timeout: 30s</code> so checkpoints stay compact during
+                normal operation and fall back to Unaligned only during backpressure!
               </p>
             </>
           ),
@@ -1979,12 +2048,12 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
                 title="Why Exact Spatial Indexes Fail in d = 1,536 Dimensions"
-                revealAllByDefault
+                revealAllByDefault={false}
                 steps={[
                   {
-                    label: 'Similarity Metric (Cosine / L2 Distance over Embedding Vectors)',
+                    label: 'Similarity Metric (Cosine Similarity & Euclidean L₂ Distance over LLM Embeddings)',
                     tex: '\\text{cos}(\\mathbf{q}, \\mathbf{x}) = \\frac{\\mathbf{q} \\cdot \\mathbf{x}}{\\|\\mathbf{q}\\| \\|\\mathbf{x}\\|}, \\qquad \\mathbf{q}, \\mathbf{x} \\in \\mathbb{R}^{1536} \\;\\;(6{,}144\\text{ bytes/vector})',
-                    note: 'B+Trees require a 1D total order (a < b); 1,536-D vectors have no 1D ordering that preserves neighborhood proximity.',
+                    note: 'LLM (Large Language Model) embeddings lack a 1D total order (a < b), so B+Trees cannot index neighborhood proximity in 1,536 dimensions.',
                   },
                   {
                     label: 'Distance Concentration (Beyer et al., ICDT 1999)',
@@ -1994,7 +2063,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                   {
                     label: 'Brute-Force Exact Scan Cost (100M Vectors × 1,536-D)',
                     tex: '10^8 \\times 6\\text{ KB} = 600\\text{ GB scanned per query} \\;\\Rightarrow\\; \\sim 6\\text{–}15\\text{ s/query (unusable for real-time RAG!)}',
-                    note: 'Exact k-NN is O(N·d). Real-time RAG (Retrieval-Augmented Generation) uses Approximate Nearest Neighbor (ANN) for 95–99% Recall@10 in 2–10 ms!',
+                    note: 'Exact k-NN (k-Nearest Neighbors) is O(N·d). Real-time RAG (Retrieval-Augmented Generation) uses ANN (Approximate Nearest Neighbor) for 95–99% Recall@10 in 2–10 ms!',
                   },
                 ]}
               />
@@ -2077,18 +2146,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <HnswGraphSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">How HNSW Works (1D SkipList Express-Lane → 2D Graph)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Recall from Ch. 5: a <strong>1D SkipList</strong> stacks sparse express-lane pointers above a sorted
-                      linked list so lookups skip in <MathFormula tex="O(\log N)" /> hops. HNSW generalizes this to
-                      multi-dimensional proximity graphs: start at Entry Point (<code>EP</code>) on sparse Layer 2,
-                      greedily hop toward <MathFormula tex="\mathbf{q}" />, descend layers, and run{' '}
-                      <strong>beam search</strong> (a bounded priority queue keeping the top <code>efSearch</code> closest
-                      candidates) on Layer 0!
+                      linked list so lookups skip in <MathFormula tex="O(\log N)" /> hops.{' '}
+                      <strong>HNSW (Hierarchical Navigable Small World)</strong> generalizes this to multi-dimensional
+                      proximity graphs: for <MathFormula tex="\mathbf{q}=(8,3)" />, start at Entry Point (<code>EP(1,1)</code>,{' '}
+                      <MathFormula tex="d=7.28" />) on Layer 2, jump to <code>v7(6,2)</code> (<MathFormula tex="d=2.24" />),
+                      drop to Layer 1 → <code>v9(7,4)</code> (<MathFormula tex="d=1.41" />), then run{' '}
+                      <strong>beam search</strong> (top <code>efSearch</code> priority queue) on Layer 0 to hit{' '}
+                      <code>Q*(8,3)</code>!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">The 3 Tuning Knobs &amp; RAM Sizing Formula</div>
                     <div className="kv-list mono" style={{ fontSize: '0.75rem' }}>
                       <div className="kv-row"><span>M / efConstruction</span><span>16–32 edges/node · 100–200 build beam</span></div>
@@ -2119,6 +2190,16 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk the 3-layer diagram from top to bottom for query <MathFormula tex="\mathbf{q}=(8,3)" />. On{' '}
+                <strong>Layer 2 (Sparse Express)</strong>, greedy search starts at the single entry point{' '}
+                <code>EP(1,1)</code> (<MathFormula tex="\sqrt{7^2 + 2^2} \approx 7.28" />) and takes one long-range jump
+                to <code>v7(6,2)</code> (<MathFormula tex="\sqrt{2^2 + 1^2} \approx 2.24" />). Dropping straight down to{' '}
+                <strong>Layer 1</strong> at <code>v7</code>, greedy routing hops to <code>v9(7,4)</code> (distance{' '}
+                <MathFormula tex="1.41" />). Finally, on dense <strong>Layer 0</strong> containing all <MathFormula tex="N" />{' '}
+                vectors, HNSW runs a bounded <code>efSearch</code> beam queue from <code>v9</code> to reach exact match{' '}
+                <code>Q*(8,3)</code>!
+              </p>
               <p>
                 <strong>HNSW</strong> (Malkov &amp; Yashunin, IEEE TPAMI 2020) assigns each inserted vector to layers{' '}
                 <MathFormula tex="0 \dots l" /> where <MathFormula tex="l = \lfloor -\ln(\text{uniform}(0,1)) \cdot m_L \rfloor" />{' '}
@@ -2169,12 +2250,12 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               <Fragment index={1}>
                 <div className="lab-grid-3">
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>IVF &amp; SPFresh</div>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>IVF-PQ &amp; SPFresh</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      <strong>IVF (Inverted File):</strong> <MathFormula tex="k" />-means (iterative mean clustering) partitions
+                      <strong>IVF-PQ (Inverted File + Product Quantization):</strong> <MathFormula tex="k" />-means partitions
                       vectors into <code>nlist</code> nearest-centroid <strong>Voronoi cells</strong>; search probes top{' '}
-                      <code>nprobe</code> cells. <strong>SPFresh</strong> splits overflowing IVF cells in place without
-                      re-clustering the whole index!
+                      <code>nprobe</code> cells and scores compressed <strong>PQ (Product Quantization)</strong> codes via
+                      the LUT above. <strong>SPFresh</strong> splits overflowing IVF cells in place without re-clustering!
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
@@ -2189,7 +2270,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>RaBitQ (SIGMOD 2024)</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Naive 1-bit quantization loses accuracy on un-normalized dims. <strong>RaBitQ</strong> applies a
+                      Naive 1-bit quantization loses accuracy on un-normalized dims. <strong>RaBitQ (Randomized Bit Quantization)</strong> applies a
                       random orthogonal rotation before quantizing, giving an <strong>unbiased distance estimator</strong>{' '}
                       with sharp theoretical error bounds &amp; zero codebook training!
                     </div>
@@ -2208,12 +2289,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>How Asymmetric Product Quantization (PQ) Computes Distances in Nanoseconds:</strong> For a
-                1,536-D vector split into <MathFormula tex="m=64" /> subspaces (24 dims each) with 256 centroids per
-                subspace (1 byte ID each), the vector shrinks from <strong>6,144 B → 64 B</strong> (96× compression).
-                Before scanning candidates, the engine builds a <MathFormula tex="64 \times 256" /> lookup table in L1
-                CPU cache storing squared distances from each query sub-vector to each centroid—reducing every candidate
-                distance check to 64 integer additions!
+                Walk through the 4-D numerical diagram first: a query <MathFormula tex="\mathbf{q} = [1.0, 2.0 \mid 0.5, 1.5]" />{' '}
+                is sliced into <MathFormula tex="m=2" /> subspaces (<MathFormula tex="q_0=[1.0, 2.0]" />,{' '}
+                <MathFormula tex="q_1=[0.5, 1.5]" />). Once per query, the engine precomputes the <MathFormula tex="2 \times 4" />{' '}
+                squared <MathFormula tex="L_2" /> lookup table <code>LUT</code> against each subspace&apos;s 4 centroids.
+                Now every database vector stored as just a 2-byte code—say <code>x_code = [2, 1]</code>—needs zero
+                floating-point multiplications: simply add{' '}
+                <MathFormula tex="\text{LUT}[0][2] + \text{LUT}[1][1] = 0.2 + 0.3 = 0.5" />!
+              </p>
+              <p>
+                <strong>Scaling to Production 1,536-D Vectors:</strong> Splitting 1,536 dimensions into{' '}
+                <MathFormula tex="m=64" /> subspaces (24 dims each) with 256 centroids per subspace (1 byte ID each)
+                shrinks the vector from <strong>6,144 B → 64 B</strong> (96× compression). The{' '}
+                <MathFormula tex="64 \times 256" /> lookup table fits inside L1 CPU cache, reducing every candidate
+                distance check to 64 fast additions.
               </p>
               <Callout kind="research" title="Theoretical Roots: Johnson–Lindenstrauss, LSH, RaBitQ & SPFresh">
                 <p>
@@ -2282,8 +2371,11 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
               </Fragment>
               <Fragment index={2}>
                 <div className="panel-box" style={{ padding: '0.52rem 0.78rem' }}>
-                  <div className="panel-box-title">Graph Storage Trade-Off: CSR (DiskANN / Analytics) vs. Index-Free Adjacency (Neo4j OLTP)</div>
+                  <div className="panel-box-title">Graph Storage Trade-Off: DiskANN (Vamana) CSR vs. Index-Free Adjacency</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    <strong>DiskANN (Disk-based Approximate Nearest Neighbor)</strong> co-locates full vectors and{' '}
+                    <strong>Vamana</strong> (single-layer pruned proximity graph) edges on{' '}
+                    <strong>NVMe (Non-Volatile Memory Express)</strong> SSDs.{' '}
                     <strong>CSR (Compressed Sparse Row):</strong> Packs all neighbor IDs into two flat contiguous arrays
                     (<code>offsets[]</code> + <code>edges[]</code>) — zero pointer-chasing and cache-line friendly for
                     read-heavy ANN/PageRank, expensive to mutate. <strong>Index-Free Adjacency:</strong> Each node
@@ -2417,7 +2509,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>3. Inline / Iterative Search</div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
                     Check predicate <strong>inside</strong> graph traversal (<code>pgvector 0.8</code> iterative scans,
-                    Qdrant payload links, Filtered DiskANN) until <code>k</code> valid hits fill!
+                    Qdrant payload links, Filtered DiskANN) for <strong>ACLs (Access Control Lists)</strong> until <code>k</code> valid hits fill!
                   </div>
                 </div>
               </div>
@@ -2426,7 +2518,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                 <div className="panel-box" style={{ padding: '0.52rem 0.75rem' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem' }}>
                     <div className="panel-box-title" style={{ marginBottom: 0 }}>
-                      Worked RRF Table (Query: &quot;timeout on INV-90482&quot;, k = 60)
+                      Worked RRF (Reciprocal Rank Fusion) Table (Exact SKU &quot;INV-90482&quot;, k = 60)
                     </div>
                     <MathFormula tex="\text{RRF}(d) = \frac{1}{60 + r_{\text{BM25}}} + \frac{1}{60 + r_{\text{Vec}}}" />
                   </div>
@@ -2443,7 +2535,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                     <tbody>
                       <tr style={{ background: 'var(--ok-soft)' }}>
                         <td style={{ fontWeight: 700, color: 'var(--ok)' }}>doc_904: &quot;Audit: timeout on INV-90482&quot;</td>
-                        <td className="mono">#1 (exact SKU)</td>
+                        <td className="mono">#1 (exact SKU — Stock Keeping Unit)</td>
                         <td className="mono">#4</td>
                         <td className="mono">1/61 + 1/64 = <strong>0.0320</strong></td>
                         <td className="mono" style={{ fontWeight: 750, color: 'var(--ok)' }}>#1 (Rescued!)</td>
@@ -2544,8 +2636,8 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. pgvector Build Progress &amp; Spill Catch
                     </div>
@@ -2562,8 +2654,8 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                   </div>
                 </Fragment>
 
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--teal-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.58rem 0.78rem', borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Query Recall, RAM Spill &amp; Filter Diagnostics
                     </div>
@@ -2597,10 +2689,20 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>EXPLAIN (ANALYZE, BUFFERS)</code> works identically for <code>pgvector</code> as for
-                relational B+Trees (Ch. 9): if <code>shared hit</code> is 99%+ and P99 is 4 ms, your HNSW graph fits in
-                RAM; if <code>shared read</code> spikes into the thousands per query, either quantize (halfvec/binary),
-                shard by tenant, or add RAM.
+                Walk the three triage steps on-screen during a 3 AM latency or index-build incident. In{' '}
+                <strong>Panel 1 (Build Triage)</strong>, polling <code>pg_stat_progress_create_index</code> shows whether
+                an HNSW index build is progressing linearly or stalled in disk thrashing because the graph outgrew{' '}
+                <code>maintenance_work_mem</code> (fix by raising <code>SET maintenance_work_mem</code> before building).
+              </p>
+              <p>
+                In <strong>Panel 2 (Query Triage)</strong>, <code>EXPLAIN (ANALYZE, BUFFERS)</code> works identically for{' '}
+                <code>pgvector</code> as for relational B+Trees (Ch. 9): if <code>shared hit</code> is 99%+ and P99 is 4 ms,
+                your HNSW graph fits in RAM; if <code>shared read</code> spikes into the thousands per query, quantize
+                (<code>halfvec</code>/binary), shard by tenant, or add RAM; and if <code>Rows Removed by Filter</code> is
+                high while fewer than 10 rows return, enable <code>SET LOCAL hnsw.iterative_scan = relaxed_order</code>{' '}
+                and tune <code>hnsw.ef_search</code>. Finally, for streaming jobs, watch Flink&apos;s{' '}
+                <code>checkpointAlignmentTime</code> and <code>outPoolUsage</code> to catch backpressure-stalled
+                checkpoints early.
               </p>
             </>
           ),

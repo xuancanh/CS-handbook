@@ -386,7 +386,7 @@ export function CssBoxFlexGridDomLab() {
               <text x="42" y="190" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
                 Cascade Priority Order (Normal):
               </text>
-              <text x="272" y="190" fontSize="9.8" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--accent)' : 'var(--text-muted)'}>
+              <text x="255" y="190" fontSize="9.0" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--accent)' : 'var(--text-muted)'}>
                 1. base &lt; 2. components &lt; 3. utilities &lt; 4. Unlayered CSS → 5. Specificity (a,b,c)
               </text>
             </svg>
@@ -455,11 +455,11 @@ export function CssBoxFlexGridDomLab() {
                     stroke="var(--accent)"
                     strokeWidth="1.7"
                   />
-                  <text x={x0 + widthA / 2} y="102" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <text x={x0 + widthA / 2} y="102" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                     Item A: {showStep2 ? (isShrink ? '275px' : '200px') : isShrink ? '300px' : '100px'}
                   </text>
-                  <text x={x0 + widthA / 2} y="121" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
-                    {isShrink ? 'shrink: 1' : 'grow: 1 · basis: 100px'}
+                  <text x={x0 + widthA / 2} y="121" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+                    {isShrink ? 'shrink: 1' : 'g:1 · 100px'}
                   </text>
                 </g>
 
@@ -475,11 +475,11 @@ export function CssBoxFlexGridDomLab() {
                     stroke={showStep2 ? 'var(--ok)' : 'var(--teal)'}
                     strokeWidth="1.7"
                   />
-                  <text x={x0 + widthA + widthB / 2} y="102" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <text x={x0 + widthA + widthB / 2} y="102" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                     Item B: {showStep2 ? (isShrink ? '225px' : '400px') : isShrink ? '300px' : '100px'}
                   </text>
-                  <text x={x0 + widthA + widthB / 2} y="121" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill={showStep2 ? 'var(--ok)' : 'var(--teal)'}>
-                    {isShrink ? 'shrink: 3' : 'grow: 3 · basis: 100px'}
+                  <text x={x0 + widthA + widthB / 2} y="121" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill={showStep2 ? 'var(--ok)' : 'var(--teal)'}>
+                    {isShrink ? 'shrink: 3' : 'g:3 · 100px'}
                   </text>
                 </g>
 

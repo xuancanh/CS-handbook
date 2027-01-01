@@ -54,6 +54,7 @@ interface StatusPill {
   y: number;
   w: number;
   text: string;
+  text2?: string;
   tone: Tone;
   revealAtStep: number;
 }
@@ -87,7 +88,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
   'transferable-vs-clone': {
     id: 'transferable-vs-clone',
     shortLabel: '1. Transferable Zero-Copy',
-    title: 'Main UI Thread Transfers a 64 MiB ArrayBuffer to a Dedicated Web Worker',
+    title: 'Main UI Thread Transfers a 64 MiB ArrayBuffer (Raw Binary Buffer) to a Dedicated Web Worker',
     badgeText: 'postMessage(buf, [buf])',
     questionStem:
       'Predict: Main thread calls worker.postMessage(buf, [buf]) on a 64 MiB ArrayBuffer. What happens to copy latency and main thread buf.byteLength?',
@@ -100,44 +101,44 @@ const PRESETS: Record<PresetId, LabPreset> = {
     actors: [
       {
         id: 'main',
-        x: 34,
+        x: 28,
         y: 54,
-        w: 220,
+        w: 196,
         h: 102,
         title: 'Main UI Thread (Window)',
         subtitle: 'V8 Isolate #1 · Owns DOM',
-        stateAtStep: ['buf.byteLength = 64 MiB', 'Neutered: byteLength = 0', 'RAM held: 0 MiB (Detached)'],
+        stateAtStep: ['buf.byteLength = 64 MiB', 'Neutered: byteLength = 0', 'RAM: 0 MiB (Detached)'],
         toneAtStep: ['accent', 'warn', 'ok'],
       },
       {
         id: 'ipc',
-        x: 306,
+        x: 302,
         y: 54,
-        w: 208,
+        w: 216,
         h: 102,
         title: 'IPC Descriptor Channel',
-        subtitle: 'StructuredSerializeWithTransfer',
-        stateAtStep: ['Pending [buf] transfer list', 'Pointer moved (0 B copied)', 'Time: ~0.04 ms (vs 45 ms clone)'],
+        subtitle: 'Zero-Copy Pointer Handoff',
+        stateAtStep: ['Pending [buf] transfer', 'Pointer moved (0 B copy)', 'Cost: ~0.04 ms (vs 45 ms)'],
         toneAtStep: ['purple', 'ok', 'ok'],
       },
       {
         id: 'worker',
-        x: 566,
+        x: 596,
         y: 54,
-        w: 220,
+        w: 196,
         h: 102,
         title: 'Dedicated Web Worker',
-        subtitle: 'V8 Isolate #2 · Off-Main-Thread',
-        stateAtStep: ['Idle (awaiting message)', 'Owns buf.byteLength = 64 MiB', 'Peak Total RAM: 64 MiB (1x)'],
+        subtitle: 'V8 Isolate #2 · Off-Thread',
+        stateAtStep: ['Idle (awaiting message)', 'Owns buf: 64 MiB', 'Peak RAM: 64 MiB (1x)'],
         toneAtStep: ['teal', 'ok', 'ok'],
       },
     ],
     arrows: [
       {
         id: 'arr-send',
-        x1: 254,
+        x1: 224,
         y1: 92,
-        x2: 306,
+        x2: 302,
         y2: 92,
         label: 'postMessage',
         tone: 'purple',
@@ -146,11 +147,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'arr-recv',
-        x1: 514,
+        x1: 518,
         y1: 92,
-        x2: 566,
+        x2: 596,
         y2: 92,
-        label: 'O(1) handoff',
+        label: 'O(1) move',
         tone: 'ok',
         revealAtStep: 1,
         labelYOffset: -10,
@@ -159,19 +160,21 @@ const PRESETS: Record<PresetId, LabPreset> = {
     pills: [
       {
         id: 'pill-clone',
-        x: 34,
-        y: 174,
-        w: 360,
-        text: 'Contrast: Structured Clone (no [buf]) copies 64 MiB -> ~45 ms & 128 MiB peak',
+        x: 28,
+        y: 170,
+        w: 372,
+        text: 'Structured Clone (no [buf]) copies 64 MiB',
+        text2: '-> ~45 ms stall & 128 MiB peak RAM',
         tone: 'warn',
         revealAtStep: 2,
       },
       {
         id: 'pill-race',
-        x: 416,
-        y: 174,
-        w: 370,
-        text: 'Detaching sender guarantees single-owner invariant (zero data races)',
+        x: 420,
+        y: 170,
+        w: 372,
+        text: 'Detaching sender buffer guarantees a',
+        text2: 'single-owner invariant (zero data races)',
         tone: 'ok',
         revealAtStep: 2,
       },
@@ -184,9 +187,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     inspectorLine:
       'worker.postMessage(buf, [buf]); // main buf.byteLength === 0; worker onmessage: e.data.byteLength === 67108864',
     stepSummaries: [
-      'Inspect the initial state: Main UI Thread holds a 64 MiB ArrayBuffer in V8 Isolate #1. Predict what postMessage(buf, [buf]) does to serialization cost and sender ownership.',
+      'Inspect the initial state: Main UI Thread holds a 64 MiB ArrayBuffer (raw binary byte buffer) in V8 Isolate #1 (private JS heap) while owning the Document Object Model (DOM). Predict what postMessage(buf, [buf]) does to serialization cost and Random Access Memory (RAM).',
       'Observe the Transferable handoff: The browser detaches the backing store descriptor from Main (setting buf.byteLength = 0) and moves sole ownership to the Dedicated Web Worker without copying bytes.',
-      'Explain: Transferable preserves single-writer memory safety (unlike SharedArrayBuffer) while avoiding the ~45 ms Structured Clone pause and doubled 128 MiB Random Access Memory (RAM) spike.',
+      'Explain: Transferable preserves single-writer memory safety (unlike SharedArrayBuffer) while avoiding the ~45 ms Structured Clone pause and doubled 128 MiB RAM spike.',
     ],
   },
 
@@ -196,7 +199,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Service Worker Intercepts GET /api/feed.json Under Stale-While-Revalidate (SWR)',
     badgeText: 'FetchEvent · SWR',
     questionStem:
-      'Predict: Cache holds v1 (5 ms read) and Origin holds v2 (180 ms RTT). Under Stale-While-Revalidate (SWR), what does this navigation get immediately and when is v2 cached?',
+      'Predict: Cache holds v1 (5 ms read) and Origin holds v2 (180 ms Round-Trip Time, RTT). Under Stale-While-Revalidate (SWR), what does this navigation get immediately and when is v2 cached?',
     options: [
       { id: 'wait-v2', label: 'Waits 180 ms for Origin and returns v2 immediately' },
       { id: 'serve-v1-bg-v2', label: 'Returns cached v1 in ~5 ms; background waitUntil() writes v2 for next load' },
@@ -206,44 +209,44 @@ const PRESETS: Record<PresetId, LabPreset> = {
     actors: [
       {
         id: 'tab',
-        x: 34,
+        x: 28,
         y: 54,
-        w: 205,
+        w: 198,
         h: 102,
         title: 'Controlled Page Tab',
         subtitle: 'fetch("/api/feed.json")',
-        stateAtStep: ['Awaiting /api/feed.json', 'Receives v1 at t = 5 ms!', 'TTFB ~5 ms (Next load = v2)'],
+        stateAtStep: ['Awaiting /api/feed.json', 'Gets v1 at t = 5 ms!', 'TTFB ~5 ms (Next = v2)'],
         toneAtStep: ['accent', 'ok', 'ok'],
       },
       {
         id: 'sw',
-        x: 292,
+        x: 300,
         y: 54,
-        w: 236,
+        w: 220,
         h: 102,
         title: 'Service Worker + Cache API',
         subtitle: 'Cache Storage: ETag "v1"',
-        stateAtStep: ['Cache hit: v1 ready (~5 ms)', 'respondWith(v1) + fetch(req)', 'waitUntil(): cache.put(v2)'],
+        stateAtStep: ['Cache hit: v1 (~5 ms)', 'respondWith(v1) + fetch', 'waitUntil: cache.put(v2)'],
         toneAtStep: ['teal', 'purple', 'ok'],
       },
       {
         id: 'origin',
-        x: 580,
+        x: 594,
         y: 54,
-        w: 206,
+        w: 198,
         h: 102,
         title: 'Origin Server (HTTPS)',
-        subtitle: 'Latest payload: ETag "v2"',
-        stateAtStep: ['Network RTT: 180 ms', 'Revalidation in flight...', '200 OK (v2) at t = 185 ms'],
+        subtitle: 'Latest: ETag "v2"',
+        stateAtStep: ['Network RTT: 180 ms', 'Revalidation in flight', '200 OK (v2) at 185 ms'],
         toneAtStep: ['warn', 'warn', 'accent'],
       },
     ],
     arrows: [
       {
         id: 'sw-hit',
-        x1: 292,
+        x1: 300,
         y1: 88,
-        x2: 239,
+        x2: 226,
         y2: 88,
         label: 'v1 (5 ms)',
         tone: 'ok',
@@ -252,9 +255,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'sw-reval',
-        x1: 528,
+        x1: 520,
         y1: 88,
-        x2: 580,
+        x2: 594,
         y2: 88,
         label: 'bg fetch',
         tone: 'purple',
@@ -264,9 +267,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'sw-put',
-        x1: 580,
+        x1: 594,
         y1: 126,
-        x2: 528,
+        x2: 520,
         y2: 126,
         label: 'v2 (185 ms)',
         tone: 'accent',
@@ -277,19 +280,21 @@ const PRESETS: Record<PresetId, LabPreset> = {
     pills: [
       {
         id: 'pill-waituntil',
-        x: 34,
-        y: 174,
-        w: 390,
-        text: 'event.waitUntil() keeps Service Worker alive until cache.put(v2) resolves',
+        x: 28,
+        y: 170,
+        w: 372,
+        text: 'event.waitUntil() keeps SW alive until',
+        text2: 'cache.put(v2) finishes in background',
         tone: 'purple',
         revealAtStep: 2,
       },
       {
         id: 'pill-nf',
-        x: 444,
-        y: 174,
-        w: 342,
-        text: 'Compare: Network-First waits 180 ms (uses v1 only if offline)',
+        x: 420,
+        y: 170,
+        w: 372,
+        text: 'Contrast: Network-First waits 180 ms',
+        text2: 'for Origin (uses v1 only when offline)',
         tone: 'warn',
         revealAtStep: 2,
       },
@@ -302,7 +307,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     inspectorLine:
       'event.respondWith(cached || networkFetch); event.waitUntil(networkFetch.then(r => cache.put(req, r.clone())));',
     stepSummaries: [
-      'Inspect the Service Worker (SW) cache: /api/feed.json has stale ETag "v1" locally while Origin holds "v2" across a 180 ms round-trip. Predict what SWR returns now.',
+      'Inspect the Service Worker (SW) cache: /api/feed.json holds stale Entity Tag (ETag) "v1" locally while Origin holds "v2" across a 180 ms Round-Trip Time (RTT). Predict the immediate Time to First Byte (TTFB) under Stale-While-Revalidate (SWR).',
       'Observe SWR execution: respondWith() immediately resolves from Cache Storage with v1 (~5 ms) while kicking off a concurrent background fetch() to Origin.',
       'Explain: event.waitUntil() prevents the browser from terminating the idle Service Worker before the 185 ms network response arrives and updates Cache Storage to v2 for future loads.',
     ],
@@ -311,7 +316,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
   'coop-coep-sab': {
     id: 'coop-coep-sab',
     shortLabel: '3. COOP / COEP Isolation',
-    title: 'Cross-Origin Isolation Gate for SharedArrayBuffer & High-Resolution Timers',
+    title: 'Cross-Origin Isolation (COI) Gate for SharedArrayBuffer (SAB) & High-Resolution Timers',
     badgeText: 'COOP + COEP + CORP',
     questionStem:
       'Predict: Top document sends COOP: same-origin + COEP: require-corp, while a 3rd-party CDN image omits CORP & CORS headers. What happens to the image and SharedArrayBuffer?',
@@ -327,44 +332,44 @@ const PRESETS: Record<PresetId, LabPreset> = {
     actors: [
       {
         id: 'doc',
-        x: 34,
+        x: 28,
         y: 54,
-        w: 220,
+        w: 206,
         h: 102,
         title: 'Top Document (app.example)',
-        subtitle: 'COOP: same-origin | COEP: require-corp',
-        stateAtStep: ['crossOriginIsolated: ?', 'crossOriginIsolated = true', 'SAB + 5 µs timers UNLOCKED'],
+        subtitle: 'COOP: same-origin + COEP',
+        stateAtStep: ['COEP: require-corp set', 'crossOriginIsolated = true', 'SAB + 5 µs timer ON'],
         toneAtStep: ['accent', 'ok', 'ok'],
       },
       {
         id: 'gate',
-        x: 300,
+        x: 304,
         y: 54,
-        w: 220,
+        w: 212,
         h: 102,
         title: 'Browser Process Boundary',
-        subtitle: 'Spectre Process Isolation Gate',
-        stateAtStep: ['Checks opener & subresources', 'Severed popups; enforces CORP', 'Zero un-opted-in cross bytes'],
+        subtitle: 'Spectre Isolation Gate',
+        stateAtStep: ['Checks opener & assets', 'Enforces CORP on assets', 'No leaked cross bytes'],
         toneAtStep: ['purple', 'warn', 'ok'],
       },
       {
         id: 'cdn',
-        x: 566,
+        x: 586,
         y: 54,
-        w: 220,
+        w: 206,
         h: 102,
         title: '3rd-Party CDN (cdn.other)',
-        subtitle: 'avatar.png (no CORP / no CORS)',
-        stateAtStep: ['Subresource request pending', 'BLOCKED by COEP policy!', 'Fix: CORP: cross-origin / CORS'],
+        subtitle: 'avatar.png (no CORP/CORS)',
+        stateAtStep: ['Image request pending', 'BLOCKED by COEP!', 'Fix: CORP or CORS header'],
         toneAtStep: ['teal', 'danger', 'warn'],
       },
     ],
     arrows: [
       {
         id: 'coep-check',
-        x1: 254,
+        x1: 234,
         y1: 94,
-        x2: 300,
+        x2: 304,
         y2: 94,
         label: 'COI ok',
         tone: 'ok',
@@ -373,9 +378,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'corp-block',
-        x1: 566,
+        x1: 586,
         y1: 94,
-        x2: 520,
+        x2: 516,
         y2: 94,
         label: 'BLOCKED',
         tone: 'danger',
@@ -386,19 +391,21 @@ const PRESETS: Record<PresetId, LabPreset> = {
     pills: [
       {
         id: 'pill-spectre',
-        x: 34,
-        y: 174,
-        w: 368,
-        text: 'Why: Blocks un-opted-in pixels from entering process before granting SAB',
+        x: 28,
+        y: 170,
+        w: 372,
+        text: 'Blocks un-opted-in cross-origin bytes',
+        text2: 'from process before unlocking SAB',
         tone: 'danger',
         revealAtStep: 2,
       },
       {
         id: 'pill-fix',
         x: 420,
-        y: 174,
-        w: 366,
-        text: 'Fix: Add Cross-Origin-Resource-Policy: cross-origin or COEP: credentialless',
+        y: 170,
+        w: 372,
+        text: 'Fix: Add CORP: cross-origin on CDN,',
+        text2: 'CORS headers, or COEP: credentialless',
         tone: 'ok',
         revealAtStep: 2,
       },
@@ -411,16 +418,16 @@ const PRESETS: Record<PresetId, LabPreset> = {
     inspectorLine:
       'Cross-Origin-Opener-Policy: same-origin; Cross-Origin-Embedder-Policy: require-corp -> self.crossOriginIsolated === true',
     stepSummaries: [
-      'Inspect the response headers: Top document sets COOP (Cross-Origin-Opener-Policy: same-origin) and COEP (Cross-Origin-Embedder-Policy: require-corp). Third-party CDN image lacks CORP/CORS.',
-      'Observe enforcement: The browser grants crossOriginIsolated = true on the isolated renderer process, but COEP blocks the CDN image because it lacks Cross-Origin-Resource-Policy: cross-origin.',
-      'Explain: Blocking un-opted-in cross-origin subresources prevents Spectre memory-disclosure leaks, making it safe to unlock SharedArrayBuffer (SAB) and microsecond performance.now() timers.',
+      'Inspect the response headers: Top document sets Cross-Origin-Opener-Policy (COOP: same-origin) and Cross-Origin-Embedder-Policy (COEP: require-corp). The third-party CDN image lacks Cross-Origin-Resource-Policy (CORP) and Cross-Origin Resource Sharing (CORS) headers.',
+      'Observe enforcement: The browser grants Cross-Origin Isolation (COI: crossOriginIsolated = true) on the isolated renderer process, while COEP blocks the CDN image because it lacks explicit opt-in.',
+      'Explain: Blocking un-opted-in cross-origin subresources prevents Spectre side-channel memory leaks, making it safe to unlock SharedArrayBuffer (SAB) and microsecond performance.now() timers.',
     ],
   },
 
   'csp-strict-dynamic-tt': {
     id: 'csp-strict-dynamic-tt',
     shortLabel: '4. CSP strict-dynamic + TT',
-    title: "CSP Nonce + 'strict-dynamic' With Trusted Types DOM XSS Sink Enforcement",
+    title: "CSP (Content Security Policy) Nonce + 'strict-dynamic' With Trusted Types DOM XSS Sinks",
     badgeText: 'CSP Level 3 + Trusted Types',
     questionStem:
       "Predict: Policy is script-src 'nonce-k9x' 'strict-dynamic'; require-trusted-types-for 'script'. Nonced app.js appends <script src='plugin.js'> (no nonce), and XSS sets el.innerHTML = str.",
@@ -436,44 +443,44 @@ const PRESETS: Record<PresetId, LabPreset> = {
     actors: [
       {
         id: 'nonced',
-        x: 34,
+        x: 28,
         y: 54,
-        w: 220,
+        w: 204,
         h: 102,
         title: '<script nonce="k9x">',
-        subtitle: 'Cryptographic Per-Response Root',
-        stateAtStep: ['Trusted root (nonce matches)', 'Creates child <script src=...>', 'Transitively trusts plugin.js'],
+        subtitle: 'Per-Response Root Script',
+        stateAtStep: ['Trusted root (nonce ok)', 'Appends <script src=...>', 'Trusts plugin.js'],
         toneAtStep: ['ok', 'ok', 'ok'],
       },
       {
         id: 'csp',
-        x: 298,
+        x: 304,
         y: 54,
-        w: 224,
+        w: 212,
         h: 102,
         title: 'CSP + Trusted Types Gate',
-        subtitle: "'strict-dynamic' & sink check",
-        stateAtStep: ['Enforcing script & DOM sinks', 'Propagates trust to child script', 'Rejects raw string at innerHTML!'],
+        subtitle: "'strict-dynamic' + TT gate",
+        stateAtStep: ['Guards scripts & sinks', 'Trusts child plugin.js', 'Blocks raw innerHTML str!'],
         toneAtStep: ['purple', 'accent', 'danger'],
       },
       {
         id: 'sink',
-        x: 566,
+        x: 588,
         y: 54,
-        w: 220,
+        w: 204,
         h: 102,
         title: 'DOM Sink (el.innerHTML)',
-        subtitle: 'Input: "<img src=x onerror=...>"',
-        stateAtStep: ['Raw string assignment pending', 'TypeError BEFORE HTML parse!', 'Requires TrustedHTML policy'],
+        subtitle: '"<img src=x onerror=...>"',
+        stateAtStep: ['Raw string incoming', 'Throws TypeError!', 'Needs TrustedHTML obj'],
         toneAtStep: ['warn', 'danger', 'ok'],
       },
     ],
     arrows: [
       {
         id: 'csp-prop',
-        x1: 254,
+        x1: 232,
         y1: 94,
-        x2: 298,
+        x2: 304,
         y2: 94,
         label: 'Allow child',
         tone: 'ok',
@@ -482,9 +489,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
       {
         id: 'tt-block',
-        x1: 566,
+        x1: 588,
         y1: 94,
-        x2: 522,
+        x2: 516,
         y2: 94,
         label: 'TypeError',
         tone: 'danger',
@@ -495,19 +502,21 @@ const PRESETS: Record<PresetId, LabPreset> = {
     pills: [
       {
         id: 'pill-sd',
-        x: 34,
-        y: 174,
-        w: 368,
-        text: "'strict-dynamic' trusts scripts loaded by nonced roots without host allowlists",
+        x: 28,
+        y: 170,
+        w: 372,
+        text: "'strict-dynamic' trusts child scripts",
+        text2: 'loaded by nonced roots (no allowlist)',
         tone: 'ok',
         revealAtStep: 2,
       },
       {
         id: 'pill-tt',
         x: 420,
-        y: 174,
-        w: 366,
-        text: 'Trusted Types stops DOM XSS sinks unless minted by createPolicy()',
+        y: 170,
+        w: 372,
+        text: 'Trusted Types blocks raw DOM XSS sinks',
+        text2: 'unless minted via createPolicy()',
         tone: 'purple',
         revealAtStep: 2,
       },
@@ -520,9 +529,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     inspectorLine:
       "Content-Security-Policy: script-src 'nonce-k9x' 'strict-dynamic'; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'",
     stepSummaries: [
-      "Inspect the dual policy: Content Security Policy (CSP) uses 'nonce-k9x' + 'strict-dynamic', while Trusted Types enforces require-trusted-types-for 'script' on Document Object Model (DOM) sinks.",
+      "Inspect the dual policy: Content Security Policy (CSP) uses 'nonce-k9x' + 'strict-dynamic', while Trusted Types enforces require-trusted-types-for 'script' on Document Object Model (DOM) Cross-Site Scripting (XSS) sinks.",
       "Observe both checks: The nonced script dynamically appends plugin.js (trusted via 'strict-dynamic' propagation), whereas raw string assignment to el.innerHTML throws a TypeError immediately.",
-      "Explain: 'strict-dynamic' solves third-party loader ergonomics without brittle CDN allowlists, while Trusted Types closes DOM Cross-Site Scripting (XSS) sinks that script-src alone cannot intercept.",
+      "Explain: 'strict-dynamic' solves third-party loader ergonomics without brittle CDN allowlists, while Trusted Types closes DOM XSS sinks that script-src alone cannot intercept.",
     ],
   },
 };
@@ -688,7 +697,7 @@ export function WebWorkerIsolationLab() {
           </div>
 
           <svg
-            viewBox="0 0 820 222"
+            viewBox="0 0 820 226"
             style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
             role="img"
             aria-label={preset.title}
@@ -714,7 +723,7 @@ export function WebWorkerIsolationLab() {
               x="12"
               y="10"
               width="796"
-              height="202"
+              height="206"
               rx="10"
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
@@ -808,7 +817,7 @@ export function WebWorkerIsolationLab() {
                     x={midX}
                     y={labelY}
                     textAnchor="middle"
-                    fontSize="9.2"
+                    fontSize="8.8"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                     fill={pal.text}
@@ -819,7 +828,7 @@ export function WebWorkerIsolationLab() {
               );
             })}
 
-            {/* Bottom Annotation Pills (placed cleanly in y=174..198 clear of boxes and outer border) */}
+            {/* Bottom Annotation Pills (placed cleanly in y=170..204 clear of boxes and outer border) */}
             {preset.pills.map((pill) => {
               if (step < pill.revealAtStep) return null;
               const pal = TONE_VARS[pill.tone];
@@ -829,23 +838,50 @@ export function WebWorkerIsolationLab() {
                     x={pill.x}
                     y={pill.y}
                     width={pill.w}
-                    height={24}
+                    height={pill.text2 ? 34 : 24}
                     rx="5"
                     fill={pal.fill}
                     stroke={pal.stroke}
                     strokeWidth="1.2"
                   />
-                  <text
-                    x={pill.x + pill.w / 2}
-                    y={pill.y + 15.5}
-                    textAnchor="middle"
-                    fontSize="9.2"
-                    fontWeight="700"
-                    fontFamily="var(--font-mono)"
-                    fill={pal.text}
-                  >
-                    {pill.text}
-                  </text>
+                  {pill.text2 ? (
+                    <>
+                      <text
+                        x={pill.x + pill.w / 2}
+                        y={pill.y + 13.5}
+                        textAnchor="middle"
+                        fontSize="8.8"
+                        fontWeight="700"
+                        fontFamily="var(--font-mono)"
+                        fill={pal.text}
+                      >
+                        {pill.text}
+                      </text>
+                      <text
+                        x={pill.x + pill.w / 2}
+                        y={pill.y + 26}
+                        textAnchor="middle"
+                        fontSize="8.8"
+                        fontWeight="700"
+                        fontFamily="var(--font-mono)"
+                        fill={pal.text}
+                      >
+                        {pill.text2}
+                      </text>
+                    </>
+                  ) : (
+                    <text
+                      x={pill.x + pill.w / 2}
+                      y={pill.y + 15.5}
+                      textAnchor="middle"
+                      fontSize="8.8"
+                      fontWeight="700"
+                      fontFamily="var(--font-mono)"
+                      fill={pal.text}
+                    >
+                      {pill.text}
+                    </text>
+                  )}
                 </g>
               );
             })}

@@ -90,11 +90,11 @@ function CoverageSubsumptionSvg() {
       </text>
 
       {/* False (implicit else) edge */}
-      <path d="M 668 96 Q 730 132 668 168" fill="none" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 3" markerEnd="url(#cov-arr-warn)" />
-      <text x="734" y="130" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <path d="M 668 96 Q 716 132 668 168" fill="none" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 3" markerEnd="url(#cov-arr-warn)" />
+      <text x="706" y="130" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         False (0 hits!)
       </text>
-      <text x="734" y="143" fontSize="8.5" fill="var(--danger)">
+      <text x="706" y="143" fontSize="8.5" fill="var(--danger)">
         role undefined!
       </text>
 
@@ -318,6 +318,66 @@ export const coverageAndMutationTestingTopic: Topic = {
               year: 1994,
             },
           ],
+        },
+        {
+          id: 'coverage-trap-worked-example',
+          title: 'Worked Trace: Why 100% Line & Branch Coverage Misses Compound Boolean Bugs',
+          subtitle: 'Hand-tracing how two tests cover every line and branch while hiding an inverted or-vs-and fault',
+          tag: 'Mechanism · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'Because Branch coverage only checks whether an entire expression evaluates to True once and False once, flipping all conditions together leaves swapped operators (and vs or) completely invisible.',
+          visual: (
+            <CodeWalkthrough
+              title="100% Branch & Condition Coverage Missing a Wrong Boolean Operator"
+              filename="access_guard.py"
+              language="python"
+              code={`def can_approve(is_admin: bool, is_owner: bool, is_suspended: bool) -> bool:
+    # BUG: wrote "and" instead of "or" between is_admin and is_owner!
+    return (is_admin and is_owner) and (not is_suspended)
+
+# Branch-covering suite (100% Line, 100% Branch, 100% Condition!):
+assert can_approve(True,  True,  False) is True   # T1: all good
+assert can_approve(False, False, True)  is False  # T2: all bad
+
+# MC/DC independence pair for is_owner exposes the bug immediately:
+assert can_approve(True,  False, False) is True   # FAILS (returns False)!`}
+              steps={[
+                {
+                  title: '1. The Hidden Compound Fault',
+                  lines: [2, 3],
+                  tag: 'Fault',
+                  explanation:
+                    'The spec says an admin OR an owner (when not suspended) can approve. Writing `(is_admin and is_owner)` blocks admins who do not own the resource.',
+                },
+                {
+                  title: '2. Why T1 + T2 Fool Line, Branch & Condition Metrics',
+                  lines: [6, 7],
+                  tag: '100% Branch Trap',
+                  explanation:
+                    'T1 returns True and T2 returns False (100% Line and 100% Branch!). Every individual flag also took both True and False (100% Condition!), yet all three flags flipped together so `and` vs `or` agreed on both tests!',
+                },
+                {
+                  title: '3. Isolating One Condition Fixes the Blind Spot',
+                  lines: [10],
+                  tag: 'MC/DC Catch',
+                  explanation:
+                    'Holding is_owner=False and is_suspended=False while flipping is_admin to True tests whether is_admin alone can flip the decision—immediately failing on the buggy `and`!',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Trace <code>T1</code> and <code>T2</code> on lines 6–7 carefully. If your CI dashboard reports{' '}
+                <strong>100% Line Coverage</strong> and <strong>100% Branch Coverage</strong>, you might assume{' '}
+                <code>can_approve</code> is thoroughly verified—yet an admin cannot approve any non-owned record! The
+                next slide derives how <strong>MC/DC</strong> catches every such fault in just{' '}
+                <MathFormula tex="N + 1" /> tests.
+              </p>
+            </>
+          ),
         },
         {
           id: 'mcdc-independence-pairs',

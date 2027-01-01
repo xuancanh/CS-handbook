@@ -84,7 +84,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 0,
         end: 18,
         label: '400 GET /feed (STALE HIT 14ms)',
-        shortLabel: '14ms HIT',
+        shortLabel: '14ms',
         tone: 'ok',
         revealAtStep: 0,
       },
@@ -94,7 +94,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 14,
         end: 44,
         label: '4 POPs emit bg revalidate',
-        shortLabel: '4 POPs',
+        shortLabel: '4 POP',
         tone: 'accent',
         revealAtStep: 1,
       },
@@ -315,8 +315,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '3. Streaming SSR + Hydration',
     title: 'Streaming Server-Side Rendering (20ms Shell + 420ms Slow DB) vs. User Tap at t = 180ms',
     axisUnit: 'ms',
-    maxTime: 480,
-    ticks: [0, 80, 160, 240, 320, 400, 480],
+    maxTime: 500,
+    ticks: [0, 100, 200, 300, 400, 500],
     lanes: ['HTML Stream', 'Slow <Feed /> DB', 'Main Thread Hydrate'],
     spans: [
       {
@@ -325,7 +325,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 0,
         end: 25,
         label: 'Chunk 1: Shell + <NavMenu> + Fallback',
-        shortLabel: 'Shell 25ms',
+        shortLabel: 'Shell',
         tone: 'ok',
         revealAtStep: 0,
       },
@@ -345,7 +345,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         start: 60,
         end: 105,
         label: 'Shell Hydrated',
-        shortLabel: 'Shell JS',
+        shortLabel: 'Shell',
         tone: 'accent',
         revealAtStep: 1,
       },
@@ -373,7 +373,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         id: 'st-feed-hyd',
         lane: 2,
         start: 455,
-        end: 480,
+        end: 495,
         label: 'Feed',
         shortLabel: 'Feed',
         tone: 'ok',
@@ -534,8 +534,9 @@ export function HttpCacheHydrationLab() {
   );
 
   const svgW = 820;
-  const labelW = 132;
-  const trackRight = 798;
+  const labelRectW = 142;
+  const labelW = 158;
+  const trackRight = 800;
   const trackW = trackRight - labelW;
   const topPad = 36;
   const rowH = 48;
@@ -717,17 +718,17 @@ export function HttpCacheHydrationLab() {
                   <rect
                     x="8"
                     y={yMid - 13}
-                    width="114"
+                    width={labelRectW}
                     height="26"
                     rx="5"
                     fill="var(--bg-subtle)"
                     stroke="var(--border-strong)"
                   />
                   <text
-                    x="65"
+                    x={8 + labelRectW / 2}
                     y={yMid + 4}
                     textAnchor="middle"
-                    fontSize="9.6"
+                    fontSize="9.2"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                     fill="var(--text)"
@@ -742,15 +743,18 @@ export function HttpCacheHydrationLab() {
             {preset.spans.map((sp) => {
               if (step < sp.revealAtStep) return null;
               const x = timeToX(sp.start);
-              const w = Math.max(24, timeToX(sp.end) - x);
+              const rawW = timeToX(sp.end) - x;
               const y = topPad + sp.lane * rowH + 10;
               const palette = TONE_VARS[sp.tone];
-              const useLong = w >= sp.label.length * 6.5 + 14;
+              const useLong = rawW >= sp.label.length * 6.3 + 16;
               const textToShow = useLong ? sp.label : (sp.shortLabel ?? sp.label);
+              const minRequiredW = Math.ceil(textToShow.length * 5.8 + 16);
+              const w = Math.max(28, rawW, minRequiredW);
+              const clampedSpanX = Math.min(x, trackRight - w);
               return (
                 <g key={sp.id} className="ch3-anim-target">
                   <rect
-                    x={x}
+                    x={clampedSpanX}
                     y={y}
                     width={w}
                     height={28}
@@ -760,10 +764,10 @@ export function HttpCacheHydrationLab() {
                     strokeWidth="1.6"
                   />
                   <text
-                    x={x + w / 2}
+                    x={clampedSpanX + w / 2}
                     y={y + 18}
                     textAnchor="middle"
-                    fontSize="9.8"
+                    fontSize="9.4"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                     fill="var(--text)"
@@ -779,7 +783,7 @@ export function HttpCacheHydrationLab() {
               if (step < m.revealAtStep) return null;
               const x = timeToX(m.time);
               const palette = TONE_VARS[m.tone];
-              const pillW = 148;
+              const pillW = Math.max(116, Math.ceil(m.label.length * 5.8 + 22));
               const clampedX = Math.max(labelW + pillW / 2 + 4, Math.min(trackRight - pillW / 2 - 4, x));
               return (
                 <g key={`mk-${idx}`} className="ch3-anim-target">

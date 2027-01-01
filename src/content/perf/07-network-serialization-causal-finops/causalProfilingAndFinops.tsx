@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
 } from '@/primitives';
 import { CausalProfilingFinopsLab } from './labs/CausalProfilingFinopsLab';
@@ -35,11 +36,11 @@ function HotVsCausalCriticalPathSvg() {
       <text x="344" y="100" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         B (21%)
       </text>
-      <text x="213" y="136" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Engineer spends 2 weeks optimizing Thread A 2× faster...
+      <text x="213" y="136" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Engineer spends 2 wks optimizing A 2× faster...
       </text>
-      <text x="213" y="156" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        End-to-end throughput lift = +0.4% (0 real gain!)
+      <text x="213" y="156" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        End-to-end throughput lift = +0.4% (wasted!)
       </text>
       <text x="213" y="178" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         Thread A runs asynchronously off the request barrier!
@@ -109,22 +110,37 @@ export const causalProfilingAndFinopsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <HotVsCausalCriticalPathSvg />
-              <Fragment index={1} focusMode="highlight">
+              <div className="lab-grid-2">
                 <Callout kind="invariant" title="Amdahl on Steroids: Concurrency Breaks CPU-Share Intuition">
                   When Thread A processes async audit compression off the request critical path, cutting A’s runtime by
                   50% simply leaves A sleeping longer in its queue—total requests/sec stays flat. Meanwhile, Thread B at
                   only <code>21%</code> CPU gates every barrier commit!
                 </Callout>
-              </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <Callout kind="research" title="What Is a coz Causal Speedup? (Tiny Worked Trace)">
+                    Suppose Thread B takes <code>100 ms</code> on the critical path while async Thread A takes{' '}
+                    <code>40 ms</code>. You cannot make B magically run 20% faster (<code>80 ms</code>) at runtime—so{' '}
+                    <strong>coz</strong> simulates a <strong>virtual speedup</strong> by pausing Thread A for{' '}
+                    <code>20 ms</code> whenever B runs, then subtracting that <code>20 ms</code> injected pause from
+                    total wall time!
+                  </Callout>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Every Staff performance engineer eventually hits this wall: you optimize the #1 widest frame in a CPU
-                flame graph by <code>40%</code>, deploy to canary, and end-to-end P99/throughput moves by{' '}
-                <code>0.0%</code>. That happens whenever the optimized work was parallel slack or off-critical-path
-                background work.
+                Walk through Panels A and B in the diagram above: in <strong>Panel A</strong>, a standard CPU Flame
+                Graph highlights <code>Thread A (audit_compress)</code> at <code>74%</code> of total CPU samples. An
+                engineer optimizes Thread A to run 2× faster—yet end-to-end throughput climbs by only <code>+0.4%</code>{' '}
+                because Thread A runs asynchronously on a side branch!
+              </p>
+              <p>
+                In <strong>Panel B</strong>, <strong>causal profiling (<code>coz</code>)</strong> correlates code speed
+                directly with <code>COZ_PROGRESS</code> throughput heartbeats. It discovers that{' '}
+                <code>Thread B (seq_commit)</code>—despite burning only <code>21%</code> of CPU—gates the request
+                barrier, predicting a <code>+38%</code> end-to-end throughput lift if B runs 2× faster!
               </p>
             </>
           ),
@@ -164,10 +180,18 @@ export const causalProfilingAndFinopsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how subtle and exact this trick is: because <code>coz</code> runs multiple randomized experiments
-                sweeping <code>s</code> from <code>5%</code> to <code>90%</code> across different candidate program
-                locations, it plots a full <em>causal impact curve</em> for every function—predicting your exact return
-                on engineering effort before you write a single optimization patch.
+                Walk through the 3-step virtual-speedup proof with concrete numbers: suppose a job takes{' '}
+                <code>100 ms</code> (critical Thread B = <code>100 ms</code>, parallel Thread A = <code>40 ms</code>).
+                To measure a <code>s = 20%</code> virtual speedup on Thread B, <code>coz</code> pauses Thread A by{' '}
+                <MathFormula tex="\Delta = 0.20 \times 100 = 20\text{ ms}" /> whenever B is sampled, keeping B faster
+                relative to A without changing B’s machine code. Subtracting total injected delay (
+                <MathFormula tex="\Delta_{\text{total}}" />) from wall time yields the exact end-to-end throughput lift
+                as <MathFormula tex="s" /> sweeps from <code>0%</code> to <code>100%</code>.
+              </p>
+              <p>
+                Because <code>coz</code> runs multiple randomized experiments sweeping <code>s</code> across candidate
+                source lines, it plots a full <em>causal impact curve</em> for every function—predicting your exact
+                return on engineering effort before you write a single optimization patch.
               </p>
             </>
           ),
@@ -243,41 +267,48 @@ void worker_loop(Queue *q) {
                 </Callout>
               </Fragment>
               <CheckQuestion
-                scenario="You run `coz` on a 16-thread order-matching engine. Function `parse_tags()` has a flat slope (0.00), `ring_enqueue()` has slope +0.62, and `fast_prefetch()` has a negative slope (-0.28) where virtual speedup actually reduces throughput."
+                scenario="You run coz on a 16-thread order-matching engine. Function parse_tags() has a flat slope (0.00), ring_enqueue() has slope +0.62, and fast_prefetch() has a negative slope (-0.28) where virtual speedup actually reduces throughput."
                 prompt="How should a Staff engineer prioritize engineering work from these three coz curves?"
                 options={[
                   {
                     id: 'a',
-                    label: 'Optimize `parse_tags()` first because flat 0.00 slope means zero overhead',
+                    label: 'Optimize parse_tags() first because flat 0.00 slope means zero overhead',
                     detail: 'A 0.00 slope means optimizing parse_tags() gives 0% global throughput lift.',
                   },
                   {
                     id: 'b',
-                    label: 'Double down on optimizing `fast_prefetch()` because negative slope means it takes too much CPU',
+                    label: 'Double down on optimizing fast_prefetch() because negative slope means it takes too much CPU',
                     detail: 'A negative slope means making it faster worsens contention/throughput.',
                   },
                   {
                     id: 'c',
-                    label: 'Optimize `ring_enqueue()` (+0.62 critical-path leverage), skip `parse_tags()`, and investigate why accelerating `fast_prefetch()` triggers contention (-0.28)',
+                    label: 'Optimize ring_enqueue() (+0.62 critical-path leverage), skip parse_tags(), and investigate why accelerating fast_prefetch() triggers contention (-0.28)',
                     detail: 'Only +0.62 yields direct end-to-end throughput gains; negative slope flags lock/bus contention amplified when the thread runs faster.',
                   },
                   {
                     id: 'd',
-                    label: 'Add more COZ_PROGRESS macros inside `parse_tags()` until its slope turns positive',
+                    label: 'Add more COZ_PROGRESS macros inside parse_tags() until its slope turns positive',
                     detail: 'Moving progress points off real business completions falsifies throughput attribution.',
                   },
                 ]}
                 correctId="c"
-                explanation="`coz` predicts real end-to-end throughput sensitivity: `ring_enqueue()` (+0.62) sits squarely on the critical path (a 50% speedup yields ~31% global throughput lift). `parse_tags()` (0.00) has slack and yields zero lift. A negative slope on `fast_prefetch()` (-0.28) reveals a classic contention anomaly—running that thread faster causes it to hammer a shared lock or cache line harder, slowing peers down (often solved by batching or backing off, not micro-optimizing it)."
+                explanation="coz predicts real end-to-end throughput sensitivity: ring_enqueue() (+0.62) sits squarely on the critical path (a 50% speedup yields ~31% global throughput lift). parse_tags() (0.00) has slack and yields zero lift. A negative slope on fast_prefetch() (-0.28) reveals a classic contention anomaly—running that thread faster causes it to hammer a shared lock or cache line harder, slowing peers down (often solved by batching or backing off, not micro-optimizing it)."
               />
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice a subtle requirement for <code>coz</code>: binaries must include DWARF debug line tables (
-                <code>-g</code> alongside <code>-O2</code>) so <code>coz</code> can map sampled instruction pointers
-                back to source lines without recompiling your entire codebase.
+                Walk through the three <code>coz</code> signatures in the code and question above: a{' '}
+                <strong>positive slope</strong> (<code>+0.62</code>) means every 10% speedup on that line delivers{' '}
+                <code>6.2%</code> faster whole-system throughput; a <strong>flat slope</strong> (<code>0.00</code>)
+                means off-critical-path slack; and a <strong>negative slope</strong> (<code>-0.28</code>) exposes
+                contention where speeding up one thread makes it hammer a shared mutex or cache line harder!
+              </p>
+              <p>
+                Note a practical requirement for <code>coz</code>: compile release binaries with DWARF debug line tables
+                (<code>-g -O2</code>) so <code>coz</code> can map sampled instruction pointers back to source lines
+                without recompiling application logic.
               </p>
             </>
           ),
@@ -334,10 +365,16 @@ void worker_loop(Queue *q) {
           notes: (
             <>
               <p>
-                Notice how FinOps closes the loop with Chapter 1’s M/M/1 knee and Chapter 4’s allocator/GC cliffs: an
-                unsolved GC pause or JSON allocation storm forces SREs to lower autoscaling CPU targets from{' '}
-                <code>65–70%</code> down to <code>30–35%</code>—literally <strong>doubling</strong> fleet compute bills
-                just to buy safety margin against tail spikes!
+                Walk through the three unit-cost equations step by step: <strong>Step 1</strong> converts cloud vCPU
+                hourly price and per-core capacity (<MathFormula tex="\mu_{\text{core}}" />) into dollars per million
+                requests—showing why fixing tail spikes to raise safe utilization <MathFormula tex="\rho_{\text{safe}}" />{' '}
+                from <code>35%</code> to <code>70%</code> literally halves compute bills!
+              </p>
+              <p>
+                <strong>Step 2</strong> shows why chatty cross-AZ JSON often dwarfs CPU spend: at{' '}
+                <code>$0.02/GB</code> round-trip cross-AZ transfer, a <code>36 KiB</code> RPC costs{' '}
+                <code>$0.72/M-req</code>—10× higher than compute! <strong>Step 3</strong> sums compute, RAM, and
+                network so FinOps teams always attack the dominant dollar term first.
               </p>
             </>
           ),
@@ -407,7 +444,7 @@ void worker_loop(Queue *q) {
                     </div>
                   </div>
                   <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Instance Family Right-Sizing
                     </div>
                     <div style={{ fontSize: '0.78rem' }}>
@@ -423,9 +460,13 @@ void worker_loop(Queue *q) {
           notes: (
             <>
               <p>
-                Also watch out for Kubernetes multi-AZ defaults: without <strong>Topology-Aware Routing</strong> (Envoy
-                zone-aware load balancing / Kubernetes <code>trafficDistribution: PreferClose</code>), <code>2/3</code>{' '}
-                of all microservice-to-microservice hops in a 3-AZ cluster cross AZ boundaries unnecessarily!
+                Trace the before-and-after spend chart from top to bottom: before optimization, uncompressed{' '}
+                <code>36 KiB</code> cross-AZ JSON burns <code>$560k/yr</code> on network transfer alone plus{' '}
+                <code>$557k/yr</code> on oversized memory-optimized (<code>r7i</code>) nodes running at{' '}
+                <code>35%</code> utilization. Switching to compact Protobuf + <code>zstd -3</code> +{' '}
+                <strong>Topology-Aware Routing</strong> (Envoy zone-aware balancing / Kubernetes{' '}
+                <code>trafficDistribution: PreferClose</code>, avoiding the default <code>2/3</code> cross-AZ hop rate
+                in 3-AZ clusters) slashes annual spend from <code>$1.12M</code> down to <code>$366k/yr</code>!
               </p>
             </>
           ),
@@ -496,7 +537,7 @@ def check_pr_cost_gate(base: dict, cand: dict, peak_rps: float = 2500.0) -> tupl
                 </Callout>
               </Fragment>
               <CheckQuestion
-                scenario="A microservice runs at 4,000 RPS across 3 AZs (`$0.02/GB` round-trip cross-AZ). A PR changes an internal RPC from compact Protobuf (1.5 KiB) to verbose un-gzipped JSON (17.5 KiB, +16 KiB/req) while CPU time per request only increases by +0.05 ms."
+                scenario="A microservice runs at 4,000 RPS across 3 AZs ($0.02/GB round-trip cross-AZ). A PR changes an internal RPC from compact Protobuf (1.5 KiB) to verbose un-gzipped JSON (17.5 KiB, +16 KiB/req) while CPU time per request only increases by +0.05 ms."
                 prompt="Why would a traditional CPU-only CI gate pass this PR, and what is the approximate annualized cross-AZ transfer cost increase alone (~126B req/yr)?"
                 options={[
                   {
@@ -528,8 +569,15 @@ def check_pr_cost_gate(base: dict, cand: dict, peak_rps: float = 2500.0) -> tupl
           notes: (
             <>
               <p>
-                In practice, pair unit-cost CI checks on synthetic benchmark payloads with weekly production{' '}
-                <code>$/M-req</code> anomaly alerts grouped by Kubernetes namespace and gRPC/HTTP route.
+                Walk through the <code>finops_ci_gate.py</code> script and the worked CheckQuestion arithmetic: lines
+                1–10 convert measured <code>cpu_ms</code>, <code>rss_gb_s</code>, and <code>az_kb</code> directly into{' '}
+                <code>$/M-req</code>, and lines 12–18 fail any Pull Request regressing unit cost by <code>&gt;5%</code>{' '}
+                or <code>&gt;$25k/yr</code>.
+              </p>
+              <p>
+                In the scenario above, <code>+16 KiB/req</code> looks harmless in latency terms (<code>+0.05 ms</code>{' '}
+                CPU), yet multiplied by <code>4,000 RPS × 31.5M s/yr ≈ 126B req/yr</code> adds{' '}
+                <code>~1.92 million GB/yr</code>—costing <code>~$38,450/yr</code> in silent cross-AZ transfer spend!
               </p>
             </>
           ),
@@ -591,21 +639,21 @@ coz run --- ./ingest_pipeline --threads 16`}
                     lines: [1, 2],
                     tag: 'Socket State',
                     explanation:
-                      'Look for `ato` (ACK timeout ~40 ms), small `rcv_space` / `cwnd`, or missing `nodelay` hints on active RPC connections.',
+                      'Look for ato (ACK timeout ~40 ms), small rcv_space / cwnd, or missing nodelay hints on active RPC connections.',
                   },
                   {
                     title: 'Kernel TCP Extension Counters (nstat)',
                     lines: [4, 5],
                     tag: 'TcpExt Counters',
                     explanation:
-                      'Spiking `TcpExtDelayedACKs` or `TcpExtTCPRcvQDrop` (socket buffer overflow) confirms network-layer stalls invisible to CPU/disk USE graphs.',
+                      'Spiking TcpExtDelayedACKs or TcpExtTCPRcvQDrop (socket buffer overflow) confirms network-layer stalls invisible to CPU/disk USE graphs.',
                   },
                   {
                     title: 'Branch Mispredictions & Causal Attribution',
                     lines: [7, 11],
                     tag: 'perf + coz',
                     explanation:
-                      'High `branch-misses` flags scalar JSON/text lexing (fix with simdjson/FlatBuffers), while `coz run` isolates which concurrent thread actually gates system progress.',
+                      'High branch-misses flags scalar JSON/text lexing (fix with simdjson/FlatBuffers), while coz run isolates which concurrent thread actually gates system progress.',
                   },
                 ]}
               />
@@ -622,9 +670,13 @@ coz run --- ./ingest_pipeline --threads 16`}
           notes: (
             <>
               <p>
-                Notice how <code>nstat -az</code> resets delta counters if run with <code>-r</code>, whereas{' '}
-                <code>nstat -az</code> reads cumulative absolute kernel SNMP/MIB values cleanly without mutating shared
-                host counters.
+                Walk through the 4 commands in <code>net_coz_finops_diag.sh</code> sequentially during a live "healthy
+                host, slow RPC" incident: first run <code>ss -tinp</code> to inspect live socket{' '}
+                <code>ato</code> (ACK timeout) and receive window; second run <code>nstat -az</code> (note that{' '}
+                <code>-az</code> reads cumulative absolute kernel SNMP/MIB values without resetting shared host counters)
+                to catch silent <code>TcpExtDelayedACKs</code> and buffer drops; third run <code>perf stat</code> to
+                spot branch-misprediction storms in scalar JSON parsers; and fourth run <code>coz run</code> to isolate
+                critical-path threads.
               </p>
             </>
           ),
@@ -702,15 +754,24 @@ coz run --- ./ingest_pipeline --threads 16`}
                 },
               ]}
               correctId="d"
-              explanation="Every clue maps to a distinct Chapter 5 mechanism: (1) split writes without `TCP_NODELAY` hit Linux’s 40 ms Delayed-ACK timer (`TCP_NODELAY=1 + writev()` fixes it permanently); (2) `coz` proves the 19% CPU commit thread (+0.55 slope) is the true critical path rather than the 68% async audit thread; and (3) switching 24 KiB uncompressed cross-AZ JSON to Protobuf/FlatBuffers + `zstd` with AZ-local routing slashes both GC CPU and `$0.02/GB` cross-AZ spend."
+              explanation="Every clue maps to a distinct Chapter 5 mechanism: (1) split writes without TCP_NODELAY hit Linux’s 40 ms Delayed-ACK timer (TCP_NODELAY=1 + writev() fixes it permanently); (2) coz proves the 19% CPU commit thread (+0.55 slope) is the true critical path rather than the 68% async audit thread; and (3) switching 24 KiB uncompressed cross-AZ JSON to Protobuf/FlatBuffers + zstd with AZ-local routing slashes both GC CPU and $0.02/GB cross-AZ spend."
             />
           ),
           notes: (
-            <p>
-              With Chapter 5 complete, you now bridge single-node mechanics (Ch 1–4) with network sockets, wire
-              serialization, causal critical-path profiling, and FinOps unit economics—preparing directly for Chapter 6
-              (Microbenchmarks &amp; Backpressure) and Chapter 7 (Fleet Load Testing &amp; Continuous Profiling).
-            </p>
+            <>
+              <p>
+                <strong>Walk through all three clues together:</strong> (1) split header+body writes without{' '}
+                <code>TCP_NODELAY</code> trigger the 40 ms Delayed-ACK timer (ruling out <code>MSG_ZEROCOPY</code> on 8 B
+                headers and one-shot <code>TCP_QUICKACK</code>); (2) <code>coz</code> slope <code>+0.55</code> proves
+                the 19% CPU commit thread is the critical barrier; and (3) compressing Protobuf/FlatBuffers with
+                AZ-local routing eliminates both JSON GC churn and cross-AZ network spend.
+              </p>
+              <p>
+                With Chapter 5 complete, you now bridge single-node mechanics (Ch 1–4) with network sockets, wire
+                serialization, causal critical-path profiling, and FinOps unit economics—preparing directly for Chapter 6
+                (Microbenchmarks &amp; Backpressure) and Chapter 7 (Fleet Load Testing &amp; Continuous Profiling).
+              </p>
+            </>
           ),
         },
       ],

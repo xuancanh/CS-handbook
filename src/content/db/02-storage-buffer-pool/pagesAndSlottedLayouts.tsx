@@ -76,22 +76,22 @@ function FixedSizePagesAndHeapSvg() {
       </text>
 
       {/* Root node */}
-      <rect x="556" y="62" width="82" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="597" y="74" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <rect x="551" y="62" width="92" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="597" y="74" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         max: 8,168 B
       </text>
       {/* Tree branches */}
       <line x1="576" y1="79" x2="500" y2="90" stroke="var(--border-strong)" strokeWidth="1.2" />
-      <line x1="618" y1="79" x2="684" y2="90" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="618" y1="79" x2="686" y2="90" stroke="var(--ok)" strokeWidth="1.8" />
 
       {/* Left internal node (P0, P1) */}
-      <rect x="454" y="90" width="92" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="500" y="102" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="449" y="90" width="102" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="500" y="102" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         P0–1 max: 120 B
       </text>
       {/* Right internal node (P2, P3) */}
-      <rect x="634" y="90" width="104" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="686" y="102" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <rect x="629" y="90" width="114" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="686" y="102" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         P2–3 max: 8,168 B
       </text>
 
@@ -234,22 +234,22 @@ function SlottedPageAnatomySvg() {
         Slot Directory (grows ↓)
       </text>
       {[
-        { id: 'Slot 0', ptr: 'off=7900, len=292', x: 310 },
-        { id: 'Slot 1', ptr: 'off=7500, len=400', x: 470 },
-        { id: 'Slot 2', ptr: 'off=7100, len=400', x: 630 },
+        { id: 'Slot 0', ptr: 'off=7900, len=292', x: 307 },
+        { id: 'Slot 1', ptr: 'off=7500, len=400', x: 468 },
+        { id: 'Slot 2', ptr: 'off=7100, len=400', x: 629 },
       ].map((s, idx) => (
         <g key={s.id}>
           <rect
             x={s.x}
             y="99"
-            width="150"
+            width="154"
             height="18"
             rx="3"
             fill="var(--bg-elevated)"
             stroke={idx === 2 ? 'var(--purple)' : 'var(--accent-border)'}
             strokeWidth={idx === 2 ? 1.6 : 1}
           />
-          <text x={s.x + 75} y="111" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={s.x + 77} y="111" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
             {s.id}: {s.ptr}
           </text>
         </g>
@@ -300,151 +300,131 @@ function SlottedPageAnatomySvg() {
   );
 }
 
-function CompactionWorkedExampleSteps() {
+function CompactionStep1Svg() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.52rem' }}>
-      {/* Top Invariant Banner */}
-      <div
-        className="panel-box"
-        style={{
-          padding: '0.45rem 0.85rem',
-          background: 'var(--ok-soft)',
-          borderColor: 'var(--ok-border)',
-          textAlign: 'center',
-          fontSize: '0.84rem',
-          fontWeight: 700,
-          color: 'var(--ok)',
-        }}
-      >
-        External Secondary Index (e.g., on <code className="mono">name</code>):{' '}
-        <span className="mono">&quot;Charlie&quot; → RID (7, 2)</span> — NEVER UPDATED across Steps 1, 2, or 3!
-      </div>
+    <svg
+      viewBox="0 0 820 68"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Step 1 Initial state with Alice, Bob, and Charlie live on Page 7"
+    >
+      <rect x="6" y="3" width="808" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--accent)">
+        Step 1 · Initial State (3 Live Rows on Page 7)
+      </text>
+      <rect x="20" y="29" width="168" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="104" y="47" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        S0:7900 | S1:7500 | S2:7100
+      </text>
+      <rect x="194" y="29" width="210" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" strokeDasharray="4 2" />
+      <text x="299" y="47" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Free Space (7,064 B)
+      </text>
+      <rect x="410" y="29" width="126" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="473" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        Charlie @7100
+      </text>
+      <rect x="540" y="29" width="126" height="28" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="603" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)">
+        Bob @7500
+      </text>
+      <rect x="670" y="29" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="734" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
+        Alice @7900
+      </text>
+    </svg>
+  );
+}
 
-      {/* Step 1 */}
-      <Fragment index={1} focusMode="highlight">
-        <svg
-          viewBox="0 0 820 68"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="Step 1 Initial state with Alice, Bob, and Charlie live on Page 7"
-        >
-          <rect x="6" y="3" width="808" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-          <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--accent)">
-            Step 1 · Initial State (3 Live Rows on Page 7)
-          </text>
-          <rect x="20" y="29" width="154" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="97" y="47" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-            S0:7900 | S1:7500 | S2:7100
-          </text>
-          <rect x="180" y="29" width="224" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" strokeDasharray="4 2" />
-          <text x="292" y="47" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
-            Free Space (7,064 B)
-          </text>
-          <rect x="410" y="29" width="126" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-          <text x="473" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
-            Charlie @7100
-          </text>
-          <rect x="540" y="29" width="126" height="28" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-          <text x="603" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)">
-            Bob @7500
-          </text>
-          <rect x="670" y="29" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="734" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
-            Alice @7900
-          </text>
-        </svg>
-      </Fragment>
+function CompactionStep2Svg() {
+  return (
+    <svg
+      viewBox="0 0 820 68"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Step 2 Delete Bob leaving Slot 1 as a DEAD tombstone and a 400 B fragmented hole"
+    >
+      <rect x="6" y="3" width="808" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--danger)">
+        Step 2 · DELETE Bob → Slot 1 becomes DEAD Tombstone, leaving a 400 B Fragmented Hole
+      </text>
+      <rect x="20" y="29" width="168" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="104" y="47" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        S0:7900 | S1:DEAD | S2:7100
+      </text>
+      <rect x="194" y="29" width="210" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" strokeDasharray="4 2" />
+      <text x="299" y="47" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Contiguous Free (7,064 B)
+      </text>
+      <rect x="410" y="29" width="126" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="473" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        Charlie @7100
+      </text>
+      <rect x="540" y="29" width="126" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="4 2" />
+      <text x="603" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
+        DEAD HOLE (400 B)
+      </text>
+      <rect x="670" y="29" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="734" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
+        Alice @7900
+      </text>
+    </svg>
+  );
+}
 
-      {/* Step 2 */}
-      <Fragment index={2} focusMode="highlight">
-        <svg
-          viewBox="0 0 820 68"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="Step 2 Delete Bob leaving Slot 1 as a DEAD tombstone and a 400 B fragmented hole"
-        >
-          <rect x="6" y="3" width="808" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-          <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--danger)">
-            Step 2 · DELETE Bob → Slot 1 becomes DEAD Tombstone, leaving a 400 B Fragmented Hole
-          </text>
-          <rect x="20" y="29" width="154" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="97" y="47" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-            S0:7900 | S1:DEAD | S2:7100
-          </text>
-          <rect x="180" y="29" width="224" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" strokeDasharray="4 2" />
-          <text x="292" y="47" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
-            Contiguous Free (7,064 B)
-          </text>
-          <rect x="410" y="29" width="126" height="28" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-          <text x="473" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
-            Charlie @7100
-          </text>
-          <rect x="540" y="29" width="126" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="4 2" />
-          <text x="603" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
-            DEAD HOLE (400 B)
-          </text>
-          <rect x="670" y="29" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="734" y="47" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
-            Alice @7900
-          </text>
-        </svg>
-      </Fragment>
-
-      {/* Step 3 */}
-      <Fragment index={3} focusMode="highlight">
-        <svg
-          viewBox="0 0 820 74"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-          role="img"
-          aria-label="Step 3 Compact Page sliding Charlie right to offset 7500 while updating only Slot 2 offset and keeping RID (7, 2) unchanged"
-        >
-          <defs>
-            <marker id="cmpArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-            </marker>
-          </defs>
-          <rect x="6" y="3" width="808" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-          <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--ok)">
-            Step 3 · Compact Page → Charlie slides right to @7500; ONLY S2.offset updates! RID stays (7, 2)
-          </text>
-          <rect x="20" y="31" width="154" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-          <text x="97" y="49" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-            S0:7900 | S1:DEAD | S2:7500
-          </text>
-          <rect x="180" y="31" width="232" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeDasharray="4 2" />
-          <text x="296" y="49" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--ok)">
-            Reclaimed Free: 7,464 B (+400 B!)
-          </text>
-          {/* Clean inline slide indicator from old @7100 slot to new @7500 slot */}
-          <rect x="418" y="31" width="114" height="28" rx="4" fill="none" stroke="var(--ok)" strokeDasharray="3 2" opacity="0.7" />
-          <line x1="432" y1="45" x2="534" y2="45" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#cmpArrow)" />
-          <text x="475" y="41" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--ok)">
-            slides right
-          </text>
-          <rect x="540" y="31" width="126" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-          <text x="603" y="49" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
-            Charlie @7500
-          </text>
-          <rect x="670" y="31" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="734" y="49" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
-            Alice @7900
-          </text>
-        </svg>
-      </Fragment>
-    </div>
+function CompactionStep3Svg() {
+  return (
+    <svg
+      viewBox="0 0 820 74"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="Step 3 Compact Page sliding Charlie right to offset 7500 while updating only Slot 2 offset and keeping RID (7, 2) unchanged"
+    >
+      <defs>
+        <marker id="cmpArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+      <rect x="6" y="3" width="808" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="20" y="21" fontSize="10" fontWeight="700" fill="var(--ok)">
+        Step 3 · Compact Page → Charlie slides right to @7500; ONLY S2.offset updates! RID stays (7, 2)
+      </text>
+      <rect x="20" y="31" width="168" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="104" y="49" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        S0:7900 | S1:DEAD | S2:7500
+      </text>
+      <rect x="194" y="31" width="218" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeDasharray="4 2" />
+      <text x="303" y="49" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
+        Reclaimed Free: 7,464 B (+400 B!)
+      </text>
+      {/* Clean inline slide indicator from old @7100 slot to new @7500 slot */}
+      <rect x="418" y="31" width="114" height="28" rx="4" fill="none" stroke="var(--ok)" strokeDasharray="3 2" opacity="0.7" />
+      <line x1="432" y1="45" x2="534" y2="45" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#cmpArrow)" />
+      <text x="475" y="41" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--ok)">
+        slides right
+      </text>
+      <rect x="540" y="31" width="126" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="603" y="49" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        Charlie @7500
+      </text>
+      <rect x="670" y="31" width="128" height="28" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="734" y="49" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
+        Alice @7900
+      </text>
+    </svg>
   );
 }
 
 function UpdateAndTornPageSvg() {
   return (
     <svg
-      viewBox="0 0 820 250"
+      viewBox="0 0 820 270"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Left: Variable-length UPDATE relocation, forwarding pointers, and PostgreSQL HOT update chains. Right: Torn-Page partial write hazard across 4 KiB SSD sectors and Doublewrite / full_page_writes fixes."
     >
       {/* Left Panel: Variable-Length UPDATE Mechanics */}
-      <rect x="14" y="10" width="388" height="230" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="14" y="10" width="388" height="250" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="208" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         Variable-Length UPDATE: When a Row Grows
       </text>
@@ -453,43 +433,46 @@ function UpdateAndTornPageSvg() {
       </text>
 
       {/* Case 1 */}
-      <rect x="28" y="56" width="360" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="40" y="73" fontSize="9.3" fontWeight="700" fill="var(--accent)">
+      <rect x="28" y="56" width="360" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <text x="40" y="74" fontSize="9.3" fontWeight="700" fill="var(--accent)">
         1. In-Page Relocation (Free Space Available)
       </text>
-      <text x="40" y="88" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="40" y="90" fontSize="8.4" fill="var(--text-secondary)">
         Write larger row at upper; update Slot i.offset in place → RID unchanged!
       </text>
-      <text x="40" y="101" fontSize="8.3" fill="var(--text-muted)">
+      <text x="40" y="103" fontSize="8.2" fill="var(--text-muted)">
         Old 120 B spot becomes a hole (reclaimed later by compaction).
       </text>
 
       {/* Case 2 */}
-      <rect x="28" y="114" width="360" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="40" y="131" fontSize="9.3" fontWeight="700" fill="var(--warn)">
+      <rect x="28" y="118" width="360" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="40" y="136" fontSize="9.3" fontWeight="700" fill="var(--warn)">
         2. Page Full → Forwarding Pointer (SQL Server / Oracle)
       </text>
-      <text x="40" y="146" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="40" y="152" fontSize="8.4" fill="var(--text-secondary)">
         Move row to Page 12; leave a tiny stub on Page 7: → (page 12, slot 4).
       </text>
-      <text x="40" y="159" fontSize="8.3" fill="var(--text-muted)">
+      <text x="40" y="165" fontSize="8.2" fill="var(--text-muted)">
         Keeps original RID valid (0 index writes), at the cost of 1 extra page hop.
       </text>
 
       {/* Case 3 */}
-      <rect x="28" y="172" width="360" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="40" y="189" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+      <rect x="28" y="180" width="360" height="68" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="40" y="198" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         3. PostgreSQL MVCC + HOT (Heap-Only Tuple) Update
       </text>
-      <text x="40" y="204" fontSize="8.6" fill="var(--text-secondary)">
-        Always appends a NEW tuple version. If it fits on the same page &amp; no
+      <text x="40" y="214" fontSize="8.4" fill="var(--text-secondary)">
+        MVCC (multi-version concurrency) appends a NEW row version. If it
       </text>
-      <text x="40" y="218" fontSize="8.6" fill="var(--text-secondary)">
-        indexed column changed, old slot chains → new slot (0 index updates!).
+      <text x="40" y="228" fontSize="8.4" fill="var(--text-secondary)">
+        fits on the same page &amp; no indexed column changed, old slot chains
+      </text>
+      <text x="40" y="241" fontSize="8.4" fill="var(--text-secondary)">
+        to the new slot on-page (0 index updates!).
       </text>
 
       {/* Right Panel: Torn-Page Physics */}
-      <rect x="418" y="10" width="388" height="230" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="418" y="10" width="388" height="250" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="612" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Torn-Page Hazard (8–16 KiB Page on 4 KiB Sectors)
       </text>
@@ -498,8 +481,8 @@ function UpdateAndTornPageSvg() {
       </text>
 
       {/* 4 Sectors visual */}
-      <rect x="432" y="58" width="360" height="66" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="612" y="74" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
+      <rect x="432" y="56" width="360" height="66" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="612" y="72" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
         Power Cut Mid-Write → Half-New / Half-Old Corrupt Page!
       </text>
       {[
@@ -511,7 +494,7 @@ function UpdateAndTornPageSvg() {
         <g key={s.label}>
           <rect
             x={s.x}
-            y="82"
+            y="80"
             width="80"
             height="34"
             rx="4"
@@ -519,30 +502,36 @@ function UpdateAndTornPageSvg() {
             stroke={s.ok ? 'var(--ok)' : 'var(--danger)'}
             strokeDasharray={s.ok ? undefined : '3 2'}
           />
-          <text x={s.x + 40} y="96" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={s.x + 40} y="94" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
             {s.label}
           </text>
-          <text x={s.x + 40} y="110" textAnchor="middle" fontSize="8.4" fontWeight="700" fill={s.ok ? 'var(--ok)' : 'var(--danger)'}>
+          <text x={s.x + 40} y="108" textAnchor="middle" fontSize="8.4" fontWeight="700" fill={s.ok ? 'var(--ok)' : 'var(--danger)'}>
             {s.tag}
           </text>
         </g>
       ))}
 
       {/* Fixes */}
-      <rect x="432" y="134" width="360" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="444" y="151" fontSize="9.2" fontWeight="700" fill="var(--ok)">
-        Fix A · InnoDB Doublewrite Buffer + FIL Header/Trailer
+      <rect x="432" y="132" width="360" height="56" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="444" y="149" fontSize="9.1" fontWeight="700" fill="var(--ok)">
+        Fix A · InnoDB Doublewrite Buffer + File (FIL) Header/Trailer
       </text>
-      <text x="444" y="167" fontSize="8.5" fill="var(--text-secondary)">
-        Writes clean copy sequentially to Doublewrite area first; detects tears via trailer LSN.
+      <text x="444" y="165" fontSize="8.4" fill="var(--text-secondary)">
+        Stages clean page copies sequentially in Doublewrite area first;
+      </text>
+      <text x="444" y="179" fontSize="8.4" fill="var(--text-secondary)">
+        trailer LSN mismatch catches torn pages and restores the clean copy.
       </text>
 
-      <rect x="432" y="186" width="360" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="444" y="203" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+      <rect x="432" y="196" width="360" height="56" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="444" y="213" fontSize="9.1" fontWeight="700" fill="var(--accent)">
         Fix B · PostgreSQL full_page_writes (WAL Page Image)
       </text>
-      <text x="444" y="219" fontSize="8.5" fill="var(--text-secondary)">
-        First edit after a checkpoint logs the entire 8 KiB page into the Write-Ahead Log!
+      <text x="444" y="229" fontSize="8.4" fill="var(--text-secondary)">
+        First edit after each checkpoint logs the entire 8 KiB page image
+      </text>
+      <text x="444" y="243" fontSize="8.4" fill="var(--text-secondary)">
+        into the Write-Ahead Log (WAL) before small delta records.
       </text>
     </svg>
   );
@@ -654,7 +643,7 @@ function TupleInternalsAndToastSvg() {
       <rect x="188" y="216" width="22" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="199" y="232" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">B</text>
       <rect x="212" y="216" width="122" height="24" rx="3" fill="var(--bg-muted)" stroke="var(--border-strong)" />
-      <text x="273" y="232" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">6 B MAXALIGN tail pad</text>
+      <text x="273" y="232" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">6 B MAXALIGN tail pad</text>
 
       {/* Bottom Right: Overflow / TOAST Pages */}
       <rect x="484" y="114" width="318" height="138" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" />
@@ -720,10 +709,10 @@ function NsmVsDsmSvg() {
       ))}
 
       <rect x="30" y="198" width="354" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="42" y="216" fontSize="9.3" fontWeight="700" fill="var(--accent)">
-        ✓ Fast Point Read / Insert: 1 page touches ALL columns of row 101.
+      <text x="42" y="216" fontSize="8.7" fontWeight="700" fill="var(--accent)">
+        ✓ Fast Point Read / Insert: 1 page holds ALL columns of row 101.
       </text>
-      <text x="42" y="232" fontSize="9.1" fill="var(--danger)">
+      <text x="42" y="232" fontSize="8.6" fill="var(--danger)">
         ✗ Slow Analytics: SUM(amount) still drags cust_id &amp; status off disk!
       </text>
 
@@ -763,11 +752,11 @@ function NsmVsDsmSvg() {
       ))}
 
       <rect x="436" y="198" width="354" height="44" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="448" y="216" fontSize="9.3" fontWeight="700" fill="var(--ok)">
-        ✓ Fast Analytics: SUM(amount) reads ONLY amount.col + high compression.
+      <text x="448" y="216" fontSize="8.7" fontWeight="700" fill="var(--ok)">
+        ✓ Fast Analytics: SUM(amount) reads ONLY amount.col (+ compression).
       </text>
-      <text x="448" y="232" fontSize="9.1" fill="var(--danger)">
-        ✗ Expensive Single-Row Writes: INSERT 1 row updates K separate files!
+      <text x="448" y="232" fontSize="8.6" fill="var(--danger)">
+        ✗ Costly Single-Row Writes: INSERT 1 row updates K separate files!
       </text>
     </svg>
   );
@@ -782,8 +771,8 @@ function PaxParquetHybridSvg() {
       aria-label="PAX and Apache Parquet hybrid layout partitioning rows into horizontal Row Groups and storing columns contiguously inside each group"
     >
       <rect x="14" y="10" width="792" height="184" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="410" y="32" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--purple)">
-        PAX (Ailamaki et al., VLDB 2001) &amp; Apache Parquet Hybrid Layout
+      <text x="410" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--purple)">
+        PAX (Partition Attributes Across, VLDB 2001) &amp; Apache Parquet Layout
       </text>
       <text x="410" y="48" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
         Horizontal Row Groups (e.g., 64–128 MB) partitioned internally into Column Chunks (Minipages)
@@ -881,8 +870,8 @@ function PostgresVsInnoDbLookupSvg() {
 
       {/* Left: PostgreSQL 1-Hop */}
       <rect x="10" y="6" width="394" height="136" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
-      <text x="207" y="25" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
-        PostgreSQL Secondary Lookup: 1 Hop via Physical TID (ctid)
+      <text x="207" y="25" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        PostgreSQL Secondary Lookup: 1 Hop via Physical Tuple ID (TID / ctid)
       </text>
 
       <rect x="24" y="42" width="150" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
@@ -1023,11 +1012,12 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Fixed-Size Page
+                      1. Fixed-Size Page (DBMS I/O Unit)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Every read or write moves an entire <strong>Page</strong> (SQLite <code>4 KiB</code>,
-                      PostgreSQL <code>8 KiB</code>, InnoDB <code>16 KiB</code>) — matching SSD/HDD block I/O.
+                      Every read or write by a <strong>DBMS</strong> (Database Management System) moves an entire{' '}
+                      <strong>Page</strong> (SQLite <code>4 KiB</code>, PostgreSQL <code>8 KiB</code>, InnoDB{' '}
+                      <code>16 KiB</code>) — matching SSD/HDD block hardware.
                     </div>
                   </div>
                 </Fragment>
@@ -1125,9 +1115,9 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                       Header + Slot Directory ↓
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Starts at byte <code>0</code>. Header tracks <code>page_lsn</code> (Write-Ahead Log sequence
-                      number for crash recovery); each 4 B <strong>slot</strong> (PostgreSQL <em>line pointer</em>)
-                      stores <code>(offset, length, status)</code>.
+                      Starts at byte <code>0</code>. Header tracks <code>page_lsn</code> (<strong>LSN</strong> = Log
+                      Sequence Number, a Write-Ahead Log crash-recovery stamp); each 4 B <strong>slot</strong>{' '}
+                      (PostgreSQL <em>line pointer</em>) stores <code>(offset, length, status)</code>.
                     </div>
                   </div>
                 </Fragment>
@@ -1145,11 +1135,12 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Stable Record ID (RID)
+                      Stable Record ID (RID / TID)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Secondary indexes</strong> (lookup trees on non-PK columns like <code>email</code>)
-                      address rows by <code>RID = (page_id, slot_num)</code> — never raw byte offsets!
+                      address rows by <strong>RID</strong> (Record ID) — called <strong>TID</strong> (Tuple ID /{' '}
+                      <code>ctid</code>) in PostgreSQL: <code>(page_id, slot_num)</code>, never raw byte offsets!
                     </div>
                   </div>
                 </Fragment>
@@ -1171,24 +1162,29 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Page Header (low bytes, e.g., 24 B in PostgreSQL):</strong> Stores page checksum,{' '}
-                  <code>page_lsn</code> — the <strong>Log Sequence Number (LSN)</strong> of the last Write-Ahead
-                  Log (WAL) record that modified this page (for crash recovery, covered in Chapter 7),{' '}
-                  <code>lower</code> (byte offset of the end of the slot array), and <code>upper</code> (byte
-                  offset of the start of tuple data).
+                  <strong>Page Header (low bytes, e.g., 24 B at bytes 0–23 in PostgreSQL):</strong> Stores a page
+                  checksum, <code>page_lsn</code> — the monotonically increasing <strong>Log Sequence Number
+                  (LSN)</strong> of the newest Write-Ahead Log (WAL) record that modified this page (so crash
+                  recovery can tell whether a page on disk already reflects a logged edit, detailed in Chapter 7),{' '}
+                  <code>lower</code> (byte offset right after the slot array), and <code>upper</code> (byte
+                  offset where tuple data begins).
                 </li>
                 <li>
                   <strong>Slot Directory (grows downward from Header):</strong> A dense array of fixed-size
-                  entries (4 bytes in PostgreSQL, called <code>ItemIdData</code> or <em>line pointers</em>). Slot{' '}
-                  <code>i</code> holds the physical byte offset and byte length of tuple <code>i</code> inside
-                  this page, plus status flags (<code>NORMAL</code>, <code>DEAD</code>, <code>UNUSED</code>).
+                  entries (4 bytes in PostgreSQL, called <code>ItemIdData</code> or <em>line pointers</em>). In the
+                  diagram above, 3 slots occupy bytes <code>24..35</code> (12 B), so <code>lower = 36</code>. Slot{' '}
+                  <code>i</code> holds the physical byte offset and length of tuple <code>i</code>, plus status
+                  flags (<code>NORMAL</code>, <code>DEAD</code>, <code>UNUSED</code>).
                 </li>
                 <li>
-                  <strong>Free Space (middle):</strong> A single contiguous pool of bytes between{' '}
-                  <code>lower</code> and <code>upper</code>.
+                  <strong>Free Space (middle):</strong> A single contiguous pool between <code>lower</code> and{' '}
+                  <code>upper</code>. In Page 7 above, Alice (292 B at <code>7900..8191</code>), Bob (400 B at{' '}
+                  <code>7500..7899</code>), and Charlie (400 B at <code>7100..7499</code>) sum to 1,092 B, placing{' '}
+                  <code>upper = 8,192 - 1,092 = 7,100</code>. Contiguous free space is{' '}
+                  <code>upper - lower = 7,100 - 36 = 7,064 B</code>.
                 </li>
                 <li>
-                  <strong>Tuple Data (grows upward from end of page):</strong> Actual serialized row bytes.
+                  <strong>Tuple Data (grows upward from byte 8,192):</strong> Actual serialized row bytes.
                 </li>
               </ul>
               <Callout kind="invariant" title="Indirection Decouples Logical Identity from Physical Bytes">
@@ -1210,32 +1206,67 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
           fragments: 3,
           takeaway:
             'During in-page compaction, live tuples slide toward byte 8192 and only their 4-byte slot offsets update — external RIDs stay 100% invariant.',
-          visual: <CompactionWorkedExampleSteps />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.52rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.85rem',
+                  background: 'var(--ok-soft)',
+                  borderColor: 'var(--ok-border)',
+                  textAlign: 'center',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  color: 'var(--ok)',
+                }}
+              >
+                External Secondary Index (e.g., on <code className="mono">name</code>):{' '}
+                <span className="mono">&quot;Charlie&quot; → RID (7, 2)</span> — NEVER UPDATED across Steps 1, 2, or 3!
+              </div>
+              <Fragment index={1} focusMode="highlight">
+                <CompactionStep1Svg />
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <CompactionStep2Svg />
+              </Fragment>
+              <Fragment index={3} focusMode="highlight">
+                <CompactionStep3Svg />
+              </Fragment>
+            </div>
+          ),
           terms: ['tombstone', 'page compaction', 'RID'],
           notes: (
             <>
               <p>
-                Walk through the concrete 3-step trace on <strong>Page 7 (8,192 B)</strong>:
+                Walk through the concrete byte-offset trace on <strong>Page 7 (8,192 B)</strong> with a 24 B header
+                and 4 B slots:
               </p>
               <ol>
                 <li>
-                  <strong>Insert 3 rows:</strong> <code>Alice</code> (292 B → offset 7900, Slot 0),{' '}
-                  <code>Bob</code> (400 B → offset 7500, Slot 1), and <code>Charlie</code> (400 B → offset 7100,
-                  Slot 2). Suppose the table has 5 secondary indexes; all 5 store{' '}
+                  <strong>Insert 3 rows (<code>lower = 24 + 3×4 = 36</code>):</strong> <code>Alice</code> (292 B →
+                  bytes <code>7900..8191</code>, Slot 0 = <code>off 7900, len 292</code>), <code>Bob</code> (400 B →
+                  bytes <code>7500..7899</code>, Slot 1 = <code>off 7500, len 400</code>), and{' '}
+                  <code>Charlie</code> (400 B → bytes <code>7100..7499</code>, Slot 2 = <code>off 7100, len 400</code>).
+                  Now <code>upper = 7,100</code>, so contiguous free space is{' '}
+                  <code>upper - lower = 7,100 - 36 = 7,064 B</code>. All 5 secondary indexes store{' '}
                   <code>&quot;Charlie&quot; → RID (7, 2)</code>.
                 </li>
                 <li>
-                  <strong>Delete Bob:</strong> We cannot shift Slot 2 down to Slot 1 (that would break{' '}
-                  <code>RID (7, 2)</code>!). Instead, we mark Slot 1 as a <strong>Tombstone</strong> (
-                  <code>DEAD</code>). Bob&apos;s 400 bytes at <code>7500..7899</code> become an unusable
-                  fragmented hole between Charlie and Alice.
+                  <strong>Delete Bob:</strong> We cannot shift Slot 2 down to Slot 1 (that would change Charlie&apos;s
+                  slot number from 2 to 1 and break <code>RID (7, 2)</code> across all 5 indexes!). Instead, we mark
+                  Slot 1 as a <strong>Tombstone</strong> (<code>DEAD</code>). Notice <code>lower</code> stays{' '}
+                  <code>36</code> and <code>upper</code> stays <code>7,100</code>, so contiguous free space stays stuck
+                  at <code>7,064 B</code> while Bob&apos;s 400 B at <code>7500..7899</code> sit trapped as a fragmented
+                  hole between Charlie and Alice.
                 </li>
                 <li>
-                  <strong>Compact (Defragment) Page 7:</strong> When a new 7,200 B insert arrives (more than the
-                  7,064 B contiguous free region, but less than the 7,464 B total free space), the DBMS compacts
-                  Page 7 in RAM: it copies Charlie&apos;s 400 bytes rightward from <code>7100</code> to{' '}
-                  <code>7500</code>, updates <code>Slot 2.offset = 7500</code>, and advances{' '}
-                  <code>upper = 7500</code>.
+                  <strong>Compact (Defragment) Page 7:</strong> Suppose a new <code>7,200 B</code> row arrives.
+                  <code>7,200 B &gt; 7,064 B</code> contiguous free space, so it cannot fit yet — even though total
+                  unallocated space is <code>7,064 + 400 = 7,464 B</code>! The DBMS compacts Page 7 in RAM: it copies
+                  Charlie&apos;s 400 bytes rightward from <code>7100..7499</code> to <code>7500..7899</code>, updates{' '}
+                  <code>Slot 2.offset = 7500</code>, and advances <code>upper</code> from <code>7,100</code> to{' '}
+                  <code>7,500</code>. Contiguous free space jumps to <code>7,500 - 36 = 7,464 B (+400 B)</code>, and
+                  the <code>7,200 B</code> insert now succeeds!
                 </li>
               </ol>
               <p>
@@ -1273,8 +1304,9 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       In-page relocation updates only <code>Slot i.offset</code>. If the page is full, engines
-                      leave a <strong>forwarding pointer</strong> or (in PostgreSQL) write a new version — using a
-                      same-page <strong>HOT (Heap-Only Tuple)</strong> chain to skip index writes when possible.
+                      leave a <strong>forwarding pointer</strong> or — under <strong>MVCC</strong> (Multi-Version
+                      Concurrency Control) in PostgreSQL — write a new row version using a same-page{' '}
+                      <strong>HOT (Heap-Only Tuple)</strong> chain to skip index writes.
                     </div>
                   </div>
                 </Fragment>
@@ -1415,10 +1447,10 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Tuple Header:</strong> Visibility metadata (transaction IDs for concurrency, covered in
-                  Chapter 6), attribute count, and flags indicating whether a NULL bitmap or variable-length
-                  columns are present. In PostgreSQL, every heap tuple carries a <strong>23-byte</strong> header
-                  (padded to 24 bytes for 8-byte alignment).
+                  <strong>Tuple Header:</strong> Visibility metadata (recording which transaction created or deleted
+                  this row version so concurrent readers under MVCC see a consistent snapshot), attribute count, and
+                  flags indicating whether a NULL bitmap or variable-length columns are present. In PostgreSQL, every
+                  heap tuple carries a <strong>23-byte</strong> header (padded to 24 bytes for 8-byte alignment).
                 </li>
                 <li>
                   <strong>NULL Bitmap:</strong> Present only if at least one column in the row is{' '}
@@ -1460,8 +1492,8 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario="Table `accounts` lives in 8 KiB slotted pages and has 6 secondary indexes. Row `acct_id=99` sits on Page 42 at Slot 5 (byte offset 6,400). Earlier rows in Slots 1–4 are deleted, leaving 2,400 B of fragmented holes. An INSERT triggers in-page compaction on Page 42, sliding `acct_id=99` to byte offset 7,800."
-              prompt="How many secondary index pages must the DBMS modify to keep all 6 indexes pointing accurately to `acct_id=99`?"
+              scenario="Table accounts lives in 8 KiB slotted pages and has 6 secondary indexes. Row acct_id=99 sits on Page 42 at Slot 5 (byte offset 6,400). Earlier rows in Slots 1–4 are deleted, leaving 2,400 B of fragmented holes. An INSERT triggers in-page compaction on Page 42, sliding acct_id=99 to byte offset 7,800."
+              prompt="How many secondary index pages must the DBMS modify to keep all 6 indexes pointing accurately to acct_id=99?"
               options={[
                 {
                   id: 'a',
@@ -1489,12 +1521,23 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This indirection is the single reason slotted pages have survived virtually unchanged since IBM
-              System R in the 1970s. Without a slot directory, reclaiming deleted space inside any page would
-              trigger an <MathFormula tex="O(\text{rows} \times \text{indexes})" /> random write storm across every index on the
-              table.
-            </p>
+            <>
+              <p>
+                Walk through why <strong>zero external index writes</strong> occur during compaction: every one of
+                the 6 secondary indexes stores the logical pointer <code>RID = (42, 5)</code> — page 42, slot 5 —
+                never the raw byte offset <code>6,400</code>. When Page 42 compacts in RAM, row{' '}
+                <code>acct_id=99</code> slides rightward from offset <code>6,400</code> to <code>7,800</code>, and
+                the storage engine rewrites only the 4-byte entry in <code>Slot 5</code> inside Page 42 itself.
+              </p>
+              <p>
+                Notice why the distractors fail: <strong>(a)</strong> assumes indexes store physical byte offsets,
+                which would trigger an <MathFormula tex="O(\text{rows} \times \text{indexes})" /> random write storm
+                every time a page defragments; <strong>(c)</strong> confuses the Free Space Map (which only tracks
+                free bytes per page for <code>INSERT</code>, never individual row RIDs); and <strong>(d)</strong>{' '}
+                confuses routine page compaction with corruption (the page checksum is simply recomputed when the
+                dirty page flushes to disk).
+              </p>
+            </>
           ),
         },
       ],
@@ -1570,9 +1613,10 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      NSM: OLTP Champion
+                      NSM (Row Store): OLTP Champion
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      For transactional single-row lookups (<strong>OLTP</strong>),{' '}
                       <code>SELECT * FROM users WHERE id = 42</code> or <code>INSERT</code> touches{' '}
                       <strong>1 single page</strong> because every attribute of row 42 sits side by side.
                     </div>
@@ -1581,12 +1625,13 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      DSM: OLAP Champion
+                      DSM (Column Store): OLAP Champion
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <code>SELECT SUM(amount)</code> reads <strong>only the amount column</strong>, enabling
-                      Run-Length (<strong>RLE</strong>) &amp; <strong>Dictionary</strong> (string→ID) compression
-                      plus <strong>SIMD</strong> vector CPU scans (4–8 values/instruction).
+                      For analytical scans (<strong>OLAP</strong>), <code>SELECT SUM(amount)</code> reads{' '}
+                      <strong>only the amount column</strong>, enabling Run-Length (<strong>RLE</strong>) &amp;{' '}
+                      <strong>Dictionary</strong> (string→ID) compression plus <strong>SIMD</strong> vector CPU scans
+                      (4–8 values/instruction).
                     </div>
                   </div>
                 </Fragment>
@@ -1646,7 +1691,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <PaxParquetHybridSvg />
               <div className="lab-grid-2">
-                <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+                <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0 }}>
                   <div className="panel-box-title">
                     Worked Query: SELECT SUM(amount) — 10M Rows × 200 B/Row
                   </div>
@@ -1667,34 +1712,36 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                     </div>
                   </div>
                 </div>
-                <MetricChart
-                  title="Disk Bytes Read for SUM(amount) (10M Rows)"
-                  defaultScale="linear"
-                  allowScaleToggle={false}
-                  items={[
-                    {
-                      label: 'NSM (Row Store)',
-                      sublabel: '96% wasted bytes (192 B/row ignored)',
-                      value: 2000,
-                      displayValue: '2,000 MB',
-                      tone: 'danger',
-                    },
-                    {
-                      label: 'DSM / PAX (Uncompressed)',
-                      sublabel: 'Only 8 B amount column read',
-                      value: 80,
-                      displayValue: '80 MB',
-                      tone: 'ok',
-                    },
-                    {
-                      label: 'Parquet (PAX + Compression)',
-                      sublabel: 'Delta (adjacent diffs) + bit-packed min-width ints (~3 B/val)',
-                      value: 30,
-                      displayValue: '~30 MB',
-                      tone: 'purple',
-                    },
-                  ]}
-                />
+                <div style={{ minWidth: 0 }}>
+                  <MetricChart
+                    title="Disk Bytes Read for SUM(amount) (10M Rows)"
+                    defaultScale="linear"
+                    allowScaleToggle={false}
+                    items={[
+                      {
+                        label: 'NSM (Row Store)',
+                        sublabel: '96% wasted bytes (192 B/row ignored)',
+                        value: 2000,
+                        displayValue: '2,000 MB',
+                        tone: 'danger',
+                      },
+                      {
+                        label: 'DSM / PAX (Uncompressed)',
+                        sublabel: 'Only 8 B amount column read',
+                        value: 80,
+                        displayValue: '80 MB',
+                        tone: 'ok',
+                      },
+                      {
+                        label: 'Parquet (PAX + Compression)',
+                        sublabel: 'Delta (adjacent diffs) + bit-packed min-width ints (~3 B/val)',
+                        value: 30,
+                        displayValue: '~30 MB',
+                        tone: 'purple',
+                      },
+                    ]}
+                  />
+                </div>
               </div>
             </div>
           ),
@@ -1896,7 +1943,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
           tag: 'Check Understanding',
           visual: (
             <CheckQuestion
-              scenario="An `events` table has 80 columns averaging 400 B per row across 50M rows (20 GB total) stored in a PostgreSQL (NSM) heap table. A nightly dashboard runs `SELECT AVG(latency_ms) FROM events` where `latency_ms` is an 8-byte BIGINT (no index on `latency_ms`)."
+              scenario="An events table has 80 columns averaging 400 B per row across 50M rows (20 GB total) stored in a PostgreSQL (NSM) heap table. A nightly dashboard runs SELECT AVG(latency_ms) FROM events where latency_ms is an 8-byte BIGINT (no index on latency_ms)."
               prompt="Approximately how much data must PostgreSQL read vs. an Apache Parquet (PAX) column store, and why?"
               options={[
                 {
@@ -1921,15 +1968,29 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="In NSM (PostgreSQL), all 400 bytes of each row sit together inside every 8 KiB page — there is no way to read `latency_ms` without transferring all 20 GB of heap pages from disk into RAM. In Parquet (PAX), `latency_ms` values live contiguously in dedicated column chunks inside each Row Group, requiring only 50M × 8 B = 400 MB (and even less with integer compression) — a 50× I/O reduction."
+              explanation="In NSM (PostgreSQL), all 400 bytes of each row sit together inside every 8 KiB page — there is no way to read latency_ms without transferring all 20 GB of heap pages from disk into RAM. In Parquet (PAX), latency_ms values live contiguously in dedicated column chunks inside each Row Group, requiring only 50M × 8 B = 400 MB (and even less with integer compression) — a 50× I/O reduction."
             />
           ),
           notes: (
-            <p>
-              This 50× bandwidth gap is why production data architectures separate transactional OLTP row stores
-              (PostgreSQL/InnoDB) from analytical OLAP columnar engines (ClickHouse, DuckDB, Snowflake, Parquet
-              lakes) — or use hybrid columnar extensions for analytical replicas.
-            </p>
+            <>
+              <p>
+                Check the exact arithmetic: in PostgreSQL&apos;s row-oriented <strong>NSM</strong> layout, every 8 KiB
+                heap page packs complete 400-byte tuples side by side, so <code>50M × 400 B = 20 GB</code> (~2.44M
+                pages) must be fetched through the buffer pool even though 392 of every 400 bytes belong to ignored
+                columns. In Apache Parquet&apos;s <strong>PAX</strong> layout, each Row Group stores{' '}
+                <code>latency_ms</code> in its own contiguous column chunk, so the engine reads only{' '}
+                <code>50M × 8 B = 400 MB</code> (a <code>20,000 / 400 = 50×</code> raw I/O reduction before
+                compression!).
+              </p>
+              <p>
+                Notice why the other options fail: <strong>(a)</strong> misunderstands block I/O — disks transfer
+                entire 8 KiB pages, so you cannot read byte offsets <code>+16..+24</code> of every row without
+                transferring the whole page; <strong>(c)</strong> reverses row vs. column behavior (Parquet computes{' '}
+                <code>AVG()</code> directly on the single column chunk without ever touching the other 79 columns);
+                and <strong>(d)</strong> ignores that Parquet&apos;s footer stores exact byte offsets for each
+                column chunk, allowing byte-range reads (<code>pread()</code> or S3 Range GET) to skip unused columns.
+              </p>
+            </>
           ),
         },
       ],

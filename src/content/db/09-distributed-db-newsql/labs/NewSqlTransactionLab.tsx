@@ -1001,9 +1001,9 @@ export function NewSqlTransactionLab() {
                   fill={tone.fg}
                 />
                 <rect
-                  x={pillX - 96}
+                  x={pillX - 106}
                   y={pillY - 8.5}
-                  width="192"
+                  width="212"
                   height="16.5"
                   rx="8"
                   fill="var(--bg-elevated)"
