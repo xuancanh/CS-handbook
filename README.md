@@ -6,7 +6,7 @@ An interactive, 6-stage full-spectrum technical slide deck and reference web app
 
 ---
 
-## Live Active Handbooks (**33 Active · 335 Chapters** Across 10 Subject Areas)
+## Live Active Handbooks (**36 Active · 367 Chapters** Across 10 Subject Areas)
 
 - **`01 · Mathematics` (5 Active):** Discrete Mathematics (9 ch), Linear Algebra (8 ch), Probability & Statistics (9 ch), Optimization (9 ch), Information Theory (8 ch)
 - **`02 · Algorithms & Theory` (3 Active):** Data Structures (12 ch), Algorithms (15 ch), Formal Methods (8 ch)
@@ -16,7 +16,7 @@ An interactive, 6-stage full-spectrum technical slide deck and reference web app
 - **`06 · Data Management` (3 Active):** Databases & Storage Engines (12 ch), Data Engineering (9 ch), Information Retrieval (9 ch)
 - **`07 · Software Engineering` (5 Active):** Developer Tools (9 ch), Software Engineering (9 ch), Software Testing (7 ch), Performance Engineering (7 ch), Web Development (8 ch)
 - **`08 · Security & Privacy` (2 Active):** Cryptography (12 ch), Computer Security (12 ch)
-- **`09 · Artificial Intelligence` (2 Active):** ML & Systems for AI (14 ch), Deep Learning & Large Language Models (16 ch)
+- **`09 · Artificial Intelligence` (5 Active · Complete):** ML & Systems for AI (14 ch), Artificial Intelligence (11 ch), Deep Learning & Large Language Models (16 ch), Natural Language Processing (10 ch), Computer Vision (11 ch)
 - **`10 · Specialized Computing` (1 Active):** Quantum Computing (10 ch)
 
 See [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md), [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md), and [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md) for the complete 54-handbook catalog, unconstrained syllabus scopes, and upcoming Tier-2 blueprints.

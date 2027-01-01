@@ -103,7 +103,7 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **33 handbooks (335 chapters · `29/29 P0` + `37/37 P1` gaps + `content/sheets` Staff gaps + Tier-2 Waves 1–2 closed)** are live active today, tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **36 handbooks (367 chapters · `29/29 P0` + `37/37 P1` gaps + `content/sheets` Staff gaps + Tier-2 Waves 1–3 closed)** are live active today, tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
@@ -115,7 +115,6 @@ The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathem
 | `06 · Data Management` | Databases & Storage Engines (12 ch), Data Engineering (9 ch), Information Retrieval (9 ch) | `curriculum/databases.md`, `data-engineering.md`, `information-retrieval.md` | Live · 3/5 Active (Tier-2 Wave 2 Live) |
 | `07 · Software Engineering` | Developer Tools (9 ch), Software Engineering (9 ch), Software Testing (7 ch), Performance Engineering (7 ch), Web Development (8 ch) | `curriculum/developer-tools.md`, `software-engineering.md` etc. | Live · 5/7 Active (Tier-2 Wave 2 Live) |
 | `08 · Security & Privacy` | Cryptography (12 ch), Computer Security (12 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · All P1s Done |
-| `09 · Artificial Intelligence` | ML & Systems for AI (14 ch), Deep Learning & LLMs (16 ch) | `curriculum/ml-systems.md`, `deep-learning-and-llms.md` | Live · All P1 + DL/LLM 16 ch Done |
-| `10 · Specialized Computing` | Quantum Computing (10 ch) | `curriculum/quantum-computing.md` | Live · All P0 + P1s Done |
+| `09 · Artificial Intelligence` | ML & Systems for AI (14 ch), Artificial Intelligence (11 ch), Deep Learning & LLMs (16 ch), Natural Language Processing (10 ch), Computer Vision (11 ch) | `curriculum/ml-systems.md`, `artificial-intelligence.md`, `deep-learning-and-llms.md`, `natural-language-processing.md`, `computer-vision.md` | Live · 5/5 Active (Tier-2 Wave 3 Live) |
 
-All **21 remaining Tier-2 handbooks** carry **unconstrained, syllabus-driven scopes** (with zero chapter-count caps or fixed chapter quotas) and undergo 6-Stage Full-Spectrum audits before authoring.
+All **18 remaining Tier-2 handbooks** carry **unconstrained, syllabus-driven scopes** (with zero chapter-count caps or fixed chapter quotas) and undergo 6-Stage Full-Spectrum audits before authoring.

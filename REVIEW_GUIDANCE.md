@@ -31,7 +31,7 @@ Every persona explicitly checks for three systemic failure modes:
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### All 33 Active Subjects Audit Coverage Matrix (335 Chapters)
+### All 36 Active Subjects Audit Coverage Matrix (367 Chapters)
 
 | Subject | Ch | Audit & Remediation Status |
 |---|---:|---|
@@ -66,7 +66,10 @@ Every persona explicitly checks for three systemic failure modes:
 | **Cryptography** | 12 | `REVIEW_CRYPTOGRAPHY_4PERSONAS.md`; +Wave-2 P1 Block Modes/XTS/SIV & OPAQUE/HPKE/Verification (`12`) live |
 | **Computer Security** | 12 | `REVIEW_COMPUTER_SECURITY_4PERSONAS.md`; +Wave-2 P1 MAC/IFC & Enterprise Kerberos/Vuln Mgmt (`12`) live |
 | **Machine Learning & Systems for AI** | 14 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Cluster Orchestration/I/O/MLPerf (`14`) live |
+| **Artificial Intelligence** | 11 | Tier-2 Wave 3 (`src/content/ai/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
 | **Deep Learning & Large Language Models** | 16 | `REVIEW_DEEP_LEARNING_4PERSONAS.md`; all P0 math/code/SVG/grid/CheckQuestion fixes applied & verified |
+| **Natural Language Processing** | 10 | Tier-2 Wave 3 (`src/content/nlp/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
+| **Computer Vision** | 11 | Tier-2 Wave 3 (`src/content/cv/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
 | **Quantum Computing** | 10 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Quantum Compilation, ZX-Calculus & Stacks (`10`) live |
 
 ---

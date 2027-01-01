@@ -16,13 +16,13 @@
 
 ---
 
-## Part 2 — Remaining 21 Tier-2 Books: Self-Contained Authoring Waves
+## Part 2 — Remaining 21 Tier-2 Books: Self-Contained Authoring Waves (`32` Authored in `F3` · `18` Planned Remaining)
 
-All remaining 21 books are authored **self-contained from day 1** matching the unconstrained chapter scopes in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
+All remaining Tier-2 books are authored **self-contained from day 1** matching the unconstrained chapter scopes in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
 
 | Wave | Books Included | Chapters | Status |
 |---|---|---:|---|
-| **F3** | **Artificial Intelligence** (`11`), **Natural Language Processing** (`10`), **Computer Vision** (`11`) *(completes Area 09)* | 32 | **In Progress (Cycle 1)** |
+| **F3** | **Artificial Intelligence** (`11`), **Natural Language Processing** (`10`), **Computer Vision** (`11`) *(completes Area 09 -> **36 Active · 367 Chapters · 18 Planned**)* | 32 | **DONE** |
 | **F4** | **Data Science** (`8`), **Data Visualization** (`7`), **Ethics and Privacy** (`10`) | 25 | Queued |
 | **F5** | **Calculus** (`8`), **Numerical Computing** (`8`), **Theory of Computation** (`8`) | 24 | Queued |
 | **F6** | **Computational Geometry** (`8`), **Programming Fundamentals** (`8`), **Functional Programming** (`9`) | 25 | Queued |

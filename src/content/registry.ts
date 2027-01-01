@@ -40,6 +40,9 @@ import { deepLearningLlmsSubject } from './deeplearning';
 import { dataEngineeringSubject } from './dataeng';
 import { developerToolsSubject } from './devtools';
 import { softwareEngineeringSubject } from './swe';
+import { artificialIntelligenceSubject } from './ai';
+import { naturalLanguageProcessingSubject } from './nlp';
+import { computerVisionSubject } from './cv';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -296,30 +299,12 @@ export const SUBJECTS: Subject[] = [
     'Computing ethics & dual-use governance, k-anonymity vs. (epsilon, delta)-differential privacy, DP-SGD & federated analytics, fairness impossibility theorems, and AI provenance/energy.'
   ),
 
-  // 09 · Artificial Intelligence (5 — 2 active)
+  // 09 · Artificial Intelligence (5 — 5 active)
   { ...mlSystemsForAiSubject, area: 'artificial-intelligence' },
-  planned(
-    'artificial-intelligence',
-    'Artificial Intelligence',
-    'AI Search & Planning',
-    'artificial-intelligence',
-    'Rational agents & BFS/DFS/IDS, A*/IDA* admissible heuristics, CSP & SAT/CDCL solvers, Minimax/Alpha-Beta/MCTS, MDPs & POMDPs, and symbolic + LLM PDDL planning.'
-  ),
+  { ...artificialIntelligenceSubject, area: 'artificial-intelligence' },
   { ...deepLearningLlmsSubject, area: 'artificial-intelligence' },
-  planned(
-    'natural-language-processing',
-    'Natural Language Processing',
-    'NLP',
-    'artificial-intelligence',
-    'N-grams & linguistic structure, embeddings & byte-level BPE, RNN/LSTM to Self-Attention, RoPE/ALiBi length generalization, beam/top-p/min-p decoding, and long-context grounding.'
-  ),
-  planned(
-    'computer-vision',
-    'Computer Vision',
-    'Comp Vision',
-    'artificial-intelligence',
-    'Image formation & spatial filtering, SIFT & optical flow, pinhole/epipolar geometry, CNNs/ViTs & DETR/YOLO detection, SAM/CLIP multimodal VLMs, and NeRF/3D Gaussian Splatting.'
-  ),
+  { ...naturalLanguageProcessingSubject, area: 'artificial-intelligence' },
+  { ...computerVisionSubject, area: 'artificial-intelligence' },
 
   // 10 · Specialized Computing (5 — 1 active)
   planned(
