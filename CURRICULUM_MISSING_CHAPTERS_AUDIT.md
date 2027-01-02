@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Executive Summary — All 36 Active Handbooks (`367` Live Chapters · `29/29 P0`s & `37/37 P1`s Closed + Tier-2 Waves 1–3)
+## 1. Executive Summary — All 54 Active Handbooks (`526` Live Chapters · `0` Planned · `29/29 P0`s & `37/37 P1`s Closed + Tier-2 Waves 1–9)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
 - **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters (`crypto` FHE `P1` also closed).
@@ -17,6 +17,7 @@
 - **Milestone F1 Status (`DONE`):** Launched Tier-2 Wave 1 (**Systems Programming**, `9 ch` in `src/content/sysprog/`, and **Storage Systems**, `10 ch` in `src/content/storage/`), expanding live coverage to **`30` active handbooks · `308` chapters**.
 - **Milestone F2 Status (`DONE`):** Launched Tier-2 Wave 2 (**Data Engineering**, `9 ch` in `src/content/dataeng/`, **Developer Tools**, `9 ch` in `src/content/devtools/`, and **Software Engineering**, `9 ch` in `src/content/swe/`), expanding live coverage to **`33` active handbooks · `335` chapters** (`21` Tier-2 planned handbooks remaining).
 - **Milestone F3 Status (`DONE`):** Launched Tier-2 Wave 3 (**Artificial Intelligence**, `11 ch` in `src/content/ai/`, **Natural Language Processing**, `10 ch` in `src/content/nlp/`, and **Computer Vision**, `11 ch` in `src/content/cv/` — completing Area 09 at `5/5` active), authored **self-contained from day 1**, expanding live coverage to **`36` active handbooks · `367` chapters** (`18` Tier-2 planned handbooks remaining).
+- **Milestones R3–R5 & F4–F9 Status (`DONE`):** Rewrote `R3` (`63 ch`), `R4` (`83 ch`), and `R5` (`78 ch`), and launched all **18 remaining Tier-2 handbooks** (`F4`: `datascience 8`, `dataviz 7`, `ethics 10`; `F5`: `calculus 8`, `numcomp 8`, `toc 8`; `F6`: `compgeom 8`, `progfund 8`, `fp 9`; `F7`: `ood 8`, `dlogic 9`, `blockchain 10`; `F8`: `hci 8`, `mobile 8`, `dsp 10`; `F9`: `graphics 11`, `embedded 10`, `robotics 11`) — reaching **`54 / 54` active handbooks · `526` live chapters · `0` planned**. Cover-to-cover narrative polish waves `N1–N8` tracked in [SELF_CONTAINED_REMEDIATION_TRACKER.md](SELF_CONTAINED_REMEDIATION_TRACKER.md).
 
 ### Cross-Check Delta vs. `content/sheets` (Verified Gaps Folded Into Waves E1–E2)
 Auditing `/Users/xuancanh/workspace/interview_prep_react/content/sheets` (51 populated folders) surfaced verified Staff-level gaps that are folded directly into the Milestone E1–E2 `P1` waves:
@@ -55,7 +56,7 @@ Auditing `/Users/xuancanh/workspace/interview_prep_react/content/sheets` (51 pop
 
 ---
 
-## 2. Executive Summary — Tier-2 Handbooks (`18` Remaining Planned · Waves 1–3 Live)
+## 2. Executive Summary — Tier-2 Handbooks (`All 27 Authored · Waves 1–9 Live · 0 Planned`)
 
 Under the old `5–7 ch` restriction, these 27 subjects totaled `155` chapters. Unconstraining them to genuine canonical discipline breadth identifies **`256` dedicated chapters (`+101` formerly omitted/compressed chapters)**.
 

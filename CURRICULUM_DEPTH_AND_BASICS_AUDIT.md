@@ -61,9 +61,9 @@
 
 ---
 
-## Section C — Unconstrained Baseline Scopes for Remaining 18 Planned (Tier-2) Books
+## Section C — All 18 Former Tier-2 Books (Now Active · Waves F4–F9 Complete)
 
-No future book carries an arbitrary chapter-count cap or fixed budget. Every blueprint takes **whatever chapter count the full canonical discipline requires** across all 6 stages (`Systems Programming 9 ch` & `Storage Systems 10 ch` launched in Milestone F1; `Data Engineering 9 ch`, `Developer Tools 9 ch` & `Software Engineering 9 ch` launched in Milestone F2; `Artificial Intelligence 11 ch`, `Natural Language Processing 10 ch` & `Computer Vision 11 ch` launched in Milestone F3; see unconstrained chapter outlines in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md)):
+All 18 former Tier-2 books are now **authored and wired into `src/content/registry.ts`** with unconstrained chapter counts across all 6 stages (`54 / 54` handbooks · `526` chapters · `0` planned; see [SELF_CONTAINED_REMEDIATION_TRACKER.md](SELF_CONTAINED_REMEDIATION_TRACKER.md) for cover-to-cover narrative polish waves `N1–N8`):
 
 | Area | Subject | Baseline 6-Stage Scope (Unconstrained) |
 |---|---|---|
@@ -102,3 +102,4 @@ No future book carries an arbitrary chapter-count cap or fixed budget. Every blu
 11. **DONE — Milestone F1 (Tier-2 Wave 1: **Systems Programming** 9 ch & **Storage Systems** 10 ch -> `30` Active · `308` Live Chapters · `24` Planned, `907bf8c`):** Authored `src/content/sysprog/` (`9 ch`) and `src/content/storage/` (`10 ch`) with bespoke interactive labs and wired both into `src/content/registry.ts`.
 12. **DONE — Milestone F2 (Tier-2 Wave 2: **Data Engineering** 9 ch, **Developer Tools** 9 ch & **Software Engineering** 9 ch -> `33` Active · `335` Live Chapters · `21` Planned):** Authored `src/content/dataeng/` (`9 ch`), `src/content/devtools/` (`9 ch`), and `src/content/swe/` (`9 ch`) with bespoke interactive labs and wired all three into `src/content/registry.ts`.
 13. **DONE — Milestones U1, R1, R2 & F3 (Guided Study View + First Two Remediation Waves + Tier-2 Wave 3: **Artificial Intelligence** 11 ch, **Natural Language Processing** 10 ch & **Computer Vision** 11 ch -> `36` Active · `367` Live Chapters · `18` Planned):** Upgraded UI to Guided Study View, rewrote `111` chapters (`R1` + `R2`) to the Zero-External-Lookup Self-Contained standard, and launched `src/content/ai/` (`11 ch`), `src/content/nlp/` (`10 ch`), and `src/content/cv/` (`11 ch`) completing Area 09 (`5/5` Active).
+14. **DONE — Milestones R3, R4, R5 & F4–F9 (ALL `54 / 54` Active · `526` Live Chapters · `0` Planned):** Completed self-contained rewrites across `R3` (`63 ch`), `R4` (`83 ch`), and `R5` (`78 ch`), and launched all remaining 18 Tier-2 handbooks (`F4`: `datascience 8`, `dataviz 7`, `ethics 10`; `F5`: `calculus 8`, `numcomp 8`, `toc 8`; `F6`: `compgeom 8`, `progfund 8`, `fp 9`; `F7`: `ood 8`, `dlogic 9`, `blockchain 10`; `F8`: `hci 8`, `mobile 8`, `dsp 10`; `F9`: `graphics 11`, `embedded 10`, `robotics 11`). Cover-to-cover narrative textbook polish waves `N1–N8` tracked in [SELF_CONTAINED_REMEDIATION_TRACKER.md](SELF_CONTAINED_REMEDIATION_TRACKER.md).

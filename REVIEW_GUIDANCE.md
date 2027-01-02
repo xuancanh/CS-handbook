@@ -17,10 +17,11 @@ Separating our audit into **four distinct personas** prevents conflating academi
 5. **Stage 5 · Latest Developments & State of the Art (2024–2026)** (recent breakthroughs, open-source engines, modern protocols/silicon)
 6. **Stage 6 · Real-Life Production Applications for Staff / Principal Engineers** (end-to-end case studies, sizing math, CLI observability, tuning cliffs, incidents/CVEs)
 
-Every persona explicitly checks for three systemic failure modes:
+Every persona explicitly checks for four systemic failure modes:
 - **Bottom-Missing:** Skipped Basics or Formal Theory (jumping straight to tuning/SOTA).
 - **Middle-Compressed:** Major subfields squeezed into 2 slides inside a catch-all chapter (e.g., SDN, Virtualization, Complexity Theory, Classical ML) instead of getting dedicated chapter coverage. Reviewers evaluate completeness purely against the discipline's canonical syllabus across all 6 stages with **zero chapter-count caps or floors**.
 - **Top-Missing:** Stopping at textbook algorithms without 2024–2026 SOTA developments or Staff/Principal real-life production applications and diagnostics.
+- **Non-Narrative / Context-Light:** Sections dropping cold into formulas, diagrams, or acronyms without an explicit introduction, motivating problem statement, or flowing 2–4 paragraph textbook narrative (`notes`) bridging slide-to-slide and explaining *why* before *what*.
 
 | Persona | Role & Perspective | Unit of Audit | Core Question Answered |
 |---|---|---|---|
@@ -31,46 +32,64 @@ Every persona explicitly checks for three systemic failure modes:
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### All 36 Active Subjects Audit Coverage Matrix (367 Chapters)
+### All 54 Active Subjects Audit Coverage Matrix (526 Chapters)
 
 | Subject | Ch | Audit & Remediation Status |
 |---|---:|---|
-| **Discrete Mathematics** | 9 | `REVIEW_DISCRETE_MATH_4PERSONAS.md`; +Wave-3 P1 Probabilistic Method/LLL/Expanders (`9`) live |
-| **Linear Algebra** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Multilinear/Einsum/Tensor Decomp (`8`) live |
-| **Probability & Statistics** | 9 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Martingales/Renewal/Kelly/Causal (`9`) live |
-| **Optimization** | 9 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Trust-Region/SQP & Zeroth-Order/CMA-ES/BO (`9`) live |
-| **Information Theory** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Types/Sanov/InfoGeo & Polar/Network IT (`8`) live |
-| **Data Structures** | 12 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-3 P1 Dynamic Trees/HLD/Link-Cut/Mo's (`12`) live |
-| **Algorithms** | 15 | `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-3 P1 FPT/Kernelization/Treewidth/Sprague–Grundy (`15`) live |
-| **Formal Methods** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Abstract Interp/CEGAR/CBMC-Kani (`8`) live |
-| **Programming Language Semantics** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Semantic Type Soundness/Logical Relations/RustBelt (`8`) live |
-| **Compilers** | 11 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 IPA/Linking-Coro/E-Graphs (`11`) live |
-| **Operating Systems** | 12 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Device Model/TTY/FUSE live |
-| **Systems Programming** | 9 | Tier-2 Wave 1 (`src/content/sysprog/`, Milestone F1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
-| **Storage Systems** | 10 | Tier-2 Wave 1 (`src/content/storage/`, Milestone F1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
-| **Computer Architecture** | 13 | Full 4-persona audit + frontier deltas + Wave-2 P1 Arithmetic/Microcode & Power/Thermal/SoC live |
-| **Concurrency** | 10 | Full 4-persona audit P0/P1 fixes applied & deduplicated; +Wave-1 P1 Elimination/Wait-Free/Durable live |
-| **Parallel Computing** | 10 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Dense LinAlg & PGAS/RMA/Dataflow (`10`) live |
-| **Computer Networks** | 10 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 8 SDN & L1 live |
-| **Distributed Systems** | 10 | Full 4-persona audit + frontier deltas fixed & live |
-| **System Design** | 10 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 Multi-Tenant SaaS & Case Studies III live |
-| **Cloud Computing** | 10 | `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 DBaaS & Landing Zones/Perimeter live |
-| **Databases & Storage Engines** | 12 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs + Wave-1 P1 Specialized Engines (`12`) live |
-| **Data Engineering** | 9 | Tier-2 Wave 2 (`src/content/dataeng/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
-| **Information Retrieval** | 9 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-1 P1 Corpus Stats/QL & RAG/ColPali/Agentic Search live |
-| **Developer Tools** | 9 | Tier-2 Wave 2 (`src/content/devtools/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
-| **Software Engineering** | 9 | Tier-2 Wave 2 (`src/content/swe/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
-| **Software Testing** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Symbolic/Concolic/MBT/LLM/Flaky Testing (`7`) live |
-| **Performance Engineering** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Net/Serialization/Causal `coz`/FinOps (`7`) live |
-| **Web Development** | 8 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 ESM/Bundlers/Speculative/Local-First/MicroFE (`8`) live |
-| **Cryptography** | 12 | `REVIEW_CRYPTOGRAPHY_4PERSONAS.md`; +Wave-2 P1 Block Modes/XTS/SIV & OPAQUE/HPKE/Verification (`12`) live |
-| **Computer Security** | 12 | `REVIEW_COMPUTER_SECURITY_4PERSONAS.md`; +Wave-2 P1 MAC/IFC & Enterprise Kerberos/Vuln Mgmt (`12`) live |
-| **Machine Learning & Systems for AI** | 14 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Cluster Orchestration/I/O/MLPerf (`14`) live |
+| **Discrete Mathematics** | 9 | `REVIEW_DISCRETE_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Linear Algebra** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Calculus** | 8 | Tier-2 Wave 5 (`src/content/calculus/`, Milestone F5) authored self-contained; queued for independent 4-persona audit |
+| **Probability & Statistics** | 9 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Numerical Computing** | 8 | Tier-2 Wave 5 (`src/content/numcomp/`, Milestone F5) authored self-contained; queued for independent 4-persona audit |
+| **Optimization** | 9 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Information Theory** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Data Structures** | 12 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-3 P1 + R5 rewrite live |
+| **Algorithms** | 15 | `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Theory of Computation** | 8 | Tier-2 Wave 5 (`src/content/toc/`, Milestone F5) authored self-contained; queued for independent 4-persona audit |
+| **Computational Geometry** | 8 | Tier-2 Wave 6 (`src/content/compgeom/`, Milestone F6) authored self-contained; queued for independent 4-persona audit |
+| **Formal Methods** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R5 self-contained rewrite live |
+| **Programming Fundamentals** | 8 | Tier-2 Wave 6 (`src/content/progfund/`, Milestone F6) authored self-contained; queued for independent 4-persona audit |
+| **Programming Language Semantics** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R4 self-contained rewrite live |
+| **Functional Programming** | 9 | Tier-2 Wave 6 (`src/content/fp/`, Milestone F6) authored self-contained; queued for independent 4-persona audit |
+| **Object-Oriented Design** | 8 | Tier-2 Wave 7 (`src/content/ood/`, Milestone F7) authored self-contained; queued for independent 4-persona audit |
+| **Compilers** | 11 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 + R4 rewrite live |
+| **Digital Logic** | 9 | Tier-2 Wave 7 (`src/content/dlogic/`, Milestone F7) authored self-contained; queued for independent 4-persona audit |
+| **Operating Systems** | 12 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 + R2 live |
+| **Systems Programming** | 9 | Tier-2 Wave 1 (`src/content/sysprog/`, Milestone F1 + R1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Storage Systems** | 10 | Tier-2 Wave 1 (`src/content/storage/`, Milestone F1 + R1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Computer Architecture** | 13 | Full 4-persona audit + frontier deltas + Wave-2 P1 + R2 live |
+| **Concurrency** | 10 | Full 4-persona audit P0/P1 fixes applied & deduplicated; +Wave-1 P1 + R2 live |
+| **Parallel Computing** | 10 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 + R2 live |
+| **Computer Networks** | 10 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 8 SDN & L1 + R2 live |
+| **Distributed Systems** | 10 | Full 4-persona audit + frontier deltas fixed + R2 live |
+| **System Design** | 10 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 + R3 live |
+| **Cloud Computing** | 10 | `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 + R3 live |
+| **Blockchain Systems** | 10 | Tier-2 Wave 7 (`src/content/blockchain/`, Milestone F7) authored self-contained; queued for independent 4-persona audit |
+| **Databases & Storage Engines** | 12 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs + Wave-1 P1 + R3 live |
+| **Data Engineering** | 9 | Tier-2 Wave 2 (`src/content/dataeng/`, Milestone F2 + R1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Information Retrieval** | 9 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-1 P1 + R3 live |
+| **Data Science** | 8 | Tier-2 Wave 4 (`src/content/datascience/`, Milestone F4) authored self-contained; queued for independent 4-persona audit |
+| **Data Visualization** | 7 | Tier-2 Wave 4 (`src/content/dataviz/`, Milestone F4) authored self-contained; queued for independent 4-persona audit |
+| **Developer Tools** | 9 | Tier-2 Wave 2 (`src/content/devtools/`, Milestone F2 + R1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Software Engineering** | 9 | Tier-2 Wave 2 (`src/content/swe/`, Milestone F2 + R1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Software Testing** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 + R3 live |
+| **Performance Engineering** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 + R3 live |
+| **Human–Computer Interaction** | 8 | Tier-2 Wave 8 (`src/content/hci/`, Milestone F8) authored self-contained; queued for independent 4-persona audit |
+| **Web Development** | 8 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 + R3 live |
+| **Mobile Development** | 8 | Tier-2 Wave 8 (`src/content/mobile/`, Milestone F8) authored self-contained; queued for independent 4-persona audit |
+| **Cryptography** | 12 | `REVIEW_CRYPTOGRAPHY_4PERSONAS.md`; +Wave-2 P1 + R4 rewrite live |
+| **Computer Security** | 12 | `REVIEW_COMPUTER_SECURITY_4PERSONAS.md`; +Wave-2 P1 + R4 rewrite live |
+| **Ethics and Privacy** | 10 | Tier-2 Wave 4 (`src/content/ethics/`, Milestone F4) authored self-contained; queued for independent 4-persona audit |
+| **Machine Learning & Systems for AI** | 14 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 + R4 rewrite live |
 | **Artificial Intelligence** | 11 | Tier-2 Wave 3 (`src/content/ai/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
-| **Deep Learning & Large Language Models** | 16 | `REVIEW_DEEP_LEARNING_4PERSONAS.md`; all P0 math/code/SVG/grid/CheckQuestion fixes applied & verified |
+| **Deep Learning & Large Language Models** | 16 | `REVIEW_DEEP_LEARNING_4PERSONAS.md`; all P0 fixes + R4 rewrite live |
 | **Natural Language Processing** | 10 | Tier-2 Wave 3 (`src/content/nlp/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
 | **Computer Vision** | 11 | Tier-2 Wave 3 (`src/content/cv/`, Milestone F3) authored to 6-Stage Full-Spectrum + Guided Study Self-Contained mandate; queued for independent 4-persona audit |
-| **Quantum Computing** | 10 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Quantum Compilation, ZX-Calculus & Stacks (`10`) live |
+| **Signal Processing** | 10 | Tier-2 Wave 8 (`src/content/dsp/`, Milestone F8) authored self-contained; queued for independent 4-persona audit |
+| **Computer Graphics** | 11 | Tier-2 Wave 9 (`src/content/graphics/`, Milestone F9) authored self-contained; queued for independent 4-persona audit |
+| **Embedded Systems** | 10 | Tier-2 Wave 9 (`src/content/embedded/`, Milestone F9) authored self-contained; queued for independent 4-persona audit |
+| **Robotics** | 11 | Tier-2 Wave 9 (`src/content/robotics/`, Milestone F9) authored self-contained; queued for independent 4-persona audit |
+| **Quantum Computing** | 10 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 + R4 rewrite live |
 
 ---
 

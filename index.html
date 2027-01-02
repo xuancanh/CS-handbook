@@ -8,6 +8,17 @@
       name="description"
       content="Progressive-depth computer science handbook for graduate study and Staff/Principal engineers."
     />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('cs-handbook-theme');
+          var theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -43,6 +43,24 @@ import { softwareEngineeringSubject } from './swe';
 import { artificialIntelligenceSubject } from './ai';
 import { naturalLanguageProcessingSubject } from './nlp';
 import { computerVisionSubject } from './cv';
+import { calculusSubject } from './calculus';
+import { numericalComputingSubject } from './numcomp';
+import { theoryOfComputationSubject } from './toc';
+import { computationalGeometrySubject } from './compgeom';
+import { programmingFundamentalsSubject } from './progfund';
+import { functionalProgrammingSubject } from './fp';
+import { objectOrientedDesignSubject } from './ood';
+import { digitalLogicSubject } from './dlogic';
+import { blockchainSystemsSubject } from './blockchain';
+import { dataScienceSubject } from './datascience';
+import { dataVisualizationSubject } from './dataviz';
+import { humanComputerInteractionSubject } from './hci';
+import { mobileDevelopmentSubject } from './mobile';
+import { ethicsAndPrivacySubject } from './ethics';
+import { signalProcessingSubject } from './dsp';
+import { computerGraphicsSubject } from './graphics';
+import { embeddedSystemsSubject } from './embedded';
+import { roboticsSubject } from './robotics';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -136,98 +154,32 @@ export const SUBJECT_AREA_BY_ID: Record<SubjectAreaId, SubjectAreaMeta> =
     {} as Record<SubjectAreaId, SubjectAreaMeta>
   );
 
-function planned(
-  id: string,
-  title: string,
-  shortTitle: string,
-  area: SubjectAreaId,
-  description: string
-): Subject {
-  return {
-    id,
-    title,
-    shortTitle,
-    description,
-    status: 'planned',
-    area,
-    modules: [],
-  };
-}
-
 export const SUBJECTS: Subject[] = [
-  // 01 · Mathematics (7 — 5 active)
+  // 01 · Mathematics (7 — 7 active)
   { ...discreteMathematicsSubject, area: 'mathematics' },
   { ...linearAlgebraSubject, area: 'mathematics' },
-  planned(
-    'calculus',
-    'Calculus',
-    'Calculus',
-    'mathematics',
-    'Limits & continuity, 1D derivatives/integrals, multivariable gradients & Hessians, vector calculus/Stokes/ODEs, and reverse-mode autodiff & physics/graphics sims.'
-  ),
+  { ...calculusSubject, area: 'mathematics' },
   { ...probabilityStatisticsSubject, area: 'mathematics' },
-  planned(
-    'numerical-computing',
-    'Numerical Computing',
-    'Numerical',
-    'mathematics',
-    'IEEE 754/BF16/FP8/FP4 arithmetic, conditioning & stability, LU/QR/Cholesky & eigensolvers, root finding/splines/quadrature, and online softmax/FlashAttention numerics.'
-  ),
+  { ...numericalComputingSubject, area: 'mathematics' },
   { ...optimizationSubject, area: 'mathematics' },
   { ...informationTheorySubject, area: 'mathematics' },
 
-  // 02 · Algorithms and Theory (5 — 3 active)
+  // 02 · Algorithms and Theory (5 — 5 active)
   { ...dataStructuresSubject, area: 'algorithms-and-theory' },
   { ...algorithmsSubject, area: 'algorithms-and-theory' },
-  planned(
-    'theory-of-computation',
-    'Theory of Computation',
-    'Computation',
-    'algorithms-and-theory',
-    'Regular languages & DFA/NFA, context-free grammars & PDAs, Turing machines & decidability (Rice), time/space classes (P/NP/PSPACE/L), IP/PCP/BQP, and compiler/regex engines.'
-  ),
-  planned(
-    'computational-geometry',
-    'Computational Geometry',
-    'Comp Geometry',
-    'algorithms-and-theory',
-    'Robust geometric predicates, convex hulls & line sweep, Delaunay/Voronoi tessellation, spatial trees (k-d/R-tree/BVH), and PostGIS/H3/ray-tracing applications.'
-  ),
+  { ...theoryOfComputationSubject, area: 'algorithms-and-theory' },
+  { ...computationalGeometrySubject, area: 'algorithms-and-theory' },
   { ...formalMethodsSubject, area: 'algorithms-and-theory' },
 
-  // 03 · Programming Languages (5 — 2 active)
-  planned(
-    'programming-fundamentals',
-    'Programming Fundamentals',
-    'Prog Basics',
-    'programming-languages',
-    'Values, types & control flow, stack frames & recursion, pointers/heap/ownership basics, modularity & error handling, buffered I/O & async basics, and CLI/leak debugging.'
-  ),
+  // 03 · Programming Languages (5 — 5 active)
+  { ...programmingFundamentalsSubject, area: 'programming-languages' },
   { ...plSemanticsSubject, area: 'programming-languages' },
-  planned(
-    'functional-programming',
-    'Functional Programming',
-    'Functional',
-    'programming-languages',
-    'Pure functions & immutability, ADTs & pattern matching, laziness, functors/monads, structural sharing (HAMTs/Ropes), and effect systems (ZIO/Cats).'
-  ),
-  planned(
-    'object-oriented-design',
-    'Object-Oriented Design',
-    'OO Design',
-    'programming-languages',
-    'Encapsulation & interfaces, SOLID/Liskov & composition over inheritance, core GoF patterns, Domain-Driven Design aggregates, and evolvable SDKs/modular monoliths.'
-  ),
+  { ...functionalProgrammingSubject, area: 'programming-languages' },
+  { ...objectOrientedDesignSubject, area: 'programming-languages' },
   { ...compilersSubject, area: 'programming-languages' },
 
-  // 04 · Systems (7 — 6 active)
-  planned(
-    'digital-logic',
-    'Digital Logic',
-    'Digital Logic',
-    'systems',
-    'Boolean algebra & Karnaugh maps, combinational adders/MUX/ALUs, sequential flip-flops/FSMs & setup/hold timing, Verilog/FPGA synthesis, and out-of-order/systolic hardware.'
-  ),
+  // 04 · Systems (7 — 7 active)
+  { ...digitalLogicSubject, area: 'systems' },
   { ...computerArchitectureSubject, area: 'systems' },
   { ...systemsProgrammingSubject, area: 'systems' },
   { ...operatingSystemsSubject, area: 'systems' },
@@ -235,69 +187,33 @@ export const SUBJECTS: Subject[] = [
   { ...parallelComputingSubject, area: 'systems' },
   { ...storageSystemsSubject, area: 'systems' },
 
-  // 05 · Networks and Distribution (5 — 4 active)
+  // 05 · Networks and Distribution (5 — 5 active)
   { ...computerNetworksSubject, area: 'networks-and-distribution' },
   { ...distributedSystemsSubject, area: 'networks-and-distribution' },
   { ...systemDesignSubject, area: 'networks-and-distribution' },
   { ...cloudComputingSubject, area: 'networks-and-distribution' },
-  planned(
-    'blockchain-systems',
-    'Blockchain Systems',
-    'Blockchains',
-    'networks-and-distribution',
-    'Hash chains, Merkle tries & signatures, UTXO vs. account models, Nakamoto vs. BFT/PoS finality, EVM/Move gas execution, Optimistic/ZK rollups, MEV & contract security.'
-  ),
+  { ...blockchainSystemsSubject, area: 'networks-and-distribution' },
 
-  // 06 · Data Management (5 — 3 active)
+  // 06 · Data Management (5 — 5 active)
   { ...databasesStorageEnginesSubject, area: 'data-management' },
   { ...dataEngineeringSubject, area: 'data-management' },
   { ...informationRetrievalSubject, area: 'data-management' },
-  planned(
-    'data-science',
-    'Data Science',
-    'Data Science',
-    'data-management',
-    'Sampling, data quality & EDA traps, hypothesis testing & power, observational causal inference (DID/IV), CUPED A/B platforms & network spillover, and decision memos.'
-  ),
-  planned(
-    'data-visualization',
-    'Data Visualization',
-    'Data Viz',
-    'data-management',
-    'Visual perception & marks/channels, distributions & uncertainty, log/tail plots (HdrHistogram), WebGL/Canvas rendering, and production SRE telemetry dashboards.'
-  ),
+  { ...dataScienceSubject, area: 'data-management' },
+  { ...dataVisualizationSubject, area: 'data-management' },
 
-  // 07 · Software Engineering (7 — 5 active)
+  // 07 · Software Engineering (7 — 7 active)
   { ...developerToolsSubject, area: 'software-engineering' },
   { ...softwareEngineeringSubject, area: 'software-engineering' },
   { ...softwareTestingSubject, area: 'software-engineering' },
   { ...performanceEngineeringSubject, area: 'software-engineering' },
-  planned(
-    'human-computer-interaction',
-    'Human–Computer Interaction',
-    'HCI',
-    'software-engineering',
-    'Human perception & Fitts’s/Hick’s laws, task analysis & wireframing, WCAG AA accessibility & ARIA, <100 ms latency usability, and streaming/agentic AI UX trust.'
-  ),
+  { ...humanComputerInteractionSubject, area: 'software-engineering' },
   { ...webDevelopmentSubject, area: 'software-engineering' },
-  planned(
-    'mobile-development',
-    'Mobile Development',
-    'Mobile Dev',
-    'software-engineering',
-    'iOS/Android lifecycles & sandboxing, SwiftUI/Compose unidirectional state, 120 Hz frame budgets, offline-first SQLite/CRDTs, battery wakeups, and app-store rollouts.'
-  ),
+  { ...mobileDevelopmentSubject, area: 'software-engineering' },
 
-  // 08 · Security and Privacy (3 — 2 active)
+  // 08 · Security and Privacy (3 — 3 active)
   { ...cryptographySubject, area: 'security-and-privacy' },
   { ...computerSecuritySubject, area: 'security-and-privacy' },
-  planned(
-    'ethics-and-privacy',
-    'Ethics and Privacy',
-    'Ethics & Privacy',
-    'security-and-privacy',
-    'Computing ethics & dual-use governance, k-anonymity vs. (epsilon, delta)-differential privacy, DP-SGD & federated analytics, fairness impossibility theorems, and AI provenance/energy.'
-  ),
+  { ...ethicsAndPrivacySubject, area: 'security-and-privacy' },
 
   // 09 · Artificial Intelligence (5 — 5 active)
   { ...mlSystemsForAiSubject, area: 'artificial-intelligence' },
@@ -306,35 +222,11 @@ export const SUBJECTS: Subject[] = [
   { ...naturalLanguageProcessingSubject, area: 'artificial-intelligence' },
   { ...computerVisionSubject, area: 'artificial-intelligence' },
 
-  // 10 · Specialized Computing (5 — 1 active)
-  planned(
-    'signal-processing',
-    'Signal Processing',
-    'Signal Proc',
-    'specialized-computing',
-    'Nyquist–Shannon sampling & aliasing, LTI systems & convolution, Z-transform & DFT/FFT windowing, FIR/IIR filters & fixed-point SNR, and wavelets/OFDM/Opus codecs.'
-  ),
-  planned(
-    'computer-graphics',
-    'Computer Graphics',
-    'Comp Graphics',
-    'specialized-computing',
-    '2D/3D transforms & quaternions, rasterization & Z-buffers, shaders/textures/mipmaps, PBR microfacet BRDFs, path tracing & BVH acceleration, and Vulkan/WebGPU mesh shaders.'
-  ),
-  planned(
-    'embedded-systems',
-    'Embedded Systems',
-    'Embedded',
-    'specialized-computing',
-    'MCU memory maps & volatile/MMIO, timers/interrupts/DMA rings, UART/SPI/I2C/CAN buses, RTOS scheduling & WCET analysis, OTA/watchdogs/secure boot, and HIL debugging.'
-  ),
-  planned(
-    'robotics',
-    'Robotics',
-    'Robotics',
-    'specialized-computing',
-    'SO(3)/SE(3) transforms & kinematics, Kalman/EKF & factor-graph SLAM, RRT*/PRM motion planning, PID/LQR/MPC control, and sim-to-real VLA policy execution & safety.'
-  ),
+  // 10 · Specialized Computing (5 — 5 active)
+  { ...signalProcessingSubject, area: 'specialized-computing' },
+  { ...computerGraphicsSubject, area: 'specialized-computing' },
+  { ...embeddedSystemsSubject, area: 'specialized-computing' },
+  { ...roboticsSubject, area: 'specialized-computing' },
   { ...quantumComputingSubject, area: 'specialized-computing' },
 ];
 

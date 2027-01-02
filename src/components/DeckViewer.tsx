@@ -36,6 +36,77 @@ function renderSlideVisual(slide: Slide, mode: 'slide' | 'reference') {
   return typeof slide.visual === 'function' ? slide.visual({ mode }) : slide.visual;
 }
 
+function SectionNarrativeBrief({
+  module,
+  topic,
+  section,
+  sectionPosition,
+  totalBookSections,
+  compact = false,
+}: {
+  module: Module;
+  topic: Topic;
+  section: Section;
+  sectionPosition?: number;
+  totalBookSections?: number;
+  compact?: boolean;
+}) {
+  const prereq = section.prerequisites ?? module.prerequisites;
+  const showBigPicture =
+    topic.summary &&
+    topic.summary.trim() !== section.summary.trim() &&
+    topic.sections[0]?.id === section.id;
+
+  return (
+    <aside
+      className={`section-narrative-brief ${compact ? 'section-narrative-brief--compact' : ''}`}
+      aria-label="Chapter and section introduction"
+    >
+      <div className="section-narrative-eyebrow">
+        <span>
+          Chapter {module.number}: {module.title}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Topic {topic.number}: {topic.title}
+        </span>
+        {sectionPosition && totalBookSections ? (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              Book Progress: Section {sectionPosition} of {totalBookSections}
+            </span>
+          </>
+        ) : null}
+      </div>
+      <p className="section-narrative-summary">{section.summary}</p>
+      {showBigPicture && (
+        <p className="section-narrative-bigpicture">
+          <strong>Chapter Context:</strong> {topic.summary}
+        </p>
+      )}
+      {(prereq || (section.terms && section.terms.length > 0)) && (
+        <div className="section-narrative-meta">
+          {prereq && (
+            <span className="section-narrative-prereq">
+              <strong>Prerequisites:</strong> {prereq}
+            </span>
+          )}
+          {section.terms && section.terms.length > 0 && (
+            <div className="section-narrative-terms" aria-label="Key terms introduced">
+              {section.terms.slice(0, 6).map((term) => (
+                <span key={term} className="section-narrative-term">
+                  {term}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}
+
 function SlideReferences({ slide }: { slide: Slide }) {
   if (!slide.references || slide.references.length === 0) return null;
   return (
@@ -138,6 +209,22 @@ export function DeckViewer({
   const readingPath =
     sectionMeta?.path ?? `/${subject.id}/${module.id}/${topic.id}/${section.id}`;
   const readingSubjectTitle = sectionMeta?.subjectTitle ?? subject.title;
+
+  const { sectionPosition, totalBookSections } = useMemo(() => {
+    let total = 0;
+    let pos = 0;
+    for (const m of subject.modules) {
+      for (const t of m.topics) {
+        for (const s of t.sections) {
+          total += 1;
+          if (m.id === module.id && t.id === topic.id && s.id === section.id) {
+            pos = total;
+          }
+        }
+      }
+    }
+    return { sectionPosition: pos || undefined, totalBookSections: total || undefined };
+  }, [subject.modules, module.id, topic.id, section.id]);
   const readingSectionNumber = sectionMeta?.sectionNumber ?? section.number;
   const readingSectionTitle = sectionMeta?.sectionTitle ?? section.title;
   const bookmarked = isBookmarked(readingPath);
@@ -654,6 +741,15 @@ export function DeckViewer({
                 </header>
 
                 <div ref={slideBodyRef} className="slide-canvas-body">
+                  {!presentMode && slideIndex === 0 && (
+                    <SectionNarrativeBrief
+                      module={module}
+                      topic={topic}
+                      section={section}
+                      sectionPosition={sectionPosition}
+                      totalBookSections={totalBookSections}
+                    />
+                  )}
                   <div className="slide-visual-pane" key={currentSlide.id}>
                     {renderSlideVisual(currentSlide, 'slide')}
                   </div>
@@ -947,6 +1043,16 @@ export function DeckViewer({
                   >
                     {section.summary}
                   </p>
+                  <div style={{ marginTop: '0.85rem' }}>
+                    <SectionNarrativeBrief
+                      module={module}
+                      topic={topic}
+                      section={section}
+                      sectionPosition={sectionPosition}
+                      totalBookSections={totalBookSections}
+                      compact
+                    />
+                  </div>
                 </div>
 
                 {section.slides.map((slide, idx) => (

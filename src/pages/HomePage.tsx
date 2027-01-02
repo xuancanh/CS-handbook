@@ -12,6 +12,7 @@ export function HomePage({ searchEntries }: { searchEntries: SearchEntry[] }) {
   const [onlyActive, setOnlyActive] = useState(false);
 
   const activeSubjects = SUBJECTS.filter((s) => s.status === 'active');
+  const plannedCount = SUBJECTS.length - activeSubjects.length;
   const totalChapters = activeSubjects.reduce((sum, s) => sum + s.modules.length, 0);
 
   const visibleAreas = SUBJECT_AREAS.filter((area) => {
@@ -27,7 +28,7 @@ export function HomePage({ searchEntries }: { searchEntries: SearchEntry[] }) {
       <div className="page-container">
         <header className="page-hero">
           <div className="page-eyebrow">
-            Graduate &amp; Staff Systems Reference · {activeSubjects.length} Active Handbooks ({totalChapters} Chapters) · {SUBJECTS.length} Planned
+            Graduate &amp; Staff Systems Reference · {activeSubjects.length} Active Handbooks ({totalChapters} Chapters) · {plannedCount > 0 ? `${plannedCount} Planned` : '100% Complete'}
           </div>
           <h1 className="page-title">Computer Science Handbook</h1>
         </header>
